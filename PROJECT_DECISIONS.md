@@ -843,3 +843,7 @@ Le seguenti decisioni sono state approvate dall'owner e sono vincolanti per l'im
 - Il foglio Excel mantiene una riga per partecipazione; gli identificativi stabili possono essere aggiunti senza rimuovere le colonne esistenti.
 
 Queste decisioni non riaprono né sostituiscono le decisioni già approvate per Lalaparuza nel relativo registro. In caso di conflitto puntuale, preservare le regole specifiche di modalità già consolidate e applicare le nuove decisioni ai soli aspetti espressamente modificati.
+
+### Decisione approvata — autocomplete Guess the Lipsync (29 novembre 2026)
+
+In Guess the Lipsync, l'autocomplete delle Queen deve cercare nell'intero catalogo Queen caricato per la modalità, filtrando esclusivamente per testo digitato nel nome o negli alias. I suggerimenti non devono essere limitati alle Queen della coppia corretta del brano corrente né alla coppia associata alla prima risposta. Le Queen già indovinate nella sfida corrente possono essere escluse per evitare una seconda selezione. La verifica di correttezza resta invariata e continua a usare le coppie effettive del lipsync.
