@@ -2379,3 +2379,19 @@ Restano test autenticati multi-account, controllo visuale mobile/iframe con acco
 - Verifiche superate: `npx tsc --noEmit`, ESLint mirato (0 errori; 1 warning preesistente `@next/next/no-img-element` nel dettaglio stagione salvata), `npm run build`, `git diff --check`.
 - Limite della verifica: non è stato eseguito un collaudo browser autenticato a viewport desktop/tablet/mobile; il responsive pass è verificato tramite CSS/build e resta da controllare visivamente su dispositivi reali.
 - Nessun commit, push, deploy, migrazione o intervento sul database eseguito.
+
+
+## 29 novembre 2026 — avvio implementazione catalogo Drag Race e restyling
+
+### Decisioni e audit iniziale
+- Ricevuta conferma owner della specifica Drag Race consolidata (27 decisioni), incluse le decisioni tecniche 26A e 27A.
+- Aggiornato `PROJECT_DECISIONS.md` su `main` con il registro delle nuove decisioni.
+- Repository operativo: `main` esclusivamente, come stabilito dalle regole vincolanti. Il branch `develop` risulta attualmente identico a `main` al commit `d601ed0fc911622d71cca55a21b383a3da82589c`; non viene usato come branch operativo.
+- Vercel project `renqd` collegato al repository `opidevelop/renqd`. Ultimo deployment Production verificato al momento dell'audit: commit `3cc6b1866a3deef9af604cf197e610b0a3eb605e`, stato READY, alias `renqd.app`. Il commit `d601ed0fc911622d71cca55a21b383a3da82589c` ha un deployment READY su `develop` ma non è ancora quello servito dal dominio Production.
+- Supabase live: progetto `dgbogctuqtxzckigccbf`, stato ACTIVE_HEALTHY, PostgreSQL 17.6.1, regione eu-west-1.
+- Workbook ricevuto: `renqd_dragrace.xlsx`. Fogli e righe verificate: Catalogo (1.037 record dati; colonne Franchise, Stagione, Nome queen, Placement finale, Immagine), Poster (90 record dati; Franchise, Stagione, Immagine), Franchise (25 record dati; Franchise, Immagine). Il foglio Franchise contiene un'area di formattazione anomala fino alla colonna 16.381, da ignorare durante la lettura: i dati effettivi sono nelle prime due colonne.
+
+### Stato implementazione
+- Nessuna migrazione Supabase o modifica applicativa è stata ancora applicata in questo audit iniziale.
+- Prossimo lavoro: mappatura delle route/componenti Drag Race e delle funzioni di sincronizzazione attuali; audit schema/migrazioni e dati live; progettazione del modello normalizzato e importazione non distruttiva; quindi implementazione incrementale con test e deployment cumulativo.
+- Non dichiarare la nuova gestione Excel, i selettori condivisi, le modifiche Appunti, Slayoff o Name 'Em All disponibili in produzione finché codice, database, build, deploy e test richiesti non sono verificati.
