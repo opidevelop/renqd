@@ -74,7 +74,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   const [applyingCatalog, setApplyingCatalog] = useState(false);
   const [message, setMessage] = useState("");
   const [reviews, setReviews] = useState<CatalogReview[]>([]);
-  const [runSummary, setRunSummary] = useState<{ status: string; created_at: string; participation_count: number; duplicate_count: number } | null>(latestImport);
+  const [runSummary, setRunSummary] = useState<{ id?: string; status: string; created_at: string; participation_count: number; duplicate_count: number } | null>(latestImport);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
@@ -116,7 +116,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   }
 
   async function applyCatalog() {
-    if (!runSummary || runSummary.status !== "NEEDS_REVIEW" || reviews.length === 0 || reviews.some((review) => review.status !== "RESOLVED")) return;
+    if (!runSummary?.id || runSummary.status !== "NEEDS_REVIEW" || reviews.length === 0 || reviews.some((review) => review.status !== "RESOLVED")) return;
     const confirmed = window.confirm("Confermi l'applicazione del catalogo? Verranno creati 25 franchise, 90 stagioni, 797 identità Queen e 1.037 partecipazioni. I dati legacy e le partite degli utenti non verranno eliminati.");
     if (!confirmed) return;
     setApplyingCatalog(true);
@@ -125,7 +125,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
       const response = await fetch("/api/drag-race/catalog/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ syncRunId: (await (await fetch("/api/drag-race/catalog/reviews", { cache: "no-store" })).json()).run?.id }),
+        body: JSON.stringify({ syncRunId: runSummary.id }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Applicazione del catalogo non riuscita.");
