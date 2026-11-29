@@ -2612,3 +2612,14 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Rimossi i due setter non più definiti dal reset di avvio. I filtri non sono stati reintrodotti: resta valida la decisione di mantenere visibili tutte le stagioni selezionate.
 - Correzione su `main`: commit `7084ca8905d11b8fcb003bf9075fc05443bbd17d`.
 - La build deve essere rieseguita; Vercel continua a segnalare il limite giornaliero di build/deploy. Il log precedente indicava esclusivamente questi due errori TypeScript dopo la compilazione del bundle.
+
+
+## 29 novembre 2026 — Lalaparuza usa il catalogo v2 completo
+
+- Introdotto `lib/drag-race/music-catalog.ts`: carica franchise, stagioni, identità Queen e partecipazioni direttamente dalle tabelle normalizzate v2, senza dipendere dal crosswalk verso l'archivio legacy.
+- Le pagine Guess the Lipsync, Lipsync for Your Life e Slayoff ora ricevono questo catalogo. Le stagioni del workbook diventano selezionabili anche quando non esistono episodi legacy; le identità e gli ID Queen usati dalle tre modalità musicali sono quelli del catalogo v2.
+- La Edge Function `drag-race-lipsync-source` ora legge stagioni, cast e Queen da `drag_race_catalog_seasons`, `drag_race_catalog_participations` e `drag_race_catalog_queens`. Non consulta più `drag_race_seasons` o `drag_race_episodes` per determinare il cast o filtrare gli episodi.
+- Il parser Wikipedia accetta le righe episodio della pagina anche in assenza di un elenco episodi legacy. Continua a richiedere una coppia di due Queen riconosciute nel cast; il matching Apple/iTunes esatto e la preview restano obbligatori.
+- Edge Function distribuita su Supabase come versione 2, stato ACTIVE. La nuova UI Next.js è su `main`, ma non è ancora verificata in produzione: il controllo CI/Vercel continua a segnalare il blocco `build-rate-limit`. Prima di dichiarare concluso il rilascio servono build Next.js, test reale sulle tre modalità e verifica in produzione.
+- Verifiche DB: Philippines Season 4 è presente con 12 partecipazioni; era esclusa soltanto per mancanza di crosswalk. La nuova lettura v2 evita di fabbricare collegamenti o episodi legacy.
+- Non sono stati modificati i dati storici, le sessioni, i risultati, il Track Record o le tabelle legacy.
