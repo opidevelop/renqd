@@ -7,7 +7,7 @@ import {usePokemonSoundPreference} from "@/components/pokemon/use-pokemon-sound-
 import {FranchisePicker} from "@/components/drag-race/franchise-picker";
 import {SeasonPicker} from "@/components/drag-race/season-picker";
 import {ArrowLeft,Search,Lightbulb,PartyPopper,ChevronDown} from "lucide-react";
-type Franchise={code:string;name:string;region:string;flag:string};
+type Franchise={code:string;name:string;region:string;flag:string;usage_count?:number};
 type Season={id:string;franchise_code:string;season_number:number;name:string;year:number|null};
 type Appearance={seasonId:string;placement?:string|null};
 type Queen={id:string;name:string;aliases:string[];image_url:string|null;franchiseCodes:string[];firstSeason:number;primaryFranchiseCode:string;primarySeasonId:string;appearances:Appearance[]};
