@@ -351,7 +351,27 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
               </div>
             )}
             {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
-            {isOwner && <p className="drag-race-catalog-owner-note">Le decisioni vengono registrate nello storico; l&apos;applicazione al catalogo avverrà dopo la verifica complessiva.</p>}
+            {isOwner && legacyReviews.length > 0 && (
+              <section className="drag-race-legacy-crosswalk">
+                <div className="drag-race-catalog-review-heading"><strong>Riconciliazione Queen legacy</strong><small>{legacyReviews.length} identità da verificare</small></div>
+                <p>Queste Queen esistono nello storico precedente ma non hanno una corrispondenza esatta nel nuovo catalogo. I suggerimenti non sono abbinamenti automatici.</p>
+                {legacyReviews.map((review) => (
+                  <article className="drag-race-legacy-crosswalk-card" key={review.id}>
+                    <strong>{review.legacy_label}</strong>
+                    <small>ID storico: {review.legacy_id}</small>
+                    <select value={legacyChoices[review.id] ?? ""} onChange={(event) => setLegacyChoices((current) => ({ ...current, [review.id]: event.target.value }))}>
+                      <option value="">Seleziona la Queen corrispondente…</option>
+                      {review.candidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                    </select>
+                    <div className="drag-race-catalog-review-actions">
+                      <button type="button" disabled={resolvingLegacyId === review.id || !legacyChoices[review.id]} onClick={() => void resolveLegacyReview(review.id,"MATCH")}>Conferma corrispondenza</button>
+                      <button type="button" disabled={resolvingLegacyId === review.id} onClick={() => void resolveLegacyReview(review.id,"NO_MATCH")}>Nessuna corrispondenza</button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
+            {isOwner && <p className="drag-race-catalog-owner-note">Le corrispondenze legacy vengono registrate nello storico; i record originali restano conservati.</p>}
           </div>
         </details>
       )}
