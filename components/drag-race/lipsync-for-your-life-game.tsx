@@ -10,7 +10,7 @@ import {fetchDynamicLipsyncs,type DynamicLipsync} from "@/lib/drag-race/lipsync-
 import {useDragRacePreferences} from "@/lib/drag-race/use-preferences";
 import {ArrowLeft,Crown,Check,StopCircle,LoaderCircle} from "lucide-react";
 type Queen={id:string;name:string;aliases:string[];image_url:string|null;franchiseCodes:string[]};
-type Season={id:string;name:string;franchise_code:string;season_number:number;year?:number|null;cast_ids:string[]};
+type Season={id:string;name:string;franchise_code:string;season_number:number;year:number|null;cast_ids:string[]};
 type Song=DynamicLipsync;
 const norm=(value:string)=>value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const shuffle=<T,>(items:T[])=>[...items].sort(()=>Math.random()-.5);
