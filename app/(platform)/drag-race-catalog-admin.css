@@ -26,3 +26,8 @@
 .drag-race-catalog-review-actions{display:flex;flex-wrap:wrap;gap:6px}
 .drag-race-catalog-review-actions button:disabled{opacity:.5;cursor:wait}
 .drag-race-catalog-show-more{justify-self:center}
+
+.drag-race-catalog-apply{display:grid;gap:8px;padding:12px;border:1px solid #e8c7d8;border-radius:12px;background:#fff7fb}
+.drag-race-catalog-apply p{margin:0;color:#765b6b;font-size:10px;line-height:1.55}
+.drag-race-catalog-apply button{justify-self:start;padding:9px 12px;border:0;border-radius:9px;background:#a83f77;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.drag-race-catalog-apply button:disabled{opacity:.55;cursor:wait}
