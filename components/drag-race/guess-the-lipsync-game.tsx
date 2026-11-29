@@ -9,7 +9,7 @@ import {fetchDynamicLipsyncs,type DynamicLipsync} from "@/lib/drag-race/lipsync-
 import {useDragRacePreferences} from "@/lib/drag-race/use-preferences";
 import {ArrowLeft,Check,SkipForward,Music2,Search,LoaderCircle,PartyPopper} from "lucide-react";
 type Franchise={code:string;name:string;region?:string;flag?:string};
-type Season={id:string;franchise_code:string;season_number:number;name:string;year?:number|null};
+type Season={id:string;franchise_code:string;season_number:number;name:string;year:number|null};
 type Queen={id:string;name:string;aliases:string[];image_url:string|null};
 type Lipsync=DynamicLipsync;
 type Props={franchises:Franchise[];seasons:Season[];queens:Queen[]};
