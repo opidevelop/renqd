@@ -71,6 +71,7 @@ const modules = [
 export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [applyingCatalog, setApplyingCatalog] = useState(false);
   const [message, setMessage] = useState("");
   const [reviews, setReviews] = useState<CatalogReview[]>([]);
   const [runSummary, setRunSummary] = useState<{ status: string; created_at: string; participation_count: number; duplicate_count: number } | null>(latestImport);
@@ -111,6 +112,30 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
       setMessage(error instanceof Error ? error.message : "Errore durante la revisione.");
     } finally {
       setResolvingId(null);
+    }
+  }
+
+  async function applyCatalog() {
+    if (!runSummary || runSummary.status !== "NEEDS_REVIEW" || reviews.length === 0 || reviews.some((review) => review.status !== "RESOLVED")) return;
+    const confirmed = window.confirm("Confermi l'applicazione del catalogo? Verranno creati 25 franchise, 90 stagioni, 797 identità Queen e 1.037 partecipazioni. I dati legacy e le partite degli utenti non verranno eliminati.");
+    if (!confirmed) return;
+    setApplyingCatalog(true);
+    setMessage("Applicazione atomica del catalogo in corso…");
+    try {
+      const response = await fetch("/api/drag-race/catalog/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ syncRunId: (await (await fetch("/api/drag-race/catalog/reviews", { cache: "no-store" })).json()).run?.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Applicazione del catalogo non riuscita.");
+      const applied = result.result;
+      setMessage(`Catalogo applicato: ${applied.franchises} franchise, ${applied.seasons} stagioni, ${applied.queens} Queen e ${applied.participations} partecipazioni.`);
+      await refreshReviews();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Errore durante l'applicazione del catalogo.");
+    } finally {
+      setApplyingCatalog(false);
     }
   }
 
@@ -240,6 +265,14 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
             </button>
             {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
             {runSummary && <small className="drag-race-catalog-last-import">Ultimo import: {runSummary.status} · {new Date(runSummary.created_at).toLocaleString("it-IT")} · {runSummary.participation_count} partecipazioni · {runSummary.duplicate_count} revisioni</small>}
+            {isOwner && runSummary?.status === "NEEDS_REVIEW" && reviews.length > 0 && reviews.every((review) => review.status === "RESOLVED") && (
+              <div className="drag-race-catalog-apply">
+                <p>Tutte le revisioni sono concluse. Puoi applicare il catalogo normalizzato; l'operazione non modifica le tabelle legacy né i dati delle partite.</p>
+                <button type="button" onClick={() => void applyCatalog()} disabled={applyingCatalog || loadingReviews}>
+                  {applyingCatalog ? "Applicazione in corso…" : "Applica catalogo in Supabase"}
+                </button>
+              </div>
+            )}
             <div className="drag-race-catalog-review-heading"><strong>Revisione catalogo</strong><button type="button" onClick={() => void refreshReviews()} disabled={loadingReviews}>{loadingReviews ? "Aggiornamento…" : "Aggiorna"}</button></div>
             {reviews.length === 0 ? <small className="drag-race-catalog-review-empty">{loadingReviews ? "Caricamento revisioni…" : "Nessuna revisione in attesa. Acquisisci prima il workbook ufficiale."}</small> : (
               <div className="drag-race-catalog-review-list">
