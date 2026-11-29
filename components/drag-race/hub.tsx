@@ -267,7 +267,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
             {runSummary && <small className="drag-race-catalog-last-import">Ultimo import: {runSummary.status} · {new Date(runSummary.created_at).toLocaleString("it-IT")} · {runSummary.participation_count} partecipazioni · {runSummary.duplicate_count} revisioni</small>}
             {isOwner && runSummary?.status === "NEEDS_REVIEW" && reviews.length > 0 && reviews.every((review) => review.status === "RESOLVED") && (
               <div className="drag-race-catalog-apply">
-                <p>Tutte le revisioni sono concluse. Puoi applicare il catalogo normalizzato; l'operazione non modifica le tabelle legacy né i dati delle partite.</p>
+                <p>Tutte le revisioni sono concluse. Puoi applicare il catalogo normalizzato; l&apos;operazione non modifica le tabelle legacy né i dati delle partite.</p>
                 <button type="button" onClick={() => void applyCatalog()} disabled={applyingCatalog || loadingReviews}>
                   {applyingCatalog ? "Applicazione in corso…" : "Applica catalogo in Supabase"}
                 </button>
