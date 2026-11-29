@@ -806,3 +806,40 @@ Queste modifiche sono visuali e di navigazione: non autorizzano modifiche alle r
 8. È consentita una cache tecnica temporanea e non persistente delle risposte MediaWiki per ridurre richieste ripetute e latenza. La cache non è un archivio catalogo, non richiede sincronizzazione manuale e non deve conservare in modo permanente canzoni o coppie.
 9. Le statistiche/placement originali delle Queen sono informazioni di carriera del catalogo e restano distinte dai risultati personali inseriti dagli utenti nelle proprie Track Record.
 10. Season Simulator resta temporaneamente escluso dagli interventi, come già deciso. Finché la sua specifica non viene riaperta, il suo lettore legacy può continuare a consultare i record lipsync già presenti, ma la sincronizzazione ordinaria non deve più aggiornarli. La tabella legacy non va svuotata o eliminata finché Season Simulator non sarà migrato o dismesso con decisione esplicita.
+
+
+## Decisioni Drag Race — catalogo Excel e restyling (29 novembre 2026)
+
+Le seguenti decisioni sono state approvate dall'owner e sono vincolanti per l'implementazione.
+
+1. Appunti: preservare gli a capo e supportare elenchi puntati e numerati.
+2. Card Lalaparuza: quasi quadrate, immagine sopra e contenuti centrati sotto; su mobile scorrimento orizzontale.
+3. Nazionalità franchise: rilevamento automatico dal nome, con possibilità di correzione owner; emoji bandiera generata dal Paese.
+4. Ordinamento franchise: più utilizzati prima, poi alfabetico.
+5. Card stagione: numero stagione e nome franchise; poster alternativo solo se verificata la corrispondenza esatta.
+6. Gestione catalogo: ADMIN e OWNER; funzioni riservate all'OWNER, incluso download Excel.
+7. Excel e Supabase hanno pari importanza con ruoli distinti: Excel fonte ufficiale amministrativa; Supabase database operativo letto dall'applicazione.
+8. Inserimenti con riepilogo e conferma esplicita prima della sincronizzazione.
+9. Una queen è un'identità unica; le partecipazioni a franchise/stagioni sono relazioni distinte.
+10. Selezione stagioni in schermata separata, raggruppate per franchise; selezione multipla anche tra franchise differenti.
+11. URL immagini: riconoscere i formati immagine comuni, verificare raggiungibilità e contenuto immagine; per URL Fandom troncare dopo l'estensione effettiva del file senza alterare il percorso precedente.
+12. Duplicati: bloccare la sincronizzazione automatica e chiedere valutazione amministrativa.
+13. Nessuna riga del catalogo Excel può essere cancellata. L'OWNER può correggere record esistenti; ogni correzione deve conservare uno storico con valori precedenti/nuovi, autore e timestamp.
+14. La sincronizzazione Excel–Supabase deve essere idempotente, verificabile e recuperabile in caso di errore parziale; non dichiarare successo se i due sistemi non risultano coerenti.
+15. Lipsync for Your Life: preservare la logica corrente (canzone casuale e due queen casuali); musica di tutti i generi con prevalenza pop; lingue ammesse inglese, italiano, spagnolo e francese; rimuovere la dicitura «Stagioni per il catalogo musicale».
+16. Guess the Lipsync: preservare le regole attuali, aggiornare selettori, grafica, animazioni e feedback.
+17. Slayoff: mostrare i quattro quarti di finale, con riepilogo tabellare; non mostrare semifinali e finale; sfida corrente e selettore canzoni in primo piano.
+18. Name 'Em All: schede stagione collassabili; queen non indovinata mostra esclusivamente «?»; pulsante «Indizio» rivela una lettera casuale non ancora mostrata; queen indovinata mostra solo nome e franchise; nessuna pagina profilo queen; riutilizzare suoni e animazioni di Name 'Em All Pokémon.
+19. A completamento stagione mostrare riepilogo delle queen indovinate e mantenere la stagione consultabile.
+20. In /dragrace sostituire la vecchia barra di sincronizzazione con un'icona discreta che apre il pannello di gestione catalogo: nuovo franchise, nuova stagione e download Excel (solo OWNER).
+21. Nuovo franchise: nome univoco, URL Title Card, nazionalità rilevata automaticamente correggibile, numero stagione, URL poster e cast dinamico. Nuova stagione: franchise esistente, numero, poster e cast.
+22. Ogni queen del cast richiede nome e URL CastMug; il modulo parte con un record e consente di aggiungerne altri.
+23. Ogni URL deve essere validato e normalizzato; non inventare o associare immagini non corrispondenti.
+
+### Decisioni tecniche confermate
+- Excel è la fonte amministrativa ufficiale; Supabase è il database operativo dell'applicazione. Ogni operazione amministrativa coordina l'aggiornamento dei due sistemi.
+- I record non vengono cancellati. Le correzioni sono consentite all'OWNER e devono essere tracciate in uno storico non distruttivo.
+- L'architettura deve distinguere Franchise, Queen, Stagioni e Partecipazioni.
+- Il foglio Excel mantiene una riga per partecipazione; gli identificativi stabili possono essere aggiunti senza rimuovere le colonne esistenti.
+
+Queste decisioni non riaprono né sostituiscono le decisioni già approvate per Lalaparuza nel relativo registro. In caso di conflitto puntuale, preservare le regole specifiche di modalità già consolidate e applicare le nuove decisioni ai soli aspetti espressamente modificati.
