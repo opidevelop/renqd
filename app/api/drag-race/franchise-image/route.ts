@@ -52,7 +52,9 @@ export async function GET(request:Request){
  const db=await createClient(),{data:{user}}=await db.auth.getUser();if(!user)return new NextResponse("Unauthorized",{status:401});
  const {data:profile}=await db.from("profiles").select("status").eq("id",user.id).maybeSingle();if(profile?.status!=="APPROVED")return new NextResponse("Forbidden",{status:403});
  const params=new URL(request.url).searchParams,code=params.get("code"),source=params.get("source")==="1";if(!code||code.length>20)return new NextResponse("Bad request",{status:400});
- const {data:franchise}=await db.from("drag_race_franchises").select("name").eq("code",code).maybeSingle();if(!franchise)return new NextResponse("Not found",{status:404});
+ const {data:franchise}=await db.from("drag_race_franchises").select("name,image_url").eq("code",code).maybeSingle();if(!franchise)return new NextResponse("Not found",{status:404});
+
+ if(franchise.image_url){return NextResponse.redirect(franchise.image_url,{headers});}
 
  const fandomImages=await fandomPageImages("Drag Race (Franchise)");
  const wanted=norm(franchise.name.replace(/[’‘]/g,"'"));
