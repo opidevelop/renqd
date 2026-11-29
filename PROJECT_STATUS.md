@@ -2510,3 +2510,58 @@ Questo aggiornamento è il riferimento operativo più recente e prevale sulle no
 3. Verificare licenze e disponibilità artwork e completare i controlli sulle immagini senza accesso automatizzato a Fandom.
 4. Analizzare le letture legacy per ciascuna modalità e migrare progressivamente le query al catalogo v2 usando il crosswalk; mantenere compatibilità per i dati non mappati.
 5. Solo dopo test di regressione e integrità, pianificare l'eventuale dismissione delle tabelle catalogo legacy, mai delle tabelle con dati utente.
+
+
+## 2026-11-29 — Catalogo Drag Race v2, Guess Them All e Appunti
+
+### Stato operativo aggiornato
+
+La sezione seguente aggiorna e supera le note precedenti sul crosswalk e sulla prima migrazione delle modalità.
+
+**Catalogo ufficiale applicato**
+- Workbook applicato: run `dbaf3d6c-cc19-49f5-99ec-2a1a18e99a03`.
+- 25 franchise, 90 stagioni, 797 identità Queen, 1.037 partecipazioni.
+- 1.152 righe di staging applicate; nessuna partecipazione orfana; nessun nome normalizzato duplicato.
+- Le tabelle legacy e i dati utente sono stati conservati.
+
+**Crosswalk legacy completato**
+- 23/23 franchise legacy collegati.
+- 82/82 stagioni legacy collegate.
+- 723/723 Queen legacy collegate.
+- La Bella Vampi è stata collegata a Vampirashian: il record legacy conteneva già Vampirashian come alias e l'OWNER aveva confermato che si trattava della stessa persona. L'alias storico è stato aggiunto alla Queen normalizzata e la correzione è stata registrata nel change log.
+- Nessuna fusione basata esclusivamente sulla somiglianza dei nomi.
+
+**Migrazione Guess Them All / Name 'Em All**
+- La pagina carica ora franchise, stagioni, Queen e partecipazioni dal catalogo v2.
+- Le 25 franchise sono esposte attraverso i codici stabili presenti nei metadati del catalogo.
+- I conteggi statistici server-side sono verificati contro le partecipazioni v2, con conteggio distinto delle Queen.
+- Il contatore di utilizzo dei franchise viene incrementato all'avvio di una sessione e alimenta l'ordinamento del selettore.
+- I placement sono conservati come stringhe sorgente, senza conversioni arbitrarie.
+- Le card Queen non indovinate mostrano `?`; «Indizio» rivela una lettera casuale non già rivelata, rispettando lettere Unicode, spazi e caratteri speciali. Le card indovinate mostrano soltanto nome e franchise.
+- Le card stagione sono collassabili e restano consultabili nel riepilogo finale.
+- Suoni e feedback di scoperta riutilizzano il modulo e la preferenza audio di Name 'Em All Pokémon.
+- La pagina profilo individuale Queen è stata rimossa come richiesto dalla specifica.
+- Test database della creazione/finalizzazione sessione su tutti i codici franchise eseguito in transazione con rollback: nessun record di test persistente e nessuna modifica alle statistiche utente.
+
+**Immagini**
+- Le route Queen, franchise e stagione risolvono prima il catalogo normalizzato e il crosswalk.
+- Rimossa la ricerca/scraping automatizzata Fandom dalle route Queen e franchise.
+- La ricerca alternativa su Wikimedia Commons resta subordinata alla mancanza dell'immagine e al controllo della licenza.
+- I link immagine importati dal workbook restano marcati UNVERIFIED finché non viene completata una verifica delle fonti/licenze.
+
+**Appunti**
+- Individuata la causa della perdita degli a capo: il sanitizer server-side e il trigger PostgreSQL eliminavano i tag `div` generati da `contentEditable`, concatenando i blocchi di testo.
+- Il sanitizer API e quello PostgreSQL ora conservano i blocchi `div`; la rimozione dei contenuti script e dei tag non ammessi è mantenuta.
+- Test SQL verificato: due blocchi `div` e i relativi `br` restano separati; il contenuto di `script` viene eliminato.
+
+### Cosa resta da completare
+
+1. Verificare la build e il deploy Production del commit più recente prima di considerare disponibili le modifiche.
+2. Completare il componente condiviso per la selezione delle stagioni e portarlo progressivamente nelle modalità.
+3. Migrare le letture di Lipsync for Your Life, Guess the Lipsync, Slayoff e Track Record al catalogo v2, mantenendo il crosswalk verso gli identificativi legacy dove servono episodi, brani, risultati e sessioni storiche.
+4. Completare e verificare la struttura Name 'Em All per stagione, inclusi i casi di Queen presenti in più stagioni; non introdurre duplicazioni di identità o modifiche non approvate alle regole di gioco.
+5. Testare in UI il salvataggio e la riapertura degli Appunti con paragrafi, elenchi puntati e numerati; il test del sanitizer DB è già passato.
+6. Completare i restyling di Lipsync for Your Life, Guess the Lipsync e Slayoff senza alterare le regole di gioco.
+7. Completare i test responsive, autorizzazioni, sincronizzazione Excel/Supabase e regressione.
+8. Non dismettere le tabelle legacy finché tutte le modalità e i dati storici non saranno stati verificati; non eliminare mai tabelle o record utente.
+
