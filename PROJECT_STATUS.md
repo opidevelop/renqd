@@ -2641,3 +2641,12 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Correzione su `main`: commit `03ac61c835c270d81849fb3c6e73b257efe961c7`.
 - Edge Function `drag-race-lipsync-source` ridistribuita su Supabase, versione 3, stato ACTIVE. Test locale della trasformazione dei titoli superato per US, Canada, Italia e UK.
 - Nessuna modifica a dati, catalogo, sessioni o migrazioni Supabase. Da completare il test end-to-end autenticato sulle tre modalità Lalaparuza, verificando il recupero di brani e preview Apple/iTunes.
+
+
+### Correzione 2026-11-30 — Throttling e cache persistente della sorgente lipsync
+
+- I log della versione 3 hanno evidenziato risposte Wikipedia HTTP 429: la funzione interrogava in parallelo gruppi di otto stagioni e ripartiva da zero a ogni richiesta.
+- Aggiunta la tabella `drag_race_lipsync_source_cache` (migrazione remota `20261129231759`) con RLS attiva e accesso esclusivo al ruolo `service_role`. Conserva le righe Wikipedia per stagione e la revisione della fonte.
+- La Edge Function ora riutilizza la cache persistente per 30 giorni, interroga al massimo cinque stagioni non ancora in cache per richiesta, le distribuisce in sequenza con pausa e ritenta le risposte HTTP 429 con backoff. La ricerca Apple/iTunes resta vincolata alla corrispondenza esatta di titolo e artista e alla presenza di una preview.
+- Funzione distribuita su Supabase come versione 4, stato ACTIVE. Codice su `main` nel commit `947595ac07e6203eb88e156dc5a739da9dff51d4`; migrazione registrata in `supabase/migrations/20261129231759_drag_race_lipsync_source_cache.sql`.
+- Da completare: test autenticato end-to-end dopo il nuovo tentativo utente; verificare righe cache popolate, `coverage`, brani restituiti e riproduzione preview.
