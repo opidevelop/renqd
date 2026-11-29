@@ -2,9 +2,11 @@
 
 ## Principi
 
-- Il workbook «Copia di Drag Race.xlsx» è esclusivamente un esempio di Track Record già popolata; non è una fonte per il catalogo e non se ne importano le 90 stagioni.
+- Il workbook «Copia di Drag Race.xlsx» resta esclusivamente un esempio di Track Record già popolata e non è fonte per il catalogo.
+- Il workbook amministrativo ufficiale corrente è `renqd_dragrace.xlsx`: i fogli `Catalogo`, `Poster` e `Franchise` alimentano il catalogo normalizzato Supabase v2. Excel è la fonte amministrativa ufficiale; Supabase è il database operativo letto dall'applicazione.
 - La sola parte del workbook adottata come riferimento di prodotto è la scala PPE del foglio `Punteggi`, confermata come valida dall'utente.
-- Non importare dal workbook Queen, cast, stagioni, episodi, challenge, placement, eliminazioni, vincitrici o lipsync.
+- Dal workbook amministrativo `renqd_dragrace.xlsx` importare franchise, Queen, stagioni e partecipazioni. Il campo `Placement finale` è conservato come dato sorgente di catalogo, ma non va usato per precompilare placement personali Track Record.
+- Il workbook `Copia di Drag Race.xlsx` non deve essere importato come catalogo. Episodi, challenge e lipsync non sono presenti nel workbook amministrativo e continuano a seguire le fonti e le regole già approvate.
 - Conservare la provenienza, la versione della fonte e la data di acquisizione dei dati di catalogo.
 - Non automatizzare l'accesso a Fandom senza autorizzazione scritta: i Termini di Fandom vietano robot, scraper e altri mezzi automatizzati senza consenso scritto.
 
@@ -128,3 +130,13 @@ Controlli superati:
 - Le copertine franchise e i poster stagionali sono risolti da Wikimedia Commons, con controllo della licenza riutilizzabile (CC0, pubblico dominio, CC BY, CC BY-SA e GFDL) e corrispondenza del nome franchise/stagione.
 - Le immagini stagionali vengono usate nel catalogo Track Record e nelle schede carriera delle Queen. Il link sull'immagine apre la pagina sorgente/licenza.
 - Se non esiste un artwork con licenza compatibile e corrispondenza sufficientemente precisa, viene mostrato un fallback Renqd. Non si usano immagini Fandom scaricate automaticamente né artwork senza licenza verificata.
+
+
+## Catalogo amministrativo Excel v2 — 29 novembre 2026
+
+- Workbook ufficiale: `renqd_dragrace.xlsx`, fogli `Catalogo`, `Poster`, `Franchise`.
+- Import iniziale applicato al catalogo relazionale v2: 25 franchise, 90 stagioni, 797 identità Queen, 1.037 partecipazioni.
+- L'Excel mantiene una riga per partecipazione; l'immagine CastMug viene conservata anche a livello di partecipazione. Gli URL originali sono conservati separatamente dagli URL normalizzati.
+- I link immagine provenienti dal workbook sono memorizzati con stato licenza `UNVERIFIED`: non considerarli artwork con licenza verificata finché non viene controllata la licenza e la raggiungibilità. Non effettuare scraping automatico di Fandom.
+- Gli ID legacy sono collegati al nuovo catalogo tramite `drag_race_catalog_legacy_crosswalk`. La riconciliazione iniziale copre 23 franchise e 82 stagioni; 715 Queen legacy hanno match esatto, mentre 8 identità restano da revisionare manualmente dall'OWNER.
+- I dati legacy non vengono eliminati o rinominati durante la migrazione del crosswalk. Sessioni, risultati, episodi, fatti, Track Record, template e preferenze continuano a conservare i propri ID originali.
