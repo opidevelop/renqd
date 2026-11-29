@@ -64,7 +64,7 @@ export function GuessTheLipsyncGame({franchises,seasons,queens}:Props){
  async function changeSong(){
   if(!current)return;setBusy(true);setNotice("");
   try{
-   const {songs}=await fetchDynamicLipsyncs(supabase,{franchiseCodes:selectedFranchises,seasonIds:allSeasons?undefined:selectedSeasons,count:1,excludeSongIds:queue.map(item=>item.id)});
+   const {songs}=await fetchDynamicLipsyncs(supabase,{franchiseCodes:selectedFranchises,seasonIds:selectedSeasons,count:1,excludeSongIds:queue.map(item=>item.id)});
    const replacement=songs[0];
    if(!replacement){setNotice("Non ci sono altri brani verificati e riproducibili per questi filtri.");return;}
    const next=[...queue];next[index]=replacement;setQueue(next);setFailedPreviewId(null);setFound([]);setErrorSlots([]);setInput("");setFeedback(null);setRevealed(false);
