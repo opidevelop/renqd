@@ -94,7 +94,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
     }
   }, [canManageCatalog]);
 
-  useEffect(() => { void refreshReviews(); }, [refreshReviews]);
+  useEffect(() => { void Promise.resolve().then(refreshReviews); }, [refreshReviews]);
 
   async function resolveReview(reviewId: string, resolution: string) {
     setResolvingId(reviewId);
