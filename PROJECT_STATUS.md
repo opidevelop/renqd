@@ -4,7 +4,7 @@
 >
 > Per le decisioni vincolanti consultare prima `PROJECT_DECISIONS.md`. Se questo documento descrive uno stato tecnico che contraddice una decisione, prevale `PROJECT_DECISIONS.md`.
 >
-> **Aggiornato:** 26 novembre 2026
+> **Aggiornato:** 29 novembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
 > **Ultimo commit applicativo analizzato su main:** `e7f2942bcc9980669397f7577ee7aa135c3dc860`
@@ -2395,3 +2395,55 @@ Restano test autenticati multi-account, controllo visuale mobile/iframe con acco
 - Nessuna migrazione Supabase o modifica applicativa è stata ancora applicata in questo audit iniziale.
 - Prossimo lavoro: mappatura delle route/componenti Drag Race e delle funzioni di sincronizzazione attuali; audit schema/migrazioni e dati live; progettazione del modello normalizzato e importazione non distruttiva; quindi implementazione incrementale con test e deployment cumulativo.
 - Non dichiarare la nuova gestione Excel, i selettori condivisi, le modifiche Appunti, Slayoff o Name 'Em All disponibili in produzione finché codice, database, build, deploy e test richiesti non sono verificati.
+
+
+## 29 novembre 2026 — reset del piano Drag Race e nuova base catalogo Excel
+
+Questa sezione è il riferimento operativo corrente per il perimetro Drag Race definito dalla specifica tecnica definitiva v1.0 del 29 novembre 2026 (`Testo incollato(5).txt`). Le annotazioni precedenti che descrivono modifiche grafiche Drag Race locali/non committate di sessioni precedenti sono considerate obsolete e non fanno parte della baseline: il lavoro riparte dal codice effettivamente presente su `main`. Le decisioni già approvate e non in conflitto restano valide; le regole specifiche delle modalità non vengono riaperte.
+
+### Stato Git e ambienti
+- Branch operativo: `main` esclusivamente.
+- Commit applicativo presente su `main` al riavvio: `87b689a312bf7ff9b06bf3bb940c1ab02d6560e4` (preferenza artwork ufficiale per poster stagione).
+- Working tree verificato pulito prima dell'avvio del nuovo ciclo.
+- Snapshot e sandbox Vercel precedenti di sviluppo Renqd eliminati su richiesta dell'owner; i deployment Production, il repository GitHub, il dominio e il progetto Supabase non sono stati cancellati.
+- Nuova sessione di lavoro Vercel attiva: `renqd-drag-race-implementation`.
+- TypeScript, ESLint e build Next.js superati sulla baseline `main` appena ripristinata. Questo è un controllo di baseline, non un collaudo delle nuove funzionalità.
+
+### Specifica attiva
+- La specifica tecnica Drag Race v1.0 del 29 novembre è approvata e costituisce il perimetro operativo: catalogo Excel, sincronizzazione Excel–Supabase, modello Franchise/Queen/Stagioni/Partecipazioni, gestione amministrativa, selettori condivisi, Appunti, Lipsync for Your Life, Guess the Lipsync, Slayoff e Name 'Em All.
+- Workbook ufficiale verificato: `renqd_dragrace.xlsx`; fogli `Catalogo` (1.037 partecipazioni, 798 nomi distinti), `Poster` (90 record), `Franchise` (25 record). Le 16.381 colonne formattate del foglio Franchise sono anomalia di formattazione: i dati reali sono nelle prime due colonne.
+- Excel è la fonte amministrativa ufficiale; Supabase è il database operativo. Ogni modifica amministrativa deve essere coordinata, idempotente, tracciata e verificata su entrambi i sistemi. Nessuna riga Excel può essere cancellata; le correzioni devono conservare lo storico.
+- Le decisioni specifiche già approvate per le modalità restano applicabili dove compatibili. In particolare non si alterano le regole di gioco già approvate né le eccezioni temporanee già registrate in `PROJECT_DECISIONS.md`.
+
+### Audit Supabase live — sola lettura
+Progetto `dgbogctuqtxzckigccbf` (ACTIVE_HEALTHY). L'infrastruttura Drag Race presente è una base precedente/eterogenea e non corrisponde ancora al modello relazionale richiesto dalla nuova specifica. Conteggi rilevati:
+- `drag_race_franchises`: 23;
+- `drag_race_queens`: 723;
+- `drag_race_seasons`: 82;
+- `drag_race_episodes`: 857;
+- `drag_race_lipsyncs`: 845;
+- `drag_race_sessions`: 23;
+- `drag_race_results`: 4;
+- `drag_race_track_records`: 1;
+- `drag_race_track_record_templates`: 82;
+- `drag_race_saved_seasons`, `drag_race_catalog_reports` e `drag_race_archive_imports`: 0 ciascuna.
+
+Sono state rilevate FK da episodi, facts, lipsync e template/Track Record verso il catalogo stagioni/Queen; le sessioni e i risultati sono dati di gioco persistenti. Non è stata eseguita alcuna cancellazione o modifica dei dati Supabase in questo audit. Non eliminare in blocco le tabelle di sessioni, risultati, Track Record, commenti, preferenze o statistiche: contengono dati utente. Il nuovo modello catalogo va progettato e popolato separatamente; la migrazione dei riferimenti applicativi e l'eventuale dismissione delle tabelle legacy avverranno solo dopo verifica delle dipendenze e conservazione dei dati.
+
+### Stato implementativo corrente
+- Il codice Drag Race presente su `main` contiene già le route e le modalità legacy; non è ancora stato trasformato integralmente per il modello Excel normalizzato.
+- Nessuna migrazione del nuovo modello Excel è stata ancora applicata al database live.
+- Nessun import Excel è stato eseguito su Supabase.
+- Nessuna nuova interfaccia amministrativa Excel/Supabase è dichiarata completata.
+- Nessun deploy Production del nuovo progetto Excel è stato eseguito.
+- Il vecchio catalog-sync Edge Function e le tabelle legacy richiedono revisione e sostituzione coordinata, senza interrompere le funzionalità che dipendono ancora da episodi/season IDs.
+
+### Prossime attività vincolanti
+1. Definire schema normalizzato e mapping deterministico dal workbook, incluse identità Queen e partecipazioni separate.
+2. Implementare migrazioni additive/versionate, audit storico e pipeline di importazione/validazione; non cancellare dati utente.
+3. Testare import completo, deduplicazione e integrità prima di spostare le letture applicative.
+4. Implementare sincronizzazione coordinata Excel–Supabase e pannello OWNER/ADMIN.
+5. Adeguare selettori, modalità, Appunti e interfacce secondo la specifica.
+6. Eseguire test funzionali, RLS, responsive, regressione e build; poi commit su `main`, push, deploy e verifica Production.
+
+Nessuna funzionalità del nuovo progetto va dichiarata completata prima della verifica prevista dai criteri di accettazione della specifica.
