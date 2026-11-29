@@ -2588,3 +2588,13 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Test transazionale completato per entrambi i formati di ID; rollback eseguito, senza sessioni o statistiche di test persistenti.
 - Production READY sul commit `4fa4ab0f18fff7b90afc8ec594f8a0391641e2a1`.
 
+
+
+### Aggiornamento 2026-11-29 — Tabellone per stagione e blocco deploy
+
+- Name 'Em All ora costruisce una scheda per ogni stagione selezionata. Una Queen presente in più stagioni compare nelle rispettive schede, ma conserva un'unica identità e un unico stato di risposta/indizio condiviso.
+- Aggiunta la navigazione orizzontale tra stagioni, l'espansione/chiusura delle schede e la consultazione del tabellone anche nel riepilogo finale.
+- Rimossi i filtri del tabellone che nascondevano le altre stagioni; la selezione avviene nella configurazione iniziale.
+- Il selettore franchise è stato rifinito con card quasi quadrate e scorrimento orizzontale su mobile.
+- Queste ultime modifiche sono presenti su `main` fino al commit `667a9ed16b63bf38b40fd62769437d9d66375ef5`.
+- **Blocco deploy:** Vercel ha rifiutato le nuove build per `build-rate-limit` (pagina di upgrade del piano). L'ultima Production READY verificata resta il commit `4fa4ab0f18fff7b90afc8ec594f8a0391641e2a1`; il tabellone per stagione e le card franchise quadrate non sono ancora visibili su `renqd.app`. Riprendere il deploy quando il limite Vercel sarà rimosso o resettato.
