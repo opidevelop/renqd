@@ -2,21 +2,21 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {FranchisePicker} from "@/components/drag-race/franchise-picker";
+import {SeasonPicker} from "@/components/drag-race/season-picker";
 import {QueenCatalogImage} from "@/components/drag-race/queen-catalog-image";
 import {createClient} from "@/lib/supabase/client";
 import {fetchDynamicLipsyncs,type DynamicLipsync} from "@/lib/drag-race/lipsync-source";
 import {useDragRacePreferences} from "@/lib/drag-race/use-preferences";
 import {ArrowLeft,Check,SkipForward,Music2,Search,LoaderCircle,PartyPopper} from "lucide-react";
-type Franchise={code:string;name:string};
-type Season={id:string;franchise_code:string;season_number:number;name:string};
+type Franchise={code:string;name:string;region?:string;flag?:string};
+type Season={id:string;franchise_code:string;season_number:number;name:string;year?:number|null};
 type Queen={id:string;name:string;aliases:string[];image_url:string|null};
 type Lipsync=DynamicLipsync;
 type Props={franchises:Franchise[];seasons:Season[];queens:Queen[]};
 const norm=(s:string)=>s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").trim();
 export function GuessTheLipsyncGame({franchises,seasons,queens}:Props){
  const [selectedFranchises,setSelectedFranchises]=useState<string[]>(franchises.map(x=>x.code));
- const [selectedSeasons,setSelectedSeasons]=useState<string[]>([]);
- const [allSeasons,setAllSeasons]=useState(true);
+ const [selectedSeasons,setSelectedSeasons]=useState<string[]>(seasons.map(s=>s.id));
  const [amount,setAmount]=useState("10");
  const [queue,setQueue]=useState<Lipsync[]>([]);
  const [index,setIndex]=useState(0);
@@ -51,11 +51,11 @@ export function GuessTheLipsyncGame({franchises,seasons,queens}:Props){
   const count=Math.max(1,Math.min(200,Number(amount)||1));
   setBusy(true);setNotice("");
   try{
-   const {songs}=await fetchDynamicLipsyncs(supabase,{franchiseCodes:selectedFranchises,seasonIds:allSeasons?undefined:selectedSeasons,count});
+   const {songs}=await fetchDynamicLipsyncs(supabase,{franchiseCodes:selectedFranchises,seasonIds:selectedSeasons,count});
    const chosen=songs.slice(0,count);
    if(!chosen.length){setNotice("Non sono stati trovati lipsync verificati e riproducibili per questi filtri.");setBusy(false);return;}
-   const config={franchises:selectedFranchises,seasons:allSeasons?"ALL":selectedSeasons,amount:chosen.length};
-   const {data,error}=await supabase.rpc("drag_race_create_session",{p_mode:"GUESS_THE_LIPSYNC",p_config:config,p_state:{queue:chosen.map(x=>x.id),index:0}});
+   const config={franchises:selectedFranchises,seasons:selectedSeasons,seasonIds:selectedSeasons,amount:chosen.length};
+   const {data,error}=await supabase.rpc("drag_race_create_session",{p_mode:"GUESS_THE_LIPSYNC",p_config:config,p_state:{queue:chosen.map(x=>x.id),index:0,seasonIds:selectedSeasons}});
    if(error){setNotice("Non è stato possibile avviare e registrare la partita.");setBusy(false);return;}
    finishLock.current=false;setSessionId(data);setStartedAt(Date.now());setQueue(chosen);setIndex(0);setFound([]);setErrorSlots([]);setErrors(0);setSkipped(0);setFinished(false);
   }catch(error){setNotice(error instanceof Error?error.message:"Recupero dei lipsync non riuscito.");}
@@ -80,7 +80,7 @@ export function GuessTheLipsyncGame({franchises,seasons,queens}:Props){
  function skip(){if(!current)return;setRevealed(true);setSkipped(v=>v+1);setTimeout(()=>{setIndex(v=>v+1);setFound([]);setErrorSlots([]);setInput("");setFeedback(null);setRevealed(false);},1600);}
  async function abandon(){setShowAbandon(false);if(sessionId){await supabase.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:{queue:queue.map(x=>x.id),index,errors,skipped},p_status:"ABANDONED",p_summary:{total:queue.length,completed:index,errors,skipped}});}setQueue([]);setSessionId(null);setFinished(false);}
  if(!queue.length)return <main className={"drag-game-page drag-race-pop-guess-lipsync"+(!preferences.animations_enabled?" drag-no-animations":"")}><Link className="drag-back" href="/drag-race"><ArrowLeft size={16}/> Drag Race</Link><header className="drag-game-heading"><span> LALAPARUZA · 01</span><h1>Guess the <em>Lipsync.</em></h1><p>Ascolta la canzone, osserva le due card anonime e indovina le Queen che si sono affrontate.</p></header>
-  <section className="drag-config-card"><div className="drag-config-block"><h2>Quanti lipsync vuoi indovinare?</h2><input className="drag-number-input" type="number" min="1" max="200" value={amount} onChange={e=>setAmount(e.target.value)}/><small>Puoi scegliere un numero personalizzato, fino a 200 per partita.</small></div><div className="drag-config-block"><h2>Franchise</h2><FranchisePicker franchises={franchises} selected={selectedFranchises} onChange={next=>{setSelectedFranchises(next);setSelectedSeasons([]);}} mode="multiple"/></div><div className="drag-config-block"><h2>Stagioni</h2><label className="drag-check"><input type="checkbox" checked={allSeasons} onChange={e=>setAllSeasons(e.target.checked)}/> Tutte le stagioni dei franchise selezionati</label>{!allSeasons&&<div className="drag-chip-list">{seasonOptions.map(s=><button key={s.id} type="button" className={selectedSeasons.includes(s.id)?"is-selected":""} onClick={()=>setSelectedSeasons(old=>old.includes(s.id)?old.filter(x=>x!==s.id):[...old,s.id])}>{s.name}</button>)}</div>}</div><div className="drag-start-row"><span>Brani recuperati dinamicamente all’avvio</span><button type="button" disabled={busy||!selectedFranchises.length||(!allSeasons&&!selectedSeasons.length)} onClick={start}>{busy?<LoaderCircle className="spin" size={16}/>:null} Inizia la partita</button></div>{notice&&<p className="drag-notice">{notice}</p>}</section>
+  <section className="drag-config-card"><div className="drag-config-block"><h2>Quanti lipsync vuoi indovinare?</h2><input className="drag-number-input" type="number" min="1" max="200" value={amount} onChange={e=>setAmount(e.target.value)}/><small>Puoi scegliere un numero personalizzato, fino a 200 per partita.</small></div><div className="drag-config-block"><h2>Franchise</h2><FranchisePicker franchises={franchises} selected={selectedFranchises} onChange={next=>{setSelectedFranchises(next);setSelectedSeasons(seasons.filter(s=>next.includes(s.franchise_code)).map(s=>s.id));}} mode="multiple"/></div><div className="drag-config-block"><h2>Stagioni</h2><SeasonPicker seasons={seasonOptions} franchises={franchises.filter(franchise=>selectedFranchises.includes(franchise.code))} selected={selectedSeasons} onChange={setSelectedSeasons}/></div><div className="drag-start-row"><span>Brani recuperati dinamicamente all’avvio</span><button type="button" disabled={busy||!selectedFranchises.length||!selectedSeasons.length} onClick={start}>{busy?<LoaderCircle className="spin" size={16}/>:null} Inizia la partita</button></div>{notice&&<p className="drag-notice">{notice}</p>}</section>
  </main>;
  if(finished||index>=queue.length)return <main className={"drag-game-page drag-race-pop-guess-lipsync"+(!preferences.animations_enabled?" drag-no-animations":"")}><Link className="drag-back" href="/drag-race"><ArrowLeft size={16}/> Drag Race</Link><section className="drag-result-card"><PartyPopper size={34}/><span>PARTITA COMPLETATA</span><h1>That’s a <em>wrap!</em></h1><div className="drag-result-stats"><div><strong>{queue.length-skipped}</strong><small>Indovinati</small></div><div><strong>{skipped}</strong><small>Rinunce</small></div><div><strong>{errors}</strong><small>Queen con errori</small></div><div><strong>{Math.round(((queue.length-skipped)/queue.length)*100)}%</strong><small>Risultato</small></div></div><button type="button" onClick={()=>{setQueue([]);setSessionId(null);setNotice("");}}>Nuova partita</button></section></main>;
  
