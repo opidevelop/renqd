@@ -61,3 +61,9 @@
 .drag-race-pop-guess .drag-guess-card.is-recently-found{animation:drag-queen-found .85s cubic-bezier(.2,.8,.2,1)}
 @keyframes drag-queen-found{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(128,196,148,0)}45%{transform:scale(1.055);box-shadow:0 0 0 8px rgba(128,196,148,.17)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(128,196,148,0)}}
 @media(prefers-reduced-motion:reduce){.drag-race-pop-guess .drag-guess-card,.drag-race-pop-guess .drag-guess-season-toggle>svg{transition:none}.drag-race-pop-guess .drag-guess-card.is-recently-found{animation:none}}
+
+
+.drag-race-pop-guess .drag-guess-season-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 9px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.drag-race-pop-guess .drag-guess-season-nav button{flex:none;max-width:180px;padding:8px 12px;border:1px solid #ead8f0;border-radius:999px;background:#fffaff;color:#80668b;font-size:9px;font-weight:900;white-space:nowrap;scroll-snap-align:start}
+.drag-race-pop-guess .drag-guess-season-nav button.is-active{border-color:#b46ac1;background:#f8edff;color:#754184;box-shadow:0 0 0 2px rgba(180,106,193,.12)}
+.drag-race-pop-guess .drag-guess-season-group{scroll-margin-top:100px}
