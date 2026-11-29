@@ -7,6 +7,7 @@ export type LegacyBackedFranchise = {
   name: string;
   region: string;
   flag: string;
+  usage_count: number;
 };
 
 export type LegacyBackedSeason = {
