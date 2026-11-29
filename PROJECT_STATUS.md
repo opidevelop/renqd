@@ -2605,3 +2605,10 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Le Queen già indovinate nella sfida corrente non vengono riproposte; la validazione della risposta resta invariata e continua a verificare la coppia effettiva del lipsync.
 - La modifica è su `main` nel commit `091268c859ff80b423269149f413e35e0a0478e9`. La decisione è stata registrata in `PROJECT_DECISIONS.md` nel commit successivo.
 - **Verifica ancora necessaria:** type-check, lint, test UI (digitando una lettera devono apparire Queen non coinvolte nel brano, nome e alias; dopo la prima risposta devono restare ricercabili tutte le altre Queen) e deployment Production.
+
+### Aggiornamento 2026-11-29 — Correzione build Guess Them All
+
+- L'analisi dei log Vercel ha individuato due riferimenti residui a `setDisplayFranchise` e `setDisplaySeason` in `GuessThemAllGame`, dopo la rimozione approvata dei filtri che nascondevano stagioni dal tabellone.
+- Rimossi i due setter non più definiti dal reset di avvio. I filtri non sono stati reintrodotti: resta valida la decisione di mantenere visibili tutte le stagioni selezionate.
+- Correzione su `main`: commit `7084ca8905d11b8fcb003bf9075fc05443bbd17d`.
+- La build deve essere rieseguita; Vercel continua a segnalare il limite giornaliero di build/deploy. Il log precedente indicava esclusivamente questi due errori TypeScript dopo la compilazione del bundle.
