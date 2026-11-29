@@ -6,7 +6,7 @@ function cleanText(value:unknown,max:number){return typeof value==="string"?valu
 function cleanTags(value:unknown){if(!Array.isArray(value))return [];const seen=new Set<string>();return value.filter((item):item is string=>typeof item==="string").map(item=>item.trim().replace(/\s+/g," ").slice(0,24).toLocaleLowerCase("it-IT")).filter(item=>{const key=item.toLocaleLowerCase("it-IT");if(!key||seen.has(key))return false;seen.add(key);return true;}).slice(0,20);}
 function sanitizeNoteHtml(input:string){
  let html=input.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|iframe|object|embed|svg|math|form|textarea|input|button)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi,"");
- const allowed=new Set(["p","br","strong","b","em","i","u","s","h1","h2","h3","ul","ol","li","blockquote","a","hr","pre","code","table","thead","tbody","tfoot","tr","th","td","mark","font"]);
+ const allowed=new Set(["p","div","br","strong","b","em","i","u","s","h1","h2","h3","ul","ol","li","blockquote","a","hr","pre","code","table","thead","tbody","tfoot","tr","th","td","mark","font"]);
  html=html.replace(/<\/?([a-z0-9]+)([^>]*)>/gi,(tag,rawName:string,attrs:string)=>{const name=rawName.toLowerCase();if(!allowed.has(name))return "";if(tag.startsWith("</"))return name==="br"||name==="hr"?"":"</"+name+">";if(name==="a"){const match=attrs.match(/href\s*=\s*["']?([^\s"'<>]+)/i);const href=match?.[1]??"";if(/^(https?:\/\/|mailto:)/i.test(href))return '<a href="'+href.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" rel="noopener noreferrer">';return "<a>";}if(name==="font"){const color=attrs.match(/color\s*=\s*["'](#[0-9a-f]{6})["']/i)?.[1];return color?'<font color="'+color+'">':"<font>";}return name==="br"||name==="hr"?"<"+name+"/>":"<"+name+">";});
  return html.slice(0,300000);
 }
