@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 type CatalogReview = { id: string; entity_type: string; candidate_key: string; records: Record<string, unknown>; status: string; resolution: string | null };
+type LegacyCrosswalkReview = { id: string; legacy_id: string; legacy_label: string; candidate_catalog_ids: string[]; candidates: { id: string; name: string }[] };
 
 type Props = {
   canManageCatalog: boolean;
@@ -78,6 +79,9 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [legacyReviews, setLegacyReviews] = useState<LegacyCrosswalkReview[]>([]);
+  const [legacyChoices, setLegacyChoices] = useState<Record<string, string>>({});
+  const [resolvingLegacyId, setResolvingLegacyId] = useState<string | null>(null);
 
   const refreshReviews = useCallback(async () => {
     if (!canManageCatalog) return;
@@ -94,7 +98,33 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
     }
   }, [canManageCatalog]);
 
-  useEffect(() => { void Promise.resolve().then(refreshReviews); }, [refreshReviews]);
+  const refreshLegacyCrosswalk = useCallback(async () => {
+    if (!canManageCatalog) return;
+    try {
+      const response = await fetch("/api/drag-race/catalog/crosswalk", { cache: "no-store" });
+      const result = await response.json();
+      if (response.ok) {
+        const rows: LegacyCrosswalkReview[] = result.reviews ?? [];
+        setLegacyReviews(rows);
+        setLegacyChoices((current) => {
+          const next = { ...current };
+          for (const row of rows) {
+            if (!next[row.id] && row.candidates.length === 1) next[row.id] = row.candidates[0].id;
+          }
+          return next;
+        });
+      }
+    } catch {
+      setMessage("Impossibile caricare il crosswalk delle identità legacy.");
+    }
+  }, [canManageCatalog]);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      void refreshReviews();
+      void refreshLegacyCrosswalk();
+    });
+  }, [refreshReviews, refreshLegacyCrosswalk]);
 
   async function resolveReview(reviewId: string, resolution: string) {
     setResolvingId(reviewId);
@@ -136,6 +166,29 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
       setMessage(error instanceof Error ? error.message : "Errore durante l'applicazione del catalogo.");
     } finally {
       setApplyingCatalog(false);
+    }
+  }
+
+  async function resolveLegacyReview(reviewId: string, resolution: "MATCH" | "NO_MATCH") {
+    setResolvingLegacyId(reviewId);
+    setMessage("");
+    try {
+      const response = await fetch("/api/drag-race/catalog/crosswalk", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reviewId,
+          resolution,
+          catalogEntityId: resolution === "MATCH" ? legacyChoices[reviewId] : null,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Decisione crosswalk non salvata.");
+      await refreshLegacyCrosswalk();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Errore durante la riconciliazione legacy.");
+    } finally {
+      setResolvingLegacyId(null);
     }
   }
 
