@@ -46,7 +46,6 @@ export async function loadLegacyBackedDragRaceCatalog(db: Db) {
   const catalogQueens=queenResult.data??[];
   const legacySeasonById=new Map((legacySeasonsResult.data??[]).map(item=>[item.id,item]));
   const catalogFranchiseById=new Map(catalogFranchises.map(item=>[item.id,item]));
-  const catalogSeasonById=new Map(catalogSeasons.map(item=>[item.id,item]));
   const catalogQueenById=new Map(catalogQueens.map(item=>[item.id,item]));
 
   const legacySeasonIdByCatalogId=new Map((seasonCrosswalkResult.data??[]).map(item=>[item.catalog_entity_id,item.legacy_id]));
@@ -55,7 +54,6 @@ export async function loadLegacyBackedDragRaceCatalog(db: Db) {
 
   const seasons:LegacyBackedSeason[]=[];
   const mappedFranchiseIds=new Set<string>();
-  const franchiseCodeByCatalogId=new Map<string,string>();
 
   for(const season of catalogSeasons){
     const legacyId=legacySeasonIdByCatalogId.get(season.id);
@@ -65,7 +63,6 @@ export async function loadLegacyBackedDragRaceCatalog(db: Db) {
     const code=typeof metadata?.legacy_code==="string"?metadata.legacy_code:"";
     if(!legacy||!franchise||!code)continue;
     mappedFranchiseIds.add(franchise.id);
-    franchiseCodeByCatalogId.set(franchise.id,code);
     seasons.push({
       id:legacy.id,
       franchise_code:code,
