@@ -14,7 +14,7 @@ type Season={id:string;name:string;franchise_code:string;season_number:number;ye
 type Song=DynamicLipsync;
 const norm=(value:string)=>value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const shuffle=<T,>(items:T[])=>[...items].sort(()=>Math.random()-.5);
-type Props={franchises:{code:string;name:string;region?:string;flag?:string}[];seasons:Season[];queens:Queen[]};
+type Props={franchises:{code:string;name:string;region?:string;flag?:string;usage_count?:number}[];seasons:Season[];queens:Queen[]};
 export function LipsyncForYourLifeGame({franchises,seasons,queens}:Props){
  const db=useMemo(()=>createClient(),[]);const {preferences}=useDragRacePreferences();const playerRef=useRef<HTMLAudioElement>(null);
  const [selected,setSelected]=useState(franchises.map(x=>x.code));const [seasonIds,setSeasonIds]=useState<string[]>(seasons.map(s=>s.id));
