@@ -1,0 +1,13 @@
+/* Excel-first catalog administration */
+.drag-race-catalog-admin summary{justify-content:flex-start!important;gap:10px!important}
+.drag-race-catalog-admin summary span{margin-left:auto}
+.drag-race-catalog-admin-body{display:grid;gap:12px!important}
+.drag-race-catalog-admin-heading{display:flex;align-items:flex-start;gap:11px;color:#a83f77}
+.drag-race-catalog-admin-heading>div{display:grid;gap:3px}
+.drag-race-catalog-admin-heading strong{font-size:12px;color:#48334f}
+.drag-race-catalog-admin-heading small{font-size:10px;line-height:1.55;color:#927d8c}
+.drag-race-catalog-file-label{font-size:10px;font-weight:800;color:#6f5365}
+.drag-race-catalog-admin input[type=file]{width:100%;padding:10px;border:1px dashed #d9bfd0;border-radius:12px;background:#fff;color:#6f5365;font-size:10px}
+.drag-race-catalog-import-message,.drag-race-catalog-last-import{display:block;padding:9px 11px;border-radius:10px;background:#fff2f8;color:#74475f!important;font-size:10px!important;line-height:1.55}
+.drag-race-catalog-owner-note{font-size:10px!important}
+@media(max-width:640px){.drag-race-catalog-admin summary{flex-wrap:wrap!important}.drag-race-catalog-admin summary span{width:100%;margin-left:26px}.drag-race-catalog-admin input[type=file]{font-size:9px}}

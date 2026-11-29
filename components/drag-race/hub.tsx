@@ -1,26 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
 import { DRAG_RACE_BRAND_IMAGES } from "@/lib/drag-race/brand-art";
 import Link from "next/link";
 import {
   ArrowUpRight,
   Crown,
-  RefreshCw,
+  Settings2,
+  FileSpreadsheet,
+  Upload,
   Music2,
   Trophy,
   Users,
   Gamepad2,
-  LoaderCircle,
   Sparkles,
   Star,
 } from "lucide-react";
 
 type Props = {
-  canSync: boolean;
-  lastSyncedAt: string | null;
-  sourceVersion: string;
+  canManageCatalog: boolean;
+  isOwner: boolean;
+  latestImport: { status: string; created_at: string; participation_count: number; duplicate_count: number } | null;
 };
 
 const modules = [
@@ -66,27 +66,30 @@ const modules = [
   },
 ] as const;
 
-export function DragRaceHub({ canSync, lastSyncedAt, sourceVersion }: Props) {
+export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const supabase = useMemo(() => createClient(), []);
 
-  async function sync() {
+  async function importWorkbook() {
+    if (!selectedFile) return;
     setBusy(true);
-    setMessage("Sincronizzazione Queen, stagioni e dati di carriera in corso…");
+    setMessage("Validazione e archiviazione del workbook in corso…");
     try {
-      const { data, error } = await supabase.functions.invoke("drag-race-catalog-sync", {
-        body: { force: true },
-      });
-      if (error) throw new Error(error.message || "Sincronizzazione non riuscita");
-      setMessage(
-        data.synced
-          ? `Catalogo aggiornato: ${data.queens} Queen, ${data.seasons} stagioni, ${data.episodes} episodi, ${data.trackRecordTemplates} strutture Track Record. Nessuna canzone o coppia lipsync viene sincronizzata.`
-          : "Catalogo già aggiornato o sincronizzazione in corso.",
-      );
-      if (data.synced) window.setTimeout(() => window.location.reload(), 1400);
+      const body = new FormData();
+      body.append("file", selectedFile);
+      const response = await fetch("/api/drag-race/catalog/sync", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Importazione non riuscita.");
+      const counts = result.counts;
+      setMessage(result.alreadyStaged
+        ? "Questo workbook è già stato acquisito. Non è stato creato un nuovo import."
+        : `Workbook acquisito: ${counts.participations} partecipazioni, ${counts.seasons} stagioni, ${counts.franchises} franchise. Da revisionare: ${counts.repeatedQueenNames} gruppi Queen, ${counts.franchiseNameReviews} allineamenti franchise, ${counts.missingPosters} poster mancanti.`);
+      setSelectedFile(null);
+      const input = document.getElementById("drag-race-catalog-workbook") as HTMLInputElement | null;
+      if (input) input.value = "";
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Errore di sincronizzazione");
+      setMessage(error instanceof Error ? error.message : "Errore durante l'importazione.");
     } finally {
       setBusy(false);
     }
@@ -174,19 +177,26 @@ export function DragRaceHub({ canSync, lastSyncedAt, sourceVersion }: Props) {
         </div>
       </section>
 
-      {canSync && (
-        <details className="drag-race-staff-tools drag-race-pop-staff-tools">
+      {canManageCatalog && (
+        <details className="drag-race-staff-tools drag-race-pop-staff-tools drag-race-catalog-admin">
           <summary>
-            Strumenti catalogo
-            <span>Staff · v{sourceVersion} · {lastSyncedAt ? "Ultima sincronizzazione " + new Date(lastSyncedAt).toLocaleString("it-IT") : "Non ancora sincronizzato"}</span>
+            <Settings2 size={16} aria-hidden="true" />
+            Gestione catalogo
+            <span>OWNER · ADMIN · Excel ↔ Supabase</span>
           </summary>
-          <div>
-            <p>La sincronizzazione aggiorna i dati condivisi necessari alle modalità Drag Race. Non mostra il catalogo nella navigazione principale.</p>
-            <button type="button" onClick={sync} disabled={busy}>
-              {busy ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}
-              {busy ? "Sincronizzazione…" : "Sincronizza catalogo"}
+          <div className="drag-race-catalog-admin-body">
+            <div className="drag-race-catalog-admin-heading">
+              <FileSpreadsheet size={22} />
+              <div><strong>Catalogo ufficiale</strong><small>Il workbook Excel è la fonte amministrativa. L&apos;import prepara i dati e li mette in revisione: non pubblica automaticamente identità ambigue.</small></div>
+            </div>
+            <label className="drag-race-catalog-file-label" htmlFor="drag-race-catalog-workbook">Seleziona il workbook .xlsx</label>
+            <input id="drag-race-catalog-workbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+            <button type="button" onClick={importWorkbook} disabled={busy || !selectedFile}>
+              <Upload size={15} /> {busy ? "Acquisizione in corso…" : "Acquisisci e valida workbook"}
             </button>
-            {message && <small role="status">{message}</small>}
+            {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
+            {latestImport && <small className="drag-race-catalog-last-import">Ultimo import: {latestImport.status} · {new Date(latestImport.created_at).toLocaleString("it-IT")} · {latestImport.participation_count} partecipazioni · {latestImport.duplicate_count} revisioni</small>}
+            {isOwner && <p className="drag-race-catalog-owner-note">Il download Excel aggiornato sarà disponibile quando sarà attiva la sincronizzazione bidirezionale verificata.</p>}
           </div>
         </details>
       )}

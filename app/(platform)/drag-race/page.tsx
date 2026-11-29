@@ -1,12 +1,14 @@
+import "../drag-race-catalog-admin.css";
 import {createClient} from "@/lib/supabase/server";
 import {DragRaceHub} from "@/components/drag-race/hub";
 export const dynamic="force-dynamic";
 export default async function DragRacePage(){
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
- const [profile,state]=await Promise.all([
-  user?supabase.from("profiles").select("role").eq("id",user.id).maybeSingle():Promise.resolve({data:null}),
-  supabase.from("drag_race_catalog_sync_state").select("last_synced_at,source_version").eq("id",1).maybeSingle()
- ]);
- const role=profile.data?.role;const canSync=["OWNER","ADMIN","MODERATOR"].includes(String(role));
- return <DragRaceHub canSync={canSync} lastSyncedAt={state.data?.last_synced_at??null} sourceVersion={state.data?.source_version??"1.1.1"}/>;
+ const supabase=await createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ const {data:profile}=user?await supabase.from("profiles").select("role,status").eq("id",user.id).maybeSingle():{data:null};
+ const role=String(profile?.role??"");
+ const canManageCatalog=profile?.status==="APPROVED"&&["OWNER","ADMIN"].includes(role);
+ const isOwner=profile?.status==="APPROVED"&&role==="OWNER";
+ const {data:latest}=canManageCatalog?await supabase.from("drag_race_catalog_sync_runs").select("status,created_at,participation_count,duplicate_count").order("created_at",{ascending:false}).limit(1).maybeSingle():{data:null};
+ return <DragRaceHub canManageCatalog={canManageCatalog} isOwner={isOwner} latestImport={latest??null}/>;
 }
