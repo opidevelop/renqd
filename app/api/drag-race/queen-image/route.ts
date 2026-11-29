@@ -41,6 +41,7 @@ export async function GET(request:Request){
  const {data:queen}=await db.from("drag_race_queens").select("name,image_url,appearances").eq("id",id).maybeSingle();if(!queen)return new NextResponse("Not found",{status:404});
  if(source){const image=await findImage(queen.name);return NextResponse.redirect(image?.sourceUrl??("https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent('"'+queen.name+'" drag queen')),{headers});}
 
+ if(queen.image_url){return NextResponse.redirect(queen.image_url,{headers});}
  const appearances=(queen.appearances??[]) as {seasonId?:string}[];
  const seasonIds=[...new Set(appearances.map(x=>x.seasonId).filter((x):x is string=>Boolean(x)))];
  if(seasonIds.length){
