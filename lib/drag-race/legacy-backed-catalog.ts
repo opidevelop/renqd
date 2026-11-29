@@ -83,7 +83,8 @@ export async function loadLegacyBackedDragRaceCatalog(db: Db) {
       code,
       name:franchise.name,
       region:franchise.country_name??"International",
-      flag:franchise.flag_emoji??"🌍",\n      usage_count:franchise.usage_count??0,
+      flag:franchise.flag_emoji??"🌍",
+      usage_count:franchise.usage_count??0,
     }];
   }).sort((a,b)=>(b.usage_count??0)-(a.usage_count??0)||a.name.localeCompare(b.name));
 
