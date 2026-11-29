@@ -43,7 +43,7 @@ function pageTitle(name: string) {
   // Catalog v2 stores season labels as "Franchise · Season N" (or "· Series N"),
   // while Wikipedia article titles omit the separator. The US franchise also
   // uses the canonical article prefix "RuPaul's Drag Race", without "US".
-  const normalizedName = name.replace(/\\s*[·•]\\s*(Season|Series)\\s+([0-9]+)$/i, " $1 $2");
+  const normalizedName = name.replace(/\s*[·•]\s*(Season|Series)\\s+([0-9]+)$/i, " $1 $2");
   return normalizedName
     .replace(/^(RuPaul's Drag Race) US(?= (?:Season|Series) [0-9]+$)/i, "$1")
     .replace(/ Season ([0-9]+)$/i, " season $1")
