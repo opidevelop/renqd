@@ -132,6 +132,17 @@ export async function GET(request: Request) {
   }
 
   if (!name) {
+    const { data: catalogFranchise } = await db.from("drag_race_catalog_franchises")
+      .select("id,name,image_url")
+      .filter("metadata->>legacy_code", "eq", code)
+      .maybeSingle();
+    if (catalogFranchise) {
+      name = catalogFranchise.name;
+      imageUrl = safeHttpUrl(catalogFranchise.image_url);
+    }
+  }
+
+  if (!name) {
     const { data: legacy } = await db.from("drag_race_franchises")
       .select("name,image_url")
       .eq("code", code)
