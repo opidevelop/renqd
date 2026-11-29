@@ -67,9 +67,29 @@ function shuffle<T>(items: T[]) {
   return copy;
 }
 
-async function fetchSeasonRows(season: SeasonRow, cast: QueenRow[], episodeNumbers: number[]): Promise<CachedSeason> {
+async function fetchSeasonRows(
+  season: SeasonRow,
+  cast: QueenRow[],
+  episodeNumbers: number[],
+  admin: ReturnType<typeof createClient>,
+): Promise<CachedSeason> {
   const cached = cache.get(season.id);
   if (cached && cached.expiresAt > Date.now()) return cached;
+
+  const { data: persisted } = await admin.from("drag_race_lipsync_source_cache")
+    .select("rows,source_url,source_revision,fetched_at")
+    .eq("season_id", season.id)
+    .maybeSingle();
+  if (persisted && Date.now() - new Date(persisted.fetched_at).getTime() < 30 * 24 * 60 * 60 * 1000) {
+    const result: CachedSeason = {
+      expiresAt: Date.now() + CACHE_TTL,
+      rows: persisted.rows as WikiRow[],
+      sourceUrl: persisted.source_url,
+      revision: persisted.source_revision,
+    };
+    cache.set(season.id, result);
+    return result;
+  }
 
   const title = pageTitle(season.name);
   const url = new URL("https://en.wikipedia.org/w/api.php");
@@ -80,11 +100,16 @@ async function fetchSeasonRows(season: SeasonRow, cast: QueenRow[], episodeNumbe
   url.searchParams.set("formatversion", "2");
   url.searchParams.set("redirects", "1");
 
-  const response = await fetch(url, {
-    headers: { "User-Agent": userAgent, Accept: "application/json" },
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) throw new Error(`Wikipedia HTTP ${response.status}`);
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    response = await fetch(url, {
+      headers: { "User-Agent": userAgent, Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (response.status !== 429 || attempt === 2) break;
+    await new Promise((resolve) => setTimeout(resolve, 2500 * (attempt + 1)));
+  }
+  if (!response?.ok) throw new Error(`Wikipedia HTTP ${response?.status ?? "unavailable"}`);
   const payload = await response.json() as {
     parse?: { title?: string; revid?: number; text?: string };
     error?: { info?: string };
@@ -101,6 +126,14 @@ async function fetchSeasonRows(season: SeasonRow, cast: QueenRow[], episodeNumbe
     revision: payload.parse.revid ? String(payload.parse.revid) : null,
   };
   cache.set(season.id, result);
+  const { error: cacheError } = await admin.from("drag_race_lipsync_source_cache").upsert({
+    season_id: season.id,
+    rows,
+    source_url: sourceUrl,
+    source_revision: result.revision,
+    fetched_at: new Date().toISOString(),
+  }, { onConflict: "season_id" });
+  if (cacheError) console.warn("Wikipedia lipsync cache write failed", season.id, cacheError.message);
   return result;
 }
 
@@ -207,13 +240,23 @@ Deno.serve(async (request: Request) => {
   const queenById = new Map(queenRows.map((queen) => [queen.id, queen]));
   const seasonResults: Array<{ season: SeasonRow; cached: CachedSeason }> = [];
   let failedSeasons = 0;
-  for (let offset = 0; offset < seasons.length; offset += 8) {
-    const batch = await Promise.all(seasons.slice(offset, offset + 8).map(async (season) => {
-      const cast = (season.cast_ids ?? []).map((id) => queenById.get(id)).filter((queen): queen is QueenRow => Boolean(queen));
-      try { return { season, cached: await fetchSeasonRows(season, cast, []) }; }
-      catch (error) { console.warn("Wikipedia lipsync lookup", season.id, error); failedSeasons++; return null; }
-    }));
-    seasonResults.push(...batch.filter((item): item is { season: SeasonRow; cached: CachedSeason } => Boolean(item)));
+  const { data: persistedSeasons, error: cacheReadError } = await admin.from("drag_race_lipsync_source_cache")
+    .select("season_id").in("season_id", seasons.map((season) => season.id))
+    .gte("fetched_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+  if (cacheReadError) return reply({ error: "Lipsync cache unavailable" }, 502);
+  const cachedSeasonIds = new Set((persistedSeasons ?? []).map((item) => item.season_id));
+  const cachedSeasons = seasons.filter((season) => cachedSeasonIds.has(season.id));
+  const uncachedSeasons = shuffle(seasons.filter((season) => !cachedSeasonIds.has(season.id))).slice(0, 5);
+  const seasonsToRead = [...cachedSeasons, ...uncachedSeasons];
+  for (const season of seasonsToRead) {
+    const cast = (season.cast_ids ?? []).map((id) => queenById.get(id)).filter((queen): queen is QueenRow => Boolean(queen));
+    try {
+      if (!cachedSeasonIds.has(season.id)) await new Promise((resolve) => setTimeout(resolve, 1400));
+      seasonResults.push({ season, cached: await fetchSeasonRows(season, cast, [], admin) });
+    } catch (error) {
+      console.warn("Wikipedia lipsync lookup", season.id, error);
+      failedSeasons++;
+    }
   }
 
   const groups = new Map<string, {
@@ -231,7 +274,9 @@ Deno.serve(async (request: Request) => {
   }
 
   const songs: Candidate[] = [];
-  const shuffledGroups = shuffle([...groups.values()]).filter((group) => !excluded.has(normalize(group.title + "|" + group.artist)));
+  const shuffledGroups = shuffle([...groups.values()])
+    .filter((group) => !excluded.has(normalize(group.title + "|" + group.artist)))
+    .slice(0, Math.max(count * 4, 20));
   for (let offset = 0; offset < shuffledGroups.length && songs.length < count; offset += 8) {
     const batch = await Promise.all(shuffledGroups.slice(offset, offset + 8).map(async (group) => ({
       group,
