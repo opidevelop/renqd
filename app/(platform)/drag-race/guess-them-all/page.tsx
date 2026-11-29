@@ -17,8 +17,9 @@ export default async function GuessThemAllPage() {
   const db = await createClient();
   const [franchiseResult, seasonResult, participationResult, queenResult] = await Promise.all([
     db.from("drag_race_catalog_franchises")
-      .select("id,name,sort_order,country_name,flag_emoji,metadata")
-      .order("sort_order"),
+      .select("id,name,sort_order,usage_count,country_name,flag_emoji,metadata")
+      .order("usage_count", { ascending: false })
+      .order("name", { ascending: true }),
     db.from("drag_race_catalog_seasons")
       .select("id,franchise_id,season_number,name,year")
       .order("season_number"),
