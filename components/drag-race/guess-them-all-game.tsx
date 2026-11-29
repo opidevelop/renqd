@@ -71,8 +71,8 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
    {!collapsed&&<div className="drag-guess-grid">{group.queens.map(q=>renderQueen(q,group.season))}</div>}
   </section>;
  };
- const renderQueen=(q:Queen)=>{
-  const isFound=found.includes(q.id),season=groupSeason(q),franchise=franchiseMap.get(season?.franchise_code??q.primaryFranchiseCode),revealed=hintMap[q.id]??[];
+ const renderQueen=(q:Queen,seasonOverride?:Season|null)=>{
+  const isFound=found.includes(q.id),season=seasonOverride??groupSeason(q),franchise=franchiseMap.get(season?.franchise_code??q.primaryFranchiseCode),revealed=hintMap[q.id]??[];
   const hint=Array.from(q.name).map((char,index)=>/[\\p{L}\\p{N}]/u.test(char)?(revealed.includes(index)?char:"_"):char).join("");
   return <article key={q.id} className={"drag-guess-card "+(isFound?"is-found":hintTarget===q.id?"is-active":"")+(recentlyFoundId===q.id?" is-recently-found":"")} onClick={()=>{if(!isFound)setHintTarget(hintTarget===q.id?null:q.id);}} role={isFound?undefined:"button"} tabIndex={isFound?undefined:0} aria-expanded={isFound?undefined:hintTarget===q.id} onKeyDown={e=>{if(!isFound&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setHintTarget(hintTarget===q.id?null:q.id);}}}>
    {isFound?<div className="drag-guess-found"><strong>{q.name}</strong><small>{franchise?.name??"Franchise"}</small></div>:<strong aria-label="Queen da indovinare">{revealed.length?hint:"?"}</strong>}
