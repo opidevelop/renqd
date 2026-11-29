@@ -2576,3 +2576,15 @@ La sezione seguente aggiorna e supera le note precedenti sul crosswalk e sulla p
 - Production READY sul commit `7aae912be830bc4aa39cfc7ccd2fcd937a9dc833`.
 
 Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e Track Record vanno esposte solo le stagioni che dispongono di episodi/brani storici, senza inventare dati per le stagioni presenti soltanto nel workbook.
+
+
+### Aggiornamento 2026-11-29 — Selettore stagioni nelle modalità Lalaparuza
+
+- Integrato il componente condiviso `SeasonPicker` in Guess the Lipsync, Lipsync for Your Life e Slayoff.
+- Le tre modalità leggono nomi, immagini e identità dal catalogo normalizzato tramite `loadLegacyBackedDragRaceCatalog`.
+- Per episodi, canzoni e cast sono mantenuti gli ID legacy delle 82 stagioni e delle 723 Queen riconciliate; le 8 stagioni senza dati episodio legacy non vengono incluse nelle modalità musicali.
+- Il selettore consente la scelta multipla delle stagioni, raggruppa i poster per franchise e mantiene l'ordinamento franchise per utilizzo.
+- `drag_race_create_session` accetta e valida sia gli UUID del catalogo v2 sia gli ID stagione legacy risolti tramite crosswalk.
+- Test transazionale completato per entrambi i formati di ID; rollback eseguito, senza sessioni o statistiche di test persistenti.
+- Production READY sul commit `4fa4ab0f18fff7b90afc8ec594f8a0391641e2a1`.
+
