@@ -2479,8 +2479,8 @@ Questo aggiornamento è il riferimento operativo più recente e prevale sulle no
 - Il secondo workbook acquisito dall'OWNER è il run `dbaf3d6c-cc19-49f5-99ec-2a1a18e99a03`. La verifica live ha confermato 1.152 righe di staging valide: 1.037 `Catalogo`, 90 `Poster`, 25 `Franchise`; nessuna riga INVALID.
 - Il workbook aggiornato contiene **797 Queen distinte** (non 798: il controllo diretto del file aggiornato e il conteggio PostgreSQL normalizzato concordano), 206 gruppi di nomi ripetuti. Tutte le 206 revisioni Queen risultano `SAME_IDENTITY`; la revisione franchise risulta `USE_CATALOG_NAMES`. Non è rimasta alcuna revisione aperta. Il poster precedentemente mancante è stato aggiunto.
 - Applicata la migrazione `20261129210000_drag_race_catalog_atomic_apply.sql`: aggiunti i campi immagine a livello di partecipazione e l'RPC `drag_race_apply_catalog_import(uuid)`, SECURITY INVOKER, eseguibile da authenticated ma con controllo OWNER approvato nel corpo funzione. L'operazione è transazionale, idempotente e si interrompe se il catalogo v2 contiene già record, se restano revisioni o se i conteggi non coincidono.
-- Test della RPC eseguito in una transazione autenticata come OWNER e poi annullato con ROLLBACK: risultato simulato coerente di 25 franchise, 90 stagioni, 797 Queen e 1.037 partecipazioni. Il test non ha lasciato record nel catalogo operativo.
-- Aggiunta route `POST /api/drag-race/catalog/apply` e azione OWNER nel pannello Gestione catalogo, con riepilogo e conferma esplicita prima dell'applicazione. Il catalogo non è ancora stato applicato realmente: occorre attendere CI/deploy e poi eseguire il comando dal pannello autenticato OWNER.
+- Test preliminare della RPC eseguito in una transazione autenticata come OWNER e poi annullato con ROLLBACK. Successivamente l'OWNER ha autorizzato l'applicazione e il run è stato applicato realmente in transazione: 25 franchise, 90 stagioni, 797 Queen e 1.037 partecipazioni.
+- Aggiunta route `POST /api/drag-race/catalog/apply` e azione OWNER nel pannello Gestione catalogo, con riepilogo e conferma esplicita. L'import reale è stato eseguito direttamente tramite la stessa RPC autenticata; il pannello resta disponibile per gli import successivi.
 - Le immagini conservano URL normalizzato e URL originale. Licenza e raggiungibilità delle immagini non sono state verificate indipendentemente: i metadati sono marcati `UNVERIFIED`; non dichiarare completata la verifica di licenza né rimuovere i fallback. Il progetto non automatizza scraping Fandom.
 - Nessuna tabella legacy, sessione, risultato, Track Record, episodio, fatto, preferenza o statistica è stata cancellata o aggiornata. Le modalità continuano a dipendere dal catalogo legacy finché non sarà completato il crosswalk e il passaggio delle letture.
 - Commit applicativo più recente in questa fase: `e437b10127f621e6f99d18c8b3e32bd65be06234`. GitHub Actions #1007 e deployment Production Vercel sono in corso al momento di questo aggiornamento; verificare entrambi prima di chiedere all'OWNER di usare il nuovo pulsante.
@@ -2491,3 +2491,22 @@ Questo aggiornamento è il riferimento operativo più recente e prevale sulle no
 3. Eseguire crosswalk stabile verso codici franchise/season e Queen legacy, senza modificare i dati utente; verificare dipendenze e foreign key.
 4. Migrare progressivamente le letture dei selettori e delle modalità, preservando la compatibilità dei dati storici.
 5. Verificare separatamente licenze, attribuzioni e disponibilità delle immagini prima di esporle come artwork utilizzabile.
+
+
+## 29 novembre 2026 — catalogo applicato e crosswalk legacy iniziale
+
+- Run Excel `dbaf3d6c-cc19-49f5-99ec-2a1a18e99a03` completato con stato `SUCCEEDED`. Verifiche live: 25 franchise, 90 stagioni, 797 Queen, 1.037 partecipazioni. Tutte le 1.152 righe sono `APPLIED`; nessuna riga residua, nessun riferimento partecipazione→Queen/stagione orfano e nessun nome normalizzato duplicato.
+- I dati legacy non sono stati modificati o cancellati. Creato `drag_race_catalog_legacy_crosswalk` per collegare gli ID legacy alle entità v2.
+- Crosswalk esatto: 23/23 franchise, 82/82 stagioni, 715/723 Queen. La differenza ESAS è stata risolta tramite alias metadata: il nome Excel `Drag Race España: All Stars` è preservato, mentre il codice legacy ESAS e l'ID stagione `ESAS-S01` sono collegati senza rinominare il record sorgente.
+- Otto Queen legacy non hanno una corrispondenza normalizzata esatta e restano `NEEDS_REVIEW`: Athena Likis, ChelseaBoy, Kalorie Karbdashian Williams, Kornbread "The Snack" Jeté, La Bella Vampi, Lydia B. Kollins, Rosé e Sapphira Cristál. Sono presenti suggerimenti non vincolanti per i casi con corrispondenza basata su punteggiatura/diacritici e due candidati parziali. Nessuna identità è stata unita automaticamente.
+- Aggiunta API e pannello OWNER per risolvere il crosswalk legacy: conferma di una Queen del catalogo o dichiarazione esplicita di assenza di corrispondenza. Le decisioni sono atomiche e registrate nel change log; aggiunto il tipo audit `LEGACY_CROSSWALK`.
+- Il test della funzione `drag_race_resolve_legacy_crosswalk` per l'abbinamento ChelseaBoy → Chelsea Boy è stato eseguito in transazione autenticata OWNER con ROLLBACK: funzione e audit hanno superato il test senza modificare il crosswalk.
+- Stato: 23 franchise e 82 stagioni legacy sono collegati; 715 Queen legacy collegate; 8 Queen richiedono revisione OWNER. Tutte le vecchie sessioni, risultati, episodi, facts, Track Record, template, commenti, preferenze e statistiche sono conservati.
+- Le immagini importate restano marcate `UNVERIFIED` per licenza e raggiungibilità; non si automatizza scraping Fandom. La UI di gestione crosswalk è in attesa di CI e deploy del commit corrente.
+
+### Prossimi passaggi
+1. Verificare CI e Production READY per il pannello crosswalk.
+2. L'OWNER rivede le otto Queen legacy nel pannello «Riconciliazione Queen legacy»; non confermare una corrispondenza se non è certa.
+3. Verificare licenze e disponibilità artwork e completare i controlli sulle immagini senza accesso automatizzato a Fandom.
+4. Analizzare le letture legacy per ciascuna modalità e migrare progressivamente le query al catalogo v2 usando il crosswalk; mantenere compatibilità per i dati non mappati.
+5. Solo dopo test di regressione e integrità, pianificare l'eventuale dismissione delle tabelle catalogo legacy, mai delle tabelle con dati utente.
