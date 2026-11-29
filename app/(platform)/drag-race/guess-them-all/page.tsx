@@ -46,7 +46,8 @@ export default async function GuessThemAllPage() {
       code,
       name: item.name,
       region: item.country_name ?? "International",
-      flag: item.flag_emoji ?? FALLBACK_FLAGS[code] ?? "🌍",\n      usage_count: item.usage_count ?? 0,
+      flag: item.flag_emoji ?? FALLBACK_FLAGS[code] ?? "🌍",
+      usage_count: item.usage_count ?? 0,
     }];
   });
 
