@@ -2379,3 +2379,14 @@ Restano test autenticati multi-account, controllo visuale mobile/iframe con acco
 - Verifiche superate: `npx tsc --noEmit`, ESLint mirato (0 errori; 1 warning preesistente `@next/next/no-img-element` nel dettaglio stagione salvata), `npm run build`, `git diff --check`.
 - Limite della verifica: non è stato eseguito un collaudo browser autenticato a viewport desktop/tablet/mobile; il responsive pass è verificato tramite CSS/build e resta da controllare visivamente su dispositivi reali.
 - Nessun commit, push, deploy, migrazione o intervento sul database eseguito.
+
+
+## 29 novembre 2026 — Cloudflare Turnstile per Supabase Auth (develop)
+
+- Verificata l'integrazione già presente nel branch develop: widget Turnstile nei form /login, /register e /forgot-password; il token viene inviato alle rispettive chiamate Supabase Auth (signInWithPassword, signUp, resetPasswordForEmail). La registrazione continua a richiedere la conferma email e mantiene lo stato di approvazione manuale del profilo.
+- Verificata la Site Key pubblica NEXT_PUBLIC_TURNSTILE_SITE_KEY su Vercel Preview limitata al branch develop; stessa Site Key presente anche nell'ambiente Production, senza modifiche effettuate a tale ambiente. Nessuna Secret Key è stata inserita in Vercel o nel repository.
+- Corretto app/(auth)/actions.ts: gli errori Supabase con codice captcha_failed vengono ora restituiti come errore di verifica CAPTCHA in login e registrazione, coerentemente con il recupero password; in precedenza login e registrazione li mostravano come errore generico/credenziali.
+- Commit applicativo: 59f49cc9a8f04b98bad814787f93e2b4de08ec20 (fix(auth): surface Turnstile verification failures). Deployment Vercel Preview dpl_GpMNP2sQsEg9GkJyMDHxPaXb3PMk sul branch develop: READY, alias renqd-git-develop-opiteam.vercel.app. Build Next.js completata; compilazione, TypeScript, generazione di tutte le 25 pagine e output di deploy completati.
+- Nessuna modifica a main, nessuna variabile Production modificata, nessuna migrazione o modifica al database.
+- Verifica residua obbligatoria: lo stato del toggle CAPTCHA, provider Cloudflare Turnstile e Secret Key nel pannello Auth del progetto Supabase dgbogctuqtxzckigccbf non è esposto dagli strumenti di gestione disponibili in questa sessione e non risulta confermato nelle verifiche precedenti. Non dichiarare completato il blocco server-side né effettuare test di autenticazione live finché questa configurazione non è verificata. La Secret Key deve restare esclusivamente nella configurazione Auth di Supabase.
+- Il deployment Preview è protetto dall'accesso SSO del progetto Vercel; il collaudo UI autenticato non è stato eseguito da questa sessione.
