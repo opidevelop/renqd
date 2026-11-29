@@ -2565,3 +2565,14 @@ La sezione seguente aggiorna e supera le note precedenti sul crosswalk e sulla p
 7. Completare i test responsive, autorizzazioni, sincronizzazione Excel/Supabase e regressione.
 8. Non dismettere le tabelle legacy finché tutte le modalità e i dati storici non saranno stati verificati; non eliminare mai tabelle o record utente.
 
+
+
+### Aggiornamento 2026-11-29 — Selettore stagioni condiviso
+
+- Creato `SeasonPicker` riutilizzabile: card poster quasi quadrate, scorrimento orizzontale su mobile, raggruppamento per franchise, selezione singola/multipla e comandi di selezione per gruppo.
+- Name 'Em All include ora la scelta delle stagioni prima dell'avvio; i codici stagione selezionati vengono salvati nella sessione.
+- Il backend verifica che ogni stagione appartenga a uno dei franchise selezionati e calcola i conteggi Queen sulle sole stagioni scelte.
+- Test transazionale su un singolo franchise e una singola stagione completato con rollback; nessun dato utente persistente modificato.
+- Production READY sul commit `7aae912be830bc4aa39cfc7ccd2fcd937a9dc833`.
+
+Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e Track Record vanno esposte solo le stagioni che dispongono di episodi/brani storici, senza inventare dati per le stagioni presenti soltanto nel workbook.
