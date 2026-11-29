@@ -1,20 +1,113 @@
-import {createClient} from "@/lib/supabase/server";
-import {GuessThemAllGame} from "@/components/drag-race/guess-them-all-game";
-export const dynamic="force-dynamic";
-export default async function GuessThemAllPage(){
- const db=await createClient();const [f,s,q]=await Promise.all([
-  db.from("drag_race_franchises").select("code,name,region").order("sort_order"),
-  db.from("drag_race_seasons").select("id,franchise_code,season_number,name,year,cast_ids").order("year"),
-  db.from("drag_race_queens").select("id,name,aliases,image_url,appearances").range(0,4999)
- ]);
- const franchiseOrder=new Map((f.data??[]).map((item,index)=>[item.code,index]));
- const seasons=[...(s.data??[])].sort((a,b)=>(franchiseOrder.get(a.franchise_code)??999)-(franchiseOrder.get(b.franchise_code)??999)||a.season_number-b.season_number);
- const codes=new Map<string,string[]>(),firstAppearance=new Map<string,{franchiseCode:string;seasonId:string;seasonNumber:number}>();
- for(const season of seasons)for(const id of season.cast_ids??[]){
-  const list=codes.get(id)??[];if(!list.includes(season.franchise_code))list.push(season.franchise_code);codes.set(id,list);
-  if(!firstAppearance.has(id))firstAppearance.set(id,{franchiseCode:season.franchise_code,seasonId:season.id,seasonNumber:season.season_number});
- }
- return <GuessThemAllGame franchises={(f.data??[]).map(item=>({...item,flag:({US:"🇺🇸",AS:"🇺🇸",UK:"🇬🇧",UKVTW:"🌍",DE:"🇩🇪",FR:"🇫🇷",NL:"🇳🇱",BE:"🇧🇪",SE:"🇸🇪",ES:"🇪🇸",ESAS:"🇪🇸",GAS:"🌍",CA:"🇨🇦",CVTW:"🌍",CAS:"🇨🇦",DU:"🇦🇺🇳🇿",TH:"🇹🇭",PH:"🇵🇭",PHSR:"🇵🇭",IT:"🇮🇹",BR:"🇧🇷",MX:"🇲🇽",FRAS:"🇫🇷"} as Record<string,string>)[item.code]??"🌍"}))}
-  seasons={seasons.map(item=>({id:item.id,franchise_code:item.franchise_code,season_number:item.season_number,name:item.name,year:item.year??null}))}
-  queens={(q.data??[]).map(item=>{const first=firstAppearance.get(item.id);return {...item,aliases:item.aliases??[],image_url:item.image_url??("/api/drag-race/queen-image?id="+encodeURIComponent(item.id)),franchiseCodes:codes.get(item.id)??[],firstSeason:first?.seasonNumber??999,primaryFranchiseCode:first?.franchiseCode??"",primarySeasonId:first?.seasonId??"",appearances:Array.isArray(item.appearances)?item.appearances:[]};})}/>
+import { createClient } from "@/lib/supabase/server";
+import { GuessThemAllGame } from "@/components/drag-race/guess-them-all-game";
+
+export const dynamic = "force-dynamic";
+
+const FALLBACK_FLAGS: Record<string, string> = {
+  US: "🇺🇸", AS: "🇺🇸", UK: "🇬🇧", UKVTW: "🌍", DE: "🇩🇪", FR: "🇫🇷",
+  NL: "🇳🇱", BE: "🇧🇪", SE: "🇸🇪", ES: "🇪🇸", ESAS: "🇪🇸", GAS: "🌍",
+  CA: "🇨🇦", CVTW: "🌍", CAS: "🇨🇦", DU: "🇦🇺🇳🇿", DUVTW: "🌍",
+  TH: "🇹🇭", PH: "🇵🇭", PHSR: "🇵🇭", IT: "🇮🇹", BR: "🇧🇷", MX: "🇲🇽",
+  MXLR: "🌎", FRAS: "🇫🇷",
+};
+
+type Participation = { queen_id: string; season_id: string; final_placement: string | null };
+
+export default async function GuessThemAllPage() {
+  const db = await createClient();
+  const [franchiseResult, seasonResult, participationResult, queenResult] = await Promise.all([
+    db.from("drag_race_catalog_franchises")
+      .select("id,name,sort_order,country_name,flag_emoji,metadata")
+      .order("sort_order"),
+    db.from("drag_race_catalog_seasons")
+      .select("id,franchise_id,season_number,name,year")
+      .order("season_number"),
+    db.from("drag_race_catalog_participations")
+      .select("queen_id,season_id,final_placement")
+      .range(0, 4999),
+    db.from("drag_race_catalog_queens")
+      .select("id,name,aliases,image_url")
+      .order("name"),
+  ]);
+
+  if (franchiseResult.error || seasonResult.error || participationResult.error || queenResult.error) {
+    throw new Error("Il catalogo Drag Race non è disponibile al momento.");
+  }
+
+  const franchiseRows = franchiseResult.data ?? [];
+  const codeByFranchiseId = new Map<string, string>();
+  const franchises = franchiseRows.flatMap((item) => {
+    const metadata = item.metadata as Record<string, unknown> | null;
+    const code = typeof metadata?.legacy_code === "string" ? metadata.legacy_code : "";
+    if (!code) return [];
+    codeByFranchiseId.set(item.id, code);
+    return [{
+      code,
+      name: item.name,
+      region: item.country_name ?? "International",
+      flag: item.flag_emoji ?? FALLBACK_FLAGS[code] ?? "🌍",
+    }];
+  });
+
+  const franchiseOrder = new Map(franchiseRows.map((item, index) => {
+    const metadata = item.metadata as Record<string, unknown> | null;
+    return [typeof metadata?.legacy_code === "string" ? metadata.legacy_code : "", index] as const;
+  }));
+
+  const seasons = (seasonResult.data ?? [])
+    .flatMap((item) => {
+      const franchiseCode = codeByFranchiseId.get(item.franchise_id);
+      if (!franchiseCode) return [];
+      return [{
+        id: item.id,
+        franchise_code: franchiseCode,
+        season_number: item.season_number,
+        name: item.name,
+        year: item.year ?? null,
+      }];
+    })
+    .sort((a, b) =>
+      (franchiseOrder.get(a.franchise_code) ?? 999) - (franchiseOrder.get(b.franchise_code) ?? 999)
+      || a.season_number - b.season_number,
+    );
+
+  const seasonById = new Map(seasons.map((season) => [season.id, season]));
+  const appearancesByQueen = new Map<string, { seasonId: string; placement: string | null }[]>();
+  const franchiseCodesByQueen = new Map<string, string[]>();
+
+  for (const row of (participationResult.data ?? []) as Participation[]) {
+    const season = seasonById.get(row.season_id);
+    if (!season) continue;
+    const appearances = appearancesByQueen.get(row.queen_id) ?? [];
+    appearances.push({ seasonId: row.season_id, placement: row.final_placement });
+    appearancesByQueen.set(row.queen_id, appearances);
+    const codes = franchiseCodesByQueen.get(row.queen_id) ?? [];
+    if (!codes.includes(season.franchise_code)) codes.push(season.franchise_code);
+    franchiseCodesByQueen.set(row.queen_id, codes);
+  }
+
+  const queens = (queenResult.data ?? []).map((item) => {
+    const appearances = appearancesByQueen.get(item.id) ?? [];
+    const first = appearances
+      .map((appearance) => seasonById.get(appearance.seasonId))
+      .filter((season): season is NonNullable<typeof season> => Boolean(season))
+      .sort((a, b) =>
+        (franchiseOrder.get(a.franchise_code) ?? 999) - (franchiseOrder.get(b.franchise_code) ?? 999)
+        || a.season_number - b.season_number,
+      )[0];
+
+    return {
+      id: item.id,
+      name: item.name,
+      aliases: item.aliases ?? [],
+      image_url: item.image_url ?? ("/api/drag-race/queen-image?id=" + encodeURIComponent(item.id)),
+      franchiseCodes: franchiseCodesByQueen.get(item.id) ?? [],
+      firstSeason: first?.season_number ?? 999,
+      primaryFranchiseCode: first?.franchise_code ?? "",
+      primarySeasonId: first?.id ?? "",
+      appearances,
+    };
+  });
+
+  return <GuessThemAllGame franchises={franchises} seasons={seasons} queens={queens} />;
 }
