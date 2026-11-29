@@ -7,7 +7,7 @@
 > **Aggiornato:** 29 novembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
-> **Ultimo commit applicativo analizzato su main:** `e7f2942bcc9980669397f7577ee7aa135c3dc860`
+> **Ultimo commit applicativo analizzato su main:** `7d0b64fce17f947a56b2ff082695b76ae37a995b`
 
 ## 1. Sintesi esecutiva
 
@@ -2433,10 +2433,10 @@ Sono state rilevate FK da episodi, facts, lipsync e template/Track Record verso 
 ### Stato implementativo corrente
 - Nuovo schema catalogo v2 creato con tabelle separate per Franchise, Queen, Stagioni e Partecipazioni, più import run idempotenti, righe di staging, revisione duplicati, storico correzioni e registro workbook. Le nuove tabelle hanno RLS attivo e lettura limitata a utenti approvati; audit/import sono limitati allo staff e lo storico correzioni al solo OWNER.
 - Il codice Drag Race presente su `main` contiene già le route e le modalità legacy; non è ancora stato trasformato integralmente per il modello Excel normalizzato.
-- Applicata al database live la migrazione `20261129190000_drag_race_excel_catalog_v2`; le nuove tabelle normalizzate sono presenti con RLS abilitato.
+- Applicata al database live la migrazione `20261129195918_drag_race_excel_catalog_v2`; le nuove tabelle normalizzate sono presenti con RLS abilitato.
 - Import dei dati Excel non ancora eseguito: prima dell'applicazione ai record operativi va completata la validazione identità/deduplicazione; il workbook resta integro e non è stato modificato.
 - Nessuna nuova interfaccia amministrativa Excel/Supabase è dichiarata completata.
-- Il commit della nuova migrazione è stato pubblicato su `main`: `7d0b64fce17f947a56b2ff082695b76ae37a995b`. Verificare lo stato del deployment automatico Vercel; nessuna funzionalità UI nuova è ancora dichiarata disponibile in produzione.
+- La migrazione è presente su `main` con il nome allineato alla history Supabase. Il commit applicativo che contiene lo schema è `7d0b64fce17f947a56b2ff082695b76ae37a995b`; deployment Vercel relativo verificato `READY`. Nessuna funzionalità UI nuova è ancora dichiarata disponibile in produzione. I successivi commit `68872ff` e `515a4d6` hanno riallineato il nome del file alla versione registrata da Supabase.
 - Il vecchio catalog-sync Edge Function e le tabelle legacy richiedono revisione e sostituzione coordinata, senza interrompere le funzionalità che dipendono ancora da episodi/season IDs.
 
 ### Prossime attività vincolanti
