@@ -38,3 +38,26 @@
 .drag-race-pop-guess .drag-result-stats>div{border-color:#ead8f0;background:#fff}
 .drag-race-pop-guess .drag-result-stats strong{color:#9157a3}
 @media(max-width:600px){.drag-race-pop-guess .drag-game-heading{padding:24px 20px}.drag-race-pop-guess .drag-game-heading h1{font-size:clamp(38px,11vw,52px);letter-spacing:-2px}.drag-race-pop-guess .drag-guess-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drag-race-pop-guess .drag-guess-card{min-height:155px;padding:9px}.drag-race-pop-guess .drag-start-row{align-items:stretch;flex-direction:column}.drag-race-pop-guess .drag-start-row button{width:100%}}
+
+
+/* Name 'Em All — season board and Pokémon-consistent feedback */
+.drag-race-pop-guess .drag-guess-season-group{overflow:hidden;border:1px solid #ead8f0;border-radius:15px;background:#fffaff;box-shadow:0 8px 22px rgba(103,64,124,.045)}
+.drag-race-pop-guess .drag-guess-season-group.is-complete{border-color:#b8dfc3;background:#fbfffc}
+.drag-race-pop-guess .drag-guess-season-group>header{margin:0;padding:0;border:0}
+.drag-race-pop-guess .drag-guess-season-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border:0;background:transparent;text-align:left;color:#513b5a;cursor:pointer}
+.drag-race-pop-guess .drag-guess-season-toggle>span{display:grid;gap:4px;min-width:0}
+.drag-race-pop-guess .drag-guess-season-toggle>span>span{color:#a45b9e;font-size:9px;font-weight:900;letter-spacing:.6px}
+.drag-race-pop-guess .drag-guess-season-toggle strong{color:#513b5a;font-size:14px;font-weight:950}
+.drag-race-pop-guess .drag-guess-season-toggle small{flex:none;color:#927d9a;font-size:10px;font-weight:850}
+.drag-race-pop-guess .drag-guess-season-toggle>svg{flex:none;color:#a45b9e;transition:transform .2s ease}
+.drag-race-pop-guess .drag-guess-season-toggle[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.drag-race-pop-guess .drag-guess-season-group>.drag-guess-grid{padding:0 14px 14px}
+.drag-race-pop-guess .drag-guess-card{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:13px;border-color:#ead8f0;background:linear-gradient(145deg,#fff,#fff8fc);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.drag-race-pop-guess .drag-guess-card:not(.is-found)>strong{font-size:35px;line-height:1;color:#a45b9e}
+.drag-race-pop-guess .drag-guess-card.is-found{border-color:#b8dfc3;background:linear-gradient(145deg,#f6fff8,#eef9f1)}
+.drag-race-pop-guess .drag-guess-found{display:grid;gap:5px;justify-items:center}
+.drag-race-pop-guess .drag-guess-found strong{color:#392640;font-size:12px;font-weight:950}
+.drag-race-pop-guess .drag-guess-found small{color:#8b6c95;font-size:9px;font-weight:800}
+.drag-race-pop-guess .drag-guess-card.is-recently-found{animation:drag-queen-found .85s cubic-bezier(.2,.8,.2,1)}
+@keyframes drag-queen-found{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(128,196,148,0)}45%{transform:scale(1.055);box-shadow:0 0 0 8px rgba(128,196,148,.17)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(128,196,148,0)}}
+@media(prefers-reduced-motion:reduce){.drag-race-pop-guess .drag-guess-card,.drag-race-pop-guess .drag-guess-season-toggle>svg{transition:none}.drag-race-pop-guess .drag-guess-card.is-recently-found{animation:none}}
