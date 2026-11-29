@@ -4,7 +4,6 @@ import { parseLipsyncTables } from "./wikipedia-parser.js";
 
 type SeasonRow = {
   id: string;
-  franchise_code: string;
   season_number: number;
   name: string;
   cast_ids: string[];
@@ -153,36 +152,58 @@ Deno.serve(async (request: Request) => {
   const excluded = new Set((body.excludeSongIds ?? []).filter((value) => typeof value === "string"));
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-  let seasonQuery = admin.from("drag_race_seasons")
-    .select("id,franchise_code,season_number,name,cast_ids")
-    .order("franchise_code").order("season_number");
+  let seasonQuery = admin.from("drag_race_catalog_seasons")
+    .select("id,season_number,name,franchise_id")
+    .order("season_number");
   if (seasonIds.length) seasonQuery = seasonQuery.in("id", seasonIds);
-  else if (franchiseCodes.length) seasonQuery = seasonQuery.in("franchise_code", franchiseCodes);
-  const { data: seasonsData, error: seasonsError } = await seasonQuery;
+  else if (franchiseCodes.length) {
+    const { data: franchises, error: franchiseError } = await admin.from("drag_race_catalog_franchises")
+      .select("id,metadata");
+    if (franchiseError) return reply({ error: "Franchise catalog unavailable" }, 502);
+    const selectedIds = (franchises ?? []).filter((franchise) => {
+      const metadata = franchise.metadata as Record<string, unknown> | null;
+      const code = typeof metadata?.legacy_code === "string" ? metadata.legacy_code : "catalog-" + franchise.id;
+      return franchiseCodes.includes(code);
+    }).map((franchise) => franchise.id);
+    if (!selectedIds.length) return reply({ songs: [], coverage: { seasonsRequested: 0, seasonsRead: 0, rowsFound: 0 } });
+    seasonQuery = seasonQuery.in("franchise_id", selectedIds);
+  }
+  const { data: seasonRows, error: seasonsError } = await seasonQuery.range(0, 999);
   if (seasonsError) return reply({ error: "Season catalog unavailable" }, 502);
-  const seasons = (seasonsData ?? []) as SeasonRow[];
-  if (!seasons.length) return reply({ songs: [], coverage: { seasonsRequested: 0, seasonsRead: 0, rowsFound: 0 } });
+  const rawSeasons = seasonRows ?? [];
+  if (!rawSeasons.length) return reply({ songs: [], coverage: { seasonsRequested: 0, seasonsRead: 0, rowsFound: 0 } });
 
-  const castIds = [...new Set(seasons.flatMap((season) => season.cast_ids ?? []))];
+  const { data: participationRows, error: participationError } = await admin.from("drag_race_catalog_participations")
+    .select("season_id,queen_id").in("season_id", rawSeasons.map((season) => season.id)).range(0, 9999);
+  if (participationError) return reply({ error: "Season cast catalog unavailable" }, 502);
+  const castBySeason = new Map<string, string[]>();
+  for (const row of participationRows ?? []) {
+    const cast = castBySeason.get(row.season_id) ?? [];
+    cast.push(row.queen_id);
+    castBySeason.set(row.season_id, cast);
+  }
+  const seasons: SeasonRow[] = rawSeasons.map((season) => ({
+    id: season.id,
+    season_number: season.season_number,
+    name: season.name,
+    cast_ids: castBySeason.get(season.id) ?? [],
+  })).filter((season) => season.cast_ids.length > 0);
+
+  const castIds = [...new Set(seasons.flatMap((season) => season.cast_ids))];
   const queenRows: QueenRow[] = [];
   for (let offset = 0; offset < castIds.length; offset += 200) {
-    const { data, error } = await admin.from("drag_race_queens")
-      .select("id,name,aliases").in("id", castIds.slice(offset, offset + 200));
+    const { data, error } = await admin.from("drag_race_catalog_queens")
+      .select("id,name,aliases").in("id", castIds.slice(offset, offset + 200)).neq("identity_status", "MERGED");
     if (error) return reply({ error: "Queen catalog unavailable" }, 502);
     queenRows.push(...((data ?? []) as QueenRow[]));
   }
   const queenById = new Map(queenRows.map((queen) => [queen.id, queen]));
-  const { data: episodeData, error: episodeError } = await admin.from("drag_race_episodes")
-    .select("season_id,episode_number").in("season_id", seasons.map((season) => season.id));
-  if (episodeError) return reply({ error: "Episode catalog unavailable" }, 502);
-  const episodeNumbers = new Map<string, number[]>();
-  for (const episode of episodeData ?? []) { const list = episodeNumbers.get(episode.season_id) ?? []; list.push(episode.episode_number); episodeNumbers.set(episode.season_id, list); }
   const seasonResults: Array<{ season: SeasonRow; cached: CachedSeason }> = [];
   let failedSeasons = 0;
   for (let offset = 0; offset < seasons.length; offset += 8) {
     const batch = await Promise.all(seasons.slice(offset, offset + 8).map(async (season) => {
       const cast = (season.cast_ids ?? []).map((id) => queenById.get(id)).filter((queen): queen is QueenRow => Boolean(queen));
-      try { return { season, cached: await fetchSeasonRows(season, cast, episodeNumbers.get(season.id) ?? []) }; }
+      try { return { season, cached: await fetchSeasonRows(season, cast, []) }; }
       catch (error) { console.warn("Wikipedia lipsync lookup", season.id, error); failedSeasons++; return null; }
     }));
     seasonResults.push(...batch.filter((item): item is { season: SeasonRow; cached: CachedSeason } => Boolean(item)));
