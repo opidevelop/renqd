@@ -2630,5 +2630,5 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Le migrazioni `20261129215522_drag_race_resolve_legacy_crosswalk.sql` e `20261129215527_drag_race_legacy_crosswalk_audit_type.sql` sono state applicate al progetto Supabase e risultano presenti nella cronologia remota con le rispettive versioni.
 - Riallineati i nomi dei file nel repository `main` agli identificativi effettivamente registrati da Supabase; rimossi i due nomi precedenti con timestamp non corrispondenti.
 - Il codice applicativo e le migrazioni sono quindi versionati su GitHub. Non eseguire nuovamente queste due migrazioni: risultano già applicate.
-- Ultimo commit di riallineamento: `f09931ba71191370c9355e0588f8412e6c70d9b7`.
+- Commit di riallineamento dei file migration: `f09931ba71191370c9355e0588f8412e6c70d9b7`; aggiornamento di questo registro: `d7ef88e0fefd72190703c689fd2496c7a710b695`.
 - Il deploy Production resta da eseguire quando Vercel rimuoverà il blocco `build-rate-limit`; la verifica in produzione e i test end-to-end restano aperti.
