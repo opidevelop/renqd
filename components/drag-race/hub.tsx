@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { DRAG_RACE_BRAND_IMAGES } from "@/lib/drag-race/brand-art";
 import Link from "next/link";
 import {
@@ -16,6 +16,8 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+
+type CatalogReview = { id: string; entity_type: string; candidate_key: string; records: Record<string, unknown>; status: string; resolution: string | null };
 
 type Props = {
   canManageCatalog: boolean;
@@ -70,6 +72,47 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [reviews, setReviews] = useState<CatalogReview[]>([]);
+  const [runSummary, setRunSummary] = useState<{ status: string; created_at: string; participation_count: number; duplicate_count: number } | null>(latestImport);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
+  const [showAllReviews, setShowAllReviews] = useState(false);
+
+  const refreshReviews = useCallback(async () => {
+    if (!canManageCatalog) return;
+    setLoadingReviews(true);
+    try {
+      const response = await fetch("/api/drag-race/catalog/reviews", { cache: "no-store" });
+      const result = await response.json();
+      if (response.ok) {
+        setReviews(result.reviews ?? []);
+        setRunSummary(result.run ?? null);
+      }
+    } finally {
+      setLoadingReviews(false);
+    }
+  }, [canManageCatalog]);
+
+  useEffect(() => { void refreshReviews(); }, [refreshReviews]);
+
+  async function resolveReview(reviewId: string, resolution: string) {
+    setResolvingId(reviewId);
+    setMessage("");
+    try {
+      const response = await fetch("/api/drag-race/catalog/reviews", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviewId, resolution }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Decisione non salvata.");
+      await refreshReviews();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Errore durante la revisione.");
+    } finally {
+      setResolvingId(null);
+    }
+  }
 
   async function importWorkbook() {
     if (!selectedFile) return;
@@ -86,6 +129,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
         ? "Questo workbook è già stato acquisito. Non è stato creato un nuovo import."
         : `Workbook acquisito: ${counts.participations} partecipazioni, ${counts.seasons} stagioni, ${counts.franchises} franchise. Da revisionare: ${counts.repeatedQueenNames} gruppi Queen, ${counts.franchiseNameReviews} allineamenti franchise, ${counts.missingPosters} poster mancanti.`);
       setSelectedFile(null);
+      await refreshReviews();
       const input = document.getElementById("drag-race-catalog-workbook") as HTMLInputElement | null;
       if (input) input.value = "";
     } catch (error) {
@@ -195,8 +239,33 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
               <Upload size={15} /> {busy ? "Acquisizione in corso…" : "Acquisisci e valida workbook"}
             </button>
             {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
-            {latestImport && <small className="drag-race-catalog-last-import">Ultimo import: {latestImport.status} · {new Date(latestImport.created_at).toLocaleString("it-IT")} · {latestImport.participation_count} partecipazioni · {latestImport.duplicate_count} revisioni</small>}
-            {isOwner && <p className="drag-race-catalog-owner-note">Il download Excel aggiornato sarà disponibile quando sarà attiva la sincronizzazione bidirezionale verificata.</p>}
+            {runSummary && <small className="drag-race-catalog-last-import">Ultimo import: {runSummary.status} · {new Date(runSummary.created_at).toLocaleString("it-IT")} · {runSummary.participation_count} partecipazioni · {runSummary.duplicate_count} revisioni</small>}
+            <div className="drag-race-catalog-review-heading"><strong>Revisione catalogo</strong><button type="button" onClick={() => void refreshReviews()} disabled={loadingReviews}>{loadingReviews ? "Aggiornamento…" : "Aggiorna"}</button></div>
+            {reviews.length === 0 ? <small className="drag-race-catalog-review-empty">{loadingReviews ? "Caricamento revisioni…" : "Nessuna revisione in attesa. Acquisisci prima il workbook ufficiale."}</small> : (
+              <div className="drag-race-catalog-review-list">
+                {reviews.slice(0, showAllReviews ? reviews.length : 12).map((review) => {
+                  const appearances = Array.isArray(review.records?.appearances) ? review.records.appearances as Record<string, unknown>[] : [];
+                  const franchiseRecords = review.records?.kind === "franchise_name_reconciliation" ? review.records : null;
+                  const isOpen = review.status === "OPEN";
+                  return <article className="drag-race-catalog-review-card" key={review.id}>
+                    <div className="drag-race-catalog-review-top"><span>{review.entity_type === "QUEEN" ? "IDENTITÀ QUEEN" : review.entity_type === "FRANCHISE" ? "NOMI FRANCHISE" : "POSTER STAGIONE"}</span><b>{isOpen ? "DA REVISIONARE" : "RISOLTA"}</b></div>
+                    <strong>{review.candidate_key}</strong>
+                    {review.entity_type === "QUEEN" && <small>{appearances.length} presenze: {appearances.slice(0,3).map((item) => String(item.franchise) + " · S" + String(item.season)).join(" / ")}{appearances.length > 3 ? " / +" + (appearances.length - 3) : ""}</small>}
+                    {review.entity_type === "FRANCHISE" && franchiseRecords && <small>Catalogo: {String((franchiseRecords.catalog as string[] | undefined)?.join(", ") ?? "—")} · Foglio Franchise: {String((franchiseRecords.franchiseSheet as string[] | undefined)?.join(", ") ?? "—")} · Poster: {String((franchiseRecords.posterSheet as string[] | undefined)?.join(", ") ?? "—")}</small>}
+                    {review.entity_type === "SEASON" && <small>Poster mancante: {String(review.records?.franchise)} · Stagione {String(review.records?.season)}</small>}
+                    {!isOpen && <small>Decisione: {review.resolution}</small>}
+                    {isOpen && isOwner && <div className="drag-race-catalog-review-actions">
+                      {review.entity_type === "QUEEN" && <><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"SAME_IDENTITY")}>Stessa Queen</button><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"SEPARATE_IDENTITIES")}>Identità separate</button></>}
+                      {review.entity_type === "FRANCHISE" && <><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"USE_CATALOG_NAMES")}>Usa nomi Catalogo</button><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"KEEP_DISTINCT")}>Mantieni distinti</button></>}
+                      {review.entity_type === "SEASON" && <><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"SKIP_POSTER")}>Continua senza poster</button><button type="button" disabled={resolvingId === review.id} onClick={() => void resolveReview(review.id,"POSTER_PENDING")}>Poster da completare</button></>}
+                    </div>}
+                  </article>;
+                })}
+                {reviews.length > 12 && <button type="button" className="drag-race-catalog-show-more" onClick={() => setShowAllReviews((value) => !value)}>{showAllReviews ? "Mostra meno" : "Mostra tutte le " + reviews.length + " revisioni"}</button>}
+              </div>
+            )}
+            {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
+            {isOwner && <p className="drag-race-catalog-owner-note">Le decisioni vengono registrate nello storico; l&apos;applicazione al catalogo avverrà dopo la verifica complessiva.</p>}
           </div>
         </details>
       )}

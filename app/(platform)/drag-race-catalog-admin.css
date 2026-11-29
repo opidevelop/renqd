@@ -11,3 +11,18 @@
 .drag-race-catalog-import-message,.drag-race-catalog-last-import{display:block;padding:9px 11px;border-radius:10px;background:#fff2f8;color:#74475f!important;font-size:10px!important;line-height:1.55}
 .drag-race-catalog-owner-note{font-size:10px!important}
 @media(max-width:640px){.drag-race-catalog-admin summary{flex-wrap:wrap!important}.drag-race-catalog-admin summary span{width:100%;margin-left:26px}.drag-race-catalog-admin input[type=file]{font-size:9px}}
+
+.drag-race-catalog-review-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.drag-race-catalog-review-heading strong{font-size:11px;color:#624257}
+.drag-race-catalog-review-heading button,.drag-race-catalog-review-actions button,.drag-race-catalog-show-more{padding:7px 9px;border:1px solid #ead5e1;border-radius:8px;background:#fff;color:#92506f;font-size:9px;font-weight:800;cursor:pointer}
+.drag-race-catalog-review-empty{padding:10px;border-radius:9px;background:#fff8fb;color:#907587}
+.drag-race-catalog-review-list{display:grid;gap:8px;max-height:520px;overflow:auto}
+.drag-race-catalog-review-card{display:grid;gap:6px;padding:10px;border:1px solid #f0e1e9;border-radius:10px;background:#fff}
+.drag-race-catalog-review-top{display:flex;justify-content:space-between;gap:8px}
+.drag-race-catalog-review-top span,.drag-race-catalog-review-top b{font-size:8px;font-weight:900;letter-spacing:.5px;color:#a04477}
+.drag-race-catalog-review-top b{color:#ad8051}
+.drag-race-catalog-review-card>strong{font-size:10px;color:#54384b;overflow-wrap:anywhere}
+.drag-race-catalog-review-card>small{font-size:9px;line-height:1.5;color:#8b7180}
+.drag-race-catalog-review-actions{display:flex;flex-wrap:wrap;gap:6px}
+.drag-race-catalog-review-actions button:disabled{opacity:.5;cursor:wait}
+.drag-race-catalog-show-more{justify-self:center}
