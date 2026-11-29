@@ -19,7 +19,7 @@ export function parseLipsyncTables(html,episodes,queens){
   const header=rows[headerIndex],songColumn=header.findIndex(cell=>/song/i.test(cell)),episodeColumn=header.findIndex(cell=>/episode|round/i.test(cell)),contestantColumns=header.map((cell,index)=>({cell,index})).filter(x=>/contestant|queen|bottom|lip.?sync/i.test(x.cell)).map(x=>x.index);
   for(const row of rows.slice(headerIndex+1)){
    if(!row.length)continue;
-   const episode=episodeNumber(row[episodeColumn>=0?episodeColumn:0]??"");if(episode===null||!knownEpisodes.has(episode))continue;
+   const episode=episodeNumber(row[episodeColumn>=0?episodeColumn:0]??"");if(episode===null||(knownEpisodes.size>0&&!knownEpisodes.has(episode)))continue;
    let songIndex=row.findIndex((cell,index)=>index>0&&/["“]/.test(cell)&&/\([^()]+\)\s*$/.test(cell));
    if(songIndex<0&&songColumn>=0){const vsCount=row.filter(cell=>/^vs\.?$/i.test(cell.trim())).length;songIndex=songColumn+vsCount*2;if(songIndex>=row.length)songIndex=songColumn;}
    if(songIndex<0||songIndex>=row.length)continue;
