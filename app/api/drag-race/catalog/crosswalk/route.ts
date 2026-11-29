@@ -22,16 +22,13 @@ export async function GET() {
     .eq("match_status", "NEEDS_REVIEW").order("legacy_label");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const ids = [...new Set((rows ?? []).flatMap((row) => row.candidate_catalog_ids ?? []))];
-  const { data: candidates, error: candidateError } = ids.length
-    ? await context.supabase.from("drag_race_catalog_queens").select("id,name,image_url").in("id", ids)
-    : { data: [], error: null };
+  const { data: candidates, error: candidateError } = await context.supabase
+    .from("drag_race_catalog_queens").select("id,name,image_url").order("name");
   if (candidateError) return NextResponse.json({ error: candidateError.message }, { status: 500 });
-  const candidateMap = new Map((candidates ?? []).map((candidate) => [candidate.id, candidate]));
   return NextResponse.json({
     reviews: (rows ?? []).map((row) => ({
       ...row,
-      candidates: (row.candidate_catalog_ids ?? []).map((id: string) => candidateMap.get(id)).filter(Boolean),
+      candidates: candidates ?? [],
     })),
   });
 }
