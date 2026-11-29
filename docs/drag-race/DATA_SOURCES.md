@@ -141,3 +141,8 @@ Controlli superati:
 - Gli ID legacy sono collegati al nuovo catalogo tramite `drag_race_catalog_legacy_crosswalk`: 23/23 franchise, 82/82 stagioni e 723/723 Queen legacy risultano riconciliati. La Bella Vampi è collegata a Vampirashian sulla base dell'alias esplicito nel record legacy e della conferma OWNER; l'alias è stato aggiunto alla Queen normalizzata e la correzione è tracciata.
 - I dati legacy non vengono eliminati o rinominati durante la migrazione del crosswalk. Sessioni, risultati, episodi, fatti, Track Record, template e preferenze continuano a conservare i propri ID originali.
 - Le route immagini leggono il catalogo v2 e usano il crosswalk per gli ID legacy. Non è effettuato scraping automatico di Fandom; le immagini del workbook restano `UNVERIFIED` fino alla verifica delle licenze.
+
+
+## Modalità con dati episodio e brani
+
+Guess the Lipsync, Lipsync for Your Life e Slayoff leggono il catalogo canonico v2 e lo collegano agli identificativi legacy tramite `loadLegacyBackedDragRaceCatalog`. I nomi e gli alias Queen, i poster e i nomi delle stagioni provengono dal workbook normalizzato; gli ID legacy restano il riferimento operativo per episodi, cast, brani, lipsync e risultati storici. Sono selezionabili soltanto le 82 stagioni con crosswalk e dati episodio legacy disponibili. Le stagioni presenti nel workbook ma prive di episodi legacy non ricevono brani o risultati inventati.
