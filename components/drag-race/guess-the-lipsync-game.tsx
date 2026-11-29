@@ -8,7 +8,7 @@ import {createClient} from "@/lib/supabase/client";
 import {fetchDynamicLipsyncs,type DynamicLipsync} from "@/lib/drag-race/lipsync-source";
 import {useDragRacePreferences} from "@/lib/drag-race/use-preferences";
 import {ArrowLeft,Check,SkipForward,Music2,Search,LoaderCircle,PartyPopper} from "lucide-react";
-type Franchise={code:string;name:string;region?:string;flag?:string};
+type Franchise={code:string;name:string;region?:string;flag?:string;usage_count?:number};
 type Season={id:string;franchise_code:string;season_number:number;name:string;year:number|null};
 type Queen={id:string;name:string;aliases:string[];image_url:string|null};
 type Lipsync=DynamicLipsync;
