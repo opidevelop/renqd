@@ -42,51 +42,19 @@ export async function PATCH(request: Request) {
   if (context.role !== "OWNER") return NextResponse.json({ error: "Solo OWNER può risolvere il crosswalk legacy." }, { status: 403 });
 
   const body = await request.json().catch(() => null) as {
-    legacyId?: string; resolution?: "MATCH" | "NO_MATCH"; catalogEntityId?: string;
+    reviewId?: string; resolution?: "MATCH" | "NO_MATCH"; catalogEntityId?: string;
   } | null;
-  if (!body?.legacyId || !body.resolution || !["MATCH", "NO_MATCH"].includes(body.resolution)) {
-    return NextResponse.json({ error: "Legacy ID e decisione sono obbligatori." }, { status: 400 });
+  if (!body?.reviewId || !body.resolution || !["MATCH", "NO_MATCH"].includes(body.resolution)) {
+    return NextResponse.json({ error: "Revisione e decisione sono obbligatorie." }, { status: 400 });
   }
   if (body.resolution === "MATCH" && !body.catalogEntityId) {
     return NextResponse.json({ error: "Seleziona la Queen del nuovo catalogo." }, { status: 400 });
   }
-
-  const { data: review, error: lookupError } = await context.supabase.from("drag_race_catalog_legacy_crosswalk")
-    .select("id,legacy_entity_type,legacy_id,legacy_label,catalog_entity_id,match_status")
-    .eq("legacy_entity_type", "QUEEN").eq("legacy_id", body.legacyId).maybeSingle();
-  if (lookupError || !review) return NextResponse.json({ error: lookupError?.message ?? "Revisione non trovata." }, { status: 404 });
-  if (review.match_status !== "NEEDS_REVIEW") return NextResponse.json({ error: "Questa corrispondenza è già stata risolta." }, { status: 409 });
-
-  let newValue: Record<string, unknown>;
-  if (body.resolution === "MATCH") {
-    const { data: queen, error: queenError } = await context.supabase.from("drag_race_catalog_queens")
-      .select("id,name").eq("id", body.catalogEntityId).maybeSingle();
-    if (queenError || !queen) return NextResponse.json({ error: queenError?.message ?? "Queen del catalogo non trovata." }, { status: 404 });
-    newValue = { catalog_entity_id: queen.id, catalog_name: queen.name, resolution: "OWNER_CONFIRMED_MATCH" };
-  } else {
-    newValue = { catalog_entity_id: null, resolution: "OWNER_CONFIRMED_NO_MATCH" };
-  }
-
-  const { error: updateError } = await context.supabase.from("drag_race_catalog_legacy_crosswalk").update({
-    catalog_entity_id: body.resolution === "MATCH" ? body.catalogEntityId : null,
-    match_status: body.resolution === "MATCH" ? "MATCHED" : "NO_MATCH",
-    match_method: "OWNER_CONFIRMED",
-    resolution: body.resolution === "MATCH" ? "OWNER_CONFIRMED_MATCH" : "OWNER_CONFIRMED_NO_MATCH",
-    resolved_by: context.user.id,
-    resolved_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  }).eq("id", review.id).eq("match_status", "NEEDS_REVIEW");
-  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
-
-  const { error: auditError } = await context.supabase.from("drag_race_catalog_change_log").insert({
-    entity_type: "LEGACY_CROSSWALK",
-    entity_id: review.id,
-    field_name: "catalog_entity_id",
-    previous_value: { catalog_entity_id: review.catalog_entity_id },
-    new_value: newValue,
-    actor_id: context.user.id,
-    reason: "Conferma OWNER del crosswalk tra identità legacy e catalogo normalizzato.",
+  const { data, error } = await context.supabase.rpc("drag_race_resolve_legacy_crosswalk", {
+    p_crosswalk_id: body.reviewId,
+    p_resolution: body.resolution,
+    p_catalog_entity_id: body.catalogEntityId ?? null,
   });
-  if (auditError) return NextResponse.json({ error: "Decisione salvata ma audit non aggiornato: " + auditError.message }, { status: 500 });
-  return NextResponse.json({ ok: true, legacyId: body.legacyId, resolution: body.resolution });
+  if (error) return NextResponse.json({ error: error.message || "Decisione non salvata." }, { status: 409 });
+  return NextResponse.json({ ok: true, result: data });
 }
