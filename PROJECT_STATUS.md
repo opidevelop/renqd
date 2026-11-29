@@ -2456,7 +2456,7 @@ Nessuna funzionalità del nuovo progetto va dichiarata completata prima della ve
 Questo aggiornamento è il riferimento operativo più recente e prevale sulle note di stato precedenti quando descrivono import, UI o sincronizzazione del catalogo.
 
 - Il nuovo modello normalizzato v2 è applicato su Supabase: Franchise, Queen, Stagioni, Partecipazioni, import run idempotenti, righe di staging, revisione duplicati, change log e registro workbook.
-- È stata applicata la migrazione di autorizzazione per la pipeline: OWNER/ADMIN approvati possono creare e gestire gli import e le revisioni; le correzioni dei record catalogo restano OWNER-only; nessuna policy DELETE è stata aggiunta. Le policy di lettura usano helper auth scalari.
+- È stata applicata la migrazione di autorizzazione per la pipeline: OWNER/ADMIN approvati possono creare e gestire gli import e le revisioni; le correzioni dei record catalogo restano OWNER-only; nessuna policy DELETE è stata aggiunta. Le policy di lettura usano helper auth scalari. I metadati dei workbook sono leggibili da OWNER/ADMIN, mentre gli oggetti binari del bucket restano scaricabili solo dall'OWNER.
 - L'endpoint POST /api/drag-race/catalog/sync riceve un file XLSX, valida struttura e fogli, calcola SHA-256, normalizza gli URL immagine conservando l'URL originale nello staging, archivia il file nel bucket privato drag-race-archives/catalog/, registra l'import in modo idempotente e mette le righe in staging. Non scrive ancora entità nel catalogo operativo.
 - La pagina /drag-race mostra il pannello «Gestione catalogo» solo a OWNER/ADMIN approvati. L'import richiede selezione esplicita del workbook; export Excel e sincronizzazione finale saranno esposti dopo revisione e controlli di coerenza.
 - Il parser XLSX è implementato con Node built-in ZIP/deflate e XML, senza nuove dipendenze npm. È stato verificato con un workbook XLSX di test a tre fogli.
@@ -2464,7 +2464,7 @@ Questo aggiornamento è il riferimento operativo più recente e prevale sulle no
 - Il workbook analizzato contiene 1.037 partecipazioni, 90 righe Poster e 25 franchise. Il controllo statico ha rilevato 206 gruppi di nomi Queen ripetuti da sottoporre a risoluzione identità, due disallineamenti di denominazione franchise tra fogli e un poster mancante. Non vengono unificate Queen in base al solo nome e nessun record operativo è stato ancora scritto.
 - L'archivio binario del workbook e il registro workbook verranno completati al primo upload autenticato dal pannello; il checksum e il nome del file sono pronti per l'import idempotente. Se lo staging esiste già senza archivio binario, il successivo upload completa l'archiviazione senza duplicare le righe.
 - Dati legacy e dati utente restano intatti: non sono state eliminate sessioni, risultati, Track Record, episodi, facts, preferenze o statistiche. La migrazione delle modalità e la dismissione delle tabelle legacy sono ancora da eseguire dopo il crosswalk.
-- Verifiche locali sulla baseline modificata: TypeScript, ESLint e build Next.js superati. Il deployment del codice della pipeline sarà verificato dopo il commit su main.
+- Verifiche locali sulla baseline modificata: TypeScript, ESLint e build Next.js superati. Deployment Production verificato READY sul commit applicativo 5e150899d533f2e109629edea2e1145255a635b0; alias renqd.app, www.renqd.app e renqd.vercel.app assegnati senza errori.
 
 ### Prossime attività
 1. Pubblicare e verificare la pipeline in Production.
