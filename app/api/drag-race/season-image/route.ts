@@ -15,7 +15,8 @@ export async function GET(request:Request){
  const db=await createClient(),{data:{user}}=await db.auth.getUser();if(!user)return new NextResponse("Unauthorized",{status:401});
  const {data:profile}=await db.from("profiles").select("status").eq("id",user.id).maybeSingle();if(profile?.status!=="APPROVED")return new NextResponse("Forbidden",{status:403});
  const params=new URL(request.url).searchParams,id=params.get("id"),source=params.get("source")==="1";if(!id||id.length>180)return new NextResponse("Bad request",{status:400});
- const {data:season}=await db.from("drag_race_seasons").select("id,franchise_code,season_number,name,year").eq("id",id).maybeSingle();if(!season)return new NextResponse("Not found",{status:404});
+ const {data:season}=await db.from("drag_race_seasons").select("id,franchise_code,season_number,name,year,poster_url").eq("id",id).maybeSingle();if(!season)return new NextResponse("Not found",{status:404});
+ if(season.poster_url){return NextResponse.redirect(season.poster_url,{headers});}
  const {data:franchise}=await db.from("drag_race_franchises").select("name").eq("code",season.franchise_code).maybeSingle();const franchiseName=franchise?.name??"Drag Race";
  const image=choose(await searchCommons('"'+franchiseName+'" "season '+season.season_number+'" poster'),franchiseName,season.name,season.season_number);
  if(source)return NextResponse.redirect(image?.sourceUrl??("https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent(franchiseName+" season "+season.season_number+" poster")),{headers});
