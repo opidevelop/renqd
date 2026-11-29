@@ -61,7 +61,7 @@ where name='Drag Race España: All Stars'
   and metadata->>'legacy_code' is null;
 
 update public.drag_race_catalog_seasons s
-set metadata=jsonb_set(metadata,'{legacy_season_id}','"ESAS-S01"'::jsonb,true)
+set metadata=jsonb_set(s.metadata,'{legacy_season_id}','"ESAS-S01"'::jsonb,true)
 from public.drag_race_catalog_franchises f
 where s.franchise_id=f.id
   and f.metadata->>'legacy_code'='ESAS'
