@@ -2598,3 +2598,10 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Il selettore franchise è stato rifinito con card quasi quadrate e scorrimento orizzontale su mobile.
 - Queste ultime modifiche sono presenti su `main` fino al commit `667a9ed16b63bf38b40fd62769437d9d66375ef5`.
 - **Blocco deploy:** Vercel ha rifiutato le nuove build per `build-rate-limit` (pagina di upgrade del piano). L'ultima Production READY verificata resta il commit `4fa4ab0f18fff7b90afc8ec594f8a0391641e2a1`; il tabellone per stagione e le card franchise quadrate non sono ancora visibili su `renqd.app`. Riprendere il deploy quando il limite Vercel sarà rimosso o resettato.
+
+### Aggiornamento 2026-11-29 — Autocomplete Guess the Lipsync
+
+- Corretto il filtro dei suggerimenti in `components/drag-race/guess-the-lipsync-game.tsx`: la ricerca usa ora tutte le Queen del catalogo caricato per la modalità e i relativi alias, indipendentemente dalle Queen associate al brano corrente.
+- Le Queen già indovinate nella sfida corrente non vengono riproposte; la validazione della risposta resta invariata e continua a verificare la coppia effettiva del lipsync.
+- La modifica è su `main` nel commit `091268c859ff80b423269149f413e35e0a0478e9`. La decisione è stata registrata in `PROJECT_DECISIONS.md` nel commit successivo.
+- **Verifica ancora necessaria:** type-check, lint, test UI (digitando una lettera devono apparire Queen non coinvolte nel brano, nome e alias; dopo la prima risposta devono restare ricercabili tutte le altre Queen) e deployment Production.
