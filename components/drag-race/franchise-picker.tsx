@@ -4,6 +4,7 @@ type Franchise={code:string;name:string;region?:string;flag?:string;usage_count?
 type Props={franchises:Franchise[];selected:string[];onChange:(next:string[])=>void;mode?:"multiple"|"single"|"one-or-all"};
 const FLAGS:Record<string,string>={US:"🇺🇸",AS:"🇺🇸",UK:"🇬🇧",UKVTW:"🌍",DE:"🇩🇪",FR:"🇫🇷",NL:"🇳🇱",BE:"🇧🇪",SE:"🇸🇪",ES:"🇪🇸",ESAS:"🇪🇸",GAS:"🌍",CA:"🇨🇦",CVTW:"🌍",CAS:"🇨🇦",DU:"🇦🇺🇳🇿",TH:"🇹🇭",PH:"🇵🇭",PHSR:"🇵🇭",IT:"🇮🇹",BR:"🇧🇷",MX:"🇲🇽",FRAS:"🇫🇷"};
 export function FranchisePicker({franchises,selected,onChange,mode="multiple"}:Props){
+ const sortedFranchises=[...franchises].sort((a,b)=>(b.usage_count??0)-(a.usage_count??0)||a.name.localeCompare(b.name));
  const allSelected=franchises.length>0&&selected.length===franchises.length;
  const toggle=(code:string)=>{if(mode==="single"||mode==="one-or-all"){onChange([code]);return;}onChange(selected.includes(code)?selected.filter(x=>x!==code):[...selected,code]);};
  const selectAll=()=>{if(mode==="one-or-all"||!allSelected)onChange(franchises.map(x=>x.code));else onChange([]);};
