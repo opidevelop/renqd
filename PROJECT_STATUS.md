@@ -2431,11 +2431,12 @@ Progetto `dgbogctuqtxzckigccbf` (ACTIVE_HEALTHY). L'infrastruttura Drag Race pre
 Sono state rilevate FK da episodi, facts, lipsync e template/Track Record verso il catalogo stagioni/Queen; le sessioni e i risultati sono dati di gioco persistenti. Non è stata eseguita alcuna cancellazione o modifica dei dati Supabase in questo audit. Non eliminare in blocco le tabelle di sessioni, risultati, Track Record, commenti, preferenze o statistiche: contengono dati utente. Il nuovo modello catalogo va progettato e popolato separatamente; la migrazione dei riferimenti applicativi e l'eventuale dismissione delle tabelle legacy avverranno solo dopo verifica delle dipendenze e conservazione dei dati.
 
 ### Stato implementativo corrente
+- Nuovo schema catalogo v2 creato con tabelle separate per Franchise, Queen, Stagioni e Partecipazioni, più import run idempotenti, righe di staging, revisione duplicati, storico correzioni e registro workbook. Le nuove tabelle hanno RLS attivo e lettura limitata a utenti approvati; audit/import sono limitati allo staff e lo storico correzioni al solo OWNER.
 - Il codice Drag Race presente su `main` contiene già le route e le modalità legacy; non è ancora stato trasformato integralmente per il modello Excel normalizzato.
-- Nessuna migrazione del nuovo modello Excel è stata ancora applicata al database live.
-- Nessun import Excel è stato eseguito su Supabase.
+- Applicata al database live la migrazione `20261129190000_drag_race_excel_catalog_v2`; le nuove tabelle normalizzate sono presenti con RLS abilitato.
+- Import dei dati Excel non ancora eseguito: prima dell'applicazione ai record operativi va completata la validazione identità/deduplicazione; il workbook resta integro e non è stato modificato.
 - Nessuna nuova interfaccia amministrativa Excel/Supabase è dichiarata completata.
-- Nessun deploy Production del nuovo progetto Excel è stato eseguito.
+- Il commit della nuova migrazione è stato pubblicato su `main`: `7d0b64fce17f947a56b2ff082695b76ae37a995b`. Verificare lo stato del deployment automatico Vercel; nessuna funzionalità UI nuova è ancora dichiarata disponibile in produzione.
 - Il vecchio catalog-sync Edge Function e le tabelle legacy richiedono revisione e sostituzione coordinata, senza interrompere le funzionalità che dipendono ancora da episodi/season IDs.
 
 ### Prossime attività vincolanti
