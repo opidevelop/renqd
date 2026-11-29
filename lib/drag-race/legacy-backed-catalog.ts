@@ -28,7 +28,7 @@ export type LegacyBackedQueen = {
 
 export async function loadLegacyBackedDragRaceCatalog(db: Db) {
   const [franchisesResult,seasonsResult,queenResult,seasonCrosswalkResult,queenCrosswalkResult,legacySeasonsResult,legacyQueensResult] = await Promise.all([
-    db.from("drag_race_catalog_franchises").select("id,name,country_name,flag_emoji,metadata"),
+    db.from("drag_race_catalog_franchises").select("id,name,country_name,flag_emoji,usage_count,metadata"),
     db.from("drag_race_catalog_seasons").select("id,franchise_id,season_number,name,year"),
     db.from("drag_race_catalog_queens").select("id,name,aliases,image_url"),
     db.from("drag_race_catalog_legacy_crosswalk").select("legacy_id,catalog_entity_id").eq("legacy_entity_type","SEASON").eq("match_status","MATCHED"),
@@ -83,9 +83,9 @@ export async function loadLegacyBackedDragRaceCatalog(db: Db) {
       code,
       name:franchise.name,
       region:franchise.country_name??"International",
-      flag:franchise.flag_emoji??"🌍",
+      flag:franchise.flag_emoji??"🌍",\n      usage_count:franchise.usage_count??0,
     }];
-  }).sort((a,b)=>a.name.localeCompare(b.name));
+  }).sort((a,b)=>(b.usage_count??0)-(a.usage_count??0)||a.name.localeCompare(b.name));
 
   const franchiseCodesByQueen=new Map<string,string[]>();
   for(const season of seasons){
