@@ -2472,3 +2472,22 @@ Questo aggiornamento è il riferimento operativo più recente e prevale sulle no
 3. Caricare il workbook dal pannello e usare la coda di revisione OWNER per identità Queen e allineamenti franchise; poi eseguire controlli reachability/content-type sugli URL.
 4. Dopo conferma esplicita, creare le entità e partecipazioni normalizzate, con crosswalk verso gli ID legacy necessari a cronologia e Track Record.
 5. Migrare selettori e modalità al nuovo catalogo, poi testare RLS, regressione e dati storici prima di dismettere le tabelle legacy non più referenziate.
+
+
+## 29 novembre 2026 — applicazione atomica del catalogo Excel v2
+
+- Il secondo workbook acquisito dall'OWNER è il run `dbaf3d6c-cc19-49f5-99ec-2a1a18e99a03`. La verifica live ha confermato 1.152 righe di staging valide: 1.037 `Catalogo`, 90 `Poster`, 25 `Franchise`; nessuna riga INVALID.
+- Il workbook aggiornato contiene **797 Queen distinte** (non 798: il controllo diretto del file aggiornato e il conteggio PostgreSQL normalizzato concordano), 206 gruppi di nomi ripetuti. Tutte le 206 revisioni Queen risultano `SAME_IDENTITY`; la revisione franchise risulta `USE_CATALOG_NAMES`. Non è rimasta alcuna revisione aperta. Il poster precedentemente mancante è stato aggiunto.
+- Applicata la migrazione `20261129210000_drag_race_catalog_atomic_apply.sql`: aggiunti i campi immagine a livello di partecipazione e l'RPC `drag_race_apply_catalog_import(uuid)`, SECURITY INVOKER, eseguibile da authenticated ma con controllo OWNER approvato nel corpo funzione. L'operazione è transazionale, idempotente e si interrompe se il catalogo v2 contiene già record, se restano revisioni o se i conteggi non coincidono.
+- Test della RPC eseguito in una transazione autenticata come OWNER e poi annullato con ROLLBACK: risultato simulato coerente di 25 franchise, 90 stagioni, 797 Queen e 1.037 partecipazioni. Il test non ha lasciato record nel catalogo operativo.
+- Aggiunta route `POST /api/drag-race/catalog/apply` e azione OWNER nel pannello Gestione catalogo, con riepilogo e conferma esplicita prima dell'applicazione. Il catalogo non è ancora stato applicato realmente: occorre attendere CI/deploy e poi eseguire il comando dal pannello autenticato OWNER.
+- Le immagini conservano URL normalizzato e URL originale. Licenza e raggiungibilità delle immagini non sono state verificate indipendentemente: i metadati sono marcati `UNVERIFIED`; non dichiarare completata la verifica di licenza né rimuovere i fallback. Il progetto non automatizza scraping Fandom.
+- Nessuna tabella legacy, sessione, risultato, Track Record, episodio, fatto, preferenza o statistica è stata cancellata o aggiornata. Le modalità continuano a dipendere dal catalogo legacy finché non sarà completato il crosswalk e il passaggio delle letture.
+- Commit applicativo più recente in questa fase: `e437b10127f621e6f99d18c8b3e32bd65be06234`. GitHub Actions #1007 e deployment Production Vercel sono in corso al momento di questo aggiornamento; verificare entrambi prima di chiedere all'OWNER di usare il nuovo pulsante.
+
+### Prossimi passaggi
+1. Chiudere CI e verificare Production READY sul commit corrente.
+2. L'OWNER applica il run corrente dal pannello: confermare che il database v2 contenga esattamente 25/90/797/1.037 e che tutte le 1.152 righe siano APPLIED.
+3. Eseguire crosswalk stabile verso codici franchise/season e Queen legacy, senza modificare i dati utente; verificare dipendenze e foreign key.
+4. Migrare progressivamente le letture dei selettori e delle modalità, preservando la compatibilità dei dati storici.
+5. Verificare separatamente licenze, attribuzioni e disponibilità delle immagini prima di esporle come artwork utilizzabile.
