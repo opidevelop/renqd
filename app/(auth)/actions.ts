@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 async function requestOrigin() {
  const h=await headers(); const host=h.get("x-forwarded-host")??h.get("host");
- const isPreview=Boolean(host&&/^renqd-[a-z0-9-]+-opiteam\.vercel\.app$/.test(host));
+ const isPreview=Boolean(host&&/^renqd-[a-z0-9-]+-opiteam\\.vercel\\.app$/.test(host));
  const allowed=host==="renqd.app"||host==="renqd.vercel.app"||host==="localhost:3000"||isPreview;
  const safeHost=allowed&&host?host:"renqd.app"; return (safeHost==="localhost:3000"?"http":"https")+"://"+safeHost;
 }
@@ -13,7 +13,7 @@ export async function signIn(formData:FormData){
  const email=String(formData.get("email")??"").trim().toLowerCase(),password=String(formData.get("password")??""),captchaToken=String(formData.get("captchaToken")??"");
  if(!email||!password)redirect("/login?error=missing"); if(!captchaToken)redirect("/login?error=captcha");
  const supabase=await createClient(); const {error}=await supabase.auth.signInWithPassword({email,password,options:{captchaToken}});
- if(error)redirect("/login?error=credentials");
+ if(error){if(error.code==="captcha_failed")redirect("/login?error=captcha");redirect("/login?error=credentials");}
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?error=profile");
  const {data:profile,error:profileError}=await supabase.from("profiles").select("status").eq("id",user.id).maybeSingle();
@@ -28,7 +28,7 @@ export async function signUp(formData:FormData){
  const email=String(formData.get("email")??"").trim().toLowerCase(),username=String(formData.get("username")??"").trim().toLowerCase(),password=String(formData.get("password")??""),captchaToken=String(formData.get("captchaToken")??"");
  if(!email||!username||!validPassword(password))redirect("/register?error=validation"); if(!captchaToken)redirect("/register?error=captcha"); if(!/^[a-z0-9_]{3,30}$/.test(username))redirect("/register?error=username");
  const supabase=await createClient(),origin=await requestOrigin(); const {error}=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:origin+"/auth/callback?next=/home",captchaToken}});
- if(error)redirect("/register?error=signup"); redirect("/register?checkEmail=1");
+ if(error){if(error.code==="captcha_failed")redirect("/register?error=captcha");redirect("/register?error=signup");} redirect("/register?checkEmail=1");
 }
 export async function requestPasswordReset(formData:FormData){
  const email=String(formData.get("email")??"").trim().toLowerCase(),captchaToken=String(formData.get("captchaToken")??"");
