@@ -2632,3 +2632,12 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - Il codice applicativo e le migrazioni sono quindi versionati su GitHub. Non eseguire nuovamente queste due migrazioni: risultano già applicate.
 - Commit di riallineamento dei file migration: `f09931ba71191370c9355e0588f8412e6c70d9b7`; aggiornamento di questo registro: `d7ef88e0fefd72190703c689fd2496c7a710b695`.
 - Il deploy Production resta da eseguire quando Vercel rimuoverà il blocco `build-rate-limit`; la verifica in produzione e i test end-to-end restano aperti.
+
+
+### Correzione 2026-11-30 — Recupero lipsync da catalogo v2
+
+- I log della Edge Function `drag-race-lipsync-source` hanno confermato che le richieste arrivavano correttamente ma Wikipedia restituiva “The page you specified doesn't exist”: i nomi stagione del catalogo v2 includono il separatore `·`, che non veniva rimosso prima di costruire il titolo della pagina.
+- Corretto `pageTitle` per normalizzare i nomi `Franchise · Season N` / `Franchise · Series N` nei titoli Wikipedia canonici; aggiunta la normalizzazione del prefisso della franchise US (`RuPaul's Drag Race US` → `RuPaul's Drag Race`).
+- Correzione su `main`: commit `03ac61c835c270d81849fb3c6e73b257efe961c7`.
+- Edge Function `drag-race-lipsync-source` ridistribuita su Supabase, versione 3, stato ACTIVE. Test locale della trasformazione dei titoli superato per US, Canada, Italia e UK.
+- Nessuna modifica a dati, catalogo, sessioni o migrazioni Supabase. Da completare il test end-to-end autenticato sulle tre modalità Lalaparuza, verificando il recupero di brani e preview Apple/iTunes.
