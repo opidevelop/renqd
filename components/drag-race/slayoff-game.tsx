@@ -10,7 +10,7 @@ import {QueenCatalogImage} from "@/components/drag-race/queen-catalog-image";
 import {ArrowLeft,LoaderCircle,RefreshCw,Crown,Check} from "lucide-react";
 type Queen={id:string;name:string;aliases:string[];image_url:string|null;franchiseCodes:string[]};
 type Franchise={code:string;name:string;region?:string;flag?:string};
-type Season={id:string;name:string;franchise_code:string;season_number:number;year?:number|null;cast_ids:string[]};
+type Season={id:string;name:string;franchise_code:string;season_number:number;year:number|null;cast_ids:string[]};
 type Song=DynamicLipsync;
 type Match={id:string;a:string|null;b:string|null;songId:string|null;winner:string|null};
 type Props={franchises:Franchise[];seasons:Season[];queens:Queen[]};
