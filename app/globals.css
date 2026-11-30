@@ -406,3 +406,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .saved-renq-item-copy .music-action{margin-top:5px}
 .saved-renq-catalog-result .music-action{flex:0 0 auto}
+
+.music-preview-fallback-link{min-width:32px;min-height:32px;padding:8px;border:0;border-radius:999px;background:var(--accent,#6c55c8);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.music-preview-fallback-link:hover{filter:brightness(1.06);color:#fff}
