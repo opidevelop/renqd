@@ -23,9 +23,9 @@ export async function GET() {
     if (!workbook.sync_run_id) continue;
     const { data: run } = await supabase.from("drag_race_catalog_sync_runs").select("status")
       .eq("id",workbook.sync_run_id).maybeSingle();
-    if (run?.status === "SUCCEEDED") { official = workbook; break; }
+    if (run?.status === "SUCCEEDED" || run?.status === "NEEDS_REVIEW") { official = workbook; break; }
   }
-  if (!official) return NextResponse.json({ error: "Non è disponibile un workbook ufficiale applicato." },{status:404});
+  if (!official) return NextResponse.json({ error: "Non è disponibile un workbook ufficiale o in revisione." },{status:404});
 
   const { data: file, error: downloadError } = await supabase.storage.from("drag-race-archives").download(official.storage_path);
   if (downloadError || !file) return NextResponse.json({ error: "Download Excel non riuscito: "+(downloadError?.message??"file non disponibile") },{status:502});
