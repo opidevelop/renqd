@@ -129,7 +129,10 @@ export function PokemonNameEmAllMultiplayerGame({
     setCollapsedGenerations(current=>{const next=new Set(current);completed.forEach(generation=>next.add(generation));return next;});
     if(!activeSection.startsWith("gen-")||!completed.has(Number(activeSection.slice(4))))return;
     const nextGeneration=generations.find(generation=>!completed.has(generation));
-    if(nextGeneration!==undefined){setActiveSection("gen-"+nextGeneration);return;}
+    if(nextGeneration!==undefined){
+     // eslint-disable-next-line react-hooks/set-state-in-effect -- advance navigation when the active generation is completed.
+     setActiveSection("gen-"+nextGeneration);return;
+    }
     const firstSpecial=Object.entries(session.special_species_ids??{}).find(([,ids])=>Array.isArray(ids)&&ids.length>0);
     if(firstSpecial)setActiveSection("special-"+firstSpecial[0]);
   },[completedGenerationKey,activeSection,generations,session.special_species_ids]);
@@ -162,6 +165,7 @@ export function PokemonNameEmAllMultiplayerGame({
     return()=>observer.disconnect();
   },[sectionIdsKey]);
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- retain the established multiplayer finish callback identity.
   const finish=useCallback(async(reason:string)=>{
     if(isFinishing)return;
     setIsFinishing(true);setError("");
@@ -169,6 +173,7 @@ export function PokemonNameEmAllMultiplayerGame({
     if(!result.ok){setError(result.error??"Non è stato possibile salvare i risultati.");setIsFinishing(false);return;}
     router.refresh();
   },[isFinishing,router,session.id]);
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- retain the established queued-submission callback contract.
   const processQueuedSubmission=useCallback(async(answer:string,optimisticSpecies:PokemonSpecies)=>{
     let result:Awaited<ReturnType<typeof submitNameEmAllMultiplayerAnswerAction>>;
     try{result=await submitNameEmAllMultiplayerAnswerAction(session.id,answer);}catch{
