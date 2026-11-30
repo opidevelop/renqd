@@ -1,5 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
+import {resolveFranchiseFlag} from "@/lib/drag-race/franchise-flags";
 
 export type SeasonPickerSeason = {
   id: string;
@@ -58,10 +59,10 @@ export function SeasonPicker({seasons,franchises,selected,onChange,mode="multipl
         </div>}
       </div>
       {groups.map(({franchise,seasons:items})=>{
-        const ids=items.map(item=>item.id),groupSelected=ids.every(id=>selectedSet.has(id));
+        const ids=items.map(item=>item.id),groupSelected=ids.every(id=>selectedSet.has(id)),flag=resolveFranchiseFlag(franchise.flag,franchise.code);
         return <section className="drag-season-picker-group" key={franchise.code}>
           <header>
-            <strong>{franchise.flag??"🌍"} {franchise.name}</strong>
+            <strong>{flag} {franchise.name}</strong>
             {mode==="multiple"&&<button type="button" onClick={()=>toggleGroup(ids)}>{groupSelected?"Deseleziona tutte":"Seleziona tutte"}</button>}
           </header>
           <div className="drag-season-picker-row">
@@ -72,7 +73,7 @@ export function SeasonPicker({seasons,franchises,selected,onChange,mode="multipl
               return <button type="button" key={season.id} className={"drag-season-picker-card"+(active?" is-selected":"")} aria-pressed={active} onClick={()=>toggle(season.id)}>
                 <span className="drag-season-picker-poster"><img src={"/api/drag-race/season-image?id="+encodeURIComponent(season.id)} alt="" loading="lazy"/></span>
                 <strong>{seasonLabel}</strong>
-                <small>{franchise.flag??"🌍"}</small>
+                <small>{flag}</small>
               </button>;
             })}
           </div>
