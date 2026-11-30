@@ -2698,3 +2698,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Le nuove RPC verificano ruolo e stato dell'account, appartenenza del Renq e duplicati prima di applicare le modifiche.
 - I build Vercel dei commit intermedi verificati risultano READY. Resta da controllare il deployment di produzione generato dall'ultimo commit di questo aggiornamento.
 - Non è stato eseguito un test end-to-end autenticato con un account OWNER per creare realmente un franchise/stagione di prova: il flusso è implementato e compilato, ma la verifica operativa finale va effettuata sul catalogo reale senza inserire dati fittizi.
+
+
+### Blocco pubblicazione — 30 novembre 2026
+- Il codice più recente è stato committato su `main`; il deployment Production READY più recente disponibile al momento del controllo è il commit `c4b96db`.
+- Il tentativo di creare il deployment Production del commit `dcdb3a67facbd7f489603c8f9eb4c859691f1439` è stato rifiutato da Vercel con HTTP 402: limite `api-deployments-free-per-day` superato (oltre 100 deployment nella giornata; reset indicato tra 24 ore).
+- Non è un errore di compilazione del commit: Vercel non ha avviato il build. Nell'ambiente di esecuzione non è disponibile il comando Vercel CLI per il fallback.
+- Prima di dichiarare pubblicate le ultime modifiche, ripetere il deployment Production quando il limite sarà nuovamente disponibile e verificare lo stato READY.
