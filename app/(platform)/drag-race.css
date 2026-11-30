@@ -401,3 +401,38 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
  .drag-franchise-cover{flex-basis:72px;height:72px}
  .drag-franchise-option-copy strong{font-size:9px;min-height:2.4em}
 }
+
+
+/* Approved Drag Race selector refresh — 30 Nov 2026 */
+.drag-franchise-picker{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:11px}
+.drag-franchise-option{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-height:0;padding:8px 8px 11px;text-align:center}
+.drag-franchise-cover{display:flex;flex:0 0 auto;width:100%;height:clamp(76px,9vw,112px);border-radius:9px}
+.drag-franchise-cover-all{width:100%;height:clamp(76px,9vw,112px)}
+.drag-franchise-option-copy{display:grid;justify-items:center;gap:5px;width:100%;min-width:0}
+.drag-franchise-option-copy strong{display:block;overflow:visible;color:#58384d;font-size:11px;font-weight:900;line-height:1.25;text-align:center;-webkit-line-clamp:unset}
+.drag-franchise-option-copy small{color:#a18798;font-size:13px;font-weight:700;letter-spacing:0;line-height:1}
+.drag-franchise-selected-icon{right:12px;top:12px;padding:3px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(40,20,35,.12)}
+.drag-franchise-source{right:7px;bottom:7px}
+.drag-season-picker{display:grid;gap:10px}
+.drag-season-picker-open{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 15px;border:1px solid #ead8e3;border-radius:13px;background:#fff;color:#68485d;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.drag-season-picker-open:hover,.drag-season-picker-open[aria-expanded="true"]{border-color:#d58bb4;background:#fff8fc}
+.drag-season-picker-open>span:first-child{display:grid;gap:4px}
+.drag-season-picker-open strong{font-size:12px;font-weight:900}
+.drag-season-picker-open small{color:#9a8191;font-size:10px;font-weight:750}
+.drag-season-picker-open-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#f8eaf2;color:#9b4776;font-size:19px;line-height:1;transition:transform .18s ease}
+.drag-season-picker-open-icon.is-open{transform:rotate(180deg)}
+.drag-season-picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9a8191;font-size:10px;font-weight:800}
+.drag-season-picker-toolbar>div{display:flex;gap:6px}
+.drag-season-picker-toolbar button,.drag-season-picker-group>header button{padding:6px 9px;border:1px solid #ead8e3;border-radius:999px;background:#fff;color:#8c5573;font-size:9px;font-weight:850;cursor:pointer}
+.drag-season-picker-group{display:grid;gap:8px}
+.drag-season-picker-group>header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drag-season-picker-group>header strong{color:#68485d;font-size:11px;font-weight:900}
+.drag-season-picker-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.drag-season-picker-card{display:grid;gap:6px;justify-items:center;min-width:0;padding:7px;border:1px solid #ead8e3;border-radius:11px;background:#fff;color:#68485d;text-align:center;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.drag-season-picker-card:hover{transform:translateY(-2px);border-color:#d58bb4}
+.drag-season-picker-card.is-selected{border-color:#b84d87;background:#fff4fa;box-shadow:0 0 0 2px rgba(184,77,135,.1)}
+.drag-season-picker-poster{display:block;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:7px;background:#f5e8ef}
+.drag-season-picker-poster img{display:block;width:100%;height:100%;object-fit:cover}
+.drag-season-picker-card strong{font-size:10px;font-weight:900;line-height:1.2}
+.drag-season-picker-card small{font-size:12px;line-height:1}
+@media(max-width:520px){.drag-franchise-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.drag-franchise-option{gap:7px;padding:6px 6px 9px}.drag-franchise-cover,.drag-franchise-cover-all{height:78px}.drag-franchise-option-copy strong{font-size:10px}.drag-season-picker-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
