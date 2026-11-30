@@ -1,7 +1,7 @@
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 type WorkbookAdditions = {
-  franchise?: { name: string; imageUrl: string } | null;
+  franchise?: { name: string; imageUrl: string; countryCode?: string; countryName?: string; flagEmoji?: string } | null;
   season: { franchise: string; number: number; posterUrl: string };
   queens: Array<{ name: string; imageUrl: string }>;
 };
@@ -145,6 +145,24 @@ function columnName(index: number): string {
   return result;
 }
 
+function ensureFranchiseCountryColumns(xml: string): string {
+  const match=xml.match(/<row\b([^>]*\br="1"[^>]*)>([\s\S]*?)<\/row>/);
+  if(!match)throw new Error("Il foglio Franchise non contiene la riga delle intestazioni.");
+  const content=match[2];
+  const existing=new Set([...content.matchAll(/<c\b[^>]*\br="([A-Z]+)1"/g)].map(cell=>cell[1]));
+  const style=content.match(/<c\b[^>]*\br="B1"([^>]*)>/)?.[1]?.match(/\bs="(\d+)"/)?.[1];
+  const styleAttr=style?\` s="\${style}"\`:"";
+  const columns:[string,string][]=[["C1","Codice Paese"],["D1","Paese"],["E1","Bandiera"]];
+  const cells=columns.filter(([ref])=>!existing.has(ref.slice(0,-1))).map(([ref,value])=>\`<c r="\${ref}"\${styleAttr} t="inlineStr"><is><t xml:space="preserve">\${escapeXml(value)}</t></is></c>\`).join("");
+  if(!cells)return xml;
+  const attrs=match[1].replace(/spans="\d+:\d+"/,'spans="1:5"');
+  const row=\`<row \${attrs}>\${content}\${cells}</row>\`;
+  let updated=xml.replace(match[0],row);
+  updated=updated.replace(/(<dimension\b[^>]*\bref=")A1:[A-Z]+(\d+)(")/,'$1A1:E$2$3');
+  updated=updated.replace(/(<autoFilter\b[^>]*\bref=")A1:[A-Z]+(\d+)(")/,'$1A1:E$2$3');
+  return updated;
+}
+
 function appendRows(xml: string, rows: Array<Array<string | number | null>>): string {
   if (!rows.length) return xml;
   const rowMatches = [...xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)];
@@ -199,7 +217,9 @@ export function appendDragRaceWorkbookRows(bytes: Uint8Array, additions: Workboo
   if (additions.franchise && franchisePath) {
     const franchiseXml = files.get(franchisePath)?.toString("utf8");
     if (!franchiseXml) throw new Error("Impossibile leggere il foglio Franchise.");
-    files.set(franchisePath, Buffer.from(appendRows(franchiseXml, [[additions.franchise.name, additions.franchise.imageUrl]]), "utf8"));
+    const withCountryColumns=ensureFranchiseCountryColumns(franchiseXml);
+    files.set(franchisePath, Buffer.from(appendRows(withCountryColumns, [[additions.franchise.name, additions.franchise.imageUrl,
+      additions.franchise.countryCode??"",additions.franchise.countryName??"International",additions.franchise.flagEmoji??"🌍"]]), "utf8"));
   }
   files.set(posterPath, Buffer.from(appendRows(posterXml, [[additions.season.franchise, additions.season.number, additions.season.posterUrl]]), "utf8"));
   files.set(catalogPath, Buffer.from(appendRows(catalogXml, additions.queens.map(queen => [additions.season.franchise, additions.season.number, queen.name, null, queen.imageUrl])), "utf8"));

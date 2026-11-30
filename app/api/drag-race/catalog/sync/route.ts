@@ -37,6 +37,11 @@ function toRecords(sheet: { rows: unknown[][] }, sheetName: keyof typeof EXPECTE
     if (!values.some((value) => text(value) !== "")) return [];
     const row: RawRow = {};
     expected.forEach((header, column) => { row[header] = values[column] ?? null; });
+    if(sheetName==="Franchise"){
+      ["Codice Paese","Paese","Bandiera"].forEach((header,offset)=>{
+        if(headers[expected.length+offset]===header)row[header]=values[expected.length+offset]??null;
+      });
+    }
     row._sourceRow = index + 2;
     return [row];
   });

@@ -237,7 +237,7 @@ export async function POST(request: Request) {
   let updatedWorkbook: Buffer;
   try {
     updatedWorkbook = appendDragRaceWorkbookRows(workbookBytes,{
-      franchise:newFranchise?{name:franchiseName,imageUrl:franchiseImage!}:null,
+      franchise:newFranchise?{name:franchiseName,imageUrl:franchiseImage!,countryCode:countryCode||"",countryName:normalizeCatalogName(franchiseName).includes("down under")?"Australia & New Zealand":countryCode?COUNTRIES[countryCode].name:"International",flagEmoji:normalizeCatalogName(franchiseName).includes("down under")?"🇦🇺🇳🇿":countryCode?COUNTRIES[countryCode].flag:"🌍"}:null,
       season:{franchise:franchiseName,number:seasonNumber,posterUrl:poster},
       queens:queens.map(({name,imageUrl})=>({name,imageUrl})),
     });
@@ -276,7 +276,10 @@ export async function POST(request: Request) {
     const stagedRows: Array<Record<string,unknown>> = [];
     if (newFranchise) stagedRows.push({
       sync_run_id:run.id,sheet_name:"Franchise",row_number:sourceRow(franchiseSheet,0),
-      raw_data:{Franchise:franchiseName,Immagine:franchiseImage,_originalImageUrl:franchiseImage,_countryCode:countryCode||null,
+      raw_data:{Franchise:franchiseName,Immagine:franchiseImage,"Codice Paese":countryCode||null,
+        Paese:normalizeCatalogName(franchiseName).includes("down under")?"Australia & New Zealand":countryCode?COUNTRIES[countryCode].name:"International",
+        Bandiera:normalizeCatalogName(franchiseName).includes("down under")?"🇦🇺🇳🇿":countryCode?COUNTRIES[countryCode].flag:"🌍",
+        _originalImageUrl:franchiseImage,_countryCode:countryCode||null,
         _countryName:normalizeCatalogName(franchiseName).includes("down under")?"Australia & New Zealand":countryCode?COUNTRIES[countryCode].name:"International",
         _flagEmoji:normalizeCatalogName(franchiseName).includes("down under")?"🇦🇺🇳🇿":countryCode?COUNTRIES[countryCode].flag:"🌍"},
       normalized_key:normalizedFranchise,status:"VALID",validation_errors:[],
