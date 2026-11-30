@@ -25,7 +25,12 @@ export function SlayoffGame({franchises,seasons,queens}:Props){
  const seasonPool=useMemo(()=>seasons.filter(s=>selectedFranchises.includes(s.franchise_code)),[seasons,selectedFranchises]);
  const selectedQueenIds=useMemo(()=>new Set(seasonPool.filter(s=>selectedSeasons.includes(s.id)).flatMap(s=>s.cast_ids??[])),[seasonPool,selectedSeasons]);
  const pool=useMemo(()=>queens.filter(q=>selectedQueenIds.has(q.id)),[queens,selectedQueenIds]);
- useEffect(()=>{setSelectedQueens(old=>old.filter(id=>pool.some(q=>q.id===id)));setOrdered(old=>old.filter(queen=>pool.some(item=>item.id===queen.id)));},[pool]);
+ useEffect(()=>{
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- remove Queen selections that are no longer eligible.
+  setSelectedQueens(old=>old.filter(id=>pool.some(q=>q.id===id)));
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- remove lineup entries that are no longer eligible.
+  setOrdered(old=>old.filter(queen=>pool.some(item=>item.id===queen.id)));
+ },[pool]);
  const desired=count==="CUSTOM"?Math.max(4,Math.min(64,Number(custom)||4)):Number(count);
  const suggestions=search.trim()?pool.filter(q=>q.name.toLowerCase().includes(search.toLowerCase())||(q.aliases??[]).some(a=>a.toLowerCase().includes(search.toLowerCase()))).slice(0,8):[];
  const songMap=useMemo(()=>new Map(songs.map(song=>[song.id,song])),[songs]);const queenMap=useMemo(()=>new Map(queens.map(q=>[q.id,q])),[queens]);
