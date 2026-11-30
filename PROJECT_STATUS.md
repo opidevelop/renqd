@@ -2740,3 +2740,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - **Esito primo tentativo:** deployment `dpl_GpVhyG6Veb2dMKadH3mBJi1K3shF` fallito in build. I log hanno individuato un errore JSX preesistente in `components/drag-race/guess-the-lipsync-game.tsx` (contenitore `.drag-search-field-flat` non chiuso, riga 92), introdotto negli aggiustamenti precedenti.
 - Corretto il nesting del campo di ricerca, mantenendo il pulsante «Rinuncia» e il feedback fuori dal contenitore input. Commit correttivo `f55d1c7668f5cc6cb24366e8fd5d4d1f9e7d6569`.
 - Nuovo deployment da eseguire sul commit successivo; il precedente errore di build non va attribuito alla correzione CSS delle card.
+
+
+- **Deployment Production riuscito:** deployment `dpl_H2ixhs9gt4p1WDEwrrn1eoSRssrN` sul commit `393f69e84fae0e8af3185abac5cb50319186518c`, stato `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`, `aliasError=null`. La build ha superato l'errore JSX e include la correzione della larghezza card Lalaparuza.
+- È presente un secondo deployment duplicato dello stesso commit ancora in BUILDING; non è necessario per la pubblicazione perché il deployment READY ha già gli alias Production.
