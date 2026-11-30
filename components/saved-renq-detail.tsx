@@ -5,7 +5,8 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, ChevronDown, Heart, MessageCircle, Pencil, Play, Plus, RotateCcw, Send, Share2, Trophy, Trash2, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Disc3, Heart, MessageCircle, Pencil, Play, Plus, RotateCcw, Send, Share2, Trophy, Trash2, Users, X } from "lucide-react";
+import { MusicPreviewButton } from "@/components/music-preview-button";
 import { RenqCoverPicker } from "@/components/renq-cover-picker";
 import { highQualityImageUrl } from "@/lib/image-quality";
 import { RenqReveal } from "@/components/renq-reveal";
@@ -382,9 +383,9 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
               {catalogResults.length>0&&<div className="saved-renq-catalog-results">{catalogResults.map(entity=>{
                 const added=editItems.some(item=>(item.metadata?.provider===entity.provider&&item.metadata?.externalId===entity.id)||(categoryId==="music"&&item.title.localeCompare(entity.title,undefined,{sensitivity:"base"})===0&&(item.description??"").localeCompare(entity.subtitle??"",undefined,{sensitivity:"base"})===0));
                 return <article className="saved-renq-catalog-result" key={entity.provider+":"+entity.id}>
-                  {entity.imageUrl?<img src={entity.imageUrl} alt="" />:<div className="saved-renq-catalog-placeholder"/>}
+                  {entity.imageUrl?<img src={entity.imageUrl} alt="" />:<div className="saved-renq-catalog-placeholder">{categoryId==="music"?<Disc3 size={17}/>:null}</div>}
                   <div className="saved-renq-catalog-result-copy"><strong>{entity.title}</strong><small>{entity.subtitle??entity.provider}</small></div>
-                  {entity.previewUrl&&<audio controls preload="none" src={entity.previewUrl}/>}
+                  {(entity.previewUrl||entity.appleMusicUrl||entity.spotifyUrl)&&<MusicPreviewButton src={entity.previewUrl} fallbackUrl={entity.appleMusicUrl??entity.spotifyUrl} title={entity.title}/>}
                   <button type="button" disabled={added} onClick={()=>addPublishedCatalogItem(entity)}>{added?"Già aggiunto":"Aggiungi"}</button>
                 </article>;
               })}</div>}
@@ -397,8 +398,8 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
             const medal = position <= 3 ? ["🥇", "🥈", "🥉"][position - 1] : null;
             return <article className={"saved-renq-row" + (position <= 3 ? " is-top-" + position : "")} key={item.id}>
               <span className="saved-renq-position">{String(position).padStart(2, "0")}</span>
-              {item.image_url ? <img src={highQualityImageUrl(item.image_url) ?? item.image_url} alt="" loading="lazy" /> : <span className="saved-renq-item-placeholder"><Trophy size={19} /></span>}
-              <div className="saved-renq-item-copy"><strong>{item.title}</strong>{item.description && <small>{item.description}</small>}{ranking.mode==="GRADE"&&item.score!==null&&item.score!==undefined&&(()=>{const label=gradeLabelFor(Number(item.score),position,(settings.gradeConfig as GradeConfig|undefined)??{criterion:"score",labels:[]});return label?<span className="saved-grade-label" style={{color:label.color,backgroundColor:label.color+"18",borderColor:label.color+"55"}}>{label.name}</span>:null;})()}</div>
+              {item.image_url ? <img src={highQualityImageUrl(item.image_url) ?? item.image_url} alt="" loading="lazy" /> : <span className="saved-renq-item-placeholder">{categoryId==="music"?<Disc3 size={19}/>:<Trophy size={19}/>}</span>}
+              <div className="saved-renq-item-copy"><strong>{item.title}</strong>{item.description && <small>{item.description}</small>}{categoryId==="music"&&(item.metadata?.previewUrl||item.metadata?.appleMusicUrl||item.metadata?.spotifyUrl)&&<MusicPreviewButton src={item.metadata.previewUrl??undefined} fallbackUrl={item.metadata.appleMusicUrl??item.metadata.spotifyUrl??undefined} title={item.title}/ >}{ranking.mode==="GRADE"&&item.score!==null&&item.score!==undefined&&(()=>{const label=gradeLabelFor(Number(item.score),position,(settings.gradeConfig as GradeConfig|undefined)??{criterion:"score",labels:[]});return label?<span className="saved-grade-label" style={{color:label.color,backgroundColor:label.color+"18",borderColor:label.color+"55"}}>{label.name}</span>:null;})()}</div>
               {ranking.mode==="GRADE"&&item.score!==null&&item.score!==undefined&&<strong className="saved-grade-score">{Number(item.score).toFixed(1).replace(".",",")}<small>/10</small></strong>}
               {medal && <span className={"saved-renq-medal medal-" + position} aria-label={"Posizione " + position}>{medal}</span>}
             </article>;

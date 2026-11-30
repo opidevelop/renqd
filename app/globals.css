@@ -403,3 +403,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .music-preview-fallback-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .review-item-art-fallback{display:flex;align-items:center;justify-content:center;background:var(--surface-tertiary,#e8e8ed);color:var(--text-secondary,#777)}
+
+.saved-renq-item-copy .music-action{margin-top:5px}
+.saved-renq-catalog-result .music-action{flex:0 0 auto}
