@@ -1,5 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
+import {ChevronDown} from "lucide-react";
 import {resolveFranchiseFlag} from "@/lib/drag-race/franchise-flags";
 
 export type SeasonPickerSeason = {
@@ -48,7 +49,7 @@ export function SeasonPicker({seasons,franchises,selected,onChange,mode="multipl
   return <div className="drag-season-picker">
     <button type="button" className="drag-season-picker-open" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>
       <span><strong>Seleziona per stagione</strong><small>{visibleSelectedCount} / {visibleSeasons.length} stagioni selezionate</small></span>
-      <span className={"drag-season-picker-open-icon"+(expanded?" is-open":"")} aria-hidden="true">⌄</span>
+      <span className={"drag-season-picker-open-icon"+(expanded?" is-open":"")} aria-hidden="true"><ChevronDown size={20} strokeWidth={2.6}/></span>
     </button>
     {expanded&&<>
       <div className="drag-season-picker-toolbar">
