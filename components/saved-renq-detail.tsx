@@ -228,7 +228,7 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
         const nextItems=(result.items as SavedItem[]).map(item=>({...item,title:item.title,score:item.score===null||item.score===undefined?null:Number(item.score),tie_order:Number(item.tie_order??0)}));
         setDisplayItems(nextItems);setEditItems(nextItems);setCurrentTitle(cleanTitle);setEditing(false);setSelectedIds([]);setMessage("Voti ed etichette aggiornati nella cronologia.");router.refresh();return;
       }
-      const originalIds=new Set(items.map(item=>item.id));
+      const originalIds=new Set(displayItems.map(item=>item.id));
       const newItems=editItems.filter(item=>!originalIds.has(item.id)).map(item=>({
         id:item.id,title:item.title,subtitle:item.description??null,imageUrl:item.image_url??null,
         previewUrl:typeof item.metadata?.previewUrl==="string"?item.metadata.previewUrl:null,
