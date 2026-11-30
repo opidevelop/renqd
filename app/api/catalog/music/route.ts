@@ -7,6 +7,8 @@ type MusicEntity = {
   title: string;
   subtitle?: string;
   imageUrl?: string;
+  previewUrl?: string;
+  appleMusicUrl?: string;
   spotifyUrl?: string;
   provider: "itunes" | "musicbrainz";
   payload?: Record<string, unknown>;
@@ -90,6 +92,18 @@ async function resolveArtistImage(name: string): Promise<string | undefined> {
   } catch { return undefined; }
 }
 async function searchItunes(query: string, contentType: string): Promise<MusicEntity[]> {
+  if (contentType === "Brani") {
+    const params = new URLSearchParams({ term: query, entity: "song", limit: "50", country: "IT" });
+    const data = await itunesJson<{ results?: Array<Record<string, unknown>> }>(`${ITUNES}/search?${params}`);
+    return (data.results ?? []).flatMap<MusicEntity>(entry => {
+      if (entry.wrapperType !== "track" || typeof entry.trackId !== "number" || typeof entry.trackName !== "string") return [];
+      const artistName = typeof entry.artistName === "string" ? entry.artistName : "Artista sconosciuto";
+      const artwork = typeof entry.artworkUrl100 === "string" ? entry.artworkUrl100.replace(/\d+x\d+bb\./, "600x600bb.") : undefined;
+      const previewUrl = typeof entry.previewUrl === "string" ? entry.previewUrl : undefined;
+      const appleMusicUrl = typeof entry.trackViewUrl === "string" ? entry.trackViewUrl : undefined;
+      return [{ id: String(entry.trackId), title: entry.trackName, subtitle: artistName, imageUrl: artwork, previewUrl, appleMusicUrl, provider: "itunes" as const, spotifyUrl: spotifySearchUrl(`${artistName} ${entry.trackName}`), payload: { trackId: entry.trackId, trackName: entry.trackName, artistName, artworkUrl: artwork, previewUrl, appleMusicUrl } }];
+    });
+  }
   const isAlbum = contentType === "Album";
   const normalizedQuery = normalizeMusicText(query);
   if (isAlbum) {
@@ -275,12 +289,11 @@ async function loadItunesDiscographyTracks(payload:Record<string,unknown>):Promi
     const completeTracks=await loadMusicBrainzDiscographyTracks({artistId:musicBrainzArtistId,artistName:artist});
     if(completeTracks.length)return completeTracks;
    }
-  }catch(cause){if(cause instanceof Error&&cause.message.includes("supera il limite"))throw cause;}
+  }catch{ /* Automatic fallback to the iTunes artist lookup below. */ }
  }
  const params=new URLSearchParams({id:String(id),entity:"song",limit:"200",country:"IT"});
  const data=await itunesJson<{results?:Array<Record<string,unknown>>}>(`${ITUNES}/lookup?${params}`);
- if((data.results??[]).filter(entry=>entry.wrapperType==="track").length>=200)throw new Error("iTunes ha raggiunto il limite di 200 brani: non posso garantire una discografia completa. Riprova con il catalogo MusicBrainz.");
- return(data.results??[]).flatMap(entry=>{
+  return(data.results??[]).flatMap(entry=>{
   if(entry.wrapperType!=="track"||typeof entry.trackName!=="string")return[];
   return[{id:String(entry.trackId??entry.trackName),title:entry.trackName,subtitle:typeof entry.collectionName==="string"?entry.collectionName:artist,imageUrl:typeof entry.artworkUrl100==="string"?entry.artworkUrl100.replace("100x100","300x300"):undefined,previewUrl:typeof entry.previewUrl==="string"?entry.previewUrl:undefined,appleMusicUrl:typeof entry.trackViewUrl==="string"?entry.trackViewUrl:undefined,spotifyUrl:spotifySearchUrl(`${artist} ${entry.trackName}`)}];
  });

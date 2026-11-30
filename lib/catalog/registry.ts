@@ -13,7 +13,7 @@ async function requestCatalog<T>(path: string, provider: string, action: "search
 function musicProvider(id: "itunes" | "musicbrainz"): CatalogProvider {
   return {
     id,
-    supports: (category, contentType) => category === "music" && ["Album", "Artisti", "Discografie", "Discografia brani"].includes(contentType),
+    supports: (category, contentType) => category === "music" && (contentType === "Brani" ? id === "itunes" : ["Album", "Artisti", "Discografie", "Discografia brani"].includes(contentType)),
     async search(query, _category, contentType) {
       const result = await requestCatalog<{ entities: CatalogEntity[] }>("/api/catalog/music", id, "search", contentType, { query });
       return { entities: result.entities };

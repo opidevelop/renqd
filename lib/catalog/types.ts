@@ -4,6 +4,8 @@ export type CatalogEntity = {
   title: string;
   subtitle?: string;
   imageUrl?: string;
+  previewUrl?: string;
+  appleMusicUrl?: string;
   spotifyUrl?: string;
   provider: string;
   payload?: unknown;
