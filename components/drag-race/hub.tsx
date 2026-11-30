@@ -6,6 +6,7 @@ import { DRAG_RACE_BRAND_IMAGES } from "@/lib/drag-race/brand-art";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Download,
   Crown,
   Settings2,
   FileSpreadsheet,
@@ -347,6 +348,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
               <FileSpreadsheet size={22} />
               <div><strong>Catalogo ufficiale</strong><small>Il workbook Excel è la fonte amministrativa. L&apos;import prepara i dati e li mette in revisione: non pubblica automaticamente identità ambigue.</small></div>
             </div>
+            {isOwner&&<a className="drag-race-workbook-download" href="/api/drag-race/catalog/workbook"><Download size={15}/> Scarica Excel aggiornato</a>}
             <section className="drag-race-manual-entry">
               <button type="button" className="drag-race-manual-entry-toggle" onClick={()=>setManualEntryOpen(value=>!value)}>
                 {manualEntryOpen?"Chiudi inserimento":"Aggiungi franchise o stagione"}
