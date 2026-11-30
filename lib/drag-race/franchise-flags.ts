@@ -12,7 +12,8 @@ export function resolveFranchiseFlag(flag?: string | null, franchiseCode?: strin
 
   const value = flag?.trim() ?? "";
   if (!value) return "🌍";
-  const emoji = value.match(/[\u{1F1E6}-\u{1F1FF}]{2}|[\u{1F300}-\u{1FAFF}](?:\u{FE0F}|\u{E0100})?/gu);\n  if (emoji?.length) return emoji.join("");
+  const emoji = value.match(/[\u{1F1E6}-\u{1F1FF}]{2}|[\u{1F300}-\u{1FAFF}](?:\u{FE0F}|\u{E0100})?/gu);
+  if (emoji?.length) return emoji.join("");
 
   const normalized = value.toUpperCase();
   if (FRANCHISE_FLAGS[normalized]) return FRANCHISE_FLAGS[normalized];
