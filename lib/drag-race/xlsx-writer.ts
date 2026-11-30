@@ -179,7 +179,7 @@ function appendRows(xml: string, rows: Array<Array<string | number | null>>): st
   const rowAttrs = last?.[1] ?? "";
   const newRows = rows.map((values, index) => {
     const rowNumber = lastNumber + index + 1;
-    const attrs = rowAttrs.replace(/\br="\d+"/, `r="${rowNumber}"`);
+    const attrs = rowAttrs.replace(/\br="\d+"/, `r="${rowNumber}"`).replace(/spans="\d+:\d+"/, `spans="1:${values.length}"`);
     const cells = values.map((value, column) => {
       if (value === null || value === undefined || value === "") return "";
       const ref = columnName(column) + rowNumber;
