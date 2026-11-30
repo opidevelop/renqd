@@ -472,3 +472,40 @@
     min-height:360px!important;
   }
 }
+
+
+/* Lalaparuza — the animated icon artwork must remain square.
+   Keep the icon tile independent from the card's available text width. */
+.drag-race-pop-lalaparuza .drag-lala-collectibles .drag-race-pop-card-art{
+  display:grid!important;
+  place-items:center!important;
+  position:relative!important;
+  width:174px!important;
+  min-width:174px!important;
+  max-width:174px!important;
+  height:174px!important;
+  min-height:174px!important;
+  max-height:174px!important;
+  flex:0 0 174px!important;
+  aspect-ratio:1 / 1!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+}
+.drag-race-pop-lalaparuza .drag-lala-collectibles .drag-race-pop-card-art>svg{
+  display:block!important;
+  width:66px!important;
+  min-width:66px!important;
+  max-width:66px!important;
+  height:66px!important;
+  min-height:66px!important;
+  max-height:66px!important;
+  flex:0 0 66px!important;
+  transform:none!important;
+}
+@media(max-width:620px){
+  .drag-race-pop-lalaparuza .drag-lala-collectibles .drag-race-pop-card-art{
+    width:155px!important;min-width:155px!important;max-width:155px!important;
+    height:155px!important;min-height:155px!important;max-height:155px!important;
+    flex-basis:155px!important;
+  }
+}
