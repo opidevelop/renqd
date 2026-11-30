@@ -29,6 +29,7 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
  useEffect(()=>{
   const completed=completedGroupKey.split("|").filter(Boolean);
   if(!completed.length)return;
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize completed season panels with game progress.
   setCollapsedGroups(current=>{const next={...current};let changed=false;for(const id of completed)if(!next[id]){next[id]=true;changed=true;}return changed?next:current;});
   if(activeSeasonId&&completed.includes(activeSeasonId)){
    const next=groupedQueue.find(group=>!group.queens.every(q=>found.includes(q.id)));
@@ -64,13 +65,17 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
   const chars=Array.from(q.name),already=hintMap[q.id]??[];
   const remaining=chars.map((char,index)=>({char,index})).filter(({char,index})=>/[\\p{L}\\p{N}]/u.test(char)&&!already.includes(index));
   if(!remaining.length)return;
+  // eslint-disable-next-line react-hooks/purity -- randomness is evaluated only after the user requests a hint.
   const next=remaining[Math.floor(Math.random()*remaining.length)].index;
   setHintMap(old=>({...old,[q.id]:[...(old[q.id]??[]),next]}));
   setHints(v=>v+1);
  }
  const navigateSeason=(id:string)=>{setActiveSeasonId(id);document.getElementById("drag-season-"+id)?.scrollIntoView({behavior:"smooth",block:"start"});};
  const renderSeasonNavigation=()=> <nav className="drag-guess-season-nav" aria-label="Navigazione stagioni">{groupedQueue.map(group=><button type="button" key={group.key} className={activeSeasonId===group.key?"is-active":""} onClick={()=>navigateSeason(group.key)}>{group.franchise?.flag??"🌍"} {group.season?seasonTitle(group.season):"Stagione"}</button>)}</nav>;
- useEffect(()=>{if(!activeSeasonId||!selectedSeasons.includes(activeSeasonId))setActiveSeasonId(selectedSeasons[0]??null);},[selectedSeasons,activeSeasonId]);
+ useEffect(()=>{if(!activeSeasonId||!selectedSeasons.includes(activeSeasonId)){
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reconcile the active season after the selection changes.
+  setActiveSeasonId(selectedSeasons[0]??null);
+ }},[selectedSeasons,activeSeasonId]);
  const renderSeasonGroup=(group:{key:string;franchise:Franchise|null;season:Season|null;queens:Queen[]})=>{
   const collapsed=Boolean(collapsedGroups[group.key]),done=group.queens.filter(q=>found.includes(q.id)).length;
   return <section id={"drag-season-"+group.key} className={"drag-guess-season-group"+(done===group.queens.length?" is-complete":"")} key={group.key}>
