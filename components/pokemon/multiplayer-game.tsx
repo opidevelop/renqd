@@ -128,11 +128,11 @@ export function PokemonNameEmAllMultiplayerGame({
     const completed=new Set(completedGenerationKey.split(",").map(Number).filter(value=>value>0));
     setCollapsedGenerations(current=>{const next=new Set(current);completed.forEach(generation=>next.add(generation));return next;});
     if(!activeSection.startsWith("gen-")||!completed.has(Number(activeSection.slice(4))))return;
-    const nextGeneration=config.generations.find(generation=>!completed.has(generation));
+    const nextGeneration=generations.find(generation=>!completed.has(generation));
     if(nextGeneration!==undefined){setActiveSection("gen-"+nextGeneration);return;}
     const firstSpecial=Object.entries(session.special_species_ids??{}).find(([,ids])=>Array.isArray(ids)&&ids.length>0);
     if(firstSpecial)setActiveSection("special-"+firstSpecial[0]);
-  },[completedGenerationKey,activeSection,config.generations,session.special_species_ids]);
+  },[completedGenerationKey,activeSection,generations,session.special_species_ids]);
 
   useEffect(()=>{
     if(previousCompletedGenerationsRef.current===null){previousCompletedGenerationsRef.current=completedGenerationKey;return;}
