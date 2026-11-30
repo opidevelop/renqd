@@ -2705,3 +2705,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il tentativo di creare il deployment Production del commit `dcdb3a67facbd7f489603c8f9eb4c859691f1439` è stato rifiutato da Vercel con HTTP 402: limite `api-deployments-free-per-day` superato (oltre 100 deployment nella giornata; reset indicato tra 24 ore).
 - Non è un errore di compilazione del commit: Vercel non ha avviato il build. Nell'ambiente di esecuzione non è disponibile il comando Vercel CLI per il fallback.
 - Prima di dichiarare pubblicate le ultime modifiche, ripetere il deployment Production quando il limite sarà nuovamente disponibile e verificare lo stato READY.
+
+
+### Aggiornamento 2026-11-30 — Card franchise e bandiere Drag Race
+
+- Ripristinato il layout richiesto per le card del FranchisePicker: artwork a tutta larghezza nella parte superiore, titolo centrato sotto e bandiera nell'ultima riga della card.
+- Aggiunta la normalizzazione centralizzata delle bandiere in `lib/drag-race/franchise-flags.ts`: gestisce le emoji già presenti, i codici franchise noti e i codici paese ISO a due lettere (ad esempio `CA` → 🇨🇦, `DE` → 🇩🇪).
+- Applicata la stessa normalizzazione al raggruppamento e alle card del SeasonPicker, così i codici non vengono più mostrati come testo.
+- Modifiche committate esclusivamente su `main`: `e1de41a`, `dbc58ae`, `0e35fc9`.
+- **Pubblicazione non riuscita:** Vercel ha nuovamente rifiutato il deployment Production con HTTP 402 `api-deployments-free-per-day` (oltre 100 deployment giornalieri; retry indicato tra 24 ore). Non è stato avviato alcun build. Le modifiche sono su GitHub ma non sono ancora pubblicate su `renqd.app`.
+- Verifiche da completare: build/type-check e controllo visivo autenticato delle card; riprovare il deployment quando il limite Vercel sarà resettato.
