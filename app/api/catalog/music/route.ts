@@ -274,12 +274,23 @@ async function searchMusicBrainz(query: string, contentType: string): Promise<Mu
   }));
 }
 
+async function loadItunesArtistTracks(artistId:number,artistName:string):Promise<MusicItem[]>{
+ const params=new URLSearchParams({id:String(artistId),entity:"song",limit:"200",country:"IT"});
+ const data=await itunesJson<{results?:Array<Record<string,unknown>>}>(ITUNES+"/lookup?"+params);
+ return(data.results??[]).flatMap(entry=>{
+  if(entry.wrapperType!=="track"||typeof entry.trackName!=="string")return[];
+  return[{id:String(entry.trackId??entry.trackName),title:entry.trackName,subtitle:typeof entry.collectionName==="string"?entry.collectionName:artistName,
+   imageUrl:typeof entry.artworkUrl100==="string"?entry.artworkUrl100.replace("100x100","300x300"):undefined,
+   previewUrl:typeof entry.previewUrl==="string"?entry.previewUrl:undefined,
+   appleMusicUrl:typeof entry.trackViewUrl==="string"?entry.trackViewUrl:undefined,
+   spotifyUrl:spotifySearchUrl(artistName+" "+entry.trackName)}];
+ });
+}
+
 async function loadItunesDiscographyTracks(payload:Record<string,unknown>):Promise<MusicItem[]>{
  const id=payload.artistId;
  if(typeof id!=="number"||!Number.isSafeInteger(id))throw new Error("Invalid iTunes artist identifier");
  const artist=typeof payload.artistName==="string"?payload.artistName:"";
- // iTunes caps an artist lookup at 200 tracks. Resolve the artist in MusicBrainz
- // first so the discography can include every release, including EPs and reissues.
  if(artist){
   try{
    const matches=await searchMusicBrainz(artist,"Discografie");
@@ -289,14 +300,9 @@ async function loadItunesDiscographyTracks(payload:Record<string,unknown>):Promi
     const completeTracks=await loadMusicBrainzDiscographyTracks({artistId:musicBrainzArtistId,artistName:artist});
     if(completeTracks.length)return completeTracks;
    }
-  }catch{ /* Automatic fallback to the iTunes artist lookup below. */ }
+  }catch{ /* Use the iTunes artist lookup when MusicBrainz is unavailable. */ }
  }
- const params=new URLSearchParams({id:String(id),entity:"song",limit:"200",country:"IT"});
- const data=await itunesJson<{results?:Array<Record<string,unknown>>}>(`${ITUNES}/lookup?${params}`);
-  return(data.results??[]).flatMap(entry=>{
-  if(entry.wrapperType!=="track"||typeof entry.trackName!=="string")return[];
-  return[{id:String(entry.trackId??entry.trackName),title:entry.trackName,subtitle:typeof entry.collectionName==="string"?entry.collectionName:artist,imageUrl:typeof entry.artworkUrl100==="string"?entry.artworkUrl100.replace("100x100","300x300"):undefined,previewUrl:typeof entry.previewUrl==="string"?entry.previewUrl:undefined,appleMusicUrl:typeof entry.trackViewUrl==="string"?entry.trackViewUrl:undefined,spotifyUrl:spotifySearchUrl(`${artist} ${entry.trackName}`)}];
- });
+ return loadItunesArtistTracks(id,artist);
 }
 
 async function loadItunesItems(payload: Record<string, unknown>, contentType: string): Promise<MusicItem[]> {
@@ -358,36 +364,50 @@ async function loadItunesArtistPreviewMetadata(artistName:string):Promise<Map<st
 }
 
 async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):Promise<MusicItem[]>{
- const id=payload.artistId;
- if(typeof id!=="string"||!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid MusicBrainz artist identifier");
- const artist=typeof payload.artistName==="string"?payload.artistName:"";
- const previewMetadata=await loadItunesArtistPreviewMetadata(artist);
- try{
-  const releaseData=await browseMusicBrainzReleases(id,"recordings+release-groups");
-  const releases=releaseData.filter(release=>{const type=release["release-group"]?.["primary-type"];return !type||type==="Album"||type==="EP";});
-  const tracks=releases.flatMap(release=>(release.media??[]).flatMap(medium=>(medium.tracks??[]).flatMap(track=>{
-   const title=track.recording?.title??track.title;
-   if(!title||!release.id)return[];
-   const idPart=track.recording?.id??track.id??String(track.position??title);
-   const metadata=previewMetadata.get(normalizeMusicText(title));
-   return[{id:release.id+":"+idPart,title,subtitle:release.title||artist||undefined,imageUrl:"https://coverartarchive.org/release/"+release.id+"/front-250",previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+title)}];
-  })));
-  if(tracks.length)return tracks;
- }catch(cause){if(cause instanceof Error&&cause.message.includes("supera il limite"))throw cause;}
- const recordings:Array<{id?:string;title?:string}>=[];
- let offset=0;
- let total=0;
- do{
-  const params=new URLSearchParams({query:"arid:"+id,fmt:"json",limit:"100",offset:String(offset)});
-  const data=await musicBrainzJson<{recordings?:Array<{id?:string;title?:string}>;"recording-count"?:number}>(`${MUSICBRAINZ}/recording?${params}`);
-  const page=data.recordings??[];
-  if(!page.length)break;
-  recordings.push(...page);
-  offset+=page.length;
-  total=Number(data["recording-count"]??offset);
- }while(offset<total);
- if(total>recordings.length)throw new Error("MusicBrainz ha restituito solo una parte della discografia. Non posso garantire un elenco completo: riprova più tardi.");
- return recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const metadata=previewMetadata.get(normalizeMusicText(recording.title));return[{id:recording.id,title:recording.title,subtitle:artist||undefined,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(`${artist} ${recording.title}`)}];});
+  const id=payload.artistId;
+  if(typeof id!=="string"||!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid MusicBrainz artist identifier");
+  const artist=typeof payload.artistName==="string"?payload.artistName:"";
+  const previewMetadata=await loadItunesArtistPreviewMetadata(artist);
+  try{
+   try{
+    const releaseData=await browseMusicBrainzReleases(id,"recordings+release-groups");
+    const releases=releaseData.filter(release=>{const type=release["release-group"]?.["primary-type"];return !type||type==="Album"||type==="EP";});
+    const tracks=releases.flatMap(release=>(release.media??[]).flatMap(medium=>(medium.tracks??[]).flatMap(track=>{
+     const title=track.recording?.title??track.title;
+     if(!title||!release.id)return[];
+     const idPart=track.recording?.id??track.id??String(track.position??title);
+     const metadata=previewMetadata.get(normalizeMusicText(title));
+     return[{id:release.id+":"+idPart,title,subtitle:release.title||artist||undefined,imageUrl:"https://coverartarchive.org/release/"+release.id+"/front-250",previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+title)}];
+    })));
+    if(tracks.length)return tracks;
+   }catch(cause){if(cause instanceof Error&&cause.message.includes("supera il limite"))throw cause;}
+   const recordings:Array<{id?:string;title?:string}>=[];
+   let offset=0;
+   let total=0;
+   do{
+    const params=new URLSearchParams({query:"arid:"+id,fmt:"json",limit:"100",offset:String(offset)});
+    const data=await musicBrainzJson<{recordings?:Array<{id?:string;title?:string}>;"recording-count"?:number}>(MUSICBRAINZ+"/recording?"+params);
+    const page=data.recordings??[];
+    if(!page.length)break;
+    recordings.push(...page);
+    offset+=page.length;
+    total=Number(data["recording-count"]??offset);
+   }while(offset<total);
+   if(total>recordings.length)throw new Error("MusicBrainz ha restituito solo una parte della discografia.");
+   const tracks=recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const metadata=previewMetadata.get(normalizeMusicText(recording.title));return[{id:recording.id,title:recording.title,subtitle:artist||undefined,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+recording.title)}];});
+   if(tracks.length)return tracks;
+   throw new Error("MusicBrainz non ha restituito brani per questo artista.");
+  }catch(error){
+   if(artist){
+    try{
+     const candidates=await searchItunes(artist,"Artisti");
+     const exact=candidates.find(entity=>normalizeMusicText(entity.title)===normalizeMusicText(artist));
+     const itunesArtistId=exact?.payload?.artistId;
+     if(typeof itunesArtistId==="number")return await loadItunesArtistTracks(itunesArtistId,artist);
+    }catch{/* Preserve the original MusicBrainz error if fallback is unavailable. */}
+   }
+   throw error;
+  }
 }
 
 async function loadMusicBrainzItems(payload:Record<string,unknown>,contentType:string):Promise<MusicItem[]>{
@@ -434,7 +454,7 @@ export async function GET(request: NextRequest) {
   const action = params.get("action");
   const provider = params.get("provider");
   const contentType = params.get("contentType");
-  if (!["itunes", "musicbrainz"].includes(provider ?? "") || !["Album", "Artisti", "Discografie", "Discografia brani"].includes(contentType ?? "")) {
+  if (!["itunes", "musicbrainz"].includes(provider ?? "") || !(["Album", "Artisti", "Discografie", "Discografia brani"].includes(contentType ?? "") || (provider === "itunes" && contentType === "Brani"))) {
     return Response.json({ error: "Unsupported music catalog request." }, { status: 400 });
   }
 
