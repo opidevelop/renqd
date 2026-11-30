@@ -2727,3 +2727,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Modifiche committate su `main` nei commit: `0ddd123`, `88e93be`, `4426aab`, `a297e5c`, `7ae3cc3`, `3e6db71`, `e0186e5`, `0031cbe`, `620d2b1`, `c964959`, `7254c1f`, `b5beaf9`.
 - **Verifica:** controllo statico dei file aggiornati completato; non è stato possibile eseguire build/type-check in questo ambiente. Il check Vercel sul commit più recente risulta `failure` per il limite di deployment/build del piano (link di upgrade), non per un errore di compilazione noto. Nessun deployment Production è stato completato; le modifiche sono su GitHub e non vanno considerate ancora pubblicate su `renqd.app`.
 - Prossimo passaggio: eseguire build/type-check e test visivo quando Vercel consentirà un nuovo deployment.
+
+
+### Correzione 2026-11-30 — larghezza card hub Lalaparuza
+
+- Individuata la causa della compressione: la griglia delle tre sottomodalità forzava tre colonne `minmax(0,1fr)` anche quando la larghezza utile della pagina, al netto della sidebar, non era sufficiente.
+- Sostituito il layout rigido con colonne auto-fit aventi larghezza minima di 320px; le card passano automaticamente a due colonne e poi a una, senza comprimersi. Aggiunti vincoli espliciti di larghezza piena e spaziatura uniforme.
+- Modifica su `main`: commit `a556358443849b83adc6b3f9d9fb7d1d3d7e3881`.
+- Richiesto un nuovo deployment Production; lo stato effettivo viene registrato dopo la risposta di Vercel.
