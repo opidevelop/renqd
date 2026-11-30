@@ -2744,3 +2744,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - **Deployment Production riuscito:** deployment `dpl_H2ixhs9gt4p1WDEwrrn1eoSRssrN` sul commit `393f69e84fae0e8af3185abac5cb50319186518c`, stato `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`, `aliasError=null`. La build ha superato l'errore JSX e include la correzione della larghezza card Lalaparuza.
 - È presente un secondo deployment duplicato dello stesso commit ancora in BUILDING; non è necessario per la pubblicazione perché il deployment READY ha già gli alias Production.
+
+
+### Precisazione e correzione Lalaparuza — artwork animato delle icone
+
+- Chiarimento: la segnalazione riguarda i riquadri grafici animati con le icone (nota musicale, diramazione/tabellone, disco), non la larghezza delle card contenitrici.
+- La precedente modifica alla griglia delle card non risolveva questo difetto. Corretto il vero target CSS: il riquadro artwork ora ha dimensioni quadrate fisse (174×174 px desktop, 155×155 px mobile), non si restringe con la larghezza disponibile e resta centrato nella card. Anche l'SVG interno ha dimensioni e flex-basis bloccati a 66×66 px.
+- Commit CSS: `39333bb87dee2126b06fb55ad574e15b85ebc21c`.
