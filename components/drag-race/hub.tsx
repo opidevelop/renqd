@@ -23,7 +23,7 @@ type LegacyCrosswalkReview = { id: string; legacy_id: string; legacy_label: stri
 type Props = {
   canManageCatalog: boolean;
   isOwner: boolean;
-  latestImport: { status: string; created_at: string; participation_count: number; duplicate_count: number } | null;
+  latestImport: { status: string; created_at: string; participation_count: number; duplicate_count: number; error_count?: number } | null;
 };
 
 const modules = [
@@ -75,7 +75,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   const [applyingCatalog, setApplyingCatalog] = useState(false);
   const [message, setMessage] = useState("");
   const [reviews, setReviews] = useState<CatalogReview[]>([]);
-  const [runSummary, setRunSummary] = useState<{ id?: string; status: string; created_at: string; participation_count: number; duplicate_count: number } | null>(latestImport);
+  const [runSummary, setRunSummary] = useState<{ id?: string; status: string; created_at: string; participation_count: number; duplicate_count: number; error_count?: number } | null>(latestImport);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
@@ -146,7 +146,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   }
 
   async function applyCatalog() {
-    if (!runSummary?.id || runSummary.status !== "NEEDS_REVIEW" || reviews.length === 0 || reviews.some((review) => review.status !== "RESOLVED")) return;
+    if (!runSummary?.id || runSummary.status !== "NEEDS_REVIEW" || reviews.length > 0 || (runSummary.error_count ?? 0) > 0) return;
     const confirmed = window.confirm("Confermi l'applicazione del catalogo? Verranno creati 25 franchise, 90 stagioni, 797 identità Queen e 1.037 partecipazioni. I dati legacy e le partite degli utenti non verranno eliminati.");
     if (!confirmed) return;
     setApplyingCatalog(true);
@@ -301,10 +301,9 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
 
       {canManageCatalog && (
         <details className="drag-race-staff-tools drag-race-pop-staff-tools drag-race-catalog-admin">
-          <summary>
-            <Settings2 size={16} aria-hidden="true" />
-            Gestione catalogo
-            <span>OWNER · ADMIN · Excel ↔ Supabase</span>
+          <summary aria-label="Gestione catalogo" title="Gestione catalogo">
+            <Settings2 size={17} aria-hidden="true" />
+            <span className="drag-race-catalog-admin-sr-only">Gestione catalogo</span>
           </summary>
           <div className="drag-race-catalog-admin-body">
             <div className="drag-race-catalog-admin-heading">
@@ -318,16 +317,16 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
             </button>
             {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
             {runSummary && <small className="drag-race-catalog-last-import">Ultimo import: {runSummary.status} · {new Date(runSummary.created_at).toLocaleString("it-IT")} · {runSummary.participation_count} partecipazioni · {runSummary.duplicate_count} revisioni</small>}
-            {isOwner && runSummary?.status === "NEEDS_REVIEW" && reviews.length > 0 && reviews.every((review) => review.status === "RESOLVED") && (
+            {isOwner && runSummary?.status === "NEEDS_REVIEW" && reviews.length === 0 && (runSummary.error_count ?? 0) === 0 && (
               <div className="drag-race-catalog-apply">
-                <p>Tutte le revisioni sono concluse. Puoi applicare il catalogo normalizzato; l&apos;operazione non modifica le tabelle legacy né i dati delle partite.</p>
+                <p>Non restano revisioni aperte né righe non valide. Puoi applicare il catalogo normalizzato; l&apos;operazione non modifica le tabelle legacy né i dati delle partite.</p>
                 <button type="button" onClick={() => void applyCatalog()} disabled={applyingCatalog || loadingReviews}>
                   {applyingCatalog ? "Applicazione in corso…" : "Applica catalogo in Supabase"}
                 </button>
               </div>
             )}
             <div className="drag-race-catalog-review-heading"><strong>Revisione catalogo</strong><button type="button" onClick={() => void refreshReviews()} disabled={loadingReviews}>{loadingReviews ? "Aggiornamento…" : "Aggiorna"}</button></div>
-            {reviews.length === 0 ? <small className="drag-race-catalog-review-empty">{loadingReviews ? "Caricamento revisioni…" : "Nessuna revisione in attesa. Acquisisci prima il workbook ufficiale."}</small> : (
+            {reviews.length === 0 ? <small className="drag-race-catalog-review-empty">{loadingReviews ? "Caricamento revisioni…" : runSummary?.status === "NEEDS_REVIEW" ? "Tutte le revisioni sono state risolte." : "Nessuna revisione in attesa. Acquisisci prima il workbook ufficiale."}</small> : (
               <div className="drag-race-catalog-review-list">
                 {reviews.slice(0, showAllReviews ? reviews.length : 12).map((review) => {
                   const appearances = Array.isArray(review.records?.appearances) ? review.records.appearances as Record<string, unknown>[] : [];

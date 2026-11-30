@@ -27,7 +27,7 @@ export async function GET() {
   const [{ data: reviews, error: reviewError }, { data: rows, error: rowsError }] = await Promise.all([
     supabase.from("drag_race_catalog_duplicate_reviews")
       .select("id,entity_type,candidate_key,records,status,resolution,resolved_at")
-      .eq("sync_run_id", run.id).order("entity_type").order("candidate_key").limit(500),
+      .eq("sync_run_id", run.id).eq("status","OPEN").order("entity_type").order("candidate_key").limit(500),
     supabase.from("drag_race_catalog_import_rows")
       .select("sheet_name,status").eq("sync_run_id", run.id).limit(5000),
   ]);
