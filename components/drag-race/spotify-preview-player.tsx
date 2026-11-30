@@ -5,7 +5,8 @@ type Props={src:string;volume?:number;autoPlay?:boolean;label?:string};
 const format=(value:number)=>{if(!Number.isFinite(value)||value<0)return "0:00";const seconds=Math.floor(value);return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");};
 export function SpotifyPreviewPlayer({src,volume=1,autoPlay=false,label="Anteprima audio"}:Props){
  const audio=useRef<HTMLAudioElement>(null);const [playing,setPlaying]=useState(false);const [current,setCurrent]=useState(0);const [duration,setDuration]=useState(0);
- useEffect(()=>{const node=audio.current;if(!node)return;node.volume=Math.max(0,Math.min(1,volume));node.currentTime=0;setCurrent(0);setDuration(0);setPlaying(false);if(autoPlay)void node.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));},[src,volume,autoPlay]);
+ useEffect(()=>{const node=audio.current;if(!node)return;node.currentTime=0;setCurrent(0);setDuration(0);setPlaying(false);if(autoPlay)void node.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));},[src,autoPlay]);
+ useEffect(()=>{if(audio.current)audio.current.volume=Math.max(0,Math.min(1,volume));},[volume]);
  async function toggle(){const node=audio.current;if(!node)return;if(node.paused){try{await node.play();setPlaying(true);}catch{setPlaying(false);}}else{node.pause();setPlaying(false);}}
  function seek(value:number){const node=audio.current;if(!node||!Number.isFinite(value))return;node.currentTime=value;setCurrent(value);}
  return <div aria-label={label} style={{width:"min(100%,440px)",margin:"16px auto 0",display:"flex",alignItems:"center",gap:12,padding:"10px 14px",borderRadius:999,background:"#171717",color:"#fff",boxSizing:"border-box"}}>
