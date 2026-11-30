@@ -400,3 +400,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* Default layout for future dialogs using the shared Dialog primitive. */
 .renqd-dialog-overlay{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(15,28,42,.5);backdrop-filter:blur(8px)}
 .renqd-dialog{position:relative;width:min(520px,calc(100vw - 32px));max-height:min(88dvh,800px);overflow:auto;outline:none}
+
+.music-preview-fallback-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.review-item-art-fallback{display:flex;align-items:center;justify-content:center;background:var(--surface-tertiary,#e8e8ed);color:var(--text-secondary,#777)}
