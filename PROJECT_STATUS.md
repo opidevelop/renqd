@@ -2751,3 +2751,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Chiarimento: la segnalazione riguarda i riquadri grafici animati con le icone (nota musicale, diramazione/tabellone, disco), non la larghezza delle card contenitrici.
 - La precedente modifica alla griglia delle card non risolveva questo difetto. Corretto il vero target CSS: il riquadro artwork ora ha dimensioni quadrate fisse (174×174 px desktop, 155×155 px mobile), non si restringe con la larghezza disponibile e resta centrato nella card. Anche l'SVG interno ha dimensioni e flex-basis bloccati a 66×66 px.
 - Commit CSS: `39333bb87dee2126b06fb55ad574e15b85ebc21c`.
+
+
+### Rifinitura interfaccia Drag Race — selettori, Queen e player (30 novembre 2026)
+
+- FranchisePicker: card con artwork orizzontale 16:9 sopra e nome/emoji sotto; rimossi i collegamenti esterni «Fonte e licenza» dalla UI, senza alterare la route interna che recupera la copertina.
+- SeasonPicker: indicatore disclosure sostituito con icona ChevronDown ad alto contrasto e stato ruotato quando il pannello è aperto.
+- Queen comparison: contenitori dei ritratti impostati quadrati, centrati e con object-fit: cover per eliminare le bande laterali; il ritaglio centrale ingrandisce l'immagine quando necessario.
+- Player audio: larghezza massima ridotta a 300px e palette prugna/berry con controllo di riproduzione rosa chiaro, in linea con la pagina Drag Race.
+- Normalizzazione bandiere: quando il campo contiene testo insieme all'emoji, la funzione restituisce soltanto i caratteri emoji, evitando di mostrare sigle di paese accanto alla bandiera.
+- Commit applicativi su main: 7439cb0, 19fd0bc, 024f0d0, e988899, 724c3e6, 28bbddc, c0cf7b8.
+- Build, type-check e controllo visivo end-to-end da eseguire prima di considerare la modifica pronta per Production.
