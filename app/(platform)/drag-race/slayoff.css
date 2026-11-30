@@ -29,3 +29,50 @@
 .drag-race-pop-slayoff .drag-active-queen-card span{font-size:18px;font-weight:900}.drag-race-pop-slayoff .drag-active-queen-card strong{color:#bf168d;font-size:11px}
 .drag-race-pop-slayoff .drag-result-card{max-width:760px;margin:35px auto;padding:35px;text-align:center;border-radius:24px;background:#fff}
 @media(max-width:680px){.drag-race-pop-slayoff .drag-config-card{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-start-row{align-items:stretch;flex-direction:column}.drag-race-pop-slayoff .drag-active-queen-pair{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-game-top{align-items:flex-start;flex-direction:column}.drag-race-pop-slayoff .drag-bracket{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+
+
+/* Slayoff — phase-first bracket, compact setup and winner podium */
+.drag-race-pop-slayoff .drag-slayoff-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.drag-race-pop-slayoff .drag-slayoff-compact-settings{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #ead8e3}
+.drag-race-pop-slayoff .drag-slayoff-compact-settings>.drag-check{margin:0}
+.drag-race-pop-slayoff .drag-slayoff-time-setting{display:grid;gap:7px}
+.drag-race-pop-slayoff .drag-slayoff-time-setting>strong{color:#68485d;font-size:10px;font-weight:900}
+.drag-race-pop-slayoff .drag-slayoff-time-options{display:flex;flex-wrap:wrap;gap:6px}
+.drag-race-pop-slayoff .drag-slayoff-time-options button{padding:7px 10px;border:1px solid #ead8e3;border-radius:999px;background:#fff;color:#8c5573;font-size:9px;font-weight:850;cursor:pointer}
+.drag-race-pop-slayoff .drag-slayoff-time-options button.is-selected{border-color:#b84d87;background:#fff1f8;color:#8f3c70;box-shadow:0 0 0 2px rgba(184,77,135,.1)}
+.drag-race-pop-slayoff .drag-start-row{display:flex;justify-content:center}
+.drag-race-pop-slayoff .drag-start-row button{min-width:min(100%,320px);padding:14px 24px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:14px;font-weight:950;box-shadow:0 12px 26px rgba(155,76,167,.2)}
+.drag-race-pop-slayoff .drag-slayoff-phase{display:grid;gap:18px}
+.drag-race-pop-slayoff .drag-slayoff-phase-heading{display:grid;gap:5px;text-align:center}
+.drag-race-pop-slayoff .drag-slayoff-phase-heading>span{color:#a45b9e;font-size:9px;font-weight:950;letter-spacing:1.6px}
+.drag-race-pop-slayoff .drag-slayoff-phase-heading h2{margin:0;color:#392640;font-size:clamp(26px,4vw,42px);font-weight:1000}
+.drag-race-pop-slayoff .drag-slayoff-phase-heading p{margin:0;color:#927d9a;font-size:11px}
+.drag-race-pop-slayoff .drag-active-duel{padding:clamp(18px,4vw,30px);border:1px solid #d9b6e6;border-radius:22px;background:linear-gradient(145deg,#fffaff,#f7edff);box-shadow:0 18px 44px rgba(103,64,124,.12)}
+.drag-race-pop-slayoff .drag-active-duel>span{display:block;text-align:center;color:#a45b9e;font-size:9px;font-weight:950;letter-spacing:1.5px}
+.drag-race-pop-slayoff .drag-active-duel h2{text-align:center;font-size:clamp(23px,4vw,38px)}
+.drag-race-pop-slayoff .drag-active-duel>p{text-align:center}
+.drag-race-pop-slayoff .drag-active-duel audio{display:block;width:100%;max-width:560px;margin:14px auto}
+.drag-race-pop-slayoff .drag-slayoff-active-song-select{display:block;width:100%;max-width:560px;margin:10px auto;padding:10px 12px;border:1px solid #ead8e3;border-radius:10px;background:#fff;color:#68485d}
+.drag-race-pop-slayoff .drag-slayoff-match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.drag-race-pop-slayoff .drag-slayoff-match-list h3{grid-column:1/-1;margin:0;color:#68485d;font-size:13px;font-weight:900}
+.drag-race-pop-slayoff .drag-slayoff-match-list .drag-bracket-match{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+.drag-race-pop-slayoff .drag-slayoff-match-list .drag-bracket-match:hover{transform:translateY(-2px);border-color:#d58bb4}
+.drag-race-pop-slayoff .drag-slayoff-winner-screen{overflow:hidden;position:relative;gap:24px;padding:clamp(22px,4vw,42px);background:radial-gradient(circle at 50% 0%,#fff3fb 0%,#f7e9ff 52%,#fffaff 100%)}
+.drag-race-pop-slayoff .drag-slayoff-winner-hero{display:grid;justify-items:center;gap:9px;text-align:center;animation:slayoff-winner-arrive .8s cubic-bezier(.2,.8,.2,1) both}
+.drag-race-pop-slayoff .drag-slayoff-winner-hero>span{color:#a45b9e;font-size:9px;font-weight:950;letter-spacing:1.8px}
+.drag-race-pop-slayoff .drag-slayoff-winner-hero h1{margin:0;color:#392640;font-size:clamp(28px,5vw,48px);font-weight:1000}
+.drag-race-pop-slayoff .drag-slayoff-winner-hero h1 em{display:block;color:#a34f9d;font-style:normal}
+.drag-race-pop-slayoff .drag-slayoff-winner-portrait{width:132px;height:132px;overflow:hidden;border:5px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 14px 35px rgba(103,64,124,.2)}
+.drag-race-pop-slayoff .drag-slayoff-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;max-width:760px;margin:0 auto;width:100%}
+.drag-race-pop-slayoff .drag-slayoff-podium-place{display:grid;justify-items:center;gap:8px;padding:14px 8px;border-radius:14px 14px 7px 7px;background:#f1e7f6;text-align:center;animation:slayoff-podium-rise .7s ease both}
+.drag-race-pop-slayoff .drag-slayoff-podium-place.second{min-height:170px}
+.drag-race-pop-slayoff .drag-slayoff-podium-place.first{min-height:220px;background:linear-gradient(145deg,#fbe8f3,#f0dcff);animation-delay:.15s}
+.drag-race-pop-slayoff .drag-slayoff-podium-place.third{min-height:140px;animation-delay:.3s}
+.drag-race-pop-slayoff .drag-slayoff-podium-place>span{font-size:19px;font-weight:1000;color:#8c5573}
+.drag-race-pop-slayoff .drag-slayoff-podium-place img{width:76px;height:76px;object-fit:cover;border-radius:12px}
+.drag-race-pop-slayoff .drag-slayoff-podium-place strong{color:#50384f;font-size:10px;font-weight:900}
+.drag-race-pop-slayoff .drag-slayoff-podium-place.third>div{display:grid;justify-items:center;gap:5px}
+@keyframes slayoff-winner-arrive{0%{opacity:0;transform:translateY(20px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes slayoff-podium-rise{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.drag-race-pop-slayoff .drag-slayoff-config-grid{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-slayoff-match-list{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-slayoff-podium{gap:5px}.drag-race-pop-slayoff .drag-slayoff-podium-place{padding:10px 4px}.drag-race-pop-slayoff .drag-slayoff-podium-place img{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.drag-race-pop-slayoff .drag-slayoff-winner-hero,.drag-race-pop-slayoff .drag-slayoff-podium-place{animation:none}}
