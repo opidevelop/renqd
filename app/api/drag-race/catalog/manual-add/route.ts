@@ -26,12 +26,14 @@ const COUNTRIES: Record<string,{name:string;flag:string}> = {
   SE:{name:"Sweden",flag:"🇸🇪"},ES:{name:"Spain",flag:"🇪🇸"},IT:{name:"Italy",flag:"🇮🇹"},
   BR:{name:"Brazil",flag:"🇧🇷"},MX:{name:"Mexico",flag:"🇲🇽"},TH:{name:"Thailand",flag:"🇹🇭"},
   PH:{name:"Philippines",flag:"🇵🇭"},JP:{name:"Japan",flag:"🇯🇵"},KR:{name:"South Korea",flag:"🇰🇷"},
+  IN:{name:"India",flag:"🇮🇳"},ZA:{name:"South Africa",flag:"🇿🇦"},TW:{name:"Taiwan",flag:"🇹🇼"},
+  AR:{name:"Argentina",flag:"🇦🇷"},CL:{name:"Chile",flag:"🇨🇱"},PL:{name:"Poland",flag:"🇵🇱"},PT:{name:"Portugal",flag:"🇵🇹"},
 };
 
 function inferCountry(name: string): string {
   const value = normalizeCatalogName(name);
   if (value.includes("canada")) return "CA";
-  if (value.includes("united kingdom") || value.endsWith(" uk") || value.includes("britain")) return "GB";
+  if (value.includes("united kingdom") || value.includes(" uk") || value.includes("britain")) return "GB";
   if (value.includes("down under")) return "AU";
   if (value.includes("germany")) return "DE";
   if (value.includes("france")) return "FR";
@@ -44,6 +46,15 @@ function inferCountry(name: string): string {
   if (value.includes("méxico") || value.includes("mexico")) return "MX";
   if (value.includes("thailand")) return "TH";
   if (value.includes("philippines")) return "PH";
+  if (value.includes("japan")) return "JP";
+  if (value.includes("korea")) return "KR";
+  if (value.includes("india")) return "IN";
+  if (value.includes("south africa")) return "ZA";
+  if (value.includes("taiwan")) return "TW";
+  if (value.includes("argentina")) return "AR";
+  if (value.includes("chile")) return "CL";
+  if (value.includes("poland")) return "PL";
+  if (value.includes("portugal")) return "PT";
   if (value.includes("rupaul") || value.endsWith(" us")) return "US";
   return "";
 }
@@ -223,7 +234,8 @@ export async function POST(request: Request) {
     if (newFranchise) stagedRows.push({
       sync_run_id:run.id,sheet_name:"Franchise",row_number:sourceRow(franchiseSheet,0),
       raw_data:{Franchise:franchiseName,Immagine:franchiseImage,_originalImageUrl:franchiseImage,_countryCode:countryCode||null,
-        _countryName:countryCode?COUNTRIES[countryCode].name:"International",_flagEmoji:countryCode?COUNTRIES[countryCode].flag:"🌍"},
+        _countryName:normalizeCatalogName(franchiseName).includes("down under")?"Australia & New Zealand":countryCode?COUNTRIES[countryCode].name:"International",
+        _flagEmoji:normalizeCatalogName(franchiseName).includes("down under")?"🇦🇺🇳🇿":countryCode?COUNTRIES[countryCode].flag:"🌍"},
       normalized_key:normalizedFranchise,status:"VALID",validation_errors:[],
     });
     stagedRows.push({

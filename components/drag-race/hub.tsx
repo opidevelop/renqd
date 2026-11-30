@@ -363,7 +363,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
                   <label>Title Card · URL immagine<input required type="url" value={manualFranchiseImage} onChange={event=>setManualFranchiseImage(event.target.value)} placeholder="https://…"/></label>
                   <label>Paese · rilevato automaticamente dal nome, modificabile<select value={manualCountryCode} onChange={event=>setManualCountryCode(event.target.value)}>
                     <option value="">Rilevamento automatico</option>
-                    {Object.entries({US:"Stati Uniti",GB:"Regno Unito",CA:"Canada",AU:"Australia",NZ:"Nuova Zelanda",DE:"Germania",FR:"Francia",NL:"Paesi Bassi",BE:"Belgio",SE:"Svezia",ES:"Spagna",IT:"Italia",BR:"Brasile",MX:"Messico",TH:"Thailandia",PH:"Filippine",JP:"Giappone",KR:"Corea del Sud"}).map(([code,name])=><option key={code} value={code}>{name}</option>)}
+                    {Object.entries({US:"Stati Uniti",GB:"Regno Unito",CA:"Canada",AU:"Australia",NZ:"Nuova Zelanda",DE:"Germania",FR:"Francia",NL:"Paesi Bassi",BE:"Belgio",SE:"Svezia",ES:"Spagna",IT:"Italia",BR:"Brasile",MX:"Messico",TH:"Thailandia",PH:"Filippine",JP:"Giappone",KR:"Corea del Sud",IN:"India",ZA:"Sudafrica",TW:"Taiwan",AR:"Argentina",CL:"Cile",PL:"Polonia",PT:"Portogallo"}).map(([code,name])=><option key={code} value={code}>{name}</option>)}
                   </select></label>
                 </>:<label>Franchise<select required value={manualFranchiseId} onChange={event=>setManualFranchiseId(event.target.value)}>
                   <option value="">Seleziona un franchise…</option>
