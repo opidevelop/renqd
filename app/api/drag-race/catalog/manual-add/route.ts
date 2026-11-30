@@ -76,7 +76,11 @@ async function verifyImageUrl(value: unknown, label: string): Promise<string> {
   try {
     response = await fetch(normalized,{method:"HEAD",redirect:"follow",signal:AbortSignal.timeout(7000)});
     const headType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
-    if (response.ok && headType.startsWith("image/")) return normalizeCatalogImageUrl(response.url || normalized) ?? normalized;
+    if (response.ok && headType.startsWith("image/")) {
+      const finalHeadUrl=response.url||normalized;
+      if(new URL(finalHeadUrl).protocol!=="https:")throw new Error(label+": redirect non sicuro.");
+      return normalizeCatalogImageUrl(finalHeadUrl) ?? normalized;
+    }
     if (![403,405,501].includes(response.status) && response.ok) {
       throw new Error(label + ": il collegamento non restituisce un contenuto immagine.");
     }
@@ -173,7 +177,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Dati cast non validi." }, { status: 400 });
   }
   try {
-    const verifiedImages = await Promise.all(inputQueens.map((queen,index)=>verifyImageUrl(queen.imageUrl,"Immagine di "+queens[index].name)));
+    const verifiedImages:string[]=[];
+    for(let offset=0;offset<inputQueens.length;offset+=10){
+      const batch=await Promise.all(inputQueens.slice(offset,offset+10).map((queen,index)=>verifyImageUrl(queen.imageUrl,"Immagine di "+queens[offset+index].name)));
+      verifiedImages.push(...batch);
+    }
     queens.forEach((queen,index)=>{queen.imageUrl=verifiedImages[index];});
   } catch (error) {
     return NextResponse.json({error:error instanceof Error?error.message:"Verifica immagini non riuscita."},{status:400});
