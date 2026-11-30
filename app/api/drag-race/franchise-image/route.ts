@@ -108,7 +108,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const code = params.get("code");
   const source = params.get("source") === "1";
-  if (!code || code.length > 40) return new NextResponse("Bad request", { status: 400 });
+  if (!code || code.length > 64) return new NextResponse("Bad request", { status: 400 });
 
   const { data: crosswalk } = await db.from("drag_race_catalog_legacy_crosswalk")
     .select("catalog_entity_id")
@@ -139,6 +139,14 @@ export async function GET(request: Request) {
     if (catalogFranchise) {
       name = catalogFranchise.name;
       imageUrl = safeHttpUrl(catalogFranchise.image_url);
+    }
+  }
+
+  if (!name && code.startsWith("catalog-")) {
+    const catalogId=code.slice("catalog-".length);
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(catalogId)){
+      const {data:catalogFranchise}=await db.from("drag_race_catalog_franchises").select("name,image_url").eq("id",catalogId).maybeSingle();
+      if(catalogFranchise){name=catalogFranchise.name;imageUrl=safeHttpUrl(catalogFranchise.image_url);}
     }
   }
 
