@@ -6,6 +6,7 @@ import { normalizeCatalogImageUrl, normalizeCatalogName, readDragRaceWorkbook } 
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type QueenInput = { name?: unknown; imageUrl?: unknown };
 type ManualBody = {
@@ -74,7 +75,7 @@ async function verifyImageUrl(value: unknown, label: string): Promise<string> {
   const normalized = imageUrl(value,label);
   let response: Response;
   try {
-    response = await fetch(normalized,{method:"HEAD",redirect:"follow",signal:AbortSignal.timeout(7000)});
+    response = await fetch(normalized,{method:"HEAD",headers:{"User-Agent":"Mozilla/5.0 (compatible; RenqdCatalog/1.0; +https://renqd.app)"},redirect:"follow",signal:AbortSignal.timeout(7000)});
     const headType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
     if (response.ok && headType.startsWith("image/")) {
       const finalHeadUrl=response.url||normalized;
@@ -84,7 +85,7 @@ async function verifyImageUrl(value: unknown, label: string): Promise<string> {
     if (![403,405,501].includes(response.status) && response.ok) {
       throw new Error(label + ": il collegamento non restituisce un contenuto immagine.");
     }
-    response = await fetch(normalized,{method:"GET",headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(7000)});
+    response = await fetch(normalized,{method:"GET",headers:{Range:"bytes=0-0","User-Agent":"Mozilla/5.0 (compatible; RenqdCatalog/1.0; +https://renqd.app)"},redirect:"follow",signal:AbortSignal.timeout(7000)});
     const getType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
     if (!response.ok || !getType.startsWith("image/")) {
       await response.body?.cancel();
