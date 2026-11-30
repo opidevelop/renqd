@@ -2715,3 +2715,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Modifiche committate esclusivamente su `main`: `e1de41a`, `dbc58ae`, `0e35fc9`.
 - **Pubblicazione non riuscita:** Vercel ha nuovamente rifiutato il deployment Production con HTTP 402 `api-deployments-free-per-day` (oltre 100 deployment giornalieri; retry indicato tra 24 ore). Non è stato avviato alcun build. Le modifiche sono su GitHub ma non sono ancora pubblicate su `renqd.app`.
 - Verifiche da completare: build/type-check e controllo visivo autenticato delle card; riprovare il deployment quando il limite Vercel sarà resettato.
+
+
+### Aggiornamento 2026-11-30 — Rifinitura Season Simulator e Lalaparuza
+
+- **Season Simulator:** nel cast casuale ogni slot estratto ha ora un comando di rimozione sulla propria card. Lo slot rimosso resta vuoto con `+`; da lì è possibile cercare una Queen del catalogo oppure richiedere una sostituzione casuale limitata a quello slot. Il cast effettivo viene composto soltanto dagli slot completati e la stagione non può iniziare finché non è stato raggiunto il numero richiesto. Rimossi i comandi globali «Sostituzione casuale», «Sostituisci Queen» e «Randomize ordine».
+- **Lipsync for Your Life e Guess the Lipsync:** introdotto un player anteprima personalizzato in stile Spotify con play/pause, tempo e barra di avanzamento; la riproduzione mantiene le preferenze volume/autoplay. Le card musicali sono centrate e l'artwork ha dimensioni coerenti.
+- **Card Queen:** le immagini sono centrate e visualizzate interamente con `object-fit: contain`; rimossa l'etichetta «QUEEN» dalle card di Lipsync for Your Life e Guess the Lipsync.
+- **Guess the Lipsync:** rimossa la dicitura «AREA ATTIVA» e neutralizzato il focus decorativo rosa sul campo di ricerca; il campo mantiene un bordo unico e pulito. Pulsante «Inizia la partita» centrato.
+- **Configurazione Lalaparuza:** il selettore franchise occupa una riga completa; le altre impostazioni si dispongono nella riga successiva con griglia responsive. Centrato il testo di «Inizia» e «Crea tabellone».
+- Modifiche committate su `main` nei commit: `0ddd123`, `88e93be`, `4426aab`, `a297e5c`, `7ae3cc3`, `3e6db71`, `e0186e5`, `0031cbe`, `620d2b1`, `c964959`, `7254c1f`, `b5beaf9`.
+- **Verifica:** controllo statico dei file aggiornati completato; non è stato possibile eseguire build/type-check in questo ambiente. Il check Vercel sul commit più recente risulta `failure` per il limite di deployment/build del piano (link di upgrade), non per un errore di compilazione noto. Nessun deployment Production è stato completato; le modifiche sono su GitHub e non vanno considerate ancora pubblicate su `renqd.app`.
+- Prossimo passaggio: eseguire build/type-check e test visivo quando Vercel consentirà un nuovo deployment.
