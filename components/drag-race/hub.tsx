@@ -382,11 +382,13 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
                 <p>Le righe vengono aggiunte senza eliminare o sovrascrivere quelle esistenti. Le identità Queen già presenti richiedono una revisione OWNER prima dell&apos;applicazione.</p>
               </form>}
             </section>
-            <label className="drag-race-catalog-file-label" htmlFor="drag-race-catalog-workbook">Seleziona il workbook .xlsx</label>
-            <input id="drag-race-catalog-workbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
-            <button type="button" onClick={importWorkbook} disabled={busy || !selectedFile}>
-              <Upload size={15} /> {busy ? "Acquisizione in corso…" : "Acquisisci e valida workbook"}
-            </button>
+            {catalogFranchises.length===0?<>
+              <label className="drag-race-catalog-file-label" htmlFor="drag-race-catalog-workbook">Seleziona il workbook iniziale .xlsx</label>
+              <input id="drag-race-catalog-workbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+              <button type="button" onClick={importWorkbook} disabled={busy || !selectedFile}>
+                <Upload size={15} /> {busy ? "Acquisizione in corso…" : "Acquisisci e valida workbook"}
+              </button>
+            </>:<p className="drag-race-catalog-upload-locked">Catalogo già inizializzato: il caricamento integrale è disattivato per evitare duplicazioni. Le nuove franchise e stagioni si inseriscono dal modulo qui sopra, che aggiorna Excel e prepara la sincronizzazione incrementale.</p>}
             {message && <small role="status" className="drag-race-catalog-import-message">{message}</small>}
             {runSummary && <small className="drag-race-catalog-last-import">Ultimo import: {runSummary.status} · {new Date(runSummary.created_at).toLocaleString("it-IT")} · {runSummary.participation_count} partecipazioni · {runSummary.duplicate_count} revisioni</small>}
             {isOwner && runSummary?.status === "NEEDS_REVIEW" && reviews.length === 0 && (runSummary.error_count ?? 0) === 0 && (

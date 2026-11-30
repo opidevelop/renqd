@@ -63,3 +63,5 @@
 
 .drag-race-workbook-download{display:inline-flex;align-items:center;justify-self:start;gap:7px;padding:8px 11px;border:1px solid #ead5e1;border-radius:9px;background:#fff;color:#8e3f6b;text-decoration:none;font-size:10px;font-weight:850}
 .drag-race-workbook-download:hover{background:#fff4fa;border-color:#dba7c4}
+
+.drag-race-catalog-upload-locked{margin:0;padding:10px 12px;border:1px solid #ead5e1;border-radius:9px;background:#fffafd;color:#8b7180;font-size:10px;line-height:1.55}

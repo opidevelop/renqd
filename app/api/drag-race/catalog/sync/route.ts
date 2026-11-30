@@ -58,6 +58,9 @@ export async function POST(request: Request) {
   if (profile?.status !== "APPROVED" || !["OWNER", "ADMIN"].includes(String(profile.role))) {
     return NextResponse.json({ error: "Operazione riservata a OWNER e ADMIN approvati." }, { status: 403 });
   }
+  const { count: initializedFranchises, error: catalogStateError } = await supabase.from("drag_race_catalog_franchises").select("id",{count:"exact",head:true});
+  if (catalogStateError) return NextResponse.json({error:"Impossibile verificare lo stato del catalogo."},{status:500});
+  if ((initializedFranchises??0)>0) return NextResponse.json({error:"Il catalogo è già inizializzato. Per aggiungere franchise o stagioni usa il pannello «Aggiungi franchise o stagione»: aggiorna il workbook in modo incrementale senza reimportare o duplicare i dati esistenti."},{status:409});
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
