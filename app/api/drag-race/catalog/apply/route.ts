@@ -19,9 +19,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Identificativo importazione non valido." }, { status: 400 });
   }
 
-  const { data, error } = await supabase.rpc("drag_race_apply_catalog_import", {
-    p_sync_run_id: body.syncRunId,
-  });
+  const { data: run, error: runError } = await supabase.from("drag_race_catalog_sync_runs")
+    .select("source_version").eq("id", body.syncRunId).maybeSingle();
+  if (runError || !run) return NextResponse.json({ error: runError?.message ?? "Importazione non trovata." }, { status: 404 });
+  const incremental = run.source_version.startsWith("catalog-manual-incremental-");
+  const { data, error } = await supabase.rpc(
+    incremental ? "drag_race_apply_catalog_incremental" : "drag_race_apply_catalog_import",
+    { p_sync_run_id: body.syncRunId },
+  );
   if (error) {
     return NextResponse.json({ error: error.message || "Applicazione del catalogo non riuscita." }, { status: 409 });
   }
