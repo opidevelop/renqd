@@ -2735,3 +2735,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Sostituito il layout rigido con colonne auto-fit aventi larghezza minima di 320px; le card passano automaticamente a due colonne e poi a una, senza comprimersi. Aggiunti vincoli espliciti di larghezza piena e spaziatura uniforme.
 - Modifica su `main`: commit `a556358443849b83adc6b3f9d9fb7d1d3d7e3881`.
 - Richiesto un nuovo deployment Production; lo stato effettivo viene registrato dopo la risposta di Vercel.
+
+
+- **Esito primo tentativo:** deployment `dpl_GpVhyG6Veb2dMKadH3mBJi1K3shF` fallito in build. I log hanno individuato un errore JSX preesistente in `components/drag-race/guess-the-lipsync-game.tsx` (contenitore `.drag-search-field-flat` non chiuso, riga 92), introdotto negli aggiustamenti precedenti.
+- Corretto il nesting del campo di ricerca, mantenendo il pulsante «Rinuncia» e il feedback fuori dal contenitore input. Commit correttivo `f55d1c7668f5cc6cb24366e8fd5d4d1f9e7d6569`.
+- Nuovo deployment da eseguire sul commit successivo; il precedente errore di build non va attribuito alla correzione CSS delle card.
