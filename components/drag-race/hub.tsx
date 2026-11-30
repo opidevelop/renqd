@@ -23,7 +23,8 @@ type LegacyCrosswalkReview = { id: string; legacy_id: string; legacy_label: stri
 type Props = {
   canManageCatalog: boolean;
   isOwner: boolean;
-  latestImport: { status: string; created_at: string; participation_count: number; duplicate_count: number; error_count?: number } | null;
+  latestImport: { status: string; created_at: string; franchise_count?: number; season_count?: number; queen_count?: number; participation_count: number; duplicate_count: number; error_count?: number } | null;
+  catalogFranchises: Array<{id:string;name:string;country_code:string|null}>;
 };
 
 const modules = [
@@ -69,7 +70,7 @@ const modules = [
   },
 ] as const;
 
-export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) {
+export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFranchises }: Props) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [applyingCatalog, setApplyingCatalog] = useState(false);
@@ -82,6 +83,16 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
   const [legacyReviews, setLegacyReviews] = useState<LegacyCrosswalkReview[]>([]);
   const [legacyChoices, setLegacyChoices] = useState<Record<string, string>>({});
   const [resolvingLegacyId, setResolvingLegacyId] = useState<string | null>(null);
+  const [manualEntryOpen,setManualEntryOpen]=useState(false);
+  const [manualKind,setManualKind]=useState<"NEW_FRANCHISE"|"NEW_SEASON">("NEW_SEASON");
+  const [manualFranchiseId,setManualFranchiseId]=useState(catalogFranchises[0]?.id??"");
+  const [manualFranchiseName,setManualFranchiseName]=useState("");
+  const [manualFranchiseImage,setManualFranchiseImage]=useState("");
+  const [manualCountryCode,setManualCountryCode]=useState("");
+  const [manualSeasonNumber,setManualSeasonNumber]=useState("1");
+  const [manualPoster,setManualPoster]=useState("");
+  const [manualQueens,setManualQueens]=useState<Array<{name:string;imageUrl:string}>>([{name:"",imageUrl:""}]);
+  const [savingManualEntry,setSavingManualEntry]=useState(false);
 
   const refreshReviews = useCallback(async () => {
     if (!canManageCatalog) return;
@@ -147,7 +158,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
 
   async function applyCatalog() {
     if (!runSummary?.id || runSummary.status !== "NEEDS_REVIEW" || reviews.length > 0 || (runSummary.error_count ?? 0) > 0) return;
-    const confirmed = window.confirm("Confermi l'applicazione del catalogo? Verranno creati 25 franchise, 90 stagioni, 797 identità Queen e 1.037 partecipazioni. I dati legacy e le partite degli utenti non verranno eliminati.");
+    const confirmed = window.confirm("Confermi l'applicazione delle nuove aggiunte?\nFranchise: "+(runSummary.franchise_count??0)+"\nStagioni: "+(runSummary.season_count??0)+"\nNuove Queen: "+(runSummary.queen_count??0)+"\nPartecipazioni: "+runSummary.participation_count+"\nI dati legacy e le partite degli utenti non verranno eliminati.");
     if (!confirmed) return;
     setApplyingCatalog(true);
     setMessage("Applicazione atomica del catalogo in corso…");
@@ -167,6 +178,31 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
     } finally {
       setApplyingCatalog(false);
     }
+  }
+
+  async function submitManualEntry(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(savingManualEntry)return;
+    setSavingManualEntry(true);setMessage("");
+    try{
+      const payload={
+        kind:manualKind,
+        franchiseId:manualKind==="NEW_SEASON"?manualFranchiseId:undefined,
+        franchiseName:manualKind==="NEW_FRANCHISE"?manualFranchiseName:undefined,
+        franchiseImageUrl:manualKind==="NEW_FRANCHISE"?manualFranchiseImage:undefined,
+        countryCode:manualKind==="NEW_FRANCHISE"?manualCountryCode:undefined,
+        seasonNumber:manualSeasonNumber,posterUrl:manualPoster,queens:manualQueens,
+      };
+      const response=await fetch("/api/drag-race/catalog/manual-add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"Inserimento non riuscito.");
+      setMessage("Workbook Excel aggiornato e importazione preparata. "+(result.counts?.identityReviews?result.counts.identityReviews+" identità da revisionare. ":"")+"Completa le revisioni e applica il catalogo.");
+      setManualEntryOpen(false);
+      setManualFranchiseName("");setManualFranchiseImage("");setManualCountryCode("");setManualPoster("");setManualSeasonNumber("1");
+      setManualQueens([{name:"",imageUrl:""}]);
+      await refreshReviews();
+    }catch(error){setMessage(error instanceof Error?error.message:"Errore durante l'inserimento nel catalogo.");}
+    finally{setSavingManualEntry(false);}
   }
 
   async function resolveLegacyReview(reviewId: string, resolution: "MATCH" | "NO_MATCH") {
@@ -310,6 +346,39 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport }: Props) 
               <FileSpreadsheet size={22} />
               <div><strong>Catalogo ufficiale</strong><small>Il workbook Excel è la fonte amministrativa. L&apos;import prepara i dati e li mette in revisione: non pubblica automaticamente identità ambigue.</small></div>
             </div>
+            <section className="drag-race-manual-entry">
+              <button type="button" className="drag-race-manual-entry-toggle" onClick={()=>setManualEntryOpen(value=>!value)}>
+                {manualEntryOpen?"Chiudi inserimento":"Aggiungi franchise o stagione"}
+              </button>
+              {manualEntryOpen&&<form className="drag-race-manual-entry-form" onSubmit={submitManualEntry}>
+                <div className="drag-race-manual-kind" role="group" aria-label="Tipo di inserimento">
+                  <button type="button" className={manualKind==="NEW_SEASON"?"is-active":""} onClick={()=>setManualKind("NEW_SEASON")}>Nuova stagione</button>
+                  <button type="button" className={manualKind==="NEW_FRANCHISE"?"is-active":""} onClick={()=>setManualKind("NEW_FRANCHISE")}>Nuovo franchise</button>
+                </div>
+                {manualKind==="NEW_FRANCHISE"?<>
+                  <label>Nome franchise<input required maxLength={100} value={manualFranchiseName} onChange={event=>setManualFranchiseName(event.target.value)} placeholder="Es. Drag Race Japan"/></label>
+                  <label>Title Card · URL immagine<input required type="url" value={manualFranchiseImage} onChange={event=>setManualFranchiseImage(event.target.value)} placeholder="https://…"/></label>
+                  <label>Paese · rilevato automaticamente dal nome, modificabile<select value={manualCountryCode} onChange={event=>setManualCountryCode(event.target.value)}>
+                    <option value="">Rilevamento automatico</option>
+                    {Object.entries({US:"Stati Uniti",GB:"Regno Unito",CA:"Canada",AU:"Australia",NZ:"Nuova Zelanda",DE:"Germania",FR:"Francia",NL:"Paesi Bassi",BE:"Belgio",SE:"Svezia",ES:"Spagna",IT:"Italia",BR:"Brasile",MX:"Messico",TH:"Thailandia",PH:"Filippine",JP:"Giappone",KR:"Corea del Sud"}).map(([code,name])=><option key={code} value={code}>{name}</option>)}
+                  </select></label>
+                </>:<label>Franchise<select required value={manualFranchiseId} onChange={event=>setManualFranchiseId(event.target.value)}>
+                  <option value="">Seleziona un franchise…</option>
+                  {catalogFranchises.map(franchise=><option key={franchise.id} value={franchise.id}>{franchise.name}</option>)}
+                </select></label>}
+                <label>Numero stagione<input required type="number" min="1" max="100" value={manualSeasonNumber} onChange={event=>setManualSeasonNumber(event.target.value)}/></label>
+                <label>Poster stagione · URL immagine<input required type="url" value={manualPoster} onChange={event=>setManualPoster(event.target.value)} placeholder="https://…"/></label>
+                <div className="drag-race-manual-queens-heading"><strong>Cast della stagione</strong><small>{manualQueens.length} Queen inserite</small></div>
+                {manualQueens.map((queen,index)=><div className="drag-race-manual-queen-row" key={index}>
+                  <label>Nome Queen<input required maxLength={120} value={queen.name} onChange={event=>setManualQueens(current=>current.map((item,i)=>i===index?{...item,name:event.target.value}:item))} placeholder="Nome della Queen"/></label>
+                  <label>CastMug · URL immagine<input required type="url" value={queen.imageUrl} onChange={event=>setManualQueens(current=>current.map((item,i)=>i===index?{...item,imageUrl:event.target.value}:item))} placeholder="https://…"/></label>
+                  <button type="button" aria-label={"Rimuovi Queen "+(index+1)} disabled={manualQueens.length===1} onClick={()=>setManualQueens(current=>current.filter((_,i)=>i!==index))}>×</button>
+                </div>)}
+                <button type="button" className="drag-race-manual-add-queen" disabled={manualQueens.length>=60} onClick={()=>setManualQueens(current=>[...current,{name:"",imageUrl:""}])}>+ Aggiungi Queen</button>
+                <button type="submit" className="drag-race-manual-submit" disabled={savingManualEntry||!manualQueens.length||!manualSeasonNumber||!manualPoster||(!manualFranchiseId&&manualKind==="NEW_SEASON")}>{savingManualEntry?"Aggiornamento Excel e sincronizzazione…":"Aggiorna Excel e prepara sincronizzazione"}</button>
+                <p>Le righe vengono aggiunte senza eliminare o sovrascrivere quelle esistenti. Le identità Queen già presenti richiedono una revisione OWNER prima dell&apos;applicazione.</p>
+              </form>}
+            </section>
             <label className="drag-race-catalog-file-label" htmlFor="drag-race-catalog-workbook">Seleziona il workbook .xlsx</label>
             <input id="drag-race-catalog-workbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
             <button type="button" onClick={importWorkbook} disabled={busy || !selectedFile}>

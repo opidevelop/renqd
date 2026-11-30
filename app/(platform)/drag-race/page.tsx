@@ -9,6 +9,7 @@ export default async function DragRacePage(){
  const role=String(profile?.role??"");
  const canManageCatalog=profile?.status==="APPROVED"&&["OWNER","ADMIN"].includes(role);
  const isOwner=profile?.status==="APPROVED"&&role==="OWNER";
- const {data:latest}=canManageCatalog?await supabase.from("drag_race_catalog_sync_runs").select("status,created_at,participation_count,duplicate_count,error_count").order("created_at",{ascending:false}).limit(1).maybeSingle():{data:null};
- return <DragRaceHub canManageCatalog={canManageCatalog} isOwner={isOwner} latestImport={latest??null}/>;
+ const {data:latest}=canManageCatalog?await supabase.from("drag_race_catalog_sync_runs").select("status,created_at,franchise_count,season_count,queen_count,participation_count,duplicate_count,error_count").order("created_at",{ascending:false}).limit(1).maybeSingle():{data:null};
+ const {data:catalogFranchises}=canManageCatalog?await supabase.from("drag_race_catalog_franchises").select("id,name,country_code").order("name"): {data:[]};
+ return <DragRaceHub canManageCatalog={canManageCatalog} isOwner={isOwner} latestImport={latest??null} catalogFranchises={catalogFranchises??[]}/>;
 }
