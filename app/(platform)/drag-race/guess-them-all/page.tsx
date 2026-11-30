@@ -15,7 +15,7 @@ type Participation = { queen_id: string; season_id: string; final_placement: str
 
 export default async function GuessThemAllPage() {
   const db = await createClient();
-  const [franchiseResult, seasonResult, participationResult, queenResult] = await Promise.all([
+  const [franchiseResult, seasonResult, queenResult] = await Promise.all([
     db.from("drag_race_catalog_franchises")
       .select("id,name,sort_order,usage_count,country_name,flag_emoji,metadata")
       .order("usage_count", { ascending: false })
@@ -23,16 +23,32 @@ export default async function GuessThemAllPage() {
     db.from("drag_race_catalog_seasons")
       .select("id,franchise_id,season_number,name,year")
       .order("season_number"),
-    db.from("drag_race_catalog_participations")
-      .select("queen_id,season_id,final_placement")
-      .range(0, 4999),
     db.from("drag_race_catalog_queens")
       .select("id,name,aliases,image_url")
       .order("name"),
   ]);
 
-  if (franchiseResult.error || seasonResult.error || participationResult.error || queenResult.error) {
+  if (franchiseResult.error || seasonResult.error || queenResult.error) {
     throw new Error("Il catalogo Drag Race non è disponibile al momento.");
+  }
+
+  // Supabase/PostgREST can cap a response at 1,000 rows even when a wider
+  // range is requested. Fetch participation rows in deterministic pages so
+  // late workbook rows are not silently omitted from the game catalog.
+  const participationRows: Participation[] = [];
+  const participationPageSize = 500;
+  for (let offset = 0; ; offset += participationPageSize) {
+    const { data, error } = await db
+      .from("drag_race_catalog_participations")
+      .select("queen_id,season_id,final_placement")
+      .order("id", { ascending: true })
+      .range(offset, offset + participationPageSize - 1);
+    if (error) {
+      throw new Error("Non è stato possibile caricare tutte le partecipazioni Drag Race.");
+    }
+    const page = (data ?? []) as Participation[];
+    participationRows.push(...page);
+    if (page.length < participationPageSize) break;
   }
 
   const franchiseRows = franchiseResult.data ?? [];
@@ -77,7 +93,7 @@ export default async function GuessThemAllPage() {
   const appearancesByQueen = new Map<string, { seasonId: string; placement: string | null }[]>();
   const franchiseCodesByQueen = new Map<string, string[]>();
 
-  for (const row of (participationResult.data ?? []) as Participation[]) {
+  for (const row of participationRows) {
     const season = seasonById.get(row.season_id);
     if (!season) continue;
     const appearances = appearancesByQueen.get(row.queen_id) ?? [];
