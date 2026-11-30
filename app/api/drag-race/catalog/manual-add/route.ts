@@ -64,8 +64,36 @@ function imageUrl(value: unknown, label: string): string {
   if (!normalized || normalized.length > 2048) throw new Error(label + ": URL immagine non valido.");
   let parsed: URL;
   try { parsed = new URL(normalized); } catch { throw new Error(label + ": URL immagine non valido."); }
-  if (parsed.protocol !== "https:") throw new Error(label + ": usa un URL HTTPS.");
+  if (parsed.protocol !== "https:" || ["localhost","127.0.0.1","0.0.0.0"].includes(parsed.hostname) || parsed.hostname.endsWith(".local")) {
+    throw new Error(label + ": usa un URL HTTPS pubblico.");
+  }
   return normalized;
+}
+
+async function verifyImageUrl(value: unknown, label: string): Promise<string> {
+  const normalized = imageUrl(value,label);
+  let response: Response;
+  try {
+    response = await fetch(normalized,{method:"HEAD",redirect:"follow",signal:AbortSignal.timeout(7000)});
+    const headType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+    if (response.ok && headType.startsWith("image/")) return normalizeCatalogImageUrl(response.url || normalized) ?? normalized;
+    if (![403,405,501].includes(response.status) && response.ok) {
+      throw new Error(label + ": il collegamento non restituisce un contenuto immagine.");
+    }
+    response = await fetch(normalized,{method:"GET",headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(7000)});
+    const getType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+    if (!response.ok || !getType.startsWith("image/")) {
+      await response.body?.cancel();
+      throw new Error(label + ": URL non raggiungibile o contenuto non immagine.");
+    }
+    const finalUrl = response.url || normalized;
+    await response.body?.cancel();
+    if (new URL(finalUrl).protocol !== "https:") throw new Error(label + ": redirect non sicuro.");
+    return normalizeCatalogImageUrl(finalUrl) ?? normalized;
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith(label + ":")) throw error;
+    throw new Error(label + ": impossibile verificare il collegamento immagine.");
+  }
 }
 
 function sourceRow(sheet: {rows:unknown[][]}, addedIndex: number): number {
@@ -102,7 +130,7 @@ export async function POST(request: Request) {
   if (newFranchise) {
     franchiseName = String(body.franchiseName ?? "").trim();
     if (!franchiseName || franchiseName.length > 100) return NextResponse.json({ error: "Il nome del franchise è obbligatorio (massimo 100 caratteri)." }, { status: 400 });
-    try { franchiseImage = imageUrl(body.franchiseImageUrl, "Title Card"); }
+    try { franchiseImage = await verifyImageUrl(body.franchiseImageUrl, "Title Card"); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Immagine franchise non valida." }, { status: 400 }); }
     countryCode = String(body.countryCode ?? "").trim().toUpperCase() || inferCountry(franchiseName);
     if (countryCode && !COUNTRIES[countryCode]) return NextResponse.json({ error: "Selezione del paese non valida." }, { status: 400 });
@@ -127,7 +155,7 @@ export async function POST(request: Request) {
   if (existingSeason) return NextResponse.json({ error: "Questa stagione esiste già per il franchise selezionato." }, { status: 409 });
 
   let poster: string;
-  try { poster = imageUrl(body.posterUrl, "Poster stagione"); }
+  try { poster = await verifyImageUrl(body.posterUrl, "Poster stagione"); }
   catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Poster non valido." }, { status: 400 }); }
 
   const queens: Array<{name:string;imageUrl:string;normalized:string}> = [];
@@ -139,10 +167,16 @@ export async function POST(request: Request) {
       const normalized = normalizeCatalogName(name);
       if (seen.has(normalized)) throw new Error("La Queen " + name + " è ripetuta nel cast.");
       seen.add(normalized);
-      queens.push({name,imageUrl:imageUrl(raw?.imageUrl,"Immagine di "+name),normalized});
+      queens.push({name,imageUrl:"",normalized});
     }
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Dati cast non validi." }, { status: 400 });
+  }
+  try {
+    const verifiedImages = await Promise.all(inputQueens.map((queen,index)=>verifyImageUrl(queen.imageUrl,"Immagine di "+queens[index].name)));
+    queens.forEach((queen,index)=>{queen.imageUrl=verifiedImages[index];});
+  } catch (error) {
+    return NextResponse.json({error:error instanceof Error?error.message:"Verifica immagini non riuscita."},{status:400});
   }
 
   const { data: latestWorkbook } = await supabase.from("drag_race_catalog_workbooks")
