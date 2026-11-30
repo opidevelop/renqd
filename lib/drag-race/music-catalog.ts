@@ -4,7 +4,7 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 
 export async function loadDragRaceMusicCatalog(db: Db) {
   const [franchiseResult, seasonResult, queenResult, participationResult] = await Promise.all([
-    db.from("drag_race_catalog_franchises").select("id,name,country_name,flag_emoji,usage_count,metadata").order("sort_order").order("name"),
+    db.from("drag_race_catalog_franchises").select("id,name,image_url,country_name,flag_emoji,usage_count,metadata").order("sort_order").order("name"),
     db.from("drag_race_catalog_seasons").select("id,franchise_id,season_number,name,year").order("season_number").range(0,4999),
     db.from("drag_race_catalog_queens").select("id,name,aliases,image_url").neq("identity_status","MERGED").order("name").range(0,4999),
     db.from("drag_race_catalog_participations").select("season_id,queen_id").range(0,9999),
@@ -29,7 +29,7 @@ export async function loadDragRaceMusicCatalog(db: Db) {
     const metadata=row.metadata as Record<string,unknown>|null;
     const code=typeof metadata?.legacy_code==="string"&&metadata.legacy_code.trim()
       ? metadata.legacy_code : "catalog-"+row.id;
-    return {code,name:row.name,region:row.country_name??"International",flag:row.flag_emoji??"🌍",usage_count:row.usage_count??0};
+    return {code,name:row.name,image_url:row.image_url??null,region:row.country_name??"International",flag:row.flag_emoji??"🌍",usage_count:row.usage_count??0};
   });
   const codeByFranchise=new Map(franchiseRows.map(row=>{
     const metadata=row.metadata as Record<string,unknown>|null;
