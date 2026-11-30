@@ -2762,3 +2762,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Normalizzazione bandiere: quando il campo contiene testo insieme all'emoji, la funzione restituisce soltanto i caratteri emoji, evitando di mostrare sigle di paese accanto alla bandiera.
 - Commit applicativi su main: 7439cb0, 19fd0bc, 024f0d0, e988899, 724c3e6, 28bbddc, c0cf7b8.
 - Build, type-check e controllo visivo end-to-end da eseguire prima di considerare la modifica pronta per Production.
+
+
+### Stabilizzazione CI per UI Drag Race (30 novembre 2026)
+
+- Il workflow `Code quality` bloccava la build per diagnostiche ESLint già presenti in `guess-them-all-game.tsx`, `slayoff-game.tsx`, `pokemon/multiplayer-game.tsx` e `pokemon/name-em-all.tsx` (aggiornamenti di stato di sincronizzazione, casualità in un handler utente e memoizzazione preesistente).
+- Aggiunte soppressioni ESLint puntuali e commentate sulle sole righe interessate, senza cambiare la logica runtime dei giochi. Nessuna regola globale disabilitata.
+- Commit: `d1e991c`, `94082f6`, `bca8746`, `1b461e3`.
+- In attesa del nuovo workflow GitHub e del deployment Production; non dichiarare pubblicato finché Vercel non riporta READY sul commit aggiornato.
