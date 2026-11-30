@@ -23,10 +23,10 @@ export function LipsyncForYourLifeGame({franchises,seasons,queens}:Props){
  const [total,setTotal]=useState(0);const [usedSongIds,setUsedSongIds]=useState<string[]>([]);const [lastWinners,setLastWinners]=useState<string[]>([]);const [lastOutcome,setLastOutcome]=useState<"SHANTAY"|"DOUBLE_SHANTAY"|"DOUBLE_SASHAY"|null>(null);const [failedPreviewId,setFailedPreviewId]=useState<string|null>(null);const [confirmStop,setConfirmStop]=useState(false);const [finished,setFinished]=useState(false);const [notice,setNotice]=useState("");
  const seasonPool=seasons.filter(s=>selected.includes(s.franchise_code));const selectedQueenIds=new Set(seasonPool.filter(s=>seasonIds.includes(s.id)).flatMap(s=>s.cast_ids??[]));const queenPool=queens.filter(q=>selectedQueenIds.has(q.id));const franchiseMap=useMemo(()=>new Map(franchises.map(franchise=>[franchise.code,franchise])),[franchises]);const appearancesByQueen=useMemo(()=>new Map(queens.map(queen=>[queen.id,seasons.filter(season=>(season.cast_ids??[]).includes(queen.id))])),[queens,seasons]);
  useEffect(()=>{const player=playerRef.current;if(!player)return;player.volume=preferences.sounds_enabled?preferences.player_volume:0;if(song?.preview_url&&preferences.player_autoplay&&preferences.sounds_enabled)void player.play().catch(()=>{});else player.pause();},[song?.id,song?.preview_url,preferences.player_autoplay,preferences.player_volume,preferences.sounds_enabled]);
- async function randomRound(pool=queenPool,excludeSongIds:string[]=usedSongIds){
+ async function randomRound(pool=queenPool,excludeSongIds?:string[]){
   if(pool.length<2){setNotice("Servono almeno due Queen nel catalogo selezionato.");return false;}
   try{
-   const excluded=[...new Set([...usedSongIds,...excludeSongIds])];
+   const excluded=[...new Set(excludeSongIds??usedSongIds)];
    const {songs}=await fetchDynamicLipsyncs(db,{franchiseCodes:selected,seasonIds,count:1,excludeSongIds:excluded});
    const nextSong=songs.find(candidate=>!excluded.includes(candidate.id));if(!nextSong){setNotice("Non sono rimasti altri lipsync distinti per i franchise e le stagioni selezionati.");return false;}
    setUsedSongIds(current=>[...new Set([...current,nextSong.id])]);
