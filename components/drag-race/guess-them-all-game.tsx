@@ -26,7 +26,15 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
  const pool=useMemo(()=>queens.filter(q=>(q.appearances??[]).some(a=>selectedSeasons.includes(a.seasonId))).sort((a,b)=>{const sa=groupSeason(a),sb=groupSeason(b);return(franchiseOrder.get(sa?.franchise_code??"")??999)-(franchiseOrder.get(sb?.franchise_code??"")??999)||(sa?.season_number??999)-(sb?.season_number??999)||a.name.localeCompare(b.name);}),[queens,selectedSeasons,franchiseOrder,groupSeason]);
  const groupedQueue=useMemo(()=>seasons.filter(season=>selectedSeasons.includes(season.id)).map(season=>({key:season.id,franchise:franchiseMap.get(season.franchise_code)??null,season,queens:queue.filter(q=>(q.appearances??[]).some(appearance=>appearance.seasonId===season.id))})).filter(group=>group.queens.length>0).sort((a,b)=>{const aDone=a.queens.every(q=>found.includes(q.id)),bDone=b.queens.every(q=>found.includes(q.id));return Number(aDone)-Number(bDone);}),[seasons,selectedSeasons,franchiseMap,queue,found]);
  const completedGroupKey=groupedQueue.filter(group=>group.queens.every(q=>found.includes(q.id))).map(group=>group.key).join("|");
- useEffect(()=>{const completed=completedGroupKey.split("|").filter(Boolean);if(!completed.length)return;setCollapsedGroups(current=>{const next={...current};let changed=false;for(const id of completed)if(!next[id]){next[id]=true;changed=true;}return changed?next:current;});},[completedGroupKey]);
+ useEffect(()=>{
+  const completed=completedGroupKey.split("|").filter(Boolean);
+  if(!completed.length)return;
+  setCollapsedGroups(current=>{const next={...current};let changed=false;for(const id of completed)if(!next[id]){next[id]=true;changed=true;}return changed?next:current;});
+  if(activeSeasonId&&completed.includes(activeSeasonId)){
+   const next=groupedQueue.find(group=>!group.queens.every(q=>found.includes(q.id)));
+   if(next&&next.key!==activeSeasonId)setActiveSeasonId(next.key);
+  }
+ },[completedGroupKey,activeSeasonId,groupedQueue,found]);
  const suggestions=useMemo(()=>{const value=norm(input);if(!value)return[];return pool.filter(q=>norm(q.name).includes(value)||(q.aliases??[]).some(a=>norm(a).includes(value))).slice(0,8);},[pool,input]);
  const percent=queue.length?Math.round(found.length/queue.length*100):0;
  const time=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");

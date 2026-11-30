@@ -100,3 +100,7 @@ a.drag-lalaparuza-card:focus-visible{outline:3px solid rgba(220,85,157,.45);outl
 @keyframes lipsync-outcome-arrive{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.drag-current-song-redesigned{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:11px}.drag-song-artwork{width:64px;height:64px}.drag-song-actions{grid-column:1/-1;justify-content:flex-end}.drag-current-song-redesigned .drag-song-recovery{grid-column:1/-1}.drag-song-info audio{max-width:100%}.drag-queen-pair .drag-queen-card .drag-queen-image{max-width:180px}}
 @media(prefers-reduced-motion:reduce){.drag-lipsync-outcome{animation:none}}
+
+.drag-start-row-centered{justify-content:center!important}
+.drag-start-row-centered button{width:min(100%,360px);min-height:52px;font-size:14px!important;font-weight:900!important;letter-spacing:.01em}
+@media(min-width:700px){.drag-start-row-centered button{width:360px}}
