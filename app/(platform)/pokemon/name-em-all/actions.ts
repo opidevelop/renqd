@@ -54,6 +54,22 @@ export async function hintNameEmAllAction(sessionId: string, speciesId: number) 
   return { ok: true, data: data as Record<string, unknown> };
 }
 
+export async function registerNameEmAllAssistanceAction(
+  sessionId: string,
+  speciesId: number,
+  assistanceType: "LETTER" | "TYPE" | "POKEDEX" | "SILHOUETTE" | "CRY" | "SPELLING",
+) {
+  const { user, client } = await getRpcClient();
+  if (!user || !client) return { ok: false, error: "Devi accedere a Renqd." };
+  const { data, error } = await client.rpc("renqd_pokemon_name_em_all_register_assistance", {
+    p_session_id: sessionId,
+    p_species_id: speciesId,
+    p_assistance_type: assistanceType,
+  });
+  if (error || !data || typeof data !== "object") return { ok: false, error: error?.message ?? "Aiuto non disponibile." };
+  return { ok: true, data: data as Record<string, unknown> };
+}
+
 export async function pauseNameEmAllAction(sessionId: string) {
   const { user, client } = await getRpcClient();
   if (!user || !client) return { ok: false, error: "Devi accedere a Renqd." };

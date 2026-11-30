@@ -21,12 +21,13 @@ import {
   PokemonCatalog, PokemonSpecies, normalizePokemonName, findExactPokemonMatch, isAmbiguousPokemonName,
 } from "@/lib/pokemon/catalog";
 import { getPokemonTypeIconUrl } from "@/lib/pokemon/type-icons";
+import { findPokemonSpellingSuggestion, getPokemonSpellingDiff } from "@/lib/pokemon/spelling";
 import { Dialog } from "@/components/ui/dialog";
 import { PokemonDiscoveryDialog } from "@/components/pokemon/discovery-dialog";
 import { useNameEmAllSubmissionQueue } from "@/components/pokemon/use-name-em-all-submission-queue";
 import {
   createNameEmAllSoloAction, createNameEmAllMultiplayerAction, deleteNameEmAllSoloAction, finishNameEmAllAction, hintNameEmAllAction,
-  pauseNameEmAllAction, resumeNameEmAllAction, submitNameEmAllAnswerAction, setNameEmAllResultVisibilityAction,
+  pauseNameEmAllAction, resumeNameEmAllAction, submitNameEmAllAnswerAction, setNameEmAllResultVisibilityAction, registerNameEmAllAssistanceAction,
 } from "@/app/(platform)/pokemon/name-em-all/actions";
 
 type SpecialSections = { mega:boolean; legendary:boolean; mythical:boolean; ultraBeast:boolean; paradox:boolean };
@@ -201,6 +202,8 @@ function Game({
   const router=useRouter();
   const [found,setFound]=useState<Set<number>>(new Set(initialDiscoveries));
   const [query,setQuery]=useState("");
+  const [spellingAttempts,setSpellingAttempts]=useState<Record<number,number>>({});
+  const [spellingSuggestion,setSpellingSuggestion]=useState<{pokemon:PokemonSpecies;input:string}|null>(null);
   const [confirmed,setConfirmed]=useState(false);
   const [recentlyFoundId,setRecentlyFoundId]=useState<number|null>(null);
   const [generationCelebration,setGenerationCelebration]=useState<number|null>(null);
@@ -219,6 +222,7 @@ function Game({
   const [isFinishing,setIsFinishing]=useState(false);
   const inputRef=useRef<HTMLInputElement>(null);
   const config=session.config as WizardConfig;
+  const spellingHelp=config.spellingHelp!==false;
   const unlimited=session.duration_seconds===0;
   const [settingsOpen,setSettingsOpen]=useState(false);
   const {enabled:soundEnabled,setEnabled:setSoundEnabled}=usePokemonSoundPreference();
@@ -255,6 +259,20 @@ function Game({
   const normalizedQuery=normalizePokemonName(query);
   const exactMatch=findExactPokemonMatch(species,normalizedQuery);
   const exactMatchIsAmbiguous=Boolean(exactMatch&&isAmbiguousPokemonName(species,exactMatch,normalizedQuery));
+  const handleSpellingAttempt=useCallback(async()=>{
+    const value=query.trim();
+    if(!spellingHelp||!value||paused||isFinishing)return;
+    const candidate=findPokemonSpellingSuggestion(value,species.filter(item=>!found.has(item.id)));
+    setQuery("");
+    if(!candidate){setMessage("Non ho trovato una correzione abbastanza vicina. Riprova.");return;}
+    const attempts=(spellingAttempts[candidate.id]??0)+1;
+    setSpellingAttempts(current=>({...current,[candidate.id]:attempts}));
+    if(attempts<2){setMessage("Nome non riconosciuto. Riprova: dopo due tentativi vicini ti mostrerò la correzione.");return;}
+    const registered=await registerNameEmAllAssistanceAction(session.id,candidate.id,"SPELLING");
+    if(!registered.ok){setMessage(registered.error??"Aiuto ortografico non disponibile.");return;}
+    setMessage("");
+    setSpellingSuggestion({pokemon:candidate,input:value});
+  },[query,spellingHelp,paused,isFinishing,species,found,spellingAttempts,session.id]);
   const percent=species.length?Math.round(found.size/species.length*100):0;
   const completedGenerations=config.generations.filter(generation=>{
     const generationSpecies=baseSpecies.filter(item=>item.generation===generation);
@@ -430,13 +448,15 @@ function Game({
       </nav>
       <div className="pokemon-nae-search-wrap">
         <label className={"pokemon-nae-search"+(confirmed?" is-correct":message==="Pokémon non riconosciuto."?" is-wrong":"")}>
-          <input ref={inputRef} value={query} onChange={event=>{const value=event.target.value;setQuery(value);setConfirmed(false);setMessage("");const normalized=normalizePokemonName(value);if(!normalized||paused||isFinishing)return;const match=findExactPokemonMatch(species,normalized);if(!match||isAmbiguousPokemonName(species,match,normalized))return;if(found.has(match.id)||queuedKeysRef.current.has(match.id)){setQuery("");setMessage("Hai già scoperto questo Pokémon!");return;}enqueuePokemonSubmission(match.name,match);}}
-            onKeyDown={event=>{if(event.key==="Enter"&&exactMatch&&exactMatchIsAmbiguous&&!paused&&!isFinishing){event.preventDefault();if(found.has(exactMatch.id)||queuedKeysRef.current.has(exactMatch.id)){setQuery("");setMessage("Hai già scoperto questo Pokémon!");return;}enqueuePokemonSubmission(exactMatch.name,exactMatch);}}}
+          <input ref={inputRef} value={query} onChange={event=>{const value=event.target.value;setQuery(value);setSpellingSuggestion(null);setConfirmed(false);setMessage("");const normalized=normalizePokemonName(value);if(!normalized||paused||isFinishing)return;const match=findExactPokemonMatch(species,normalized);if(!match||isAmbiguousPokemonName(species,match,normalized))return;if(found.has(match.id)||queuedKeysRef.current.has(match.id)){setQuery("");setMessage("Hai già scoperto questo Pokémon!");return;}enqueuePokemonSubmission(match.name,match);}}
+            onKeyDown={event=>{if(event.key==="Enter"&&exactMatch&&exactMatchIsAmbiguous&&!paused&&!isFinishing){event.preventDefault();if(found.has(exactMatch.id)||queuedKeysRef.current.has(exactMatch.id)){setQuery("");setMessage("Hai già scoperto questo Pokémon!");return;}enqueuePokemonSubmission(exactMatch.name,exactMatch);}else if(event.key==="Enter"&&spellingHelp&&query.trim()&&!exactMatch&&!paused&&!isFinishing){event.preventDefault();void handleSpellingAttempt();}}}
             placeholder="Scrivi il nome di un Pokémon…" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} disabled={paused||isFinishing}/>
           {confirmed&&<CheckCircle2 size={15} className="pokemon-nae-search-confirmed"/>}
           {pending&&<LoaderCircle size={15}/>}
         </label>
+        {spellingHelp&&query.trim()&&!exactMatch&&<button type="button" className="pokemon-nae-spelling-check" onClick={()=>void handleSpellingAttempt()} disabled={paused||isFinishing}>Verifica</button>}
         {message&&<p className={"pokemon-nae-feedback"+(confirmed?" is-correct":"")} role="status">{message}</p>}
+        {spellingSuggestion&&<div className="pokemon-nae-spelling-suggestion" role="status"><span>FORSE INTENDEVI</span><strong>{getPokemonSpellingDiff(spellingSuggestion.input,spellingSuggestion.pokemon.name).segments.map((segment,index)=>segment.changed?<mark key={index}>{segment.char}</mark>:<span key={index}>{segment.char}</span>)}</strong>{getPokemonSpellingDiff(spellingSuggestion.input,spellingSuggestion.pokemon.name).extra&&<small>Da rimuovere: <s>{getPokemonSpellingDiff(spellingSuggestion.input,spellingSuggestion.pokemon.name).extra}</s></small>}<button type="button" onClick={()=>{const candidate=spellingSuggestion.pokemon;setSpellingSuggestion(null);setQuery("");enqueuePokemonSubmission(candidate.name,candidate);}}>Usa correzione</button></div>}
       </div>
       <div className="pokemon-nae-catalog">
         {sections.map(section=><section id={"nae-"+section.id} className="pokemon-nae-catalog-section" key={section.id}>
@@ -458,7 +478,7 @@ function Game({
         </section>)}
       </div>
 
-      <PokemonDiscoveryDialog selected={selected} discovered={Boolean(selected&&found.has(selected.id))} spellingHelp={config.spellingHelp!==false} onClose={()=>setSelected(null)} onRevealLetter={revealHint}/>
+      <PokemonDiscoveryDialog selected={selected} discovered={Boolean(selected&&found.has(selected.id))} spellingHelp={spellingHelp} onClose={()=>setSelected(null)} onRevealLetter={revealHint} onUseHelp={async(type)=>{if(!selected)return false;const response=await registerNameEmAllAssistanceAction(session.id,selected.id,type);if(!response.ok){setMessage(response.error??"Aiuto non disponibile.");return false;}return true;}}/>
 
       <Dialog open={pauseOverlay} onClose={()=>void resume()} overlayClassName="pokemon-nae-pause-backdrop" className="pokemon-nae-pause-card" labelledBy="pokemon-nae-pause-title" closeOnBackdrop={false}>
         <span className="pokemon-page-eyebrow">PARTITA IN PAUSA</span><h2 id="pokemon-nae-pause-title">La partita è in pausa.</h2><p>Il timer è fermo e la griglia non è consultabile. Puoi riprendere, salvare il risultato parziale oppure eliminare questa partita.</p>
@@ -503,6 +523,8 @@ function ResultView({result,onNewGame,catalog,canManageVisibility=false}:{result
   const discovered=useMemo(()=>discoveredIds.map(id=>catalog?.species.find(item=>item.id===id)).filter((item):item is PokemonSpecies=>Boolean(item)),[catalog,result.discoveredSpeciesIds]);
   const leaderboard=Array.isArray(result.leaderboard)?result.leaderboard as Array<Record<string,unknown>>:[];
   const isShared=result.gameMode==="COLLABORATIVE";
+  const modeKey=result.gameMode==="COLLABORATIVE"?"collaborative":result.gameMode==="INDIVIDUAL"?"individual":"solo";
+  const celebration={solo:{kicker:"AVVENTURA IN SOLITARIO",title:"Il tuo Pokédex è completo!",copy:"Hai costruito la tua collezione Pokémon, una scoperta alla volta."},collaborative:{kicker:"SFIDA DI SQUADRA",title:"Pokédex condiviso completato!",copy:"Avete unito le vostre scoperte per completare il catalogo."},individual:{kicker:"SFIDA MULTIPLAYER",title:"La tua sfida è conclusa!",copy:"Il tuo risultato individuale è pronto per essere confrontato con gli altri Allenatori."}}[modeKey];
   const ownRow=leaderboard.find(entry=>String(entry.userId??"")===String(result.userId??""));
   const personalScore=Number(result.personalFoundCount??ownRow?.foundCount??result.score??result.foundCount??0);
   const teamScore=Number(result.teamFoundCount??result.foundCount??result.score??0);
@@ -532,11 +554,11 @@ function ResultView({result,onNewGame,catalog,canManageVisibility=false}:{result
     }finally{setExporting(false);}
   };
   return <section className="pokemon-nae-result">
-    <header className="pokemon-nae-result-hero pokemon-hub-hero">
+    <header className="pokemon-nae-result-hero pokemon-hub-hero" data-mode={modeKey}>
       <div className="pokemon-hub-hero-copy">
-        <p className="pokemon-hub-kicker">RENQD × POKÉMON · NAME ’EM ALL</p>
-        <h1>{typeof result.ownerName==="string"?<>La partita di {result.ownerName}</>:<>La tua <em>sfida.</em></>}</h1>
-        <p>Ogni Pokémon scoperto racconta un pezzo della tua partita. Ecco il riepilogo della sessione.</p>
+        <p className="pokemon-hub-kicker">RENQD × POKÉMON · {celebration.kicker}</p>
+        <h1>{typeof result.ownerName==="string"?<>La partita di {result.ownerName}</>:<>{celebration.title}</>}</h1>
+        <p>{celebration.copy}</p>
       </div>
       <div className="pokemon-nae-result-characters" aria-hidden="true">
         <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png" alt=""/>
@@ -545,7 +567,7 @@ function ResultView({result,onNewGame,catalog,canManageVisibility=false}:{result
       </div>
     </header>
     {result.partial===true&&<p className="pokemon-nae-partial-tag">Risultato parziale salvato · potrai rientrare nella sessione finché resta attiva.</p>}
-    <div className={"pokemon-nae-result-card medal-"+medal} style={{background:"linear-gradient(145deg,"+(colors[medal]??colors.eevee)+"30,#fffdfa 72%)"}}>
+    <div className={"pokemon-nae-result-card mode-"+modeKey+" medal-"+medal} style={{background:"linear-gradient(145deg,"+(colors[medal]??colors.eevee)+"30,#fffdfa 72%)"}}>
       <div className="pokemon-nae-result-artwork"><img src={medalArt} alt="" crossOrigin="anonymous"/></div>
       <div className="pokemon-nae-result-medal" style={{borderColor:colors[medal]??colors.eevee,background:"linear-gradient(145deg,#fffdf8,"+(colors[medal]??colors.eevee)+"22)"}}>
         <span className="pokemon-nae-medal-silhouette" aria-hidden="true" style={{backgroundColor:colors[medal]??colors.eevee,WebkitMaskImage:"url("+medalArt+")",maskImage:"url("+medalArt+")"}}/>

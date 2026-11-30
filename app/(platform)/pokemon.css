@@ -2048,3 +2048,26 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-profile-preferences>summary>svg{flex:none;color:#4f7d9e;transition:transform .2s ease}
 .pokemon-profile-preferences[open]>summary>svg{transform:rotate(180deg)}
 .pokemon-profile-preferences-content{display:grid;gap:14px;padding-top:18px}
+
+
+/* Name 'Em All spelling assistance and mode-specific celebrations */
+.pokemon-nae-spelling-check{align-self:flex-end;margin:6px 0;padding:8px 14px;border:1px solid #d8b4e7;border-radius:999px;background:#f8edff;color:#75448f;font-size:11px;font-weight:850;cursor:pointer}
+.pokemon-nae-spelling-check:disabled{opacity:.45;cursor:not-allowed}
+.pokemon-nae-spelling-suggestion{display:grid;gap:8px;margin-top:10px;padding:13px 15px;border:1px solid #c9a6df;border-radius:14px;background:linear-gradient(135deg,#fffaff,#f5ecff);box-shadow:0 8px 22px rgba(100,60,125,.08)}
+.pokemon-nae-spelling-suggestion>span{color:#8a54a2;font-size:9px;font-weight:950;letter-spacing:1.4px}
+.pokemon-nae-spelling-suggestion>strong{display:flex;gap:1px;align-items:center;color:#35243f;font-size:20px;font-weight:950;letter-spacing:.5px}
+.pokemon-nae-spelling-suggestion mark{padding:1px 3px;border-radius:4px;background:#ffe39a;color:#5e3d20;text-decoration:underline;text-decoration-color:#c78b22;text-decoration-thickness:2px}
+.pokemon-nae-spelling-suggestion small{color:#987e9f;font-size:10px}
+.pokemon-nae-spelling-suggestion button{justify-self:start;padding:8px 13px;border:0;border-radius:999px;background:#8b54a5;color:#fff;font-size:10px;font-weight:900;cursor:pointer}
+.pokemon-nae-result-hero[data-mode="solo"]{--celebration-accent:#8d70c7}
+.pokemon-nae-result-hero[data-mode="collaborative"]{--celebration-accent:#4caa83}
+.pokemon-nae-result-hero[data-mode="individual"]{--celebration-accent:#d77fa6}
+.pokemon-nae-result-hero[data-mode] .pokemon-hub-kicker{color:var(--celebration-accent)}
+.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img{animation:pokemon-result-float 3s ease-in-out infinite}
+.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img:nth-child(2){animation-delay:.3s}
+.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img:nth-child(3){animation-delay:.6s}
+.pokemon-nae-result-card.mode-collaborative{border-color:#a9d9c3;box-shadow:0 18px 44px rgba(76,170,131,.12)}
+.pokemon-nae-result-card.mode-individual{border-color:#e7b4ce;box-shadow:0 18px 44px rgba(215,127,166,.12)}
+.pokemon-nae-result-card.mode-solo{border-color:#cbb8e8;box-shadow:0 18px 44px rgba(141,112,199,.12)}
+@keyframes pokemon-result-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img{animation:none}}
