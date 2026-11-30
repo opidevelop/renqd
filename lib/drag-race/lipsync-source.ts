@@ -12,6 +12,7 @@ export type DynamicLipsync = {
   pairs: string[][];
   preview_url: string;
   apple_music_url: string | null;
+  artwork_url: string | null;
   source_url: string;
   source_revision: string | null;
   occurrences: Array<{ season_id: string; episode_number: number; queen_ids: string[]; source_url: string; source_revision: string | null }>;

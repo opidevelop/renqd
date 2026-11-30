@@ -27,12 +27,14 @@ export function CatalogReportButton({
   entityName,
   sourceUrl,
   sourceVersion,
+  compact = false,
 }: {
   entityType: EntityType;
   entityId: string;
   entityName: string;
   sourceUrl?: string | null;
   sourceVersion?: string | null;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<Reason>(entityType === "QUEEN" ? "WRONG_NAME" : "WRONG_LIPSYNC_SONG");
@@ -81,8 +83,8 @@ export function CatalogReportButton({
 
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={() => { setOpen(true); setMessage(""); setError(""); }}>
-        <Flag size={14} /> Segnala un dato errato
+      <button type="button" className={styles.trigger+(compact?" "+styles.compact:"")} aria-label={compact?"Segnala un dato errato":undefined} title={compact?"Segnala un dato errato":undefined} onClick={() => { setOpen(true); setMessage(""); setError(""); }}>
+        <Flag size={14} />{compact?null:" Segnala un dato errato"}
       </button>
       {open && (
         <div className={styles.backdrop} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>

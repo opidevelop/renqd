@@ -20,6 +20,7 @@ type Candidate = {
   pairs: string[][];
   preview_url: string;
   apple_music_url: string | null;
+  artwork_url: string | null;
   source_url: string;
   source_revision: string | null;
   occurrences: Array<{ season_id: string; episode_number: number; queen_ids: string[]; source_url: string; source_revision: string | null }>;
@@ -145,7 +146,7 @@ async function findPreview(song: string, artist: string) {
   });
   if (!response.ok) return null;
   const payload = await response.json() as {
-    results?: Array<{ trackName?: string; artistName?: string; previewUrl?: string; trackViewUrl?: string }>;
+    results?: Array<{ trackName?: string; artistName?: string; previewUrl?: string; trackViewUrl?: string; artworkUrl100?: string }>;
   };
   const exact = (payload.results ?? []).filter((item) =>
     item.trackName && item.artistName && item.previewUrl &&
@@ -154,7 +155,7 @@ async function findPreview(song: string, artist: string) {
   );
   const preview = exact.find((item) => Boolean(item.previewUrl));
   return preview?.previewUrl
-    ? { previewUrl: preview.previewUrl, appleMusicUrl: preview.trackViewUrl ?? null }
+    ? { previewUrl: preview.previewUrl, appleMusicUrl: preview.trackViewUrl ?? null, artworkUrl: preview.artworkUrl100 ?? null }
     : null;
 }
 
@@ -298,6 +299,7 @@ Deno.serve(async (request: Request) => {
         pairs,
         preview_url: preview.previewUrl,
         apple_music_url: preview.appleMusicUrl,
+        artwork_url: preview.artworkUrl,
         source_url: first.cached.sourceUrl,
         source_revision: first.cached.revision,
         occurrences: group.rows.map((item) => ({ season_id: item.season.id, episode_number: item.row.episode, queen_ids: item.row.queenIds, source_url: item.cached.sourceUrl, source_revision: item.cached.revision })),

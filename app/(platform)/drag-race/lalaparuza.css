@@ -59,3 +59,44 @@ a.drag-lalaparuza-card:focus-visible{outline:3px solid rgba(220,85,157,.45);outl
 .drag-race-pop-guess-lipsync .drag-result-stats>div,.drag-race-pop-your-life .drag-result-stats>div,.drag-race-pop-slayoff .drag-result-stats>div{border-color:#ead8f0;background:#fff}
 .drag-race-pop-guess-lipsync .drag-result-stats strong,.drag-race-pop-your-life .drag-result-stats strong,.drag-race-pop-slayoff .drag-result-stats strong{color:#9157a3}
 @media(max-width:600px){.drag-race-pop-guess-lipsync .drag-game-heading,.drag-race-pop-your-life .drag-game-heading,.drag-race-pop-slayoff .drag-game-heading{padding:22px 18px}.drag-race-pop-guess-lipsync .drag-game-heading h1,.drag-race-pop-your-life .drag-game-heading h1,.drag-race-pop-slayoff .drag-game-heading h1{font-size:clamp(34px,10vw,46px);letter-spacing:-1.8px}.drag-race-pop-guess-lipsync .drag-start-row,.drag-race-pop-your-life .drag-start-row,.drag-race-pop-slayoff .drag-start-row{align-items:stretch;flex-direction:column}.drag-race-pop-guess-lipsync .drag-start-row button,.drag-race-pop-your-life .drag-start-row button,.drag-race-pop-slayoff .drag-start-row button{width:100%}}
+
+
+/* Lipsync cards — artwork, integrated player and icon-only actions */
+.drag-current-song-redesigned{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px;border:1px solid #ead8e3;border-radius:18px;background:linear-gradient(135deg,#fff,#fff6fb);box-shadow:0 10px 28px rgba(75,40,65,.07)}
+.drag-song-artwork{display:grid;place-items:center;width:88px;height:88px;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#f4d9e8,#e8dff8);color:#9b4c83}
+.drag-song-artwork img{display:block;width:100%;height:100%;object-fit:cover}
+.drag-song-info{display:grid;gap:5px;min-width:0}
+.drag-song-info>span{color:#a04477;font-size:8px;font-weight:950;letter-spacing:1.4px}
+.drag-song-info h2{margin:0;color:#3d2b3a;font-size:clamp(16px,2.4vw,22px);font-weight:950;line-height:1.15}
+.drag-song-info p{margin:0;color:#927d8d;font-size:11px}
+.drag-song-info audio{display:block;width:100%;max-width:420px;height:34px;margin-top:5px}
+.drag-song-actions{display:flex;align-items:center;gap:7px}
+.drag-song-stop-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ead8e3;border-radius:50%;background:#fff;color:#956b83;cursor:pointer}
+.drag-song-stop-icon:hover{border-color:#b34c82;color:#a13d73}
+.drag-current-song-redesigned .drag-song-recovery{grid-column:2/-1}
+.drag-queen-pair .drag-queen-card{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;padding:14px;border:1px solid #ead8e3;border-radius:18px;background:#fff;text-align:center;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.drag-queen-pair .drag-queen-card.is-found{border-color:#b34c82;box-shadow:0 0 0 3px rgba(179,76,130,.12)}
+.drag-queen-pair .drag-queen-card .drag-queen-image{width:100%;max-width:220px;aspect-ratio:1/1;overflow:hidden;border-radius:12px;background:#f6edf3}
+.drag-queen-pair .drag-queen-card .drag-queen-image img{width:100%;height:100%;object-fit:cover}
+.drag-queen-copy{display:grid;justify-items:center;gap:4px;min-width:0}
+.drag-queen-copy>small:first-child{color:#a04477;font-size:8px;font-weight:950;letter-spacing:1.2px}
+.drag-queen-copy>strong{color:#3d2b3a;font-size:16px;font-weight:950}
+.drag-queen-copy .drag-queen-meta{color:#967f8f;font-size:9px;line-height:1.35}
+.drag-queen-pair .drag-queen-card>button{min-width:130px;padding:10px 18px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:11px;font-weight:950;cursor:pointer}
+.drag-double-outcomes{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.drag-double-outcomes button{min-width:150px;padding:11px 18px;border:1px solid #a5d5c2;border-radius:999px;background:#e9f8f0;color:#26724d;font-size:11px;font-weight:950;cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.drag-double-outcomes button:hover{transform:translateY(-2px);filter:brightness(.98)}
+.drag-double-outcomes .drag-sashay-button{border-color:#e7b4c1;background:#fff0f3;color:#a43f5c}
+.drag-double-outcomes button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.drag-lipsync-outcome{padding:13px 16px;border-radius:14px;text-align:center;font-size:17px;font-weight:1000;animation:lipsync-outcome-arrive .45s cubic-bezier(.2,.8,.2,1) both}
+.drag-lipsync-outcome.is-shantay{background:#e9f8f0;color:#26724d}
+.drag-lipsync-outcome.is-double-shantay{background:#f0eaff;color:#7347a0}
+.drag-lipsync-outcome.is-sashay{background:#fff0f3;color:#a43f5c}
+.drag-race-pop-guess-lipsync .drag-answer-active-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:#f8eef5}
+.drag-race-pop-guess-lipsync .drag-answer-active-slot span{color:#a04477;font-size:8px;font-weight:950;letter-spacing:1.2px}
+.drag-race-pop-guess-lipsync .drag-answer-active-slot strong{color:#68485d;font-size:11px;font-weight:950}
+.drag-race-pop-guess-lipsync .drag-answer-card .drag-skip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:130px;margin-top:12px;padding:10px 18px;border:1px solid #ead8e3;border-radius:999px;background:#fff;color:#866779;font-size:11px;font-weight:850;cursor:pointer}
+.drag-race-pop-guess-lipsync .drag-answer-card .drag-skip:hover{border-color:#b34c82;color:#a13d73}
+@keyframes lipsync-outcome-arrive{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.drag-current-song-redesigned{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:11px}.drag-song-artwork{width:64px;height:64px}.drag-song-actions{grid-column:1/-1;justify-content:flex-end}.drag-current-song-redesigned .drag-song-recovery{grid-column:1/-1}.drag-song-info audio{max-width:100%}.drag-queen-pair .drag-queen-card .drag-queen-image{max-width:180px}}
+@media(prefers-reduced-motion:reduce){.drag-lipsync-outcome{animation:none}}
