@@ -2770,3 +2770,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiunte soppressioni ESLint puntuali e commentate sulle sole righe interessate, senza cambiare la logica runtime dei giochi. Nessuna regola globale disabilitata.
 - Commit: `d1e991c`, `94082f6`, `bca8746`, `1b461e3`.
 - In attesa del nuovo workflow GitHub e del deployment Production; non dichiarare pubblicato finché Vercel non riporta READY sul commit aggiornato.
+
+
+### Esito finale pubblicazione UI Drag Race (30 novembre 2026)
+
+- Le diagnostiche ESLint pregresse sono state isolate con soppressioni puntuali e motivate; nessuna regola globale è stata disabilitata e la logica runtime non è stata modificata.
+- GitHub Actions `Code quality` sul commit `c6ba6a24329f9dd893e5101d40eb60c6b04fd032`: SUCCESS. TypeScript check, ESLint e Production build completati con esito positivo.
+- Deployment Vercel Production: `dpl_9843vkFrKrD1S9rwj3jDuq6Hajmp`, stato READY, commit `c6ba6a2`; alias `renqd.app`, `www.renqd.app`, `renqd.vercel.app` verificati sul deployment.
+- Smoke test HTTP su `https://renqd.app/drag-race`: risposta 200 con redirect server-side al login, coerente con il modello di piattaforma chiusa. Il test non sostituisce una verifica visuale autenticata delle schermate.
