@@ -29,14 +29,38 @@ export async function POST(request:Request){
   return NextResponse.json({ok:true,title:clean});
  }
  if(body.action==="update-published-renq"){
-  const {rankingId,title,orderedIds,tieMap={}}=body as {rankingId:string;title:string;orderedIds:string[];tieMap?:Record<string,string>};
+  const {rankingId,title,orderedIds,tieMap={},newItems=[]}=body as {rankingId:string;title:string;orderedIds:string[];tieMap?:Record<string,string>;newItems?:unknown[]};
   const cleanTitle=typeof title==="string"?title.trim():"";
-  const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if(!uuidPattern.test(rankingId)||!cleanTitle||cleanTitle.length>80)return jsonError("Titolo o Renq non valido.");
   if(!Array.isArray(orderedIds)||orderedIds.length<1||new Set(orderedIds).size!==orderedIds.length||orderedIds.some(id=>typeof id!=="string"||!uuidPattern.test(id)))return jsonError("Ordine degli elementi non valido.");
   if(!tieMap||typeof tieMap!=="object"||Array.isArray(tieMap))return jsonError("Gruppi di pari merito non validi.");
-  const {data,error}=await supabase.rpc("renqd_update_published_ranking",{p_ranking_id:rankingId,p_title:cleanTitle,p_ordered_ids:orderedIds,p_tie_map:tieMap});
-  if(error)return jsonError(error.message,error.code==="42501"?403:error.code==="P0002"?404:error.code==="22023"?400:500);
+  if(!Array.isArray(newItems)||newItems.length>50)return jsonError("Puoi aggiungere da 1 a 50 elementi per volta.");
+  const isOptionalHttps=(value:unknown)=>value===null||value===undefined||value===""||(typeof value==="string"&&validHttpsUrl(value));
+  const normalizedNewItems:Array<Record<string,unknown>>=[];
+  for(const raw of newItems){
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return jsonError("Elemento catalogo non valido.");
+    const item=raw as Record<string,unknown>;
+    if(typeof item.id!=="string"||!uuidPattern.test(item.id)||!orderedIds.includes(item.id)||typeof item.title!=="string"||!item.title.trim()||item.title.trim().length>120||typeof item.provider!=="string"||!item.provider.trim()||item.provider.length>80||typeof item.externalId!=="string"||!item.externalId.trim()||item.externalId.length>256)return jsonError("Dati dell'elemento catalogo incompleti.");
+    if(!isOptionalHttps(item.imageUrl)||!isOptionalHttps(item.previewUrl)||!isOptionalHttps(item.appleMusicUrl)||!isOptionalHttps(item.spotifyUrl))return jsonError("URL immagine o musica non validi.");
+    if(item.payload!==undefined&&item.payload!==null&&(typeof item.payload!=="object"||Array.isArray(item.payload)))return jsonError("Metadati catalogo non validi.");
+    const payload=item.payload&&typeof item.payload==="object"?item.payload as Record<string,unknown>:{};
+    if(JSON.stringify(payload).length>50000)return jsonError("Metadati catalogo troppo voluminosi.");
+    normalizedNewItems.push({
+      id:item.id,title:item.title.trim(),subtitle:typeof item.subtitle==="string"?item.subtitle.trim().slice(0,300):null,
+      imageUrl:typeof item.imageUrl==="string"&&item.imageUrl?item.imageUrl:null,
+      previewUrl:typeof item.previewUrl==="string"&&item.previewUrl?item.previewUrl:null,
+      appleMusicUrl:typeof item.appleMusicUrl==="string"&&item.appleMusicUrl?item.appleMusicUrl:null,
+      spotifyUrl:typeof item.spotifyUrl==="string"&&item.spotifyUrl?item.spotifyUrl:null,
+      provider:item.provider.trim(),externalId:item.externalId.trim(),
+      contentType:typeof item.contentType==="string"?item.contentType.slice(0,100):null,payload,
+    });
+  }
+  if(new Set(normalizedNewItems.map(item=>String(item.id))).size!==normalizedNewItems.length)return jsonError("Elementi duplicati nella richiesta.");
+  const {data,error}=normalizedNewItems.length
+    ?await supabase.rpc("renqd_update_published_ranking_with_items",{p_ranking_id:rankingId,p_title:cleanTitle,p_ordered_ids:orderedIds,p_tie_map:tieMap,p_new_items:normalizedNewItems})
+    :await supabase.rpc("renqd_update_published_ranking",{p_ranking_id:rankingId,p_title:cleanTitle,p_ordered_ids:orderedIds,p_tie_map:tieMap});
+  if(error)return jsonError(error.message,error.code==="42501"?403:error.code==="P0002"?404:error.code==="22023"?400:error.code==="23505"?409:500);
   return NextResponse.json(data??{ok:true});
  }
  if(body.action==="complete-grade"){
