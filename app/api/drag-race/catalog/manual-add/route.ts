@@ -175,6 +175,11 @@ export async function POST(request: Request) {
     existingByName.set(queen.normalized_name,list);
   }
 
+  const ambiguousIdentityNames=[...existingByName.entries()].filter(([,matches])=>matches.length>1).map(([name])=>name);
+  if(ambiguousIdentityNames.length){
+    return NextResponse.json({error:"Una o più Queen corrispondono a più identità già presenti ("+ambiguousIdentityNames.join(", ")+"). Risolvi prima l'ambiguità nel catalogo; non verrà creato alcun nuovo record."},{status:409});
+  }
+
   let updatedWorkbook: Buffer;
   try {
     updatedWorkbook = appendDragRaceWorkbookRows(workbookBytes,{
