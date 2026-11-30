@@ -10,6 +10,8 @@ import { RenqCoverPicker } from "@/components/renq-cover-picker";
 import { highQualityImageUrl } from "@/lib/image-quality";
 import { RenqReveal } from "@/components/renq-reveal";
 import { RenqSortableList, getRenqRankPositions } from "@/components/renq-ranking-ui";
+import { searchCatalog } from "@/lib/catalog/registry";
+import type { CatalogCategory, CatalogEntity } from "@/lib/catalog/types";
 
 type SavedItem = {
   id: string;
@@ -20,7 +22,7 @@ type SavedItem = {
   tie_group_id?: string | null;
   score?: number | null;
   tie_order?: number | null;
-  metadata?: { previewUrl?: string | null };
+  metadata?: { source?: string; provider?: string; externalId?: string; contentType?: string; previewUrl?: string | null; appleMusicUrl?: string | null; spotifyUrl?: string | null; payload?: unknown };
 };
 type CommentItem = { id: string; body: string; created_at: string; author_id: string; author_name?: string; author_avatar_url?: string | null };
 type RevisionItem = { id: string; version: number; change_summary: string | null; created_at: string };
@@ -70,6 +72,12 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
   const [editTitle, setEditTitle] = useState(ranking.title);
   const [editItems, setEditItems] = useState(items);
   const [editTieMap, setEditTieMap] = useState<Record<string,string>>(() => Object.fromEntries(items.filter(item => item.tie_group_id).map(item => [item.id, item.tie_group_id as string])));
+  const [catalogAddOpen,setCatalogAddOpen]=useState(false);
+  const [catalogQuery,setCatalogQuery]=useState("");
+  const [catalogResults,setCatalogResults]=useState<CatalogEntity[]>([]);
+  const [catalogLoading,setCatalogLoading]=useState(false);
+  const [catalogError,setCatalogError]=useState("");
+  const [catalogNotice,setCatalogNotice]=useState("");
   const [editGradeConfig,setEditGradeConfig]=useState<GradeConfig>(()=>((ranking.settings?.gradeConfig as GradeConfig|undefined)??{criterion:"score",labels:[]}));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [draggedIds, setDraggedIds] = useState<string[]>([]);
@@ -220,7 +228,18 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
         const nextItems=(result.items as SavedItem[]).map(item=>({...item,title:item.title,score:item.score===null||item.score===undefined?null:Number(item.score),tie_order:Number(item.tie_order??0)}));
         setDisplayItems(nextItems);setEditItems(nextItems);setCurrentTitle(cleanTitle);setEditing(false);setSelectedIds([]);setMessage("Voti ed etichette aggiornati nella cronologia.");router.refresh();return;
       }
-      const result=await post({action:"update-published-renq",rankingId:ranking.id,title:cleanTitle,orderedIds:editItems.map(item=>item.id),tieMap:editTieMap});
+      const originalIds=new Set(items.map(item=>item.id));
+      const newItems=editItems.filter(item=>!originalIds.has(item.id)).map(item=>({
+        id:item.id,title:item.title,subtitle:item.description??null,imageUrl:item.image_url??null,
+        previewUrl:typeof item.metadata?.previewUrl==="string"?item.metadata.previewUrl:null,
+        appleMusicUrl:typeof item.metadata?.appleMusicUrl==="string"?item.metadata.appleMusicUrl:null,
+        spotifyUrl:typeof item.metadata?.spotifyUrl==="string"?item.metadata.spotifyUrl:null,
+        provider:typeof item.metadata?.provider==="string"?item.metadata.provider:"",
+        externalId:typeof item.metadata?.externalId==="string"?item.metadata.externalId:"",
+        contentType:typeof item.metadata?.contentType==="string"?item.metadata.contentType:"",
+        payload:item.metadata?.payload??{},
+      }));
+      const result=await post({action:"update-published-renq",rankingId:ranking.id,title:cleanTitle,orderedIds:editItems.map(item=>item.id),tieMap:editTieMap,newItems});
       const sortable=editItems.map((item,index)=>({...item,title_snapshot:item.title,sort_order:index,image_url:item.image_url??null,description:item.description??null,rank_position:item.rank_position??null,preview_url:item.metadata?.previewUrl??null}));const positions=getRenqRankPositions(sortable,editTieMap);
       const nextItems=editItems.map(item=>({...item,rank_position:positions[item.id]??null,tie_group_id:editTieMap[item.id]??null}));
       setDisplayItems(nextItems);
@@ -276,7 +295,37 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
   const gradeRatedItems=displayItems.filter(item=>item.score!==null&&item.score!==undefined);
   const currentGradeAverage=gradeRatedItems.length?Number((gradeRatedItems.reduce((sum,item)=>sum+Number(item.score),0)/gradeRatedItems.length).toFixed(1)):null;
   const category = String(settings.category ?? "custom").replaceAll("_", " ");
+  const categoryId = String(settings.category ?? "custom").toLowerCase();
   const contentType = String(settings.contentType ?? "Lista personalizzata");
+  const hasTrackMetadata=displayItems.some(item=>typeof item.metadata?.previewUrl==="string"&&item.metadata.previewUrl.length>0);
+  const isMusicTrackMode=categoryId==="music"&&(contentType==="Custom"||contentType==="Discografia brani"||(contentType==="Discografie"&&(settings.discographyMode==="tracks"||hasTrackMetadata)));
+  const catalogSearchType=isMusicTrackMode?"Brani":categoryId==="music"&&contentType==="Discografie"?"Album":contentType;
+  const canAddCatalogItems=ranking.mode==="RENQ"&&["music","games","film","books","sport"].includes(categoryId)&&(categoryId!=="music"||["Album","Artisti","Discografie","Discografia brani","Custom"].includes(contentType));
+  async function searchPublishedRenqCatalog(){
+    const query=catalogQuery.trim();
+    if(!query)return;
+    setCatalogLoading(true);setCatalogError("");setCatalogNotice("");
+    try{
+      const result=await searchCatalog(query,categoryId as CatalogCategory,catalogSearchType,0,categoryId==="sport"?String(settings.sportDiscipline??""):"");
+      setCatalogResults(result.entities??[]);
+      if(result.status==="error")setCatalogError("Il catalogo non è disponibile in questo momento. Riprova.");
+      else if(result.status==="unavailable")setCatalogError("Questa tipologia non è supportata dal catalogo dinamico.");
+      else if(!(result.entities??[]).length)setCatalogError("Nessun risultato trovato. Prova con un'altra ricerca.");
+    }catch(error){setCatalogError(error instanceof Error?error.message:"Errore durante la ricerca nel catalogo.");}
+    finally{setCatalogLoading(false);}
+  }
+  function addPublishedCatalogItem(entity:CatalogEntity){
+    const normalize=(value:string)=>value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase();
+    const duplicate=editItems.some(item=>{
+      const metadata=item.metadata??{};
+      return (metadata.provider===entity.provider&&metadata.externalId===entity.id)||(categoryId==="music"&&normalize(item.title)===normalize(entity.title)&&normalize(item.description??"")===normalize(entity.subtitle??""));
+    });
+    if(duplicate){setCatalogError("Questo elemento è già presente nel Renq.");return;}
+    const payload=entity.payload&&typeof entity.payload==="object"&&!Array.isArray(entity.payload)?entity.payload as Record<string,unknown>:{};
+    const nextItem:SavedItem={id:crypto.randomUUID(),title:entity.title,image_url:entity.imageUrl??null,description:entity.subtitle??null,metadata:{source:"catalog",provider:entity.provider,externalId:entity.id,contentType:catalogSearchType,previewUrl:entity.previewUrl??null,appleMusicUrl:entity.appleMusicUrl??null,spotifyUrl:entity.spotifyUrl??null,payload}};
+    const next=[...latestEditItemsRef.current,nextItem];
+    latestEditItemsRef.current=next;setEditItems(next);setCatalogError("");setCatalogNotice("Elemento aggiunto in fondo. Puoi riordinarlo nella lista.");
+  }
   const rawCover = currentCoverUrl || defaultCoverImageUrl || displayItems.find(item => item.image_url)?.image_url || null;
   const cover = highQualityImageUrl(rawCover);
   const sortableEditItems=editItems.map((item,index)=>({...item,title_snapshot:item.title,sort_order:index,image_url:item.image_url??null,description:item.description??null,rank_position:item.rank_position??null,preview_url:item.metadata?.previewUrl??null}));
@@ -321,7 +370,26 @@ export function SavedRenqDetail({ ranking, items, coverImageUrl, coverImagePath,
             <label className="grade-criterion-edit">Etichette assegnate per<select value={editGradeConfig.criterion} onChange={event=>{const criterion=event.target.value as "score"|"position";const ranges=criterion==="position"?[[1,1],[2,5],[6,10],[11,2147483647]]:[[9.5,10],[8,9.4],[6,7.9],[0,5.9]];setEditGradeConfig(current=>({...current,criterion,labels:current.labels.map((label,index)=>({...label,min:ranges[index]?.[0]??(criterion==="score"?0:1),max:ranges[index]?.[1]??(criterion==="score"?10:100)}))}));}}><option value="score">Intervallo di voto</option><option value="position">Posizione in classifica</option></select></label>
             <div className="grade-label-editor">{editGradeConfig.labels.map((label,index)=><div className="grade-label-edit-row" key={index}><input value={label.name} placeholder={["Win","High","Safe","Low"][index]??"Nuova etichetta"} maxLength={28} aria-label="Nome etichetta" onChange={event=>setEditGradeConfig(current=>({...current,labels:current.labels.map((entry,i)=>i===index?{...entry,name:event.target.value}:entry)}))}/><label>Da<input type="number" min="0" max={editGradeConfig.criterion==="score"?10:2147483647} step={editGradeConfig.criterion==="score"?"0.1":"1"} value={label.min} onChange={event=>setEditGradeConfig(current=>({...current,labels:current.labels.map((entry,i)=>i===index?{...entry,min:Number(event.target.value)}:entry)}))}/></label><label>A<input type="text" inputMode="numeric" aria-label="Valore massimo (usa * per senza limite)" value={label.max>=2147483647?"*":String(label.max)} onChange={event=>setEditGradeConfig(current=>({...current,labels:current.labels.map((entry,i)=>i===index?{...entry,max:event.target.value.trim()==="*"?2147483647:Number(event.target.value)}:entry)}))}/></label><input type="color" value={label.color} aria-label="Colore etichetta" onChange={event=>setEditGradeConfig(current=>({...current,labels:current.labels.map((entry,i)=>i===index?{...entry,color:event.target.value}:entry)}))}/><button type="button" className="grade-label-remove" onClick={()=>setEditGradeConfig(current=>({...current,labels:current.labels.filter((_,i)=>i!==index)}))} aria-label={"Rimuovi etichetta "+(label.name||index+1)}><X size={14}/></button></div>)}{editGradeConfig.labels.length===0&&<p className="grade-label-empty">Nessuna etichetta: puoi aggiungerne una quando vuoi.</p>}<button type="button" className="grade-label-add" onClick={()=>setEditGradeConfig(current=>({...current,labels:[...current.labels,{name:"",min:current.criterion==="score"?0:1,max:current.criterion==="score"?10:2147483647,color:["#e58a32","#8c72cf","#4c9b82","#9b9690","#d46d86","#4b8eae"][current.labels.length%6]}]}))}><Plus size={15}/> Aggiungi etichetta</button></div>
             {editItems.map((item,index)=><article className="grade-saved-edit-row" key={item.id}>{item.image_url?<img src={item.image_url} alt=""/>:<span className="saved-renq-item-placeholder"><Trophy size={17}/></span>}<strong>{item.title}</strong><label><input type="number" min="0" max="10" step="0.1" value={item.score??""} onChange={event=>setEditItems(current=>current.map((entry,i)=>i===index?{...entry,score:event.target.value===""?null:Number(event.target.value)}:entry))}/><small>/10</small></label><span className="grade-tie-controls"><button type="button" disabled={item.score===null||item.score===undefined||index===0||editItems[index-1]?.score!==item.score} onClick={()=>moveGradeEdit(index,-1)} aria-label="Sposta su nel pari merito">↑</button><button type="button" disabled={item.score===null||item.score===undefined||index===editItems.length-1||editItems[index+1]?.score!==item.score} onClick={()=>moveGradeEdit(index,1)} aria-label="Sposta giù nel pari merito">↓</button></span></article>)}
-          </div>:<><p>Riordina gli elementi trascinandoli o usando le frecce. Seleziona più elementi con Ctrl (Windows), Command (Mac) o con le caselle su mobile.</p>
+          </div>:<>{canAddCatalogItems&&<section className="saved-renq-catalog-add">
+            <div className="saved-renq-catalog-add-head"><div><strong>Aggiungi elemento</strong><small>Ricerca nel catalogo dinamico: il nuovo elemento verrà aggiunto in fondo e potrai riordinarlo.</small></div><button type="button" onClick={()=>{setCatalogAddOpen(value=>!value);setCatalogError("");setCatalogNotice("");}}>{catalogAddOpen?"Chiudi":"Aggiungi elemento"}</button></div>
+            {catalogAddOpen&&<>
+              <form className="saved-renq-catalog-search" onSubmit={event=>{event.preventDefault();void searchPublishedRenqCatalog();}}>
+                <input value={catalogQuery} onChange={event=>setCatalogQuery(event.target.value)} placeholder={categoryId==="music"&&catalogSearchType==="Brani"?"Cerca brano o artista…":"Cerca nel catalogo…"} />
+                <button type="submit" disabled={catalogLoading||!catalogQuery.trim()}>{catalogLoading?"Ricerca…":"Cerca"}</button>
+              </form>
+              {catalogError&&<p className="saved-renq-catalog-feedback is-error" role="status">{catalogError}</p>}
+              {catalogNotice&&<p className="saved-renq-catalog-feedback" role="status">{catalogNotice}</p>}
+              {catalogResults.length>0&&<div className="saved-renq-catalog-results">{catalogResults.map(entity=>{
+                const added=editItems.some(item=>(item.metadata?.provider===entity.provider&&item.metadata?.externalId===entity.id)||(categoryId==="music"&&item.title.localeCompare(entity.title,undefined,{sensitivity:"base"})===0&&(item.description??"").localeCompare(entity.subtitle??"",undefined,{sensitivity:"base"})===0));
+                return <article className="saved-renq-catalog-result" key={entity.provider+":"+entity.id}>
+                  {entity.imageUrl?<img src={entity.imageUrl} alt="" />:<div className="saved-renq-catalog-placeholder"/>}
+                  <div className="saved-renq-catalog-result-copy"><strong>{entity.title}</strong><small>{entity.subtitle??entity.provider}</small></div>
+                  {entity.previewUrl&&<audio controls preload="none" src={entity.previewUrl}/>}
+                  <button type="button" disabled={added} onClick={()=>addPublishedCatalogItem(entity)}>{added?"Già aggiunto":"Aggiungi"}</button>
+                </article>;
+              })}</div>}
+            </>}
+          </section>}<p>Riordina gli elementi trascinandoli o usando le frecce. Seleziona più elementi con Ctrl (Windows), Command (Mac) o con le caselle su mobile.</p>
           <RenqSortableList items={sortableEditItems} positions={editPositions} allowTies={ranking.allow_ties} tieMap={editTieMap} onToggleTie={toggleEditTie} onMove={moveEdit} showDragHandle dragIndex={dragIndex} draggedIds={draggedIds} selectedIds={selectedIds} onToggleSelect={id=>setSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])} onDragStart={(index,event)=>{event.preventDefault();const id=latestEditItemsRef.current[index]?.id;if(!id)return;const group=selectedIds.includes(id)?selectedIds:[id];draggedIdsRef.current=group;setDraggedIds(group);setSelectedIds(group);dragStartRef.current=index;setDragIndex(index);event.currentTarget.parentElement?.setPointerCapture(event.pointerId);}} onDragMove={(index,event)=>{if(dragStartRef.current===null||event.buttons===0)return;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-renq-index]");const targetIndex=Number(target?.getAttribute("data-renq-index"));const targetId=latestEditItemsRef.current[targetIndex]?.id;if(targetId){shiftSelectedEdit(targetId);dragStartRef.current=targetIndex;}}} onDragEnd={finishEditDrag}/></>}
         </div> : <div className="saved-renq-list">
           {(ranking.mode==="GRADE"?displayItems.filter(item=>item.score!==null&&item.score!==undefined):displayItems).map((item, index) => {
