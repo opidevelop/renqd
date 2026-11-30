@@ -38,6 +38,7 @@ export function PokemonNameEmAllMultiplayerGame({
   const [discoveryById,setDiscoveryById]=useState<Record<string,string>>(initialDiscoverers);
   const previousFoundRef=useRef<Set<number>>(new Set(initialDiscoveries));
   const previousCompletedGenerationsRef=useRef<string|null>(null);
+  const previousNavigationKeyRef=useRef<string|null>(null);
   const [recentlyFoundId,setRecentlyFoundId]=useState<number|null>(null);
   const [generationCelebration,setGenerationCelebration]=useState<number|null>(null);
   const [activeSection,setActiveSection]=useState("gen-"+String(Array.isArray(initialSession.config.generations)?initialSession.config.generations[0]??1:1));
@@ -86,6 +87,7 @@ export function PokemonNameEmAllMultiplayerGame({
     return items.length>0&&items.every(item=>found.has(item.id));
   });
   const completedGenerationKey=completedGenerations.join(",");
+  const orderedSections=[...sections].sort((a,b)=>{const ag=a.id.startsWith("gen-")?Number(a.id.slice(4)):null;const bg=b.id.startsWith("gen-")?Number(b.id.slice(4)):null;const ad=ag!==null&&completedGenerations.includes(ag);const bd=bg!==null&&completedGenerations.includes(bg);return Number(ad)-Number(bd);});
   const sectionIdsKey=sections.map(section=>section.id).join("|");
   const changeSort=(value:"RANDOM"|"POKEDEX"|"TYPE")=>{
     setSortOrder(value);
@@ -119,6 +121,18 @@ export function PokemonNameEmAllMultiplayerGame({
     const timer=window.setTimeout(()=>setRecentlyFoundId(null),950);
     return()=>window.clearTimeout(timer);
   },[found,soundEnabled]);
+
+  useEffect(()=>{
+    if(previousNavigationKeyRef.current===completedGenerationKey)return;
+    previousNavigationKeyRef.current=completedGenerationKey;
+    const completed=new Set(completedGenerationKey.split(",").map(Number).filter(value=>value>0));
+    setCollapsedGenerations(current=>{const next=new Set(current);completed.forEach(generation=>next.add(generation));return next;});
+    if(!activeSection.startsWith("gen-")||!completed.has(Number(activeSection.slice(4))))return;
+    const nextGeneration=config.generations.find(generation=>!completed.has(generation));
+    if(nextGeneration!==undefined){setActiveSection("gen-"+nextGeneration);return;}
+    const firstSpecial=Object.entries(session.special_species_ids??{}).find(([,ids])=>Array.isArray(ids)&&ids.length>0);
+    if(firstSpecial)setActiveSection("special-"+firstSpecial[0]);
+  },[completedGenerationKey,activeSection,config.generations,session.special_species_ids]);
 
   useEffect(()=>{
     if(previousCompletedGenerationsRef.current===null){previousCompletedGenerationsRef.current=completedGenerationKey;return;}
@@ -405,7 +419,7 @@ export function PokemonNameEmAllMultiplayerGame({
     {playerCompleted&&session.status!=="COMPLETED"&&<div className="pokemon-nae-multiplayer-completed"><CheckCircle2 size={18}/> Hai completato il catalogo. La partita continua per gli altri partecipanti.</div>}
 
     <nav className="pokemon-nae-section-nav" aria-label="Navigazione catalogo">
-      {sections.map(section=>{
+      {orderedSections.map(section=>{
         const generation=section.id.startsWith("gen-")?Number(section.id.slice(4)):null;
         const isComplete=generation!==null&&completedGenerations.includes(generation);
         const total=section.id==="special-mega"?section.species.reduce((sum,item)=>sum+item.megaForms.length,0):section.species.length;
