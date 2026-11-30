@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { DRAG_RACE_BRAND_IMAGES } from "@/lib/drag-race/brand-art";
 import Link from "next/link";
 import {
@@ -76,7 +77,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
   const [applyingCatalog, setApplyingCatalog] = useState(false);
   const [message, setMessage] = useState("");
   const [reviews, setReviews] = useState<CatalogReview[]>([]);
-  const [runSummary, setRunSummary] = useState<{ id?: string; status: string; created_at: string; participation_count: number; duplicate_count: number; error_count?: number } | null>(latestImport);
+  const [runSummary, setRunSummary] = useState<{ id?: string; status: string; created_at: string; franchise_count?: number; season_count?: number; queen_count?: number; participation_count: number; duplicate_count: number; error_count?: number } | null>(latestImport);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
@@ -180,7 +181,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
     }
   }
 
-  async function submitManualEntry(event:React.FormEvent<HTMLFormElement>) {
+  async function submitManualEntry(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(savingManualEntry)return;
     setSavingManualEntry(true);setMessage("");

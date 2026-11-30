@@ -238,7 +238,7 @@ export async function POST(request: Request) {
     if (rowsError) throw new Error(rowsError.message);
 
     const reviewRows = reviews.map(queen=>({
-      sync_run_id:run.id,entity_type:"QUEEN",candidate_key:queen.normalized,
+      sync_run_id:run.id,entity_type:"QUEEN",candidate_key:queen.normalized,status:"OPEN",
       records:{kind:"repeated_name_identity_review",appearances:[{source_row:sourceRow(catalogSheet,queens.indexOf(queen)),
         franchise:franchiseName,season:seasonNumber,name:queen.name,image_url:queen.imageUrl}],
         existingQueens:existingByName.get(queen.normalized)??[]},
