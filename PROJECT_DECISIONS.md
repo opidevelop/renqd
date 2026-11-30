@@ -847,3 +847,62 @@ Queste decisioni non riaprono né sostituiscono le decisioni già approvate per 
 ### Decisione approvata — autocomplete Guess the Lipsync (29 novembre 2026)
 
 In Guess the Lipsync, l'autocomplete delle Queen deve cercare nell'intero catalogo Queen caricato per la modalità, filtrando esclusivamente per testo digitato nel nome o negli alias. I suggerimenti non devono essere limitati alle Queen della coppia corretta del brano corrente né alla coppia associata alla prima risposta. Le Queen già indovinate nella sfida corrente possono essere escluse per evitare una seconda selezione. La verifica di correttezza resta invariata e continua a usare le coppie effettive del lipsync.
+
+
+## Nuove decisioni approvate — piccoli aggiustamenti Renqd, Pokémon e Drag Race (30 novembre 2026)
+
+L'utente ha completato e approvato tutte le 30 domande di definizione funzionale. Le decisioni seguenti sono vincolanti per l'implementazione. Non riaprire le scelte già approvate; le decisioni più recenti sostituiscono quelle precedenti soltanto nei punti di conflitto esplicitamente indicati in fondo a questa sezione.
+
+### Renqd generale
+
+1. La ricerca della discografia di Ariana Grande deve disporre di un fallback automatico quando il provider/catalogo primario fallisce, senza interrompere inutilmente il flusso.
+2. Durante la modifica di un Renq già pubblicato deve essere possibile aggiungere nuovi elementi. Inizialmente vengono aggiunti in fondo, ma devono poter essere riordinati o collocati in una posizione scelta dall'utente.
+3. L'aggiunta di un elemento avviene tramite un pulsante dedicato **Aggiungi elemento** nel form di modifica.
+4. I brani duplicati non devono poter essere aggiunti alla stessa lista.
+5. Gli elementi musicali senza copertina o anteprima possono essere ammessi; usare un fallback visivo e/o di riproduzione quando disponibile, senza bloccare l'intero inserimento.
+6. Nella categoria Musica, la tipologia `Custom` deve comunque rappresentare una lista di brani recuperati dal catalogo dinamico, non una lista di testo libero. La selezione deve passare dal flusso discografia/brani e conservare copertina, anteprima e metadati disponibili.
+
+### Pokémon
+
+7. L'aiuto lettera in Name 'Em All deve rivelare la lettera direttamente nella scheda del Pokémon selezionato.
+8. In multiplayer l'indizio deve essere visibile esclusivamente al giocatore che lo ha richiesto; non deve essere esposto agli altri partecipanti, sia nella modalità individuale sia nella modalità condivisa.
+9. Qualsiasi aiuto utilizzato impedisce di ottenere il requisito della partita perfetta e quindi la medaglia Maestro Pokémon/Glaceon. Non limitarsi al solo aiuto lettera: anche Tipo, Pokédex, Silhouette e Verso sono aiuti.
+10. Ogni modalità Pokémon deve avere una schermata celebrativa specifica al completamento.
+11. L'aiuto ortografico di Name 'Em All deve diventare effettivo: dopo due tentativi errati vicini a una risposta corretta, aiutare l'utente a correggere lettere mancanti, in eccesso o invertite, evidenziando la correzione senza accettare una risposta sostanzialmente diversa.
+
+### Drag Race — selettori, Lipsync e Guess the Lipsync
+
+12. Le card di selezione franchise devono mostrare la foto a tutta larghezza nella parte superiore, il titolo centrato sotto e la bandiera in fondo.
+13. La selezione delle stagioni deve essere inizialmente nascosta e aperta tramite un pulsante dedicato; non aprirla automaticamente.
+14. Franchise e stagioni devono essere raggruppati per franchise, mantenendo la selezione singola o multipla secondo la modalità.
+15. Il pulsante **Inizia partita** deve essere grande, centrato e visivamente prioritario.
+16. Le card Queen di Lipsync for Your Life devono mostrare foto, nome, franchise e stagioni di partecipazione.
+17. Shantay, Double Shantay e Sashay devono essere tre pulsanti distinti, con colori e animazioni coerenti.
+18. Lipsync for Your Life deve avere animazioni scenografiche differenziate per vittoria, doppia vittoria e sconfitta.
+19. La card musicale deve essere riprogettata con artwork, titolo, artista e player integrato. La segnalazione del dato errato e lo stop sono rappresentati da sole icone collocate nella card, senza testo accessorio. Non mostrare contatori o statistiche di vittorie/sconfitte delle Queen in questa modalità.
+20. Guess the Lipsync deve mantenere la disposizione generale già approvata per Lipsync for Your Life; il selettore dell'area attiva deve essere separato dal pulsante e la rinuncia deve essere un'azione secondaria graficamente curata.
+
+### Drag Race — Name 'Em All e Slayoff
+
+21. Name 'Em All deve usare un controllo compatto per il limite di tempo, con opzioni a pillola e selezione chiaramente visibile.
+22. Il campo di risposta e il pulsante di invio devono essere integrati in un'unica barra.
+23. La card di una Queen indovinata deve mostrare soltanto la foto in alto e il nome sotto; non ripetere franchise o stagione già impliciti nella scheda di appartenenza.
+24. Quando una stagione è completata, la relativa scheda si chiude automaticamente e viene spostata in fondo all'elenco. Il riepilogo di completamento già approvato resta consultabile.
+25. Il titolo della scheda stagione deve contenere il nome della stagione e la bandiera, senza ripetere il nome del franchise e senza mostrare sigle di codice come CA.
+26. La configurazione Slayoff deve avere un layout compatto e suddiviso in sezioni. Numero Queen e impostazioni devono essere organizzati chiaramente; selezione manuale della musica e tempo devono occupare meno spazio ed essere collocati sopra il pulsante di creazione del tabellone.
+27. Il tabellone Slayoff deve avere una pagina per ogni fase: quarti di finale, semifinali e finale. La sfida attiva è protagonista e le altre sfide della fase sono mostrate in card sottostanti.
+28. Dopo il completamento di una sfida si passa automaticamente alla successiva, ma l'utente può anche selezionare direttamente un'altra card della stessa fase.
+29. La conclusione Slayoff deve mostrare una schermata celebrativa dedicata alla vincitrice, con animazioni, podio e riepilogo.
+
+### Gestione catalogo Drag Race
+
+30. In `/dragrace` deve esserci un'icona discreta che apre la gestione catalogo. L'utente sceglie se aggiungere un nuovo franchise o una nuova stagione, compila i dati e avvia la sincronizzazione incrementale tra Excel e Supabase. Il workbook è soltanto aggiuntivo: non si cancellano righe o record esistenti. Per un nuovo franchise raccogliere nome, URL Title Card, prima stagione, poster e cast; per una nuova stagione selezionare un franchise esistente e raccogliere numero, poster e cast. Ogni Queen è un record con nome e URL CastMug. Gli URL immagine vanno normalizzati fino all'estensione effettiva del file, eliminando i parametri successivi. Il download dell'Excel aggiornato è riservato a OWNER.
+
+### Prevalenza e compatibilità con decisioni precedenti
+
+- La decisione 12 aggiorna il precedente layout delle card franchise affiancate al nome.
+- Le decisioni 23–25 aggiornano i dettagli visivi delle card Queen e delle schede stagione già descritti nelle decisioni Drag Race del 29 novembre.
+- Le decisioni 27–29 sostituiscono la precedente impostazione Slayoff che prevedeva soltanto i quarti visibili e non mostrava semifinali/finale: ora tutte le fasi sono pagine distinte, incluse semifinali e finale.
+- La decisione 24 integra, senza annullarlo, il precedente requisito di mantenere consultabile la stagione completata e di mostrarne il riepilogo.
+- Per Drag Race il riferimento grafico è la sezione Drag Race attualmente presente nell'applicazione e le preferenze grafiche più recenti approvate dall'utente. **Non utilizzare `docs/design/renqd-visual-reference.jpg` come riferimento grafico per Drag Race.**
+- Restano validi i requisiti precedenti non in conflitto: sicurezza, autorizzazioni, fonti/licenze immagini, integrità del workbook, sincronizzazione idempotente, storico delle correzioni, compatibilità mobile/desktop e protezione dei dati utente.
