@@ -2664,3 +2664,37 @@ Il selettore è pronto per essere integrato nelle altre modalità. Per Lipsync e
 - **Drag Race — dati Down Under vs The World e Latina Royale:** verifica diretta su Supabase: entrambe le franchise hanno una stagione, 11 Queen collegate e 11 partecipazioni. Il problema segnalato non è quindi un'assenza dei record nel catalogo operativo; va isolato nel percorso di caricamento/associazione usato da Guess Them All. Nessun dato è stato modificato.
 - **Deploy:** la Production attuale di Vercel risulta READY sul commit `a80fb2f6ee6e4c759353735e7316e6291d7c73aa`, con alias `renqd.app`. Il branch `main` contiene commit successivi; le modifiche in corso non sono ancora da considerare pubblicate.
 - Restano da completare le verifiche locali TypeScript/ESLint/build e i test end-to-end, oltre all'implementazione delle altre fasi approvate. Non dichiarare completata alcuna funzionalità finché non è stata verificata.
+
+
+## 30 novembre 2026 — completamento degli aggiustamenti confermati
+
+Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il registro delle decisioni è già stato aggiornato. Non riaprire decisioni approvate.
+
+### Renq generale e catalogo musicale
+- In un Renq già pubblicato è disponibile **Aggiungi elemento** durante la modifica: ricerca nel catalogo, aggiunta in fondo e successivo riordino.
+- La persistenza degli elementi aggiunti aggiorna ranking, snapshot e metadati; il controllo dei duplicati usa identificativo provider e, per la musica, titolo + artista.
+- Le aggiunte successive a un primo salvataggio vengono riconosciute come già persistite, evitando di reinserirle al successivo aggiornamento.
+- I brani senza artwork mostrano un fallback grafico; quando manca la preview audio viene proposto il collegamento al brano su Apple Music/Spotify.
+- La ricerca diretta dei brani iTunes è abilitata. Il recupero delle discografie prova MusicBrainz e passa automaticamente a iTunes se la fonte principale non restituisce un elenco utilizzabile o incontra il limite di risultati.
+
+### Pokémon
+- Gli aiuti usati in Name 'Em All vengono registrati per tipo; la partita perfetta e il requisito della medaglia Maestro vengono persi quando il giocatore usa almeno un aiuto.
+- In multiplayer collaborativo gli indizi e gli aiuti restano associati al giocatore che li ha richiesti; non vengono caricati come indizi condivisi per gli altri partecipanti.
+- Il suggerimento ortografico viene proposto dopo due tentativi vicini al nome corretto e mette in evidenza le differenze.
+- Le schermate di completamento di Name 'Em All distinguono la modalità di gioco.
+
+### Drag Race
+- Franchise picker: artwork a tutta larghezza, titolo centrato e sola bandiera in fondo. Il caricamento dell'immagine supporta anche i nuovi franchise identificati dal codice `catalog-<uuid>).
+- SeasonPicker: apertura tramite pulsante dedicato, stagioni raggruppate per franchise e nome breve della stagione con bandiera.
+- Guess Them All: selettore tempo a pillole, campo e pulsante separati, card Queen essenziale; la stagione completata si chiude, si sposta in fondo e il gioco passa alla successiva.
+- Lipsync for Your Life: card Queen e card musicale aggiornate, player integrato, controlli solo-icon e nessuna statistica vittorie/sconfitte mostrata; i brani non vengono ripetuti nella stessa sessione.
+- Slayoff: configurazione compatta, vista per fase, avanzamento automatico o selezione di un altro duello, brani distinti fra i duelli e vero lipsync per il terzo posto prima della schermata finale.
+- Gestione catalogo: il pannello ADMIN/OWNER consente l'inserimento incrementale di un nuovo franchise o di una nuova stagione. Il flusso aggiorna il workbook senza eliminare righe, verifica raggiungibilità e content-type delle immagini, prepara le righe per la revisione delle identità Queen e richiede l'applicazione OWNER per scrivere il catalogo operativo.
+- Il workbook conserva anche codice paese, paese e bandiera per i nuovi franchise. Il download Excel è riservato a OWNER e include anche il workbook in revisione.
+- Dopo il bootstrap iniziale, il caricamento integrale del workbook è disattivato per evitare reimportazioni duplicate; le aggiunte passano dal flusso incrementale.
+
+### Database e verifica
+- Migrazioni Supabase applicate e allineate ai nomi file del repository: `20261130095303`, `20261130100633`, `20261130101719`.
+- Le nuove RPC verificano ruolo e stato dell'account, appartenenza del Renq e duplicati prima di applicare le modifiche.
+- I build Vercel dei commit intermedi verificati risultano READY. Resta da controllare il deployment di produzione generato dall'ultimo commit di questo aggiornamento.
+- Non è stato eseguito un test end-to-end autenticato con un account OWNER per creare realmente un franchise/stagione di prova: il flusso è implementato e compilato, ma la verifica operativa finale va effettuata sul catalogo reale senza inserire dati fittizi.
