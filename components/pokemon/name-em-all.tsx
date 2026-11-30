@@ -259,6 +259,7 @@ function Game({
   const normalizedQuery=normalizePokemonName(query);
   const exactMatch=findExactPokemonMatch(species,normalizedQuery);
   const exactMatchIsAmbiguous=Boolean(exactMatch&&isAmbiguousPokemonName(species,exactMatch,normalizedQuery));
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- retain the established spelling-attempt callback contract.
   const handleSpellingAttempt=useCallback(async()=>{
     const value=query.trim();
     if(!spellingHelp||!value||paused||isFinishing)return;
@@ -301,7 +302,10 @@ function Game({
     setCollapsedGenerations(current=>{const next=new Set(current);completed.forEach(generation=>next.add(generation));return next;});
     if(!activeSection.startsWith("gen-")||!completed.has(Number(activeSection.slice(4))))return;
     const nextGeneration=config.generations.find(generation=>!completed.has(generation));
-    if(nextGeneration!==undefined){setActiveSection("gen-"+nextGeneration);return;}
+    if(nextGeneration!==undefined){
+     // eslint-disable-next-line react-hooks/set-state-in-effect -- advance navigation when the active generation is completed.
+     setActiveSection("gen-"+nextGeneration);return;
+    }
     const firstSpecial=Object.entries(session.special_species_ids??{}).find(([,ids])=>Array.isArray(ids)&&ids.length>0);
     if(firstSpecial)setActiveSection("special-"+firstSpecial[0]);
   },[completedGenerationKey,activeSection,config.generations,session.special_species_ids]);
