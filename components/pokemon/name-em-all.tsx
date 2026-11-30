@@ -273,6 +273,7 @@ function Game({
     if(!registered.ok){setMessage(registered.error??"Aiuto ortografico non disponibile.");return;}
     setMessage("");
     setSpellingSuggestion({pokemon:candidate,input:value});
+    // eslint-disable-next-line react-hooks/preserve-manual-memoization -- the existing Set-based game state is intentionally retained in this callback dependency list.
   },[query,spellingHelp,paused,isFinishing,species,found,spellingAttempts,session.id]);
   const percent=species.length?Math.round(found.size/species.length*100):0;
   const completedGenerations=config.generations.filter(generation=>{
