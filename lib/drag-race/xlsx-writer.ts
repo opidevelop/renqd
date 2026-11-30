@@ -151,12 +151,12 @@ function ensureFranchiseCountryColumns(xml: string): string {
   const content=match[2];
   const existing=new Set([...content.matchAll(/<c\b[^>]*\br="([A-Z]+)1"/g)].map(cell=>cell[1]));
   const style=content.match(/<c\b[^>]*\br="B1"([^>]*)>/)?.[1]?.match(/\bs="(\d+)"/)?.[1];
-  const styleAttr=style?\` s="\${style}"\`:"";
+  const styleAttr=style?` s="${style}"`:"";
   const columns:[string,string][]=[["C1","Codice Paese"],["D1","Paese"],["E1","Bandiera"]];
-  const cells=columns.filter(([ref])=>!existing.has(ref.slice(0,-1))).map(([ref,value])=>\`<c r="\${ref}"\${styleAttr} t="inlineStr"><is><t xml:space="preserve">\${escapeXml(value)}</t></is></c>\`).join("");
+  const cells=columns.filter(([ref])=>!existing.has(ref.slice(0,-1))).map(([ref,value])=>`<c r="${ref}"${styleAttr} t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`).join("");
   if(!cells)return xml;
   const attrs=match[1].replace(/spans="\d+:\d+"/,'spans="1:5"');
-  const row=\`<row \${attrs}>\${content}\${cells}</row>\`;
+  const row=`<row ${attrs}>${content}${cells}</row>`;
   let updated=xml.replace(match[0],row);
   updated=updated.replace(/(<dimension\b[^>]*\bref=")A1:[A-Z]+(\d+)(")/,'$1A1:E$2$3');
   updated=updated.replace(/(<autoFilter\b[^>]*\bref=")A1:[A-Z]+(\d+)(")/,'$1A1:E$2$3');
