@@ -76,3 +76,11 @@
 @keyframes slayoff-podium-rise{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.drag-race-pop-slayoff .drag-slayoff-config-grid{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-slayoff-match-list{grid-template-columns:1fr}.drag-race-pop-slayoff .drag-slayoff-podium{gap:5px}.drag-race-pop-slayoff .drag-slayoff-podium-place{padding:10px 4px}.drag-race-pop-slayoff .drag-slayoff-podium-place img{width:58px;height:58px}}
 @media(prefers-reduced-motion:reduce){.drag-race-pop-slayoff .drag-slayoff-winner-hero,.drag-race-pop-slayoff .drag-slayoff-podium-place{animation:none}}
+
+/* Slayoff setup: one setting per row; the tournament actions follow the phase board. */
+.drag-race-pop-slayoff .drag-slayoff-config-grid{grid-template-columns:minmax(0,1fr)!important}
+.drag-race-pop-slayoff .drag-slayoff-config-grid>.drag-config-block{grid-column:1/-1;width:100%;min-width:0}
+.drag-race-pop-slayoff .drag-slayoff-compact-settings{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:14px}
+.drag-race-pop-slayoff .drag-slayoff-next-round{display:flex;justify-content:center;padding:8px 0 16px}
+.drag-race-pop-slayoff .drag-slayoff-next-round button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:min(100%,260px);padding:13px 22px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:13px;font-weight:950;box-shadow:0 10px 24px rgba(155,76,167,.18)}
+.drag-race-pop-slayoff .drag-slayoff-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto 0}
