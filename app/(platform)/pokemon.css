@@ -2071,3 +2071,9 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-nae-result-card.mode-solo{border-color:#cbb8e8;box-shadow:0 18px 44px rgba(141,112,199,.12)}
 @keyframes pokemon-result-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img{animation:none}}
+
+
+/* Pokémon banner artwork — 1 December 2026 */
+.world-hub-pokemon{background-image:linear-gradient(90deg,rgba(234,245,255,.96) 0%,rgba(234,245,255,.83) 40%,rgba(234,245,255,.08) 80%),url("/images/banners/pokemon/pokemon_2.webp");background-size:cover;background-position:center}
+.pokemon-nae-wizard-hero{position:relative;overflow:hidden;background-image:linear-gradient(90deg,rgba(234,245,255,.96) 0%,rgba(234,245,255,.86) 42%,rgba(234,245,255,.12) 82%),url("/images/banners/pokemon/pokemon_3.webp");background-size:cover;background-position:center}
+@media(max-width:680px){.world-hub-pokemon,.pokemon-nae-wizard-hero{background-position:58% center}}

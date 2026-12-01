@@ -1,7 +1,5 @@
 import Link from "next/link";
 import {HomeResumeActions} from "@/components/home-resume-actions";
-import {BrandQueenImage} from "@/components/drag-race/brand-queen-image";
-import {DRAG_RACE_BRAND_IMAGES} from "@/lib/drag-race/brand-art";
 import {createClient} from "@/lib/supabase/server";
 import {Music2,Gamepad2,Clapperboard,BookOpen,Trophy,Sparkles,Plus,ArrowUpRight,Clock3,Users} from "lucide-react";
 const cats=[{title:"Musica",id:"music",detail:"Album, artisti e canzoni",tone:"music",icon:Music2},{title:"Videogiochi",id:"games",detail:"Giochi, saghe e personaggi",tone:"games",icon:Gamepad2},{title:"Film e serie",id:"film",detail:"Film, serie e franchise",tone:"film",icon:Clapperboard},{title:"Libri",id:"books",detail:"Autori, romanzi e saghe",tone:"books",icon:BookOpen},{title:"Sport",id:"sport",detail:"Atleti, squadre e competizioni",tone:"sport",icon:Trophy},{title:"Lista personalizzata",id:"custom",detail:"Crea una lista senza limiti",tone:"custom",icon:Sparkles}];
@@ -45,7 +43,7 @@ export default async function PlatformHomePage(){
    </Link>
    <Link href="/drag-race" className="home-feature-card home-feature-drag">
     <span className="home-feature-copy"><small>RENQD × DRAG RACE</small><strong>Own your<br/><em>spotlight.</em></strong><span>RuPaul · Trixie · Drag Race</span><b>Entra nel Werk Room <ArrowUpRight size={16}/></b></span>
-    <span className="home-feature-art home-feature-drag-art" aria-hidden="true"><BrandQueenImage className="home-feature-queen home-feature-queen-one" src={DRAG_RACE_BRAND_IMAGES.trixie} fallbackSrc={DRAG_RACE_BRAND_IMAGES.trixieFallback}/><BrandQueenImage className="home-feature-queen home-feature-queen-two" src={DRAG_RACE_BRAND_IMAGES.naomi} fallbackSrc={DRAG_RACE_BRAND_IMAGES.naomiFallback}/></span>
+    <span className="home-feature-art home-feature-drag-art" aria-hidden="true"><img className="home-feature-queen home-feature-queen-one" src="/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp" alt=""/><img className="home-feature-queen home-feature-queen-two" src="/images/banners/drag-race/queens/joeyjay.webp" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
    </Link>
   </section>

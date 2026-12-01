@@ -269,7 +269,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
 
         <div className="world-hub-art world-hub-drag-art drag-race-pop-portraits" aria-hidden="true">
           <div className="drag-race-pop-portrait drag-race-pop-portrait-one">
-            <img src={DRAG_RACE_BRAND_IMAGES.trixie} alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
+            <img src="/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
               const image = event.currentTarget;
               if (image.dataset.fallbackUsed) return;
               image.dataset.fallbackUsed = "true";
@@ -278,7 +278,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
             <span>THE ICON</span>
           </div>
           <div className="drag-race-pop-portrait drag-race-pop-portrait-two">
-            <img src={DRAG_RACE_BRAND_IMAGES.naomi} alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
+            <img src="/images/banners/drag-race/queens/elektra.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
               const image = event.currentTarget;
               if (image.dataset.fallbackUsed) return;
               image.dataset.fallbackUsed = "true";
@@ -287,7 +287,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
             <span>THE SUPERMODEL</span>
           </div>
           <div className="drag-race-pop-portrait drag-race-pop-portrait-three">
-            <img src={DRAG_RACE_BRAND_IMAGES.monet} alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
+            <img src="/images/banners/drag-race/queens/regina-dorata-con-drappo-arancio.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
               const image = event.currentTarget;
               if (image.dataset.fallbackUsed) return;
               image.dataset.fallbackUsed = "true";
