@@ -2778,3 +2778,33 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions `Code quality` sul commit `c6ba6a24329f9dd893e5101d40eb60c6b04fd032`: SUCCESS. TypeScript check, ESLint e Production build completati con esito positivo.
 - Deployment Vercel Production: `dpl_9843vkFrKrD1S9rwj3jDuq6Hajmp`, stato READY, commit `c6ba6a2`; alias `renqd.app`, `www.renqd.app`, `renqd.vercel.app` verificati sul deployment.
 - Smoke test HTTP su `https://renqd.app/drag-race`: risposta 200 con redirect server-side al login, coerente con il modello di piattaforma chiusa. Il test non sostituisce una verifica visuale autenticata delle schermate.
+
+
+## 1 dicembre 2026 — Implementazione aggiornamenti Drag Race
+
+### Modifiche committate su main
+- Lipsync for Your Life: configurazione verticale con selezione stagioni su riga autonoma; immagine Queen non cliccabile; pulsante Double Sashay; conferma Shantay centrata e intervallo fisso prima del nuovo round ridotto.
+- Guess the Lipsync: quantità e selezione stagioni disposte su righe complete.
+- Guess Them All: risposta corretta persistita subito tramite `drag_race_update_session`; finalizzazione in attesa dei salvataggi già accodati; testo del pulsante di avvio centrato.
+- Bandiere: il codice franchise All Stars `AS` viene visualizzato con il globo.
+- Slayoff: selezione immediata della vincitrice senza modale di doppia conferma; sfide concluse selezionabili nella fase; comando Next Round; randomizzazione limitata agli accoppiamenti ancora da disputare della fase; terzo posto condiviso dalle due sconfitte delle semifinali; ricerca iTunes dedicata e playlist manuale con una traccia distinta per duello; configurazione verticale.
+- Season Simulator: schermata progressiva per narrazione, mini challenge/premio, maxi challenge, relazioni, judging, lipsync e cerimonia; avvio esplicito della preview; scelta manuale della vincitrice. La schermata finale della stagione salvata offre la creazione facoltativa di un normale Renq con le Queen ordinate e i piazzamenti, oltre all'esportazione indipendente PNG/JPG della Track Record.
+- Aggiunto endpoint server-side `/api/itunes/search`, limitato alla ricerca di brani con preview e artwork; nessun segreto o servizio privato aggiunto.
+- Nessuna migrazione Supabase o modifica alle policy RLS richiesta da questo blocco.
+
+### Commit
+- `133b725c` — layout Lipsync e persistenza immediata Guess Them All.
+- `09314c90` — flusso Slayoff, selezione risultato e Next Round.
+- `3b86147c` — creazione Renq dalla Track Record ed esportazione immagini.
+- `70aa3eee` — correzione propagazione vincitrice Slayoff.
+- `f8ad378c` — endpoint iTunes Search.
+- `0671ae1d` — playlist manuale iTunes in Slayoff.
+- `a8c5bc31` — flusso animato degli episodi Season Simulator.
+- `c7614569`, `736b958b` — correzioni lint, icona Next Round e bandiera All Stars.
+
+### Verifiche
+- TypeScript sul commit `0671ae1d`: superato.
+- ESLint sul medesimo commit: non superato per un apostrofo non escapato nel testo del Season Simulator; corretto nel commit `c7614569`.
+- Verifica TypeScript/ESLint/build sul commit finale `736b958b`: in attesa.
+- Deployment Vercel Production sul commit finale: in attesa; non considerare pubblicate le modifiche finché il deployment non è READY e gli alias Production non puntano al commit verificato.
+- Test visuale autenticato desktop/mobile e test operativo end-to-end delle nuove modalità: ancora da completare.

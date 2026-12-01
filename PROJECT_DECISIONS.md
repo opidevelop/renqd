@@ -906,3 +906,21 @@ L'utente ha completato e approvato tutte le 30 domande di definizione funzionale
 - La decisione 24 integra, senza annullarlo, il precedente requisito di mantenere consultabile la stagione completata e di mostrarne il riepilogo.
 - Per Drag Race il riferimento grafico è la sezione Drag Race attualmente presente nell'applicazione e le preferenze grafiche più recenti approvate dall'utente. **Non utilizzare `docs/design/renqd-visual-reference.jpg` come riferimento grafico per Drag Race.**
 - Restano validi i requisiti precedenti non in conflitto: sicurezza, autorizzazioni, fonti/licenze immagini, integrità del workbook, sincronizzazione idempotente, storico delle correzioni, compatibilità mobile/desktop e protezione dei dati utente.
+
+
+## Decision update — 1 dicembre 2026
+
+### 31. Riferimento visuale Drag Race
+La precedente esclusione del file `docs/design/renqd-visual-reference.jpg` dalla UI Drag Race, riportata al §907, è superata dall'istruzione esplicita dell'utente del 1 dicembre 2026. Da questa data il riferimento visivo del repository si applica anche alle nuove interfacce Drag Race, senza sostituire le preferenze di brand già consolidate quando non sono in conflitto.
+
+### 32. Track Record del Season Simulator
+Dopo il salvataggio della stagione nell'archivio personale, l'utente può creare facoltativamente un normale Renq contenente tutte le Queen ordinate secondo la Track Record, con piazzamento finale, PPE e risultati episodio per episodio nelle informazioni degli elementi. L'operazione non sostituisce il salvataggio della stagione. La Track Record resta inoltre esportabile indipendentemente in PNG e JPG, anche dopo la creazione del Renq.
+
+### 33. Season Simulator — presentazione degli episodi
+La puntata viene presentata progressivamente nella stessa schermata, con transizioni animate tra narrazione, mini challenge e relativo premio, maxi challenge, recap delle relazioni, judging, lipsync e cerimonia Shantay/Sashay. L'utente può modificare i dati e scegliere manualmente la vincitrice del lipsync. Il comando di avvio lipsync avvia la preview disponibile e la sequenza di performance prima della cerimonia.
+
+### 34. Slayoff — gestione della fase e musica
+La configurazione presenta ogni impostazione su una riga dedicata. La selezione manuale della musica consente di comporre una playlist con brani e preview restituiti dalla ricerca iTunes; il torneo assegna un brano distinto a ogni duello. Le sfide concluse restano selezionabili e modificabili nella fase corrente; l'avanzamento alla fase successiva è esplicito tramite «Next Round». «Randomize tabellone» riassegna soltanto le coppie non ancora disputate della fase corrente. Le due sconfitte delle semifinali condividono il terzo posto, senza un duello aggiuntivo.
+
+### 35. Guess Them All — persistenza
+Ogni Queen indovinata viene salvata immediatamente nella sessione attiva; il completamento attende la coda dei salvataggi pendenti per evitare di finalizzare prima che l'ultimo risultato sia persistito.
