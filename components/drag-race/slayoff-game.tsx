@@ -77,24 +77,77 @@ export function SlayoffGame({franchises,seasons,queens}:Props){
  async function changeActiveSong(){if(!active)return;setBusy(true);try{const used=[...prelim,...rounds.flat(),...(third?[third]:[])].filter(match=>match.songId).map(match=>match.songId!);const {songs:alternatives}=await fetchDynamicLipsyncs(db,{franchiseCodes:selectedFranchises,seasonIds:selectedSeasons,count:1,excludeSongIds:used});const next=alternatives.find(song=>!used.includes(song.id));if(!next){setNotice("Non ci sono altri brani verificati e non ancora assegnati per questi filtri.");return;}setSongs(old=>old.some(song=>song.id===next.id)?old:[...old,next]);updateSong(active.match.id,next.id);setFailedPreviewId(null);setNotice("");}catch(error){setNotice(error instanceof Error?error.message:"Non è stato possibile trovare un brano alternativo.");}finally{setBusy(false);}}
  useEffect(()=>{const player=playerRef.current;if(!player)return;const song=active?songMap.get(active.match.songId??""):null;player.volume=preferences.sounds_enabled?preferences.player_volume:0;if(song?.preview_url&&preferences.player_autoplay&&preferences.sounds_enabled)void player.play().catch(()=>{});else player.pause();},[active?.match.id,active?.match.songId,preferences.player_autoplay,preferences.player_volume,preferences.sounds_enabled]);
  function askWinner(id:string){recordWinner(id);}
+ function reconcileRoundEntrants(source:Match[][],roundIndex:number,entrants:string[]){
+  const next=source.map(list=>[...list]);
+  const existing=next[roundIndex]??[];
+  const used=new Set(next.flat().map(match=>match.songId).filter((id):id is string=>Boolean(id)));
+  const matches:Match[]=[];
+  for(let index=0;index<Math.ceil(entrants.length/2);index++){
+   const a=entrants[index*2]??null,b=entrants[index*2+1]??null,previous=existing[index];
+   const changed=!previous||previous.a!==a||previous.b!==b;
+   matches.push(previous?{...previous,a,b,winner:changed?null:previous.winner}:{id:"r"+(roundIndex+1)+"-"+index,a,b,songId:randomSong(songs,used),winner:null});
+  }
+  next[roundIndex]=matches;
+  for(let round=roundIndex+1;round<next.length;round++){
+   const previous=next[round-1],existingRound=next[round]??[],following:Match[]=[];
+   for(let index=0;index<Math.ceil(previous.length/2);index++){
+    const a=previous[index*2]?.winner??null,b=previous[index*2+1]?.winner??null,oldMatch=existingRound[index];
+    const changed=!oldMatch||oldMatch.a!==a||oldMatch.b!==b;
+    following.push(oldMatch?{...oldMatch,a,b,winner:changed?null:oldMatch.winner}:{id:"r"+(round+1)+"-"+index,a,b,songId:randomSong(songs,used),winner:null});
+   }
+   next[round]=following;
+  }
+  return next;
+ }
  function recordWinner(winnerId:string){
   if(!active)return;
-  let nextPrelim=prelim,nextRounds=rounds,nextThird=third,nextThirdPlaceIds=thirdPlaceIds;
+  let nextPrelim=prelim,nextRounds=rounds,nextThird=null as Match|null,nextThirdPlaceIds=thirdPlaceIds;
   if(active.type==="prelim"){
-   nextPrelim=prelim.map(m=>m.id===active.match.id?{...m,winner:winnerId}:m);setPrelim(nextPrelim);
-   if(nextPrelim.every(m=>m.winner)){const entrants=[...byes,...nextPrelim.map(m=>m.winner!)];const usedSongs=new Set(nextPrelim.map(match=>match.songId).filter((id):id is string=>Boolean(id)));nextRounds=buildMain(entrants,songs,usedSongs);setRounds(nextRounds);}
-  }else if(active.type==="round"){
-   nextRounds=rounds.map((list,r)=>r===active.round?list.map(m=>m.id===active.match.id?{...m,winner:winnerId}:m):list);
-   if(active.round<rounds.length-1){const nextIndex=Math.floor(active.index/2),slot=active.index%2;nextRounds=nextRounds.map((list,r)=>r===active.round+1?list.map((m,i)=>i===nextIndex?{...m,[slot===0?"a":"b"]:winnerId}:m):list);}
-   setRounds(nextRounds);
-   if(active.round===rounds.length-2&&nextRounds[active.round].every(m=>m.winner)){
-    const losers=nextRounds[active.round].map(m=>m.a===m.winner?m.b:m.a).filter((id):id is string=>Boolean(id));
-    nextThird=null;nextThirdPlaceIds=losers;setThirdPlaceIds(losers);setThird(null);
+   nextPrelim=prelim.map(match=>match.id===active.match.id?{...match,winner:winnerId}:match);
+   if(nextPrelim.every(match=>Boolean(match.winner))){
+    const entrants=[...byes,...nextPrelim.map(match=>match.winner!)];
+    nextRounds=nextRounds.length?reconcileRoundEntrants(nextRounds,0,entrants):buildMain(entrants,songs,new Set(nextPrelim.map(match=>match.songId).filter((id):id is string=>Boolean(id))));
    }
-  }else{nextThird=null;}
-  const state={prelim:nextPrelim,byes,rounds:nextRounds,third:null,thirdPlaceIds:nextThirdPlaceIds};saveState(state);
+   setPrelim(nextPrelim);
+  }else if(active.type==="round"){
+   nextRounds=rounds.map((list,index)=>index===active.round?list.map(match=>match.id===active.match.id?{...match,winner:winnerId}:match):list);
+   if(active.round<nextRounds.length-1){
+    const direct: string[]=[];
+    for(let index=0;index<nextRounds[active.round].length;index++)direct.push(nextRounds[active.round][index].winner??"");
+    const following=nextRounds[active.round+1]??[];
+    const used=new Set(nextRounds.flat().map(match=>match.songId).filter((id):id is string=>Boolean(id)));
+    nextRounds[active.round+1]=Array.from({length:Math.ceil(direct.length/2)},(_,index)=>{
+     const a=direct[index*2]||null,b=direct[index*2+1]||null,previous=following[index],changed=!previous||previous.a!==a||previous.b!==b;
+     return previous?{...previous,a,b,winner:changed?null:previous.winner}:{id:"r"+(active.round+2)+"-"+index,a,b,songId:randomSong(songs,used),winner:null};
+    });
+    for(let round=active.round+2;round<nextRounds.length;round++){
+     const previous=nextRounds[round-1],existing=nextRounds[round]??[];
+     nextRounds[round]=Array.from({length:Math.ceil(previous.length/2)},(_,index)=>{
+      const a=previous[index*2]?.winner??null,b=previous[index*2+1]?.winner??null,oldMatch=existing[index],changed=!oldMatch||oldMatch.a!==a||oldMatch.b!==b;
+      return oldMatch?{...oldMatch,a,b,winner:changed?null:oldMatch.winner}:{id:"r"+(round+1)+"-"+index,a,b,songId:randomSong(songs,used),winner:null};
+     });
+    }
+   }
+   setRounds(nextRounds);
+  }
+  if(nextRounds.length>=2){
+   const semifinals=nextRounds[nextRounds.length-2]??[];
+   nextThirdPlaceIds=semifinals.length&&semifinals.every(match=>Boolean(match.winner))
+    ?semifinals.map(match=>match.a===match.winner?match.b:match.a).filter((id):id is string=>Boolean(id))
+    :[];
+   setThirdPlaceIds(nextThirdPlaceIds);
+  }
+  setThird(nextThird);
+  setFinished(false);
+  const state={prelim:nextPrelim,byes,rounds:nextRounds,third:nextThird,thirdPlaceIds:nextThirdPlaceIds};
+  saveState(state);
   setSelectedMatchId(null);
-  const final=nextRounds.at(-1)?.[0];if(final?.winner){const summary={completed:1,wins:1,losses:0,percentage:100,winnerId:final.winner,runnerUpId:final.a===final.winner?final.b:final.a,thirdPlaceIds:nextThirdPlaceIds,prelim:nextPrelim,rounds:nextRounds,third:nextThird};saveState(state,"COMPLETED",summary);setFinished(true);}
+  setPhaseIndex(active.type==="prelim"?0:active.round+1);
+  const final=nextRounds.at(-1)?.[0];
+  if(final?.winner){
+   const summary={completed:1,wins:1,losses:0,percentage:100,winnerId:final.winner,runnerUpId:final.a===final.winner?final.b:final.a,thirdPlaceIds:nextThirdPlaceIds,prelim:nextPrelim,rounds:nextRounds,third:nextThird};
+   saveState(state,"COMPLETED",summary);setFinished(true);
+  }
  }
  function reorderQueens(targetId:string){if(!dragQueen||dragQueen===targetId)return;const list=[...ordered];const from=list.findIndex(q=>q.id===dragQueen),to=list.findIndex(q=>q.id===targetId);if(from<0||to<0)return;const [item]=list.splice(from,1);list.splice(to,0,item);setOrdered(list);setDragQueen(null);}
  function toggleQueen(q:Queen){setSelectedQueens(old=>{if(old.includes(q.id)){setOrdered(list=>list.filter(x=>x.id!==q.id));return old.filter(x=>x!==q.id);}if(old.length>=desired)return old;setOrdered(list=>[...list,q]);return[...old,q.id];});}
