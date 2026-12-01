@@ -103,7 +103,7 @@ export function SlayoffGame({franchises,seasons,queens}:Props){
  }
  function recordWinner(winnerId:string){
   if(!active)return;
-  let nextPrelim=prelim,nextRounds=rounds,nextThird=null as Match|null,nextThirdPlaceIds=thirdPlaceIds;
+  let nextPrelim=prelim,nextRounds=rounds,nextThirdPlaceIds=thirdPlaceIds;const nextThird=null as Match|null;
   if(active.type==="prelim"){
    nextPrelim=prelim.map(match=>match.id===active.match.id?{...match,winner:winnerId}:match);
    if(nextPrelim.every(match=>Boolean(match.winner))){
