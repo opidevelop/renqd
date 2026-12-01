@@ -2995,7 +2995,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 ### Stato repository
 - Branch: main.
-- Ultimo commit applicativo verificato: d6a7f5cde38a0ce61a850401f18a81f9ab05afb4.
+- Ultimo commit applicativo verificato: e6e977df87a2593aa34348fc8b0e8eadb27d7455.
 - Documentazione decisioni aggiornata nel commit b4136aa8cba1574817788d7d833dd18c9d448de7.
 - Nessun branch alternativo creato.
 - Nessuna migrazione Supabase, nuova tabella o modifica RLS introdotta.
@@ -3017,8 +3017,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 ### Verifiche automatiche
 - GitHub Actions Code quality sul commit 70dca1067608dd036ba39a28da0365ff3298128c: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
+- GitHub Actions Code quality sul commit 70dca1067608dd036ba39a28da0365ff3298128c: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
 - GitHub Actions Code quality sul commit d6a7f5cde38a0ce61a850401f18a81f9ab05afb4: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
-- GitHub Actions sul commit documentale b4136aa8cba1574817788d7d833dd18c9d448de7: TypeScript e ESLint superati; build Production in corso al momento dell'aggiornamento.
+- GitHub Actions Code quality sul commit e6e977df87a2593aa34348fc8b0e8eadb27d7455: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
+- GitHub Actions Code quality sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
 - Analisi locale del workbook: 90/90 fogli stagione riconosciuti; 88 franchise associati automaticamente, 2 da associare manualmente.
 - Non sono stati eseguiti test browser end-to-end autenticati né test visuali su dispositivi reali.
 
@@ -3034,3 +3036,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - I tentativi automatici associati ai push su main continuano a essere bloccati da Vercel con HTTP 402 api-deployments-free-per-day per il limite giornaliero di 100 deploy.
 - L'ultimo Production READY continua a non contenere queste modifiche.
 - Non considerare il blocco pubblicato o collaudato su renqd.app fino a un deployment READY sul commit aggiornato e alla verifica degli alias Production.
+
+
+### Addendum verifica CI — 1 dicembre 2026
+- Il commit applicativo e6e977df87a2593aa34348fc8b0e8eadb27d7455 contiene la correzione di deduplicazione delle importazioni Custom / Altro per foglio sorgente.
+- La CI sul commit e6e977df87a2593aa34348fc8b0e8eadb27d7455 è SUCCESS su parser, TypeScript, ESLint e build Production.
+- La CI sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è SUCCESS su parser, TypeScript, ESLint e build Production.
+- La verifica Vercel sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è FAILURE HTTP 402: deployment rate limited, retry dopo 24 ore. Nessun deployment Production è stato creato.
