@@ -3072,3 +3072,20 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Nessuna modifica a database, schema, API, permessi, dati o logica applicativa.
 - Sul branch sorgente risultavano superati `npm run build`, TypeScript e `git diff --check`; dopo il trasferimento sul main aggiornato restano da verificare CI/build e deployment Vercel.
 - Stato produzione: il push a `main` avvia il normale flusso Git di Vercel per `renqd.app`; non considerare il redesign pubblicato finché il deployment Production non risulta `READY` e l'alias `renqd.app` non è verificato. Il controllo visuale autenticato desktop/mobile resta da eseguire.
+
+
+## 1 dicembre 2026 — Correzioni shell, landing, metadata e superfici
+
+### Modifiche implementate su main
+- Corrette le stringhe metadata UTF-8 del titolo, della description e dei metadati Open Graph; aggiunti i metadati Twitter coerenti. Titolo canonico: «Renqd — Rank. Compare. Share.».
+- Rimossa dalla landing pubblica la sezione promozionale Pokémon; restano i flussi di accesso, registrazione e recupero credenziali.
+- Corretto il pulsante «Ho già un account» con layout inline-flex, larghezza intrinseca, padding e comportamento mobile.
+- Centrato il pittogramma ufficiale della sidebar e rimosso il riquadro decorativo (background, border, radius e shadow).
+- Ripristinata la sidebar desktop fissa al viewport e rimossa la trasformazione dal wrapper di transizione delle route, causa del containing block errato per gli elementi fixed.
+- Uniformati gli sfondi dei wrapper testuali nelle card Drag Race/Pokémon: la superficie appartiene alla card e non a pannelli bianchi separati dietro al testo.
+- Nessuna modifica a autenticazione, route, API, database, schema, RLS, dati o logiche applicative.
+
+### Verifiche
+- TypeScript, ESLint, build Production, workflow GitHub e deployment Vercel: da verificare.
+- Collaudo visuale desktop/mobile di sidebar, landing, card e metadata browser: da eseguire.
+- Non considerare la revisione pubblicata finché il deployment Production non risulta READY sul commit aggiornato e l'alias `renqd.app` non è verificato.
