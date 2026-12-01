@@ -309,12 +309,9 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
           <p>Quattro modi per entrare nella storia di Drag Race.</p>
         </div>
         <div className="drag-race-module-grid drag-race-pop-grid">
-          {modules.map(({ title, eyebrow, desc, tags, icon: Icon, href, status, tone }, index) => (
+          {modules.map(({ title, eyebrow, desc, icon: Icon, href, status, tone }) => (
             <Link className="drag-race-module-card drag-race-pop-card" data-tone={tone} key={title} href={href}>
-              <span className="drag-race-pop-card-top">
-                <span className="drag-race-pop-card-edition">RENQD · ORIGINAL</span>
-                <span className="drag-race-pop-card-number">0{index + 1}</span>
-              </span>
+              <span className="drag-race-pop-card-top" aria-hidden="true" />
               <span className="drag-race-pop-card-art" aria-hidden="true">
                 <span className="drag-race-pop-card-halo" />
                 <Icon size={34} strokeWidth={1.65} />
@@ -324,9 +321,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
                 <span className="drag-race-pop-card-eyebrow">{eyebrow}</span>
                 <strong>{title}</strong>
                 <small>{desc}</small>
-                <span className="drag-race-module-tags drag-race-pop-card-tags">
-                  {tags.map((tag) => <i key={tag}>{tag}</i>)}
-                </span>
+                 
               </span>
               <span className="drag-race-module-status drag-race-pop-card-status is-ready">
                 {status}<ArrowUpRight size={15} />
@@ -339,9 +334,8 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
 
       {canManageCatalog && (
         <details className="drag-race-staff-tools drag-race-pop-staff-tools drag-race-catalog-admin">
-          <summary aria-label="Gestione catalogo" title="Gestione catalogo">
-            <Settings2 size={17} aria-hidden="true" />
-            <span className="drag-race-catalog-admin-sr-only">Gestione catalogo</span>
+          <summary aria-label="Impostazioni catalogo" title="Impostazioni catalogo">
+            <span>Impostazioni catalogo</span>
           </summary>
           <div className="drag-race-catalog-admin-body">
             <div className="drag-race-catalog-admin-heading">

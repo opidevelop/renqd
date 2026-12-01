@@ -580,3 +580,6 @@
 .drag-race-pop-card-status{color:#bf168d}
 @media(max-width:900px){.drag-race-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.drag-race-pop-grid{grid-template-columns:1fr}.drag-race-pop-card{min-height:unset}.drag-race-pop-card-art{min-height:125px}.drag-race-page,.drag-game-page,.ss-page{padding:12px}}
+
+/* Cross-platform flag emoji rendering: prefer each platform's native emoji font. */
+.drag-franchise-flag{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-variant-emoji:emoji;line-height:1;display:inline-flex;align-items:center;justify-content:center;min-width:1.2em;min-height:1em;white-space:nowrap;}
