@@ -3052,3 +3052,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Commit applicativo: 4ca94df0384bbde9e0c157c8417f8c7a9218415b.
 - Nessuna migrazione, modifica schema, modifica RLS o intervento sui dati esistenti.
 - Verifiche CI e deployment Production per questo commit: da verificare. Test browser autenticato con due profili distinti: da eseguire.
+
+
+## 1 dicembre 2026 — Correzione Hall of Fame incorporata in Track Record
+
+- Individuata la causa residua: la pagina `/drag-race/track-record` usava una query separata `allVisibleRecords` priva del filtro `owner_id`, mentre la pagina dedicata Hall of Fame era già filtrata correttamente.
+- Corretta la pagina principale: la Hall of Fame incorporata viene ora costruita usando gli stessi `r.data` già caricati con `owner_id = user.id` e `deleted_at IS NULL`. Rimossa la query globale non filtrata.
+- Nessuna modifica a schema, RLS, dati o catalogo condiviso.
+- Commit applicativo: `402ca9c8cb4a2bff6f3b41ccc7bda3bc4a4f3383`.
+- CI, deployment Production e test autenticato con due profili: da verificare. Il deployment non va considerato pubblicato finché Vercel non conferma READY sul commit aggiornato e gli alias Production.
