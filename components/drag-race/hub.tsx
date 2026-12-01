@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Download,
   Crown,
-  Settings2,
   FileSpreadsheet,
   Upload,
   Music2,

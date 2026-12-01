@@ -436,3 +436,7 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 .drag-season-picker-card strong{font-size:10px;font-weight:900;line-height:1.2}
 .drag-season-picker-card small{font-size:12px;line-height:1}
 @media(max-width:520px){.drag-franchise-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.drag-franchise-option{gap:7px;padding:6px 6px 9px}.drag-franchise-cover,.drag-franchise-cover-all{height:78px}.drag-franchise-option-copy strong{font-size:10px}.drag-season-picker-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Text-only catalog settings trigger. */
+.drag-race-catalog-admin>summary{display:inline-flex!important;align-items:center;justify-content:center!important;gap:8px!important;min-height:38px;padding:9px 14px!important;border:1px solid #e8c7d9!important;border-radius:999px!important;background:#fff!important;color:#8f3c70!important;font-size:11px!important;font-weight:850!important;cursor:pointer}
+.drag-race-catalog-admin>summary span{margin:0!important}
