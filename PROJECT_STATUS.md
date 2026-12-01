@@ -2830,3 +2830,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Impostata a una colonna anche la griglia esterna, con i blocchi a larghezza piena. Franchise, numero Queen, stagioni, selezione Queen, selezione musica e tempo sono ora impilati verticalmente, ciascuno su una riga/blocco dedicato.
 - Modificata l'etichetta del pulsante di ricerca musicale da «Cerca su iTunes» a «Aggiungi»; la ricerca e l'aggiunta alla playlist mantengono lo stesso comportamento.
 - Verifica statica post-commit: confermata la presenza della regola CSS sulla griglia esterna a una colonna e la sostituzione dell'etichetta «Cerca su iTunes» con «Aggiungi»; nessuna occorrenza della vecchia etichetta nel componente. TypeScript, ESLint, build, test visuale e test funzionali non ancora verificati. Il deployment Production del commit `600b8742` era ancora in BUILDING al momento del controllo.
+
+
+### Rifinitura interazione e UI Slayoff — 1 dicembre 2026
+
+- Il duello attivo è stato riallineato alla struttura grafica di Lipsync for Your Life e Guess the Lipsync: card musicale centrata con artwork, titolo, artista e player preview personalizzato; sotto, card delle due Queen con foto, nome, franchise/stagioni e pulsante Shantay.
+- Le altre sfide della fase sono ora card di riepilogo con le due Queen, titolo/artista del brano e un solo comando «Apri round». Rimossi da queste card la fonte, le diciture di disponibilità preview, i selettori musicali, i controlli drag-and-drop e i pulsanti di scelta vincitrice.
+- «Apri round» seleziona la sfida come duello attivo; le azioni per registrare o correggere la vincitrice sono disponibili soltanto nel duello in primo piano.
+- Il player condiviso supporta ora anche un limite massimo di riproduzione opzionale, preservando la funzione «Tempo per duello» di Slayoff e il comportamento preesistente delle altre modalità.
+- Verifiche TypeScript, ESLint, build, test funzionali e collaudo visuale da completare; deployment Production da verificare.

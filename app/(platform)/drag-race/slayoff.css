@@ -92,3 +92,23 @@
 /* Slayoff setup: the complete settings card must use a single vertical column. */
 .drag-race-pop-slayoff .drag-config-card{grid-template-columns:minmax(0,1fr)!important}
 .drag-race-pop-slayoff .drag-config-card>*{width:100%;min-width:0}
+
+
+/* Slayoff — active round mirrors the Lipsync and Guess song/player/Queen layout. */
+.drag-race-pop-slayoff .drag-slayoff-active-round{display:grid;gap:14px}
+.drag-race-pop-slayoff .drag-slayoff-active-heading{display:grid;gap:5px;text-align:center}
+.drag-race-pop-slayoff .drag-slayoff-active-heading>span{color:#c34a91;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.drag-race-pop-slayoff .drag-slayoff-active-heading h2{margin:0;color:#392640;font-size:clamp(23px,3vw,34px)}
+.drag-race-pop-slayoff .drag-slayoff-active-heading h2 em{color:#c34a91;font-style:normal}
+.drag-race-pop-slayoff .drag-slayoff-current-song{width:100%;box-sizing:border-box;border:1px solid #ecdce5;border-radius:18px;background:linear-gradient(110deg,#fff6fa,#fff);box-shadow:0 10px 24px rgba(80,40,70,.06)}
+.drag-race-pop-slayoff .drag-slayoff-active-queens{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.drag-race-pop-slayoff .drag-slayoff-active-queens .drag-queen-card{display:grid;grid-template-columns:1fr;justify-items:center;gap:10px;min-height:0;padding:16px;text-align:center}
+.drag-race-pop-slayoff .drag-slayoff-active-queens .drag-queen-copy{width:100%}
+.drag-race-pop-slayoff .drag-slayoff-active-queens .drag-queen-card>button{width:100%;max-width:220px;padding:10px 16px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:12px;font-weight:900}
+.drag-race-pop-slayoff .drag-slayoff-active-queens .drag-queen-card>button:disabled{opacity:.7;cursor:default}
+.drag-race-pop-slayoff .drag-slayoff-upcoming-match{display:grid;gap:12px}
+.drag-race-pop-slayoff .drag-slayoff-upcoming-song{display:grid;gap:3px;padding:0 4px}
+.drag-race-pop-slayoff .drag-slayoff-upcoming-song strong{color:#50384f;font-size:11px}
+.drag-race-pop-slayoff .drag-slayoff-upcoming-song span{color:#927d9a;font-size:9px}
+.drag-race-pop-slayoff .drag-slayoff-open-round{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+@media(max-width:600px){.drag-race-pop-slayoff .drag-slayoff-active-queens{grid-template-columns:1fr}}

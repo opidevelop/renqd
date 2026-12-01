@@ -931,3 +931,7 @@ Quando viene modificata una sfida conclusa, vengono invalidati soltanto gli inco
 
 ### 37. Season Simulator — rimozione dei twist liberi
 Il campo «Altri twist configurabili» deve essere eliminato dalla configurazione. Restano disponibili esclusivamente i twist e le regole speciali esplicitamente supportati dal simulatore; non è previsto un campo di testo libero per aggiungere regole personalizzate.
+
+
+### 38. Slayoff — duello attivo e apertura delle altre sfide
+Il duello attivo deve adottare la stessa impostazione grafica delle modalità Lipsync for Your Life e Guess the Lipsync: card musicale con artwork, titolo, artista e player, seguita dalle card delle due Queen. Le altre sfide della fase mostrano soltanto le partecipanti, le informazioni essenziali del brano e un unico pulsante «Apri round». Non devono esporre fonte, stato «Preview disponibile/non disponibile» né controlli per assegnare la vincitrice. Il pulsante rende la sfida selezionata il duello attivo; soltanto da lì si registra o modifica il risultato.
