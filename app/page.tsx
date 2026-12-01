@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Check, Crown, Grid3X3, ListOrdered, Puzzle, Share2, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ListOrdered, Share2, Sparkles, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
@@ -62,20 +62,6 @@ export default async function HomePage() {
         <article><span className="landing-feature-icon"><Share2 size={21}/></span><small>03 · CONDIVIDI</small><h3>Fai spazio alle scoperte.</h3><p>Conserva i tuoi Renq e condividi le classifiche che meritano una conversazione.</p></article>
       </section>
 
-      <section className="landing-pokemon" id="pokemon">
-        <div className="landing-pokemon-copy">
-          <span className="landing-section-kicker">UN UNIVERSO DA ESPLORARE</span>
-          <h2>Anche Pokémon<br/><em>ha il suo posto.</em></h2>
-          <p>Dalle preferenze per tipo alle sfide quotidiane: un angolo dedicato a chi conosce ogni evoluzione, ricorda ogni dettaglio e ama mettersi alla prova.</p>
-          <div className="landing-type-pills"><span>Psico</span><span>Erba</span><span>Ghiaccio</span><span>Acqua</span></div>
-        </div>
-        <div className="landing-pokemon-modes">
-          <div><Crown size={18}/><span><strong>Ultimate Favourite</strong><small>Le tue preferenze Pokémon</small></span></div>
-          <div><Grid3X3 size={18}/><span><strong>Name ’Em All</strong><small>Quanto riesci a ricordare?</small></span></div>
-          <div><Puzzle size={18}/><span><strong>Doku & Connections</strong><small>Le sfide del giorno</small></span></div>
-        </div>
-        <span className="landing-pokemon-star landing-pokemon-star-one">✳</span><span className="landing-pokemon-star landing-pokemon-star-two">✦</span>
-      </section>
 
       <section className="landing-final-cta">
         <img src="/brand/stellina.svg" alt="" aria-hidden="true"/>
