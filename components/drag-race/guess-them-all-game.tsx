@@ -91,7 +91,7 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
   const isFound=found.includes(q.id),revealed=hintMap[q.id]??[];
   const hint=Array.from(q.name).map((char,index)=>/[\\p{L}\\p{N}]/u.test(char)?(revealed.includes(index)?char:"_"):char).join("");
   return <article key={q.id} className={"drag-guess-card "+(isFound?"is-found":hintTarget===q.id?"is-active":"")+(recentlyFoundId===q.id?" is-recently-found":"")} onClick={()=>{if(!isFound)setHintTarget(hintTarget===q.id?null:q.id);}} role={isFound?undefined:"button"} tabIndex={isFound?undefined:0} aria-expanded={isFound?undefined:hintTarget===q.id} onKeyDown={e=>{if(!isFound&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setHintTarget(hintTarget===q.id?null:q.id);}}}>
-   {isFound?<div className="drag-guess-found"><img src={q.image_url??("/api/drag-race/queen-image?id="+encodeURIComponent(q.id))} alt={q.name} loading="lazy"/><strong>{q.name}</strong></div>:<strong aria-label="Queen da indovinare">{revealed.length?hint:"?"}</strong>}
+   {isFound?<div className="drag-guess-found"><img src={q.image_url??("/api/drag-race/queen-image?id="+encodeURIComponent(q.id))} alt={q.name} loading="lazy" onClick={event=>{event.preventDefault();event.stopPropagation();}}/><strong>{q.name}</strong></div>:<strong aria-label="Queen da indovinare">{revealed.length?hint:"?"}</strong>}
    {!isFound&&hintTarget===q.id&&<button type="button" onClick={e=>{e.stopPropagation();reveal(q);setHintTarget(null);}}><Lightbulb size={13}/> Indizio</button>}
   </article>;
  };
