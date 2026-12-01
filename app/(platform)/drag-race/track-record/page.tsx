@@ -10,7 +10,7 @@ export default async function TrackRecordPage(){
   db.from("drag_race_track_records").select("id,title,season_id,visibility,updated_at,record_data").eq("owner_id",user.id).is("deleted_at",null).order("updated_at",{ascending:false}),
   db.from("drag_race_franchises").select("code,name"),
   db.from("drag_race_queens").select("id,name,aliases,image_url").range(0,4999),
-  db.from("drag_race_track_records").select("id,owner_id,title,visibility,record_data").is("deleted_at",null)
+  db.from("drag_race_track_records").select("id,owner_id,title,visibility,record_data").is("deleted_at",null).order("updated_at",{ascending:false})
  ]);
  const franchiseNames=Object.fromEntries((f.data??[]).map(x=>[x.code,x.name]));
  const queenById=new Map((queens.data??[]).map(q=>[q.id,q]));

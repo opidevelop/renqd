@@ -32,10 +32,10 @@ function sheetFranchise(name: string): { code: string | null; season: number | n
   return { code: found?.[1] ? found[1] && found[1] === "S" ? "US" : found[1] : null, season: Number(number[1]) };
 }
 function parseSeason(sheetName: string, rows: unknown[][]): ParsedSheet | null {
-  const headerIndex = rows.findIndex((row,index) => index < 6 && row.some(value => normalized(cell(value)) === "contestant" || normalized(cell(value)) === "queen"));
+  const headerIndex = rows.findIndex((row,index) => index < 6 && row.some(value => ["contestant","contestants","queen","queens"].includes(normalized(cell(value)))));
   if (headerIndex < 0) return null;
   const header = rows[headerIndex] ?? [];
-  const contestantIndex = header.findIndex(value => ["contestant","queen"].includes(normalized(cell(value))));
+  const contestantIndex = header.findIndex(value => ["contestant","contestants","queen","queens"].includes(normalized(cell(value))));
   const episodeColumns = header.flatMap((value,index) => /^(?:ep|episode)\s*\d+$/i.test(cell(value)) ? [{index,number:Number(cell(value).match(/\d+/)?.[0]??0)}] : []);
   if (contestantIndex < 0 || episodeColumns.length === 0 || episodeColumns.length > 50) return null;
   const challengeRow = rows[headerIndex + 1] ?? [];

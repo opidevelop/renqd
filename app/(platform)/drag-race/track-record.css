@@ -368,3 +368,41 @@
 .drag-track-reference-table td.drag-track-contestant{background:#fff!important;color:#111!important}
 .drag-track-reference-table td.drag-track-contestant strong,.drag-track-reference-table td.drag-track-contestant a{color:#111!important}
 @media(max-width:760px){.drag-track-table-controls{justify-content:stretch}.drag-track-table-controls>div:first-child{order:2;border-left:0;padding-left:0}.drag-track-table-controls>.drag-track-bottom-actions{order:1}}
+
+/* Track Record franchise selector shared with other Drag Race modes. */
+.drag-track-franchise-switcher .drag-franchise-picker{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}
+.drag-track-franchise-switcher .drag-franchise-option{min-height:0;border-radius:12px}
+.drag-track-franchise-switcher .drag-franchise-option.is-selected{border-color:#b84d87;background:linear-gradient(110deg,#fff4fa,#fff)}
+.drag-track-franchise-switcher .drag-franchise-option strong{font-size:11px}
+.drag-track-franchise-switcher .drag-franchise-picker-toolbar{display:none}
+/* Hall of Fame: three fixed rows with horizontal overflow and no arbitrary item cap. */
+.drag-track-hof-top{margin:0!important}
+.drag-track-hof-viewport{width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0 10px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.drag-track-hof-top .drag-track-hof-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,auto));grid-auto-columns:minmax(210px,250px);grid-template-columns:none;gap:9px;min-width:max-content}
+.drag-track-hof-top .drag-track-hof-card{min-height:72px;padding:9px;border-radius:13px;background:#fff}
+.drag-track-hof-top .drag-track-hof-image{width:52px;height:52px;flex-basis:52px}
+.drag-track-hof-top .drag-track-hof-card strong{font-size:11px}
+.drag-track-hof-top .drag-track-hof-card small,.drag-track-hof-top .drag-track-hof-card a:not(.drag-track-hof-image){font-size:9px}
+.drag-track-import-area{margin:0}
+.drag-track-import-toggle{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #e6c6d9;border-radius:999px;background:#fff;color:#8f3c70;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 5px 16px #a13d7110}
+.drag-track-import-toggle svg:last-child{margin-left:5px;transition:transform .18s}.drag-track-import-toggle svg.is-open{transform:rotate(180deg)}
+.drag-track-import-panel{display:grid;gap:15px;margin-top:12px;padding:18px;border:1px solid #ecdce7;border-radius:18px;background:linear-gradient(145deg,#fff,#fff8fc)}
+.drag-track-import-intro{display:flex;align-items:flex-start;gap:12px;color:#a3447a}.drag-track-import-intro>div{display:grid;gap:4px}
+.drag-track-import-intro strong{font-size:14px;color:#50384f}.drag-track-import-intro p{margin:0;color:#8a7181;font-size:11px;line-height:1.55}
+.drag-track-import-source{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:end;gap:10px}
+.drag-track-import-source label,.drag-track-import-mapping label{display:grid;gap:6px;color:#75566a;font-size:10px;font-weight:800}
+.drag-track-import-source input,.drag-track-import-mapping input,.drag-track-import-mapping select{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid #e8d8e2;border-radius:9px;background:#fff;color:#50384f;font:inherit;font-size:11px}
+.drag-track-import-source input[type=file]{font-size:10px}.drag-track-import-source button,.drag-track-import-confirm{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:9px 14px;border:0;border-radius:999px;background:linear-gradient(110deg,#9b4ca7,#d75e9e);color:#fff;font-size:10px;font-weight:900;cursor:pointer}
+.drag-track-import-source button:disabled,.drag-track-import-confirm:disabled{opacity:.5;cursor:wait}.drag-track-import-or{padding:0 2px 11px;color:#a68a9c;font-size:8px;font-weight:900;letter-spacing:1px}
+.drag-track-import-message{margin:0;padding:10px 12px;border-radius:10px;background:#f8edf4;color:#79506a;font-size:10px;line-height:1.5}
+.drag-track-import-results{display:grid;gap:9px}.drag-track-import-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.drag-track-import-results-head>div:first-child{display:grid;gap:3px}.drag-track-import-results-head strong{font-size:12px;color:#50384f}.drag-track-import-results-head small{font-size:9px;color:#927d8c}
+.drag-track-import-results-head>div:last-child{display:flex;gap:6px;flex-wrap:wrap}.drag-track-import-results-head button{padding:7px 9px;border:1px solid #ead5e1;border-radius:8px;background:#fff;color:#92506f;font-size:9px;font-weight:800;cursor:pointer}
+.drag-track-import-sheet{display:grid;gap:9px;padding:11px;border:1px solid #eddee7;border-radius:12px;background:#fff}
+.drag-track-import-sheet-main{display:flex;align-items:center;gap:9px}.drag-track-import-sheet-main>input{width:16px;height:16px;accent-color:#b84d87}
+.drag-track-import-sheet-main>div{display:grid;gap:3px;flex:1}.drag-track-import-sheet-main strong{font-size:11px;color:#50384f}.drag-track-import-sheet-main small{font-size:9px;color:#927d8c}
+.drag-track-import-mapping{display:grid;grid-template-columns:1fr 130px;gap:9px}.drag-track-import-warning{color:#a46b32;font-size:9px;line-height:1.4}
+.drag-track-import-sheet-preview summary{color:#8e4d75;font-size:9px;font-weight:850;cursor:pointer}.drag-track-import-sheet-preview>div{display:grid;gap:5px;padding:8px 0}
+.drag-track-import-sheet-preview p{margin:0;color:#7e6a79;font-size:9px;line-height:1.5}.drag-track-import-sheet-preview small{color:#8c7888;font-size:9px}
+.drag-track-import-confirm{justify-self:start;margin-top:4px}
+@media(max-width:760px){.drag-track-franchise-switcher{grid-template-columns:1fr}.drag-track-import-source{grid-template-columns:1fr}.drag-track-import-or{padding:0;text-align:center}.drag-track-import-results-head{align-items:flex-start;flex-direction:column}.drag-track-import-mapping{grid-template-columns:1fr 100px}.drag-track-hof-top .drag-track-hof-grid{grid-auto-columns:minmax(190px,220px)}}
