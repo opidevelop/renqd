@@ -17,7 +17,7 @@ async function inflate(bytes:Uint8Array,method:number):Promise<Uint8Array>{
  if(method!==8)throw new Error("Metodo di compressione XLSX non supportato.");
  if(typeof DecompressionStream==="undefined")throw new Error("Questo browser non supporta la lettura locale dei file Excel compressi. Usa un link Google Sheets condiviso in sola lettura.");
  try{
-  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw" as CompressionFormat));
+  const copy=new ArrayBuffer(bytes.byteLength);new Uint8Array(copy).set(bytes);const stream=new Blob([copy]).stream().pipeThrough(new DecompressionStream("deflate-raw" as CompressionFormat));
   return new Uint8Array(await new Response(stream).arrayBuffer());
  }catch{throw new Error("Non è stato possibile decomprimere il workbook nel browser.");}
 }
