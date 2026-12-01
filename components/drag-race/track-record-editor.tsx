@@ -152,8 +152,8 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
   await persistData({...dataRef.current,custom_placements:(dataRef.current.custom_placements??[]).filter(x=>x.placement_key!==key),queens:dataRef.current.queens.map(q=>({...q,results:q.results.map(result=>result.placement===key?{...result,placement:null}:result)}))});
  }
  function exportMatrix(){
-  const headers=["Rank","Contestant","Photo","Age","Location","PPE",...data.episodes.map(ep=>[ep.number,ep.title,ep.mini_challenge?"Mini: "+ep.mini_challenge:"",ep.maxi_challenge?"Maxi: "+ep.maxi_challenge:"",ep.lip_sync_song?"Lipsync: "+ep.lip_sync_song:""].filter(Boolean).join(" · "))];
-  return [headers,...sorted.map((queen,index)=>[index+1,queen.name,"",queen.age??"",queen.location??"",queen.ppe??"",...data.episodes.map(ep=>queen.results.find(result=>result.episode===ep.number)?.placement??""),queen.winner?"WINNER":queen.final_placement??""])];
+  const headers=["Rank","Contestant","Photo",...data.episodes.map(ep=>[ep.number,ep.title,ep.mini_challenge?"Mini: "+ep.mini_challenge:"",ep.maxi_challenge?"Maxi: "+ep.maxi_challenge:"",ep.lip_sync_song?"Lipsync: "+ep.lip_sync_song:""].filter(Boolean).join(" · ")),"Final Placement","PPE"];
+  return [headers,...sorted.map((queen,index)=>[index+1,queen.name,queen.image_url??"",...data.episodes.map(ep=>queen.results.find(result=>result.episode===ep.number)?.placement??""),queen.winner?"WINNER":queen.final_placement??"",queen.ppe??""])];
  }
  function fileBase(){return (recordTitle||"track-record").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"track-record";}
  function downloadFile(filename:string,content:string,type:string){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);}
