@@ -84,7 +84,7 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
    if((q.id??q.name)!==queenKey)return q;
    const results=q.results.some(x=>x.episode===episode)?q.results.map(x=>x.episode===episode?{...x,placement:placement||null}:x):[...q.results,{episode,placement:placement||null}];
    const ppeEpisodes=q.ppe_episode_numbers;
-   const nextPpe=ppeEpisodes===undefined?undefined:placement&&selectedRule&&Number(selectedRule.score)!==0?[...new Set([...ppeEpisodes,episode])]:ppeEpisodes.filter(number=>number!==episode);
+   const nextPpe=ppeEpisodes===undefined?undefined:placement&&selectedRule&&!selectedRule.placement_key.startsWith("IMPORT:")?[...new Set([...ppeEpisodes,episode])]:ppeEpisodes.filter(number=>number!==episode);
    return {...q,results,ppe_episode_numbers:nextPpe};
   })};
   await persistData(next);
