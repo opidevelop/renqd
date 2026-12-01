@@ -1,11 +1,11 @@
 "use client";
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import {toPng} from "html-to-image";
 import Link from "next/link";
 import Image from "next/image";
 import {createClient} from "@/lib/supabase/client";
-import {ArrowLeft,Check,Download,FileSpreadsheet,FileText,Image as ImageIcon,LoaderCircle,Save,Share2,Trophy,Plus,Trash2,X,Save as SaveIcon,ZoomIn,ZoomOut} from "lucide-react";
+import {ArrowLeft,Check,Download,FileSpreadsheet,FileText,LoaderCircle,Save,Share2,Plus,Trash2,X,Save as SaveIcon,ZoomIn,ZoomOut} from "lucide-react";
 import {Dialog} from "@/components/ui/dialog";
 import {sortTrackRecordQueens,type TrackRecordData,type TrackRecordPlacementScore,type TrackRecordQueen} from "@/lib/drag-race/track-record";
 import {TrackRecordSocial} from "@/components/drag-race/track-record-social";
@@ -47,7 +47,6 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
   return catalogQueens.filter(q=>q.name.toLowerCase().includes(term)||(q.aliases??[]).some(alias=>alias.toLowerCase().includes(term))).slice(0,12);
  },[catalogQueens,queenSearch]);
  const ppe=(value:number|null)=>value===null?"—":value.toFixed(2);
- useEffect(()=>{setOpenPlacement(null);},[data]);
 
 
  async function persistData(next:TrackRecordData){
