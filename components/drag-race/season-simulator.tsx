@@ -53,7 +53,8 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
  const [pairB,setPairB]=useState("");
  const [pairType,setPairType]=useState("Rivali");
  const [pairStrength,setPairStrength]=useState(55);
- const [bottomSaveMode,setBottomSaveMode]=useState<"NONE"|"MANUAL">("NONE");\n const [bottomSaveBusy,setBottomSaveBusy]=useState(false);
+ const [bottomSaveMode,setBottomSaveMode]=useState<"NONE"|"MANUAL">("NONE");
+ const [bottomSaveBusy,setBottomSaveBusy]=useState(false);
  const [eliminationChoiceMode,setEliminationChoiceMode]=useState<"NONE"|"MANUAL">("NONE");
  const [showAbandonConfirm,setShowAbandonConfirm]=useState(false);
  const [usedSongIds,setUsedSongIds]=useState<string[]>([]);
