@@ -316,3 +316,60 @@
   outline-offset: 4px !important;
   border-radius: 10px !important;
 }
+
+
+/* RENQD — final layout corrections / 1 December 2026. */
+/* Desktop navigation is viewport-fixed; the document/content scroll must not move it. */
+@media (min-width: 681px) {
+  .platform-frame,
+  .platform-main {
+    transform: none !important;
+  }
+  .platform-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    align-self: start !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
+/* Home: use a consistent, tighter vertical rhythm between every major block. */
+.platform-content .home-app {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  row-gap: 18px !important;
+}
+.platform-content .home-app > section {
+  margin-block: 0 !important;
+}
+.platform-content .home-app .home-feature-hubs {
+  margin: 0 !important;
+  gap: 14px !important;
+}
+.platform-content .home-app .home-feature-hubs + section {
+  margin-top: 0 !important;
+}
+@media (max-width: 680px) {
+  .platform-content .home-app { row-gap: 14px !important; }
+  .platform-content .home-app .home-feature-hubs { gap: 11px !important; }
+}
+
+/* Catalog summary: no pink hover/focus selection; retain a restrained accessible focus. */
+.platform-content .drag-race-catalog-admin > summary:hover,
+.platform-content .drag-race-catalog-admin > summary:active {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.platform-content .drag-race-catalog-admin > summary:focus-visible {
+  outline: 2px solid rgba(112, 96, 106, .28) !important;
+  outline-offset: 3px !important;
+  border-radius: 8px !important;
+}
