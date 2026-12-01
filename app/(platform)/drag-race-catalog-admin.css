@@ -39,7 +39,7 @@
 .drag-race-legacy-crosswalk-card>small{font-size:9px;color:#8b7180}
 .drag-race-legacy-crosswalk-card select{width:100%;min-width:0;padding:8px;border:1px solid #ead5e1;border-radius:8px;background:#fff;color:#624257;font-size:10px}
 
-.drag-race-catalog-admin summary{width:38px!important;height:38px;min-width:38px;justify-content:center!important;gap:0!important;padding:0!important;border:1px solid #ead5e1;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(104,56,84,.08);color:#a04477;cursor:pointer}
+.drag-race-catalog-admin summary{display:flex!important;width:100%!important;height:auto!important;min-width:0!important;min-height:54px!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:0 18px!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:inherit;cursor:pointer}
 .drag-race-catalog-admin summary::-webkit-details-marker{display:none}
 .drag-race-catalog-admin summary::marker{content:""}
 .drag-race-catalog-admin summary:hover{background:#fff4fa;border-color:#dba7c4}
