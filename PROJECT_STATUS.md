@@ -2812,6 +2812,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 ## Aggiornamento Drag Race — 1 dicembre 2026 (approvazioni funzionali)
 
-- Slayoff: approvata l'opzione A per le correzioni retroattive. Una modifica a una sfida invalida soltanto gli incontri successivi che dipendono dal risultato modificato; gli incontri indipendenti restano conservati. Implementazione ancora da completare e verificare.
-- Season Simulator: approvata la rimozione completa del campo «Altri twist configurabili». Restano soltanto i twist con comportamento esplicitamente implementato. La rimozione del controllo e del relativo campo di configurazione è registrata come modifica funzionale; ulteriori verifiche del simulatore restano da eseguire.
+- Slayoff: approvata l'opzione A per le correzioni retroattive. Una modifica a una sfida invalida soltanto gli incontri successivi che dipendono dal risultato modificato; gli incontri indipendenti restano conservati. Logica di propagazione selettiva implementata nel componente; test funzionali e verifiche statiche ancora da eseguire.
+- Season Simulator: approvata la rimozione completa del campo «Altri twist configurabili». Restano soltanto i twist con comportamento esplicitamente implementato. Il controllo e il parametro di configurazione sono stati rimossi dal componente; ulteriori verifiche del simulatore restano da eseguire.
 - Nessuna verifica TypeScript, ESLint, build, test funzionale o deployment è stata eseguita in questo aggiornamento documentale.
+
+
+### Correzione interazione Slayoff — commit `eb5fa7c5` (1 dicembre 2026)
+
+- Le schede delle sfide mostrano ora le azioni di scelta della vincitrice anche quando la sfida è già conclusa. L'utente può quindi riaprire una sfida conclusa e modificarne il risultato, come richiesto.
+- Il commit `eb5fa7c5` contiene la modifica UI. Il commit include la logica di invalidazione selettiva già introdotta in `b141ca3a`.
+- TypeScript, ESLint, build, test funzionali e collaudo visuale non sono stati eseguiti. Deployment Vercel sul commit più recente da verificare.
