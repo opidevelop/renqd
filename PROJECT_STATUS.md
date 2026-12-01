@@ -2839,3 +2839,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - «Apri round» seleziona la sfida come duello attivo; le azioni per registrare o correggere la vincitrice sono disponibili soltanto nel duello in primo piano.
 - Il player condiviso supporta ora anche un limite massimo di riproduzione opzionale, preservando la funzione «Tempo per duello» di Slayoff e il comportamento preesistente delle altre modalità.
 - Verifiche TypeScript, ESLint, build, test funzionali e collaudo visuale da completare; deployment Production da verificare.
+
+
+- Commit applicativi Slayoff: `dfd7a1b2` (nuova struttura del duello attivo e card «Apri round») e `b1c19bc2` (correzione: i risultati conclusi restano modificabili dal duello attivo; ripristino gestione errori anteprima nel player).
+- Controllo statico post-commit: superato. Le card delle altre sfide non contengono link fonte, diciture di disponibilità preview o pulsanti «Vince»; ogni card espone «Apri round». Il duello attivo usa il player condiviso con recupero anteprima e mantiene la possibilità di correggere un risultato già registrato.
+- Build, TypeScript, ESLint, test funzionali e controllo visuale autenticato non eseguiti in questo ambiente; deployment Production da verificare.
