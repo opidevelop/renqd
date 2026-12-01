@@ -2844,3 +2844,43 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Commit applicativi Slayoff: `dfd7a1b2` (nuova struttura del duello attivo e card «Apri round») e `b1c19bc2` (correzione: i risultati conclusi restano modificabili dal duello attivo; ripristino gestione errori anteprima nel player).
 - Controllo statico post-commit: superato. Le card delle altre sfide non contengono link fonte, diciture di disponibilità preview o pulsanti «Vince»; ogni card espone «Apri round». Il duello attivo usa il player condiviso con recupero anteprima e mantiene la possibilità di correggere un risultato già registrato.
 - Build, TypeScript, ESLint, test funzionali e controllo visuale autenticato non eseguiti in questo ambiente; deployment Production da verificare.
+
+
+## 1 dicembre 2026 — Implementazione selettore franchise e Season Simulator
+
+### Modifiche implementate su main
+- FranchisePicker condiviso: selezione multipla individuale, pulsanti «Seleziona tutto» e «Deseleziona tutto», stato iniziale con tutti i franchise selezionati.
+- Aggiunto il componente condiviso FranchiseFlag con font emoji espliciti e fallback multipiattaforma; integrato in FranchisePicker, SeasonPicker e Guess Them All.
+- Guess Them All: selezione franchise multipla e nome del franchise visualizzato nelle schede/intestazioni delle stagioni durante la partita.
+- Season Simulator: configurazione relazioni casuali automatica come rete di relazioni non disgiunte; modalità manuale con intensità 0–100.
+- Season Simulator: narrazione non modificabile, titoli Drag Race per gli episodi, descrizioni delle main challenge, mini challenge/premi generati automaticamente e raccontati, descrizioni testuali delle relazioni.
+- Season Simulator: judging con sole SAFE visibili; reveal HIGH/WINNER con foto; bottom three con salvataggio casuale/manuale; Lipsync for Your Life con artwork, titolo, artista, preview automatica, scelta eliminata casuale/manuale e reveal Shantay/Sashay integrato.
+- Season Simulator: Lipsync for the Crown obbligatorio per tutti i formati finali, scelta casuale/manuale della vincitrice e reveal «CONDRAGULATIONS!».
+- Numero episodi vincolato al valore configurato; il simulatore mantiene almeno il numero di finaliste richiesto e usa episodi senza eliminazione quando necessario. La lista Queen eliminate resta in ordine cronologico, dalla prima eliminata in alto alla più recente in fondo.
+- «Abbandona senza salvare» usa una modale interna Renqd; la dicitura è «Queen in gara».
+- Track Record finale: fotografie, ranking, PPE, colonne episodio, colori dei placement dalle regole esistenti e colori distintivi per i piazzamenti finali. La pagina della stagione salvata mostra la tabella colorata.
+- Corretto un errore JSX preesistente in Slayoff che impediva la build Production.
+- Il Season Simulator ora usa il catalogo Drag Race v2 e la sorgente lipsync dinamica già presente. Nessuna nuova tabella, migrazione o modifica RLS.
+
+### Commit su main
+- 896b69e7511f94524ee4801237b0f41e25b940bd — implementazione principale.
+- 82e5def51cca6eeff0e5eba944a466320e7036a6 — correzione nesting JSX della sequenza episodio.
+- a86d4381911cdc5ddf0e3d53a39957cec7182235 — correzione chiusura del pannello episodio.
+- 91410162ed8c15a53562b2fd0926cb2cedb4581e — correzioni ESLint e build.
+
+### Verifiche effettivamente superate
+- Workflow GitHub Actions Code quality, run 46622141815, sul commit 91410162ed8c15a53562b2fd0926cb2cedb4581e: SUCCESS.
+- Controllo TypeScript: superato.
+- ESLint: superato.
+- Controllo parser Drag Race Wikipedia: superato.
+- Build di produzione: superata.
+- Deployment Vercel Production: dpl_CzU5CXWJVPjeFJWn98iSNKGbydsz, stato READY, commit 91410162ed8c15a53562b2fd0926cb2cedb4581e.
+- Alias Production verificati sul deployment: renqd.app, www.renqd.app, renqd.vercel.app, renqd-opiteam.vercel.app e renqd-git-main-opiteam.vercel.app.
+- Errori runtime Vercel: nessun errore trovato nell'ultima ora per le route Season Simulator, Guess Them All e Slayoff selezionate.
+
+### Da collaudare manualmente
+- Test visuale desktop/mobile del selettore franchise e delle bandiere su tutte le schermate.
+- Partita completa Guess Them All con più franchise selezionati.
+- Season Simulator dall'inizio alla fine: relazioni, episodi, salvataggio bottom three, lipsync, finale obbligatoria e Track Record.
+- Verifica pratica della preview musicale sui browser/dispositivi dell'utente; la riproduzione automatica dipende dalle policy del browser e richiede l'interazione esplicita «Avvia Lipsync».
+- I controlli automatici superati non sostituiscono il collaudo funzionale autenticato. La funzionalità è pubblicata su Production ed è pronta per la revisione manuale dell'utente.
