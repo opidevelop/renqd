@@ -110,3 +110,30 @@
 .ss-bottom-three article p,.ss-top-reveal .is-winner p{max-width:250px;margin:0;color:#8d788f;font-size:10px;line-height:1.55;text-align:center}
 .ss-season-episode-count{color:#8e748d;font-size:10px;font-weight:850;letter-spacing:.4px}
 .drag-season-picker-card .drag-franchise-flag{font-size:19px}
+
+/* Season Simulator — centered contestant imagery and interaction feedback */
+.drag-race-pop-season-sim .ss-queen-mini-frame{display:grid;place-items:center;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:12px;background:#f4eef5}
+.drag-race-pop-season-sim .ss-queen-mini-frame img,.drag-race-pop-season-sim .ss-queen-mini-frame .ss-queen-mini-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center center}
+.drag-race-pop-season-sim .ss-queen-mini{display:flex;flex-direction:column;align-items:center;text-align:center}
+.drag-race-pop-season-sim .ss-queen-reveal-card,.drag-race-pop-season-sim .ss-featured-queen,.drag-race-pop-season-sim .ss-bottom-three article,.drag-race-pop-season-sim .ss-lipsync-performance article,.drag-race-pop-season-sim .ss-ceremony-queens article{display:flex;flex-direction:column;align-items:center;text-align:center}
+.drag-race-pop-season-sim .ss-queen-reveal-card img,.drag-race-pop-season-sim .ss-featured-queen img,.drag-race-pop-season-sim .ss-bottom-three article img,.drag-race-pop-season-sim .ss-lipsync-performance article img,.drag-race-pop-season-sim .ss-ceremony-queens article img{display:block;width:min(100%,210px);aspect-ratio:1/1;height:auto;object-fit:cover;object-position:center center;margin-inline:auto;border-radius:13px}
+.drag-race-pop-season-sim .ss-ceremony-queens{display:flex;justify-content:center;align-items:center}
+.drag-race-pop-season-sim .ss-ceremony-eliminated{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px;text-align:center;animation:ss-eliminated-enter .45s ease both}
+.drag-race-pop-season-sim .ss-ceremony-eliminated img{width:112px;height:112px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:10px;opacity:.78}
+.drag-race-pop-season-sim .ss-ceremony-eliminated strong{font-size:13px}
+.drag-race-pop-season-sim .ss-ceremony-eliminated span{font-size:10px;font-weight:950;letter-spacing:1.5px;color:#c34e65}
+.drag-race-pop-season-sim .ss-bottom-three article.is-saved{animation:ss-saved-pop .55s cubic-bezier(.2,.8,.2,1) both;border-color:#2b9b75;box-shadow:0 0 0 3px #2b9b7528,0 12px 28px #2b9b7522}
+.drag-race-pop-season-sim .ss-bottom-three article.is-saved:after{content:"SAVED";display:block;margin-top:8px;color:#18885e;font-weight:950;letter-spacing:1.5px;animation:ss-saved-stamp .4s ease both}
+.drag-race-pop-season-sim .ss-finalist-card{display:flex;flex-direction:column;align-items:center;text-align:center}
+.drag-race-pop-season-sim .ss-finalist-card>img{display:block;width:clamp(125px,18vw,190px);height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center center;margin-inline:auto;border-radius:14px}
+.drag-race-pop-season-sim .ss-crown-reveal>img{display:block;width:min(230px,70vw);height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center center;margin:16px auto 0;border-radius:14px}
+.drag-race-pop-season-sim .ss-story-list{display:grid;gap:8px}
+.drag-race-pop-season-sim .ss-story-list article{padding:10px 13px;border:1px solid #e8dce9;border-radius:10px;background:#fffafd}
+.drag-race-pop-season-sim .ss-story-list p{margin:0}
+.drag-race-pop-season-sim .ss-lipsync-performance{gap:16px}
+.drag-race-pop-season-sim .ss-lipsync-performance article{min-width:0}
+.drag-race-pop-season-sim .ss-choice-actions button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes ss-saved-pop{0%{transform:scale(.94);opacity:.5}55%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+@keyframes ss-saved-stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes ss-eliminated-enter{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media(max-width:600px){.drag-race-pop-season-sim .ss-finalist-card>img{width:min(42vw,160px)}}
