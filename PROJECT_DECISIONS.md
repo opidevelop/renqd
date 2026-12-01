@@ -981,3 +981,26 @@ L'editor Track Record e il relativo output esportato devono riprodurre fedelment
 
 ### 49. Track Record — navigazione archivio e stagioni custom (1 dicembre 2026)
 La pagina di ingresso Track Record presenta un selettore a scelta singola di franchise, senza opzione «Tutti», con US selezionato inizialmente. Le stagioni del franchise scelto sono mostrate direttamente tramite poster non collassati; la selezione del poster avvia la creazione della Track Record per quella stagione. Le Track Record già salvate per stagioni ufficiali sono raccolte nella sezione espandibile «Stagioni già rankate». Le stagioni custom e le relative schede sono gestite in un'area distinta. Nell'editor delle stagioni ufficiali non si possono aggiungere/rimuovere Queen o episodi né modificare la struttura della stagione; nell'editor custom queste operazioni restano disponibili. Placement e risultati rimangono modificabili manualmente in entrambe le tipologie di scheda.
+
+
+## Decision update — 1 dicembre 2026 (Track Record e Season Simulator)
+
+### 50. Track Record — editor e output
+- La tabella usa l'ordine Rank, Contestant, Photo, colonne episodio, Final Placement e PPE (PPE è l'ultima colonna). Le colonne Age e Location sono escluse.
+- Il nome Contestant ha sfondo bianco. L'editor non mostra il riepilogo numerico di Queen/episodi, i conteggi dei placement o l'attribuzione della fonte, né il selettore «Vai all'episodio».
+- La visibilità è gestita da un menu espandibile aperto dall'icona floppy disk. I controlli di zoom modificano esclusivamente la tabella e sono collocati nell'area inferiore a destra.
+- Il selettore dei placement e quello del Final Placement usano una palette colorata. La palette finale include WINNER (oro), 2nd (argento), 3rd (bronzo), ulteriori piazzamenti ordinali e outcome come MISS CON, GUEST e OUT. Può essere aperto un solo selettore alla volta; la selezione di un valore lo chiude.
+- Le statistiche individuali delle Queen sotto la tabella sono inizialmente chiuse, mostrano la fotografia e si espandono in sola lettura. Le modifiche sono possibili soltanto nella tabella.
+- Il salvataggio della Track Record è disponibile sotto la tabella. L'esportazione PNG cattura esclusivamente la tabella; CSV/Excel seguono lo stesso ordine delle colonne.
+
+### 51. Season Simulator — presentazione e interazioni
+- Le fotografie delle Queen devono essere centrate e quadrate nei reveal, nelle card delle finaliste, nel lipsync e nella cerimonia. Nel simulatore il clic sulle immagini non deve aprire link alla fonte o pagine esterne.
+- «What happened behind the scenes» apre la settimana prima della mini challenge e mostra al massimo cinque dinamiche rilevanti.
+- Le Top Queens della settimana sono tre: due HIGH e una WINNER. La WINNER è selezionabile casualmente o manualmente tra le tre.
+- La scelta casuale nella BTM3 attende due secondi e mostra un feedback animato sulla Queen salvata.
+- Dopo l'avvio del lipsync, le scelte casuale/manuale si abilitano dopo due secondi senza attendere la fine della preview; lo stesso principio vale per la finale.
+- La cerimonia presenta una Queen che resta in gara e, sotto, la Queen eliminata più piccola con la dicitura «SASHAY AWAY».
+- La schermata finale non mostra più la nota esplicativa che afferma l'obbligatorietà del Lipsync for the Crown.
+
+### 52. Catalogo Track Record — Drag Race Philippines Season 4
+La struttura PH-S04 è stata aggiunta al catalogo delle strutture Track Record usando il cast e il poster già presenti nel catalogo moderno Renqd, insieme ai titoli e alle descrizioni delle dieci puntate disponibili nelle fonti pubbliche. La struttura contiene 12 concorrenti e 10 episodi. Tutti i placement, le vincitrici, le eliminazioni e i risultati restano intenzionalmente vuoti e devono essere compilati manualmente dall'utente. Non sono stati importati risultati competitivi ufficiali.
