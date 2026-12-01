@@ -55,7 +55,7 @@ export function GuessThemAllGame({franchises,seasons,queens}:Props){
   return()=>window.clearTimeout(timer);
  },[found,queue.length,soundEnabled]);
  useEffect(()=>{progressRef.current={queue:queue.map(q=>q.id),found,errors,hints,elapsed,hintMap,seasonIds:selectedSeasons};},[queue,found,errors,hints,elapsed,hintMap,selectedSeasons]);
- useEffect(()=>{if(!started||!sessionId)return;const timer=setInterval(()=>{void db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:progressRef.current,p_status:"ACTIVE",p_summary:null});},15000);return()=>clearInterval(timer);},[started,sessionId,db]);
+ useEffect(()=>{if(!started||!sessionId)return;const timer=setInterval(()=>{const snapshot=progressRef.current;saveQueueRef.current=saveQueueRef.current.then(async()=>{const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:snapshot,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Il salvataggio automatico è in ritardo. I progressi restano in memoria e verranno ritentati.");}).catch(()=>{setNotice("Il salvataggio automatico è in ritardo. I progressi restano in memoria e verranno ritentati.");});},15000);return()=>clearInterval(timer);},[started,sessionId,db]);
 
  useEffect(()=>{if(!started)return;const timer=setInterval(()=>setElapsed(v=>{const next=v+1;if(Number(limit)>0&&next>=Number(limit)*60)setTimeout(()=>finishRef.current(true),0);return next;}),1000);return()=>clearInterval(timer);},[started,limit]);
  useEffect(()=>{if(started&&queue.length>0&&found.length===queue.length)void finishRef.current(true);},[started,queue.length,found.length]);
