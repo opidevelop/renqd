@@ -3,3 +3,26 @@
 .platform-content .drag-race-section-heading h2 em,
 .platform-content .home-feature-drag .home-feature-copy > strong em,
 .platform-content .drag-race-pop-card-eyebrow { color: var(--rq-magenta-ink) !important; }
+
+/* RENQD â€” UI polish pass 02 / 2026-12-01 */
+.platform-sidebar-foot { display: none !important; }
+
+/* Home hero: focus on the create action, without the decorative mock Renq. */
+.platform-content .home-create-showcase { display: none !important; }
+.platform-content .home-create-focus {
+  min-height: 0 !important;
+  min-height: clamp(250px, 26vw, 330px) !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: center !important;
+  padding: clamp(30px, 5vw, 58px) clamp(28px, 5vw, 64px) !important;
+}
+.platform-content .home-create-copy { max-width: 720px !important; }
+.platform-content .home-create-copy h1 { max-width: 760px !important; }
+.platform-content .home-create-button { margin-bottom: 0 !important; }
+
+/* Consistent surfaces: no isolated white strips inside otherwise tinted cards. */
+.platform-content :is(.home-category-card, .home¨™½¹ÐµÍ¥é”è€ÄÅÁà€…¥µÁ½ÉÑ…¹Ðì±¥¹”µ¡•¥¡Ðè€Ä¸Ô€…¥µÁ½ÉÑ…¹Ðìô((¼¨A½¯¥µ½¸¡ÕˆƒŠP„¹•Ü°±…å•É••‘¥Ñ½É¥…°‰…¹¹•ÈÉ…Ñ¡•ÈÑ¡…¸Ñ¡”½±™±…ÐÁ…¹•°¸€¨¼(¹Á±…Ñ™½É´µ½¹Ñ•¹Ð€¹Ý½É±µ¡ÕˆµÁ½­•µ½¸ì(€Á½Í¥Ñ¥½¸èÉ•±…Ñ¥Ù”€…¥µÁ½ÉÑ…¹Ðì(€µ¥¸µ¡•¥¡Ðè€ÌäÁÁà€…¥µÁ½ÉÑ…¹Ðì(€½Ù•É™±½Üè¡¥‘‘•¸€…¥µÁ½ÉÑ…¹Ðì(€¥Í½±…Ñ¥½¸è¥Í½±…Ñ”€…¥µÁ½ÉÑ…¹Ðì(€‰½É‘•Èè€ÅÁàÍ½±¥É‰„ ÄÄÌ°€äØ°€Äàà°€¸Äà¤€…¥µÁ½ÉÑ…¹Ðì(€‰½É‘•ÈµÉ…‘¥ÕÌè€ÌÉÁà€…¥µÁ½ÉÑ…¹Ðì(€‰…­É½Õ¹èÉ…‘¥…°µÉ…‘¥•¹Ð¡•±±¥ÁÍ”…Ð€àÈ”€Èà”°É‰„ ÈÔÔ°ÈÔÔ°ÈÔÔ°¸äÈ¤°ÑÉ…¹ÍÁ…É•¹Ð€Èà”¤°±¥¹•…ÈµÉ…‘¥•¹Ð ÄÄá‘•œ°€ŒÄÜÄØÉ˜€À”°€ŒÌÀÈØÕ˜€Ðà”°€ŒÙˆÕ‘„Ô€ÄÀÀ”¤€…¥µÁ½ÉÑ…¹Ðì(€½±½Èè€™™˜€…¥µÁ½ÉÑ…¹Ðì(€‰½àµÍ¡…‘½Üè€À€ÈÑÁà€ØÁÁàÉ‰„ Ìä°€ÌÄ°€àØ°€¸Äà¤€…¥µÁ½ÉÑ…¹Ðì)ô(¹Á±…Ñ™½É´µ½¹Ñ•¹Ð€¹Ý½É±µ¡ÕˆµÁ½­•µ½¸€¹Ý½É±µ¡Õˆµ½Áäìµ…àµÝ¥‘Ñ è€Ôà”€…¥µÁ½ÉÑ…¹ÐìÁ…‘‘¥¹œè±…µÀ ÌÉÁà°€ÕÙÜ°€ØÑÁà¤€…¥µÁ½ÉÑ…¹Ðìô(¹Á±…Ñ™½É´µ½¹Ñ•¹Ð€¹Ý½É±µ¡ÕˆµÁ½­•µ½¸€¹Ý½É±µ¡Õˆµ½Áä€øÍÁ…¸ì½±½Èè€Ý…™˜€…¥µÁ½ÉÑ…¹Ðìô(¹Á±…Ñ™½É´µ½¹Ñ•¹Ð€¹Ý½É±µ¡ÕˆµÁ½­•µ½¸€¹Ý½É±µ¡Õˆµ½Áä Äì½±½Èè€™™˜€…¥µÁ½ÉÑ…¹Ðì™½¹ÐµÍ¥é”è±…µÀ ÐÑÁà°€ÙÙÜ°€ÜáÁà¤€…¥µÁ½ÉÑ…¹Ðì±•ÑÑ•ÈµÍÁ…¥¹œè€´¸ÀÜÕ•´€…¥µÁ½ÉÑ…¹Ðì±¥¹”µ¡•¥¡Ðè€¸äÐ€…¥µÁ½ÉÑ…¹Ðìô(¹Á±…Ñ™½É´µ½¹Ñ•¹Ð€¹Ý½É±µ¡ÕˆµÁ½­•µ½¸€¹Ý½É±µ¡Õˆµ½Â¦÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rçv÷&ÆBÖ‡V"Ö6÷’ƒ²6öÆ÷#¢6ffb–×÷'FçC²föçB×6—¦S¢6Æ×ƒC‡‚ÂbãWgrÂƒ'‚’–×÷'FçC²Æ–æRÖ†V–v‡C¢ã’–×÷'FçC²ÆWGFW"×76–æs¢ÒãsVVÒ–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rçv÷&ÆBÖ‡V"Ö6÷’ƒVÒ²6öÆ÷#¢6fc–&C–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rçv÷&ÆBÖ‡V"Ö6÷’²Ö‚×v–GFƒ¢CC‚–×÷'FçC²6öÆ÷#¢&v&ƒ#SRÃ#SRÃ#SRÂã‚’–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rçv÷&ÆBÖ‡V"Ö6÷’â7â²6öÆ÷#¢6ffFF"–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rçv÷&ÆBÖ‡V"×Fw2’²&÷&FW"Ö6öÆ÷#¢&v&ƒ#SRÃ#SRÃ#SRÂã#B’–×÷'FçC²&6¶w&÷VæC¢&v&ƒ#SRÃ#SRÃ#SRÂã’–×÷'FçC²6öÆ÷#¢6ffb–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&ræG&r×&6R×÷ÖVF—F–öâ²6öÆ÷#¢6ffCS’–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rÖ'B²–ç6WC¢WFò–×÷'FçC²v–GFƒ¢C‚R–×÷'FçC²†V–v‡C¢R–×÷'FçC²Ð¢çÆFf÷&ÒÖ6öçFVçBçv÷&ÆBÖ‡V"ÖG&rÖ'B–Ör²Ö—‚Ö&ÆVæBÖÖöFS¢67&VVã²f–ÇFW#¢G&÷×6†F÷rƒ#'‚#‡‚&v&ƒÃÃÂã3"’“²Ð¢çÆFf÷&ÒÖ6öçFVçBæG&r×&6R×÷×÷'G&—B²&6¶w&÷VæC¢G&ç7&VçB–×÷'FçC²&÷&FW#¢–×÷'FçC²&÷‚×6†F÷s¢æöæRš™™X]\™K\]YY[‹[Û™HÈÚYˆL‰HZ[\Ü[ÈZYÚˆLN	HZ[\Ü[ÈYˆÉHZ[\Ü[È›ÝÛNˆN	HZ[\Ü[ÈB‹œ]›Ü›KXÛÛ[šÛYKY™X]\™KY˜YÈšÛYKY™X]\™K\]YY[‹]ÛÈÈÚYˆ	HZ[\Ü[ÈZYÚˆLL	HZ[\Ü[ÈšYÚˆZ[\Ü[È›ÝÛNˆMÉHZ[\Ü[ÈYˆ]]ÈZ[\Ü[ÈB‹œ]›Ü›KXÛÛ[™˜YË\˜XÙK\Ü\Ü˜Z][YÈÈÚYˆL	HZ[\Ü[ÈZYÚˆL	HZ[\Ü[ÈØš™XÝYš]ˆÛÛZ[ˆZ[\Ü[ÈØš™XÝ\ÜÚ][ÛŽˆ›ÝÛHÙ[\ˆZ[\Ü[ÈZ^X›[™[[ÙNˆØÜ™Y[ˆZ[\Ü[Èš[\Žˆ›Ü\ÚYÝÊN™Ø˜JŒÍ
+JHZ[\Ü[ÈB‹œ]›Ü›KXÛÛ[™˜YË\˜XÙK\Ü\Ü˜Z][Û™HÈÚYˆM‰HZ[\Ü[ÈZYÚˆLL‰HZ[\Ü[ÈYˆZ[\Ü[È›ÝÛNˆNIHZ[\Ü[È˜[œÙ›Ü›Nˆ›Ý]JMYYÊHZ[\Ü[ÈB‹œ]›Ü›KXÛÛ[™˜YË\˜XÙK\Ü\Ü˜Z]]ÛÈÈÚYˆL‰HZ[\Ü[ÈZYÚˆL	HZ[\Ü[ÈšYÚˆZ[\Ü[È›ÝÛNˆN	HZ[\Ü[ÈYˆ]]ÈZ[\Ü[È˜[œÙ›Ü›Nˆ›Ý]JYYÊHZ[\Ü[ÈB‹œ]›Ü›KXÛÛ[™˜YË\˜XÙK\Ü\Ü˜Z]Ü[ˆÈ\Ü^Nˆ›Û™HZ[\Ü[ÈBYYXH
+X^]ÚYˆÍŒ
+HÂˆœ]›Ü›KXÛÛ[ÛÜ›ZX‹\ÚÙ[[ÛˆÛÜ›ZX‹XÛÜKˆœ]›Ü›KXÛÛjl, .settings-panel, .settings-card, .menu-card, .config-card, .drag-race-settings-panel, .pokemon-settings-panel) > * { background-color: transparent !important; }
+.platform-content .drag-race-pop-portrait-three { display: none !important; }
