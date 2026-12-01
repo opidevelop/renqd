@@ -2951,3 +2951,41 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La via CLI alternativa non è disponibile in questo ambiente.
 - L'ultimo deployment Production ancora READY è `dpl_5n7bQti8yzRjiP9zvjemHUv5F2aL`, commit `84647d30b99a8d7d06371b6f6449a3b93a77a1f0`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`. Questo deployment **non contiene** le ultime modifiche Track Record/Season Simulator.
 - Non dichiarare la revisione pubblicata e non chiedere all'utente di collaudarla su `renqd.app` finché Vercel non accetta un deployment sul commit corrente e lo stato non è READY con gli alias corretti.
+
+
+## 1 dicembre 2026 — Rifiniture Drag Race e importazione personale Track Record (in verifica)
+
+### Modifiche implementate su main
+- QueenCatalogImage non restituisce più un link esterno o un collegamento alla fonte: il click sull'immagine viene annullato e non si propaga alla card contenitore. Rimossi i prop linkStyle residui dai componenti Guess the Lipsync e Slayoff.
+- Card /drag-race e /drag-race/lalaparuza: rimossi RENQD ORIGINAL/LALAPARUZA, numerazioni e tag descrittivi. Il pulsante di gestione è testuale «Impostazioni catalogo».
+- Slayoff: podio verticale con 1° posto in alto, 2° sotto e 3° più in basso; le due Queen del terzo posto sono contenute nella stessa card senza la dicitura «Parimerito».
+- Font emoji espliciti aggiunti al componente condiviso delle bandiere.
+- Track Record: FranchisePicker condiviso in modalità single; la sezione Hall of Fame è stata spostata sotto il banner e trasformata in una griglia a tre righe con scorrimento orizzontale; tutte le vincitrici vengono mostrate senza limite fisso di 12.
+- Track Record: una scheda ufficiale è considerata rankata solo se almeno una Queen è winner; le schede senza winner sono consultabili in «Da completare».
+- Nuovo endpoint di anteprima import /api/drag-race/track-record/import/preview: supporta workbook Excel e Google Sheets condivisi in sola lettura. La selezione delle stagioni e la conferma restano manuali.
+- Nuovo lettore browser lib/drag-race/browser-xlsx-reader.ts: estrae soltanto i file XML necessari, senza caricare le immagini incorporate. Il workbook allegato pesa circa 162 MB, ma i dati tabellari dei fogli sono circa 1,1 MB.
+- lib/drag-race/xlsx-reader.ts ignora media e allegati non necessari durante la lettura server-side.
+- Verifica locale sul workbook allegato: 90 fogli stagione riconosciuti, 4 fogli di supporto esclusi (HOF, 2026 circle, Punteggi, P). Sono state individuate le varianti di intestazione Queens e Contestants.
+- Importazione personale: corrispondenze Queen univoche per nome/alias; Queen non riconosciute conservate come identità custom; placement non riconosciuti conservati come custom con punteggio zero; schede importate PRIVATE; duplicati franchise/stagione saltati; nessuna modifica al catalogo condiviso.
+- Nessuna migrazione Supabase o modifica RLS introdotta.
+
+### Commit applicativi
+- 9c2e3d7d — immagini Queen, card Drag Race/Lalaparuza, bandiere e podio Slayoff.
+- 3cf12983 — endpoint iniziale di anteprima workbook.
+- 8e034832 — UI Track Record, Hall of Fame e importazione personale.
+- 7cc61c1c — rimozione dei prop link residui sulle fotografie.
+- 1757f887 — verifica codici franchise e redirect Google Sheets.
+- c19d1274, 207604c0, 9458f370, 1b7a5a0f — lettura Excel di grandi dimensioni, preprocessing browser e correzioni del parser.
+
+### Verifiche effettivamente completate
+- GitHub Actions sul commit 7cc61c1c: TypeScript, ESLint e build Production superati.
+- GitHub Actions sul commit 1757f887: TypeScript, ESLint e build Production superati.
+- Analisi del workbook con Python: 90/90 fogli stagione riconoscibili dopo l'estensione delle intestazioni; HOF e fogli di supporto esclusi.
+- Verifiche successive: i commit 207604c0 e 9458f370 hanno evidenziato errori TypeScript puntuali nel filtro ZIP e nel buffer del lettore browser; entrambi sono stati corretti nel commit 1b7a5a0f. La CI sul commit correttivo è ancora da completare.
+
+### Da completare
+- Verificare TypeScript, ESLint e build sul commit 1b7a5a0f o sul successivo commit correttivo.
+- Testare in browser il caricamento reale del workbook da 162 MB e verificare la preview dei 90 fogli, le corrispondenze, i placement custom e l'importazione di una selezione ridotta.
+- Testare l'esportazione Google Sheets con un foglio condiviso in sola lettura e un link non accessibile.
+- Collaudo visuale desktop/mobile di bandiere, selettore franchise, Hall of Fame e podio Slayoff.
+- Deployment Production non effettuato: i tentativi automatici Vercel associati ai push su main continuano a ricevere HTTP 402 api-deployments-free-per-day. Non eseguire un deployment manuale finché l'utente non lo autorizza e il limite non è ripristinato.
