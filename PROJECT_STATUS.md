@@ -3043,3 +3043,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La CI sul commit e6e977df87a2593aa34348fc8b0e8eadb27d7455 è SUCCESS su parser, TypeScript, ESLint e build Production.
 - La CI sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è SUCCESS su parser, TypeScript, ESLint e build Production.
 - La verifica Vercel sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è FAILURE HTTP 402: deployment rate limited, retry dopo 24 ore. Nessun deployment Production è stato creato.
+
+
+## 1 dicembre 2026 — Hall of Fame personale
+
+- Corretto il caricamento della pagina dedicata /drag-race/track-record/hall-of-fame: la query dei Track Record filtra ora server-side con owner_id = user.id dell'utente autenticato, oltre a escludere i record nel cestino.
+- La Hall of Fame mostra quindi soltanto le vincitrici dei Track Record personali dell'utente corrente. Il catalogo condiviso di franchise e Queen resta consultato in sola lettura.
+- Commit applicativo: 4ca94df0384bbde9e0c157c8417f8c7a9218415b.
+- Nessuna migrazione, modifica schema, modifica RLS o intervento sui dati esistenti.
+- Verifiche CI e deployment Production per questo commit: da verificare. Test browser autenticato con due profili distinti: da eseguire.
