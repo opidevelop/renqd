@@ -1,6 +1,12 @@
 import {NextResponse} from "next/server";
+import {createClient} from "@/lib/supabase/server";
 
 export async function GET(request:Request){
+ const db=await createClient();
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return NextResponse.json({error:"Autenticazione richiesta."},{status:401});
+ const {data:profile}=await db.from("profiles").select("status").eq("id",user.id).maybeSingle();
+ if(profile?.status!=="APPROVED")return NextResponse.json({error:"Account non autorizzato."},{status:403});
  const term=new URL(request.url).searchParams.get("term")?.trim()??"";
  if(term.length<2||term.length>120)return NextResponse.json({error:"Inserisci un termine di ricerca valido."},{status:400});
  const endpoint=new URL("https://itunes.apple.com/search");
