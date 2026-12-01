@@ -50,7 +50,7 @@ export function TrackRecordHub({userId,templates,records,franchiseNames,hallOfFa
     const catalog=queen.catalogQueenId?catalogQueens.find(item=>item.id===queen.catalogQueenId)??null:null;
     const final=queen.rank??queen.results[queen.results.length-1]?.placement??null;
     const finalKey=normalize(final??"");const winner=finalKey==="1st"||finalKey.includes("winner");
-    const finalPlacement=winner?null:finalKey==="2nd"||finalKey==="runner up"?"RUNNER_UP":finalKey==="3rd"?"THIRD":/^\\d+(?:st|nd|rd|th)$/.test(finalKey)?finalKey.toUpperCase():final;
+    const finalPlacement=winner?null:finalKey==="2nd"||finalKey==="runner up"?"RUNNER_UP":finalKey==="3rd"?"THIRD":/^\d+(?:st|nd|rd|th)$/.test(finalKey)?finalKey.toUpperCase():final;
     const results=queen.results.map(result=>{
      if(!result.placement)return {episode:result.episode,placement:null};
      const key=normalize(result.placement);
