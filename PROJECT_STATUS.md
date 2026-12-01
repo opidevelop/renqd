@@ -3112,3 +3112,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il tentativo di creare un nuovo deployment Production è stato rifiutato da Vercel con `402 payment_required`: limite API `api-deployments-free-per-day` superato; Vercel indica un'attesa di 24 ore.
 - Non è stato modificato il piano o alcun controllo di fatturazione. Il deployment Production attivo resta quello precedente; le nuove regole sono su GitHub ma non ancora pubblicate.
 - Il CLI fallback non è disponibile nell'ambiente operativo corrente. Riprovare il deployment quando il limite Vercel sarà rientrato, senza duplicare le modifiche CSS.
+
+
+## 1 dicembre 2026 — Correzione effettiva dei selettori Drag Race
+
+- Individuata la regola sorgente che reintroduceva il controllo catalogo circolare: `.drag-race-catalog-admin summary` in `app/(platform)/drag-race-catalog-admin.css`. La regola è stata corretta direttamente nel foglio route-level, rimuovendo bordo, radius, sfondo, ombra e larghezza fissa.
+- Le superfici bianche delle card sono state affrontate nel foglio route-level `app/(platform)/drag-race/reference-redesign.css`, che viene caricato per l'area Drag Race. Gli override sono ora specifici per il DOM reale `.drag-race-page .drag-race-module-card.drag-race-pop-card`; preservano intenzionalmente l'artwork e il pulsante d'azione.
+- Il wrapper reale della pagina è stato verificato in `components/drag-race/hub.tsx` (`main.drag-race-page.drag-race-pop-hub`).
+- Commit CSS: `917f01889ceb76feb1932867848adbfef2c2c4f6` e `2d7a055f521179eb9a7ab404a1667bdff8564a3f`.
+- Deployment Production di questa correzione: da eseguire e verificare.
