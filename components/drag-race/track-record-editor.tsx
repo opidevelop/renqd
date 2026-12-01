@@ -79,7 +79,14 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
  async function updatePlacement(queenKey:string,episode:number,placement:string){
   if(!canEdit)return;
   const base=dataRef.current;
-  const next:TrackRecordData={...base,queens:base.queens.map(q=>(q.id??q.name)===queenKey?{...q,results:q.results.some(x=>x.episode===episode)?q.results.map(x=>x.episode===episode?{...x,placement:placement||null}:x):[...q.results,{episode,placement:placement||null}]}:q)};
+  const selectedRule=availableRules.find(rule=>rule.placement_key===placement);
+  const next:TrackRecordData={...base,queens:base.queens.map(q=>{
+   if((q.id??q.name)!==queenKey)return q;
+   const results=q.results.some(x=>x.episode===episode)?q.results.map(x=>x.episode===episode?{...x,placement:placement||null}:x):[...q.results,{episode,placement:placement||null}];
+   const ppeEpisodes=q.ppe_episode_numbers;
+   const nextPpe=ppeEpisodes===undefined?undefined:placement&&selectedRule&&Number(selectedRule.score)!==0?[...new Set([...ppeEpisodes,episode])]:ppeEpisodes.filter(number=>number!==episode);
+   return {...q,results,ppe_episode_numbers:nextPpe};
+  })};
   await persistData(next);
  }
  async function toggleWinner(queenKey:string){
