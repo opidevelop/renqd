@@ -1038,3 +1038,7 @@ Nelle righe dei Renq musicali pubblicati, il pulsante Play è collocato nell'are
 - Due utenti possono registrare vincitrici differenti per la stessa stagione: ciascuno visualizza soltanto la propria scelta nella propria Hall of Fame. I risultati individuali non vengono aggregati né condivisi tra profili.
 - La regola vale per stagioni ufficiali e custom. Ogni vittoria resta una voce distinta per stagione, anche quando la stessa Queen vince più stagioni.
 - Il filtro per proprietario deve essere applicato alla query server-side sui Track Record (owner_id = auth.uid()), non soltanto al rendering client-side. Il catalogo condiviso di franchise e Queen resta in sola lettura e non viene modificato.
+
+
+### Chiarimento applicativo — Hall of Fame personale
+La regola personale si applica a entrambe le superfici: la Hall of Fame incorporata nella pagina `/drag-race/track-record` e la pagina dedicata `/drag-race/track-record/hall-of-fame`. Entrambe devono derivare le vincitrici esclusivamente dai Track Record con `owner_id` uguale all'utente autenticato.
