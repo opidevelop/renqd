@@ -3097,3 +3097,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Build Vercel: compilazione Next.js superata, controllo TypeScript superato, generazione di tutte le 25 pagine statiche completata.
 - Status check Vercel sul commit: `success`.
 - Verifica manuale visuale autenticata desktop/mobile e test di interazione del pulsante landing: ancora da eseguire.
+
+
+## 1 dicembre 2026 — Follow-up superfici Drag Race e catalogo
+
+- Aggiunta una regola di cascata finale per rendere trasparenti wrapper testuali, contenuti discendenti e pseudo-elementi delle card Drag Race; la superficie resta una sola, sul contenitore della card.
+- Rimossi dal summary di «Impostazioni catalogo» bordo, raggio, sfondo e ombra interni; il focus da tastiera usa un indicatore esterno. Il bordo del pannello resta sul contenitore details.
+- Nessuna modifica al comportamento di apertura/chiusura, ai dati o alle funzioni amministrative del catalogo.
+- Build e deployment Production del follow-up: da verificare.
