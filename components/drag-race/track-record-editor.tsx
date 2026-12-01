@@ -34,7 +34,8 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
  const [customPlacementLabel,setCustomPlacementLabel]=useState("");
  const [customPlacementScore,setCustomPlacementScore]=useState("1");
  const [customPlacementColor,setCustomPlacementColor]=useState("#8b8580");
- const [deleteOpen,setDeleteOpen]=useState(false);const [deleteBusy,setDeleteBusy]=useState(false);const [shareNotice,setShareNotice]=useState("");const [exportBusy,setExportBusy]=useState(false);\n const [visibilityMenu,setVisibilityMenu]=useState(false);const [zoom,setZoom]=useState(100);const [openPlacement,setOpenPlacement]=useState<string|null>(null);const [queenExpanded,setQueenExpanded]=useState<string|null>(null);
+ const [deleteOpen,setDeleteOpen]=useState(false);const [deleteBusy,setDeleteBusy]=useState(false);const [shareNotice,setShareNotice]=useState("");const [exportBusy,setExportBusy]=useState(false);
+ const [visibilityMenu,setVisibilityMenu]=useState(false);const [zoom,setZoom]=useState(100);const [openPlacement,setOpenPlacement]=useState<string|null>(null);const [queenExpanded,setQueenExpanded]=useState<string|null>(null);
 
  const isCustomSeason=data.source_metadata?.source_id==="user-custom";
  const canManageRoster=canEdit&&isCustomSeason;
