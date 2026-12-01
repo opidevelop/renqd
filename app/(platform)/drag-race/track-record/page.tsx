@@ -18,7 +18,7 @@ export default async function TrackRecordPage(){
  for(const record of allVisibleRecords.data??[]){
   const recordData=record.record_data as {franchise_code?:string;season_number?:number;year?:number;queens?:Array<{id?:string;name:string;image_url?:string|null;winner?:boolean}>};
   for(const queen of recordData.queens??[])if(queen.winner){
-   const uniqueKey=queen.id??queen.name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();if(seenWinners.has(uniqueKey))continue;seenWinners.add(uniqueKey);
+   const uniqueKey=queen.id&&!queen.id.startsWith("import-")&&!queen.id.startsWith("custom-")?queen.id:queen.name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();if(seenWinners.has(uniqueKey))continue;seenWinners.add(uniqueKey);
    const catalogQueen=queen.id?queenById.get(queen.id):null;
    hallOfFame.push({id:record.id+":"+(queen.id??queen.name),queenId:catalogQueen?.id??null,queenName:queen.name,imageUrl:queen.image_url??catalogQueen?.image_url??(catalogQueen?"/api/drag-race/queen-image?id="+encodeURIComponent(catalogQueen.id):null),franchiseCode:recordData.franchise_code??"CUSTOM",seasonNumber:recordData.season_number??null,year:recordData.year??null,seasonTitle:record.title,recordId:record.id});
   }
