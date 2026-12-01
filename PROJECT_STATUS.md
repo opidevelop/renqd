@@ -3121,3 +3121,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il wrapper reale della pagina è stato verificato in `components/drag-race/hub.tsx` (`main.drag-race-page.drag-race-pop-hub`).
 - Commit CSS: `917f01889ceb76feb1932867848adbfef2c2c4f6` e `2d7a055f521179eb9a7ab404a1667bdff8564a3f`.
 - Deployment Production di questa correzione: da eseguire e verificare.
+
+
+## Correzioni UI cumulative — 1 dicembre 2026
+
+- Commit `bb2d6aed0966f3ebf9711ce984bab6650e3ed2dd`: intervento CSS cumulativo su `app/complete-visual-system/part-08.css`.
+- Home: ritmo verticale più compatto tra le sezioni; azzerati i margini verticali precedenti dei banner e uniformato il gap tra i blocchi.
+- Sidebar desktop: ribadito il posizionamento fixed rispetto al viewport, con top/bottom/altezza espliciti e neutralizzazione di trasformazioni sul frame principale.
+- Catalogo Drag Race: rimosso il feedback rosa hover/active e sostituito il focus rosa con un contorno neutro.
+- Restano da verificare visivamente in browser i quattro esiti: superfici interne delle card Drag Race, focus del controllo catalogo, sidebar durante lo scroll e spaziatura verticale della home.
+- Il commit è presente su `main`; la pubblicazione Production e la verifica dell'alias `renqd.app` non sono dichiarate completate finché Vercel non conferma il deployment del commit.
