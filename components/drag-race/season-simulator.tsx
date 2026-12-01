@@ -168,11 +168,11 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const nonWinner=ranked.filter(item=>item.q.id!==challengeWinner);
   const highPool=nonWinner.slice(0,Math.max(2,Math.min(nonWinner.length,Math.ceil(nonWinner.length/3))));
   const secondHighId=pick(highPool.filter(item=>item.q.id!==highId))?.q.id??highId;
-  const bottom=nonWinner.slice(-3).map(item=>item.q.id);
+  const bottom=nonWinner.slice(-2).map(item=>item.q.id);
   const placements:Record<string,Placement>={},episodeComments:Record<string,string>={};
-  const highId=nonWinner.length>3?nonWinner[0]?.q.id:null;
+  const highId=nonWinner[0]?.q.id??null;
   const lowId=bottom[0]??null;
-  const bottomTwoIds=bottom.slice(1);
+  const bottomTwoIds=bottom;
   for(const q of live){
    placements[q.id]=q.id===challengeWinner?"WIN":(q.id===highId||q.id===secondHighId)?"HIGH":q.id===lowId?"LOW":bottomTwoIds.includes(q.id)?"BTM2":"SAFE";
    episodeComments[q.id]=pick(comments)??comments[0];
