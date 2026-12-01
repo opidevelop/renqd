@@ -2906,3 +2906,36 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions sul commit `faf2e14e`: TypeScript in corso al momento dell'aggiornamento.
 - Deployment Vercel Production del commit `db8289c6`: BUILDING; non considerare ancora pubblicata la nuova interfaccia.
 - Restano da verificare l'esito CI sul commit finale, il deployment Production sul commit finale e il collaudo visuale/funzionale autenticato desktop e mobile.
+
+
+## 1 dicembre 2026 — Revisione Track Record e Season Simulator
+
+### Track Record
+- Tolte dal dettaglio le colonne Age e Location; il PPE compare una sola volta come ultima colonna. Contestant ha sfondo bianco.
+- Rimossi il riepilogo Queen/episodi, i conteggi placement, la fonte visibile e il selettore «Vai all'episodio».
+- Visibilità in menu espandibile con icona floppy disk; zoom applicato alla sola tabella e controlli nell'area inferiore destra.
+- Statistiche Queen sotto la tabella in card collassate con fotografia, sola lettura. I placement sono modificabili soltanto nella tabella.
+- Final Placement con palette per Winner, 2nd/3rd, ulteriori piazzamenti, Miss Con, Guest e Out; una sola palette aperta alla volta e chiusura dopo la selezione.
+- Pulsante «Salva Track Record» sotto la tabella. PNG esportato dal solo elemento tabella; CSV/Excel riallineati alle stesse colonne.
+- Query dei template estesa con `.range(0,4999)` per non troncare le stagioni oltre il limite di default di PostgREST.
+
+### Catalogo — Philippines Season 4
+- Verificato che la stagione PH-S04 esisteva nel catalogo moderno Supabase, con poster e 12 partecipazioni, ma mancava dalla tabella usata dall'archivio Track Record.
+- Inserita la struttura PH-S04 in `drag_race_track_record_templates`: 12 Queen, 10 episodi e poster. Il campo `season_id` resta nullo perché manca il record corrispondente nel vecchio catalogo stagione.
+- Tutti i placement delle 12 Queen sono null; tutte le vincitrici iniziali sono false. Nessun risultato competitivo, piazzamento finale, runner-up, Miss Congeniality o eliminazione è stato importato.
+- Gli episodi hanno i titoli e le descrizioni della challenge ricavati dalle fonti pubbliche. Le mini challenge e le canzoni lipsync non documentate sono lasciate vuote.
+- Nessuna migrazione o nuova tabella Supabase è stata introdotta.
+
+### Season Simulator
+- Immagini Queen rese locali al simulatore (senza link a fonti esterne) e presentate centrate; finaliste quadrate.
+- Backstage recap anticipato all'inizio della settimana, con al massimo cinque relazioni narrate; la fase Werk Room successiva è ridotta a una breve transizione.
+- Top 3 settimanale con 2 HIGH e 1 WINNER; scelta casuale/manuale della vincitrice tra le tre.
+- Bottom Three ripristinata a tre partecipanti; salvataggio casuale con attesa di due secondi e feedback animato sulla Queen salvata.
+- Scelta casuale/manuale dell'eliminata abilitata due secondi dopo l'avvio del lipsync, indipendentemente dalla durata della preview; analogo comportamento nella finale.
+- Cerimonia: Queen che resta in gara in evidenza e Queen eliminata più piccola con «SASHAY AWAY».
+- Rimossa la dicitura ridondante sull'obbligatorietà del Lipsync for the Crown.
+
+### Verifiche e pubblicazione
+- Il template PH-S04 è stato verificato in lettura dopo l'inserimento: 10 episodi, 12 Queen e 0 Queen con placement già valorizzati.
+- TypeScript, ESLint, build Production, deployment Vercel sul commit applicativo finale, controllo alias `renqd.app` e collaudo visuale/funzionale desktop/mobile: ancora da completare.
+- Non considerare la revisione pubblicata finché il workflow GitHub e il deployment Vercel riferiti al commit più recente non risultano entrambi riusciti/READY.
