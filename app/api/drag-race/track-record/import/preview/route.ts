@@ -29,7 +29,7 @@ function sheetFranchise(name: string): { code: string | null; season: number | n
   if (!number) return { code: null, season: null };
   const prefix = clean.slice(0, number.index).trim();
   const found = PREFIXES.find(([alias]) => alias.toLowerCase() === prefix.toLowerCase());
-  return { code: found?.[1] ? found[1] && found[1] === "S" ? "US" : found[1] : null, season: Number(number[1]) };
+  return { code: found ? found[1] : null, season: Number(number[1]) };
 }
 function parseSeason(sheetName: string, rows: unknown[][]): ParsedSheet | null {
   const headerIndex = rows.findIndex((row,index) => index < 6 && row.some(value => ["contestant","contestants","queen","queens"].includes(normalized(cell(value)))));
@@ -73,7 +73,14 @@ async function loadBytes(request: Request): Promise<{bytes: Buffer; fileName: st
   const match = parsed.pathname.match(/^\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
   if (!match) throw new Error("Il link non identifica un foglio Google Sheets.");
   const exportUrl = "https://docs.google.com/spreadsheets/d/"+match[1]+"/export?format=xlsx";
-  const response = await fetch(exportUrl,{redirect:"error",signal:AbortSignal.timeout(15000),headers:{"User-Agent":"Renqd Track Record Import/1.0"}});
+  let response = await fetch(exportUrl,{redirect:"manual",signal:AbortSignal.timeout(15000),headers:{"User-Agent":"Renqd Track Record Import/1.0"}});
+  if ([301,302,303,307,308].includes(response.status)) {
+    const location=response.headers.get("location");
+    if(!location)throw new Error("Google Sheets ha restituito un reindirizzamento non valido.");
+    const redirected=new URL(location,exportUrl);
+    if(redirected.protocol!=="https:"||(redirected.hostname!=="docs.google.com"&&!redirected.hostname.endsWith(".googleusercontent.com")))throw new Error("Il reindirizzamento Google Sheets non è sicuro.");
+    response=await fetch(redirected,{redirect:"error",signal:AbortSignal.timeout(15000),headers:{"User-Agent":"Renqd Track Record Import/1.0"}});
+  }
   if (!response.ok) throw new Error(response.status===401||response.status===403?"Google Sheets non è accessibile: condividilo in sola lettura tramite link.":"Impossibile scaricare il Google Sheet.");
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length < 100 || bytes.length > 10 * 1024 * 1024) throw new Error("Il Google Sheet esportato supera il limite di 10 MB o non è un XLSX valido.");
@@ -96,9 +103,11 @@ export async function POST(request: Request) {
     if (parsed.length > 150) return NextResponse.json({error:"Il workbook contiene troppe stagioni importabili."},{status:400});
     const {data:franchises,error:franchiseError} = await supabase.from("drag_race_franchises").select("code,name").order("name");
     if (franchiseError) throw new Error("Impossibile caricare i franchise Renqd.");
+    const franchiseCodes=new Set((franchises??[]).map(item=>String(item.code).toUpperCase()));
+    const validatedSheets=parsed.map(sheet=>({...sheet,suggestedFranchiseCode:sheet.suggestedFranchiseCode&&franchiseCodes.has(sheet.suggestedFranchiseCode.toUpperCase())?sheet.suggestedFranchiseCode:null,warnings:sheet.suggestedFranchiseCode&&!franchiseCodes.has(sheet.suggestedFranchiseCode.toUpperCase())?[...sheet.warnings,"Codice franchise non presente nel catalogo Renqd: associa manualmente il franchise corretto."]:sheet.warnings}));
     const {data:rules,error:rulesError} = await supabase.from("drag_race_track_record_scoring_rules").select("placement_key,label,score,color,sort_order").order("sort_order");
     if (rulesError) throw new Error("Impossibile caricare le regole dei placement.");
-    return NextResponse.json({ok:true,fileName,sheets:parsed,franchises:franchises??[],rules:rules??[]});
+    return NextResponse.json({ok:true,fileName,sheets:validatedSheets,franchises:franchises??[],rules:rules??[]});
   } catch (error) {
     return NextResponse.json({error:error instanceof Error?error.message:"Analisi del workbook non riuscita."},{status:400});
   }
