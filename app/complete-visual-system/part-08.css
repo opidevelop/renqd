@@ -135,3 +135,107 @@
 .platform-content :is(.platform-panel, .settings-panel, .settings-card, .menu-card, .config-card, .drag-race-settings-panel, .pokemon-settings-panel) { background-color: var(--rq-surface, #fff) !important; background-image: none !important; }
 .platform-content :is(.platform-panel, .settings-panel, .settings-card, .menu-card, .config-card, .drag-race-settings-panel, .pokemon-settings-panel) > * { background-color: transparent !important; }
 .platform-content .drag-race-pop-portrait-three { display: none !important; }
+
+
+/* Shell, landing and surface consistency corrections — 1 December 2026. */
+.platform-sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  z-index: 50 !important;
+}
+.platform-route-transition {
+  transform: none !important;
+  animation: renqd-route-opacity .34s ease both !important;
+}
+@keyframes renqd-route-opacity {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+/* Official R pictogram: centered, without tile, border, shadow or background. */
+.platform-sidebar-brand {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  min-height: 60px !important;
+  margin: 0 0 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.platform-sidebar-brand img {
+  display: block !important;
+  width: 36px !important;
+  height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+
+/* Keep the complete secondary landing action inside its pill. */
+.public-home-v2 .landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.public-home-v2 .landing-secondary {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: max-content !important;
+  max-width: 100% !important;
+  min-height: 50px !important;
+  padding: 0 22px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+@media (max-width: 560px) {
+  .public-home-v2 .landing-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .public-home-v2 .landing-actions > a {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+  .public-home-v2 .landing-secondary {
+    min-width: 0 !important;
+  }
+}
+
+/* Card copy is transparent: only the card owns a surface, not a white text strip. */
+.platform-content :is(
+  .drag-race-pop-card-copy,
+  .drag-race-module-copy,
+  .drag-race-module-copy h2,
+  .drag-race-module-copy small,
+  .drag-race-pop-card-copy > *,
+  .drag-race-pop-card-eyebrow,
+  .pokemon-mode-name,
+  .pokemon-mode-daily
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.platform-content .drag-race-pop-card {
+  background: linear-gradient(155deg, #fcfaff 0%, #f7f2fa 100%) !important;
+}
+.platform-content .drag-race-pop-card > :not(.drag-race-pop-card-art):not(.drag-race-pop-card-status):not(.drag-race-pop-card-number) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
