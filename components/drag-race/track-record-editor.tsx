@@ -45,8 +45,8 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
   if(!term)return [];
   return catalogQueens.filter(q=>q.name.toLowerCase().includes(term)||(q.aliases??[]).some(alias=>alias.toLowerCase().includes(term))).slice(0,12);
  },[catalogQueens,queenSearch]);
- const ppe=(value:number|null)=>value===null?"—":value.toFixed(2);\n useEffect(()=>{setOpenPlacement(null);},[data]);
- const summary=useMemo(()=>{const results=data.queens.flatMap(queen=>queen.results).filter(result=>Boolean(result.placement));const ppeValues=sorted.map(queen=>queen.ppe).filter((value):value is number=>value!==null);return {placements:results.length,winners:data.queens.filter(queen=>queen.winner).length,eliminated:sorted.filter(queen=>queen.eliminated).length,averagePpe:ppeValues.length?ppeValues.reduce((sum,value)=>sum+value,0)/ppeValues.length:null};},[data,sorted]);
+ const ppe=(value:number|null)=>value===null?"—":value.toFixed(2);
+ useEffect(()=>{setOpenPlacement(null);},[data]);
 
 
  async function persistData(next:TrackRecordData){
