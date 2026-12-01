@@ -3105,3 +3105,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Rimossi dal summary di «Impostazioni catalogo» bordo, raggio, sfondo e ombra interni; il focus da tastiera usa un indicatore esterno. Il bordo del pannello resta sul contenitore details.
 - Nessuna modifica al comportamento di apertura/chiusura, ai dati o alle funzioni amministrative del catalogo.
 - Build e deployment Production del follow-up: da verificare.
+
+
+### Blocco rilascio — follow-up superfici Drag Race (1 dicembre 2026)
+- Le correzioni CSS e la relativa decisione sono state salvate su `main` (commit applicativo `a0cd7a26c92c2b5bb95a93bce4d9155bad07a456`; documentazione decisioni e stato nei commit successivi).
+- Il tentativo di creare un nuovo deployment Production è stato rifiutato da Vercel con `402 payment_required`: limite API `api-deployments-free-per-day` superato; Vercel indica un'attesa di 24 ore.
+- Non è stato modificato il piano o alcun controllo di fatturazione. Il deployment Production attivo resta quello precedente; le nuove regole sono su GitHub ma non ancora pubblicate.
+- Il CLI fallback non è disponibile nell'ambiente operativo corrente. Riprovare il deployment quando il limite Vercel sarà rientrato, senza duplicare le modifiche CSS.
