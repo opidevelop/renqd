@@ -30,7 +30,7 @@ const RELATIONS=["Amiche","Alleate","Rivali","Nemiche","Ex","Mentor e protetta",
 const shuffle=<T,>(items:T[])=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
 const pick=<T,>(items:T[])=>items.length?items[Math.floor(Math.random()*items.length)]:undefined;
 const comments=["Una performance precisa, carismatica e memorabile.","Il look racconta una storia, ma l'esecuzione può crescere.","Hai centrato il brief con personalità.","C'è un'idea forte, serve più controllo sul risultato.","La tua presenza scenica ha dominato la stanza.","Un risultato altalenante: alcuni momenti brillano, altri meno."];
-const blankConfig={queenCount:"12",customCount:"12",premiereFormat:"STANDARD",returningFormat:"NONE",seasonFormat:"STANDARD",finaleFormat:"TOP3",finalistCount:"3",episodeCount:"10",doubleShantay:true,doubleSashay:false,challengeRiggory:false,lipsyncRiggory:false,immunity:false,goldenBeaver:false,fameGames:false,chocolateBar:false,chocolateMode:"RANDOM",chocolateQueenId:"",miniMode:"EVERY_EPISODE",judgeFormat:"STANDARD",untucked:true,otherTwists:""};
+const blankConfig={queenCount:"12",customCount:"12",premiereFormat:"STANDARD",returningFormat:"NONE",seasonFormat:"STANDARD",finaleFormat:"TOP3",finalistCount:"3",episodeCount:"10",doubleShantay:true,doubleSashay:false,challengeRiggory:false,lipsyncRiggory:false,immunity:false,goldenBeaver:false,fameGames:false,chocolateBar:false,chocolateMode:"RANDOM",chocolateQueenId:"",miniMode:"EVERY_EPISODE",judgeFormat:"STANDARD",untucked:true};
 export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,songs,savedSeasons,scoringRules}:Props){
  const db=useMemo(()=>createClient(),[]);
  const [stage,setStage]=useState<"setup"|"cast"|"relationships"|"episodes"|"finale"|"saved">("setup");const [episodeStep,setEpisodeStep]=useState(0);const [lipsyncStarted,setLipsyncStarted]=useState(false);const [lipsyncReady,setLipsyncReady]=useState(false);const episodeAudioRef=useRef<HTMLAudioElement|null>(null);
@@ -276,7 +276,6 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,songs,
     {([["doubleShantay","Double Shantay"],["doubleSashay","Double Sashay"],["challengeRiggory","Challenge Riggory"],["lipsyncRiggory","Lipsync Riggory"],["immunity","Immunity"],["goldenBeaver","Golden Beaver"],["fameGames","Fame Games"],["chocolateBar","Chocolate Bar"],["untucked","Untucked"]] as const).map(([key,label])=><label key={key}><input type="checkbox" checked={Boolean(config[key])} onChange={e=>setSetting(key,e.target.checked)}/>{label}</label>)}
    </div>
    {config.chocolateBar&&<div className="ss-grid"><label>Chocolate Bar<select value={config.chocolateMode} onChange={e=>setSetting("chocolateMode",e.target.value)}><option value="RANDOM">Assegnazione casuale</option><option value="MANUAL">Scelgo la Queen</option></select></label></div>}
-   <label className="ss-full">Altri twist configurabili<textarea value={config.otherTwists} onChange={e=>setSetting("otherTwists",e.target.value)} placeholder="Aggiungi regole o twist personalizzati…"/></label>
    <button className="ss-primary" onClick={()=>setStage("cast")}>Continua al cast <ArrowRight size={16}/></button>
   </section>}
   {stage==="cast"&&<section className="ss-panel">

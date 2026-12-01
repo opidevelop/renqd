@@ -4,7 +4,7 @@
 >
 > Per le decisioni vincolanti consultare prima `PROJECT_DECISIONS.md`. Se questo documento descrive uno stato tecnico che contraddice una decisione, prevale `PROJECT_DECISIONS.md`.
 >
-> **Aggiornato:** 29 novembre 2026
+> **Aggiornato:** 1 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
 > **Ultimo commit applicativo analizzato su main:** `7d0b64fce17f947a56b2ff082695b76ae37a995b`
@@ -2808,3 +2808,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Verifica TypeScript/ESLint/build sul commit finale `736b958b`: in attesa.
 - Deployment Vercel Production sul commit finale: in attesa; non considerare pubblicate le modifiche finché il deployment non è READY e gli alias Production non puntano al commit verificato.
 - Test visuale autenticato desktop/mobile e test operativo end-to-end delle nuove modalità: ancora da completare.
+
+
+## Aggiornamento Drag Race — 1 dicembre 2026 (approvazioni funzionali)
+
+- Slayoff: approvata l'opzione A per le correzioni retroattive. Una modifica a una sfida invalida soltanto gli incontri successivi che dipendono dal risultato modificato; gli incontri indipendenti restano conservati. Implementazione ancora da completare e verificare.
+- Season Simulator: approvata la rimozione completa del campo «Altri twist configurabili». Restano soltanto i twist con comportamento esplicitamente implementato. La rimozione del controllo e del relativo campo di configurazione è registrata come modifica funzionale; ulteriori verifiche del simulatore restano da eseguire.
+- Nessuna verifica TypeScript, ESLint, build, test funzionale o deployment è stata eseguita in questo aggiornamento documentale.

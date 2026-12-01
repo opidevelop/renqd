@@ -924,3 +924,10 @@ La configurazione presenta ogni impostazione su una riga dedicata. La selezione 
 
 ### 35. Guess Them All — persistenza
 Ogni Queen indovinata viene salvata immediatamente nella sessione attiva; il completamento attende la coda dei salvataggi pendenti per evitare di finalizzare prima che l'ultimo risultato sia persistito.
+
+
+### 36. Slayoff — correzione dei risultati e avanzamento
+Quando viene modificata una sfida conclusa, vengono invalidati soltanto gli incontri successivi che dipendono dalla Queen o dal risultato modificato. I risultati indipendenti vengono conservati. Il tabellone e le qualificazioni vengono ricalcolati coerentemente; la fase successiva resta bloccata finché le sfide necessarie non sono nuovamente complete.
+
+### 37. Season Simulator — rimozione dei twist liberi
+Il campo «Altri twist configurabili» deve essere eliminato dalla configurazione. Restano disponibili esclusivamente i twist e le regole speciali esplicitamente supportati dal simulatore; non è previsto un campo di testo libero per aggiungere regole personalizzate.
