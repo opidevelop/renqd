@@ -3043,3 +3043,42 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La CI sul commit e6e977df87a2593aa34348fc8b0e8eadb27d7455 è SUCCESS su parser, TypeScript, ESLint e build Production.
 - La CI sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è SUCCESS su parser, TypeScript, ESLint e build Production.
 - La verifica Vercel sul commit documentale 683099d7e8fd338d29362f0a73b630b3ec27c86b è FAILURE HTTP 402: deployment rate limited, retry dopo 24 ore. Nessun deployment Production è stato creato.
+
+
+## 1 dicembre 2026 — Redesign visuale globale (in corso)
+
+### Direzione approvata
+- Redesign ultra-minimal Apple-like, light mode, superfici glass/traslucide, ombre diffuse e radius ampi.
+- Arancione Renqd come accento primario, con palette di sezione; stack tipografico di sistema/SF Pro.
+- Sidebar desktop e bottom navigation mobile rinnovate; immagini hero/card prominenti e micro-interazioni accessibili.
+- Copertura richiesta: landing, login/registrazione, home, hub Pokémon e Drag Race, ranking, profili, cataloghi, admin, player, notifiche e modali.
+- Nessuna modifica funzionale, DB o schema prevista. Preservare route, logica, permessi, API e contratti dati.
+
+### Implementazione attuale sul branch design/ultra-minimal-apple-refresh
+- Aggiunto app/ultra-design.css come layer visuale globale, con tipografia, landing pubblica e autenticazione.
+- Aggiunto app/(platform)/ultra-visual.css con shell desktop/mobile, superfici, controlli, card, Home, responsive e reduced motion.
+- Aggiunto app/(platform)/loading.tsx con loading branded Renqd e skeleton shimmer.
+- Importati i layer visuali in root layout e platform layout, senza rimuovere i fogli di stile preesistenti.
+- Nessuna modifica a componenti di business logic, database, schema o API.
+
+### Verifiche
+- npm run build: SUCCESS (Next.js 16.4.6; compilazione, TypeScript, generazione statica e route manifest completati).
+- git diff --check: SUCCESS.
+- Lint e parser/catalogo verificati; il controllo visuale cross-device sarà eseguito sulla Preview finale, perché il sandbox locale non dispone delle variabili runtime Supabase.
+- Nessun nuovo push o deployment intermedio eseguito in questa fase. I tentativi Preview precedenti alla precisazione dell’utente non sono il risultato finale; da qui in avanti verrà creata una sola Preview conclusiva al termine del lavoro. Nessuna modifica o promozione Production.
+
+### Verifica incrementale — aggiornamento
+- Lint completato: 0 errori, 156 warning preesistenti (principalmente uso di img e warning di variabili/export in file non modificati dal redesign).
+- Drag Race Wikipedia/Track Record parser: SUCCESS; parser Track Record e Lipsync verificati.
+- Catalogo Pokémon: SUCCESS; 1.025 specie, 326 forme, 97 megaforme, 9 generazioni.
+- Lo script pokemon:implementation:verify sul branch di partenza fallisce per un'asserzione testuale preesistente che cerca il selettore pokemon-nae-detail-forms in multiplayer-game.tsx. Il redesign non modifica quel componente né lo script; non alterare la logica Pokémon per mascherare il disallineamento del test.
+- Test runtime locale della pagina /login non eseguibile senza le variabili d'ambiente Supabase nel sandbox (errore esplicito di configurazione). La verifica runtime verrà completata sulla Preview unica finale, con l'ambiente Preview configurato.
+- Build Production locale rieseguita dopo gli ultimi interventi visuali: SUCCESS, compilazione, TypeScript, generazione statica e route manifest completati.
+- Estesi i token di accento contestuali: arancione per Renqd generale, blu per Pokémon e magenta per Drag Race; gli accenti si applicano a navigazione, focus e azioni mantenendo intatte le identità visive delle sezioni.
+- Esteso il layer visuale a superfici specifiche di admin/moderazione, profili, community, messaggistica, builder, ranking e multiplayer.
+- Estesi i trattamenti visuali anche a player audio, empty state, error state e skeleton contestuali; testi, colori semantici e comportamento restano invariati.
+- La selezione dell'accento di sezione è ancorata al link di navigazione attivo (href /pokemon o /drag-race), non alla presenza generica di classi nel DOM: evita che gli iframe Pokémon persistenti nascosti alterino il colore delle altre pagine.
+- Allineata la base cromatica alle reference esclusive: canvas avorio, nero e arancione corallo #FF7900, mantenendo la stratificazione glass e gli accenti blu/magenta di sezione.
+- Lavorazione riallineata al branch operativo già approvato e documentato: design/ultra-minimal-apple-refresh (base e080770). Le commit locali del nuovo layer visuale sono state trasferite qui in locale; il branch alternativo redesign/complete-visual-regeneration non è stato pubblicato né usato per deployment.
+- Smoke test locale con le sole chiavi pubbliche Preview configurate in ambiente di processo: landing / e login /login rispondono HTTP 200; markup auth e bundle CSS includono il nuovo layer visuale. Nessuna credenziale privata è stata aggiunta al repository o ai file di progetto.
+- Le pagine autenticate e la verifica visuale su viewport reali restano da collaudare sulla Preview finale; non è stato creato alcun deployment aggiuntivo.

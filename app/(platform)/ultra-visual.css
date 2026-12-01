@@ -1,0 +1,165 @@
+/* RENQD ultra-minimal visual layer; preserves existing routes and interactions. */
+.platform-frame{--canvas:#f7f5f1!important;--ink:#17191d!important;--muted:#858991!important;--line:rgba(28,35,45,.075)!important;min-height:100dvh!important;background:radial-gradient(900px 520px at 92% -12%,rgba(255,121,0,.075),transparent 68%),#f7f5f1!important;color:#17191d!important}
+.platform-sidebar{width:246px!important;padding:25px 17px 22px!important;gap:30px!important;background:rgba(255,255,255,.82)!important;border-right:1px solid rgba(28,35,45,.055)!important;box-shadow:12px 0 42px rgba(28,35,45,.035)!important;backdrop-filter:blur(28px) saturate(155%)!important}
+.platform-sidebar-brand{width:100%!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:4px 13px!important}
+.platform-sidebar-brand img{width:auto!important;max-width:128px!important;max-height:35px!important}.platform-nav{gap:7px!important}
+.platform-nav-link{min-height:48px!important;padding:0 14px!important;gap:13px!important;border:1px solid transparent!important;border-radius:15px!important;color:#747983!important;font-size:13px!important;font-weight:620!important;transition:background .22s,color .22s,transform .22s,box-shadow .22s!important}
+.platform-nav-link svg{width:19px!important;height:19px!important;stroke-width:1.8!important}
+.platform-nav-link:hover{background:rgba(255,121,0,.075)!important;color:#c65e00!important;transform:translateX(2px)!important}
+.platform-nav-link.is-active{background:linear-gradient(110deg,rgba(255,121,0,.13),rgba(255,121,0,.055))!important;color:#d96800!important;border-color:rgba(255,121,0,.11)!important;box-shadow:0 5px 16px rgba(255,121,0,.055)!important}
+.platform-nav-link.nav-create{margin:4px 0 9px!important;min-height:52px!important;background:#17191d!important;color:#fff!important;border-color:#17191d!important;box-shadow:0 9px 22px rgba(23,25,29,.14)!important}
+.platform-nav-link.nav-create:hover{background:#30343b!important;color:#fff!important}
+.platform-main{margin-left:246px!important;background:transparent!important}
+.platform-topbar{height:78px!important;min-height:78px!important;padding:0 34px!important;border-bottom:1px solid rgba(28,35,45,.055)!important;background:rgba(248,249,250,.76)!important;backdrop-filter:blur(26px) saturate(165%)!important}
+.platform-header-logo img{max-width:105px!important;max-height:32px!important}
+.topbar-avatar{width:42px!important;height:42px!important;border:1px solid rgba(28,35,45,.09)!important;background:#fff!important;box-shadow:0 4px 14px rgba(28,35,45,.07)!important}
+.topbar-dropdown{border:1px solid rgba(28,35,45,.08)!important;border-radius:21px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 24px 70px rgba(22,28,38,.16)!important;backdrop-filter:blur(28px)!important}
+.platform-content{width:min(1440px,100%)!important;padding:34px clamp(24px,3vw,48px) 90px!important}
+.platform-page-heading{margin-bottom:30px!important}
+.platform-page-heading h1{color:#17191d!important;font-size:clamp(30px,3vw,42px)!important;line-height:1.06!important;font-weight:680!important;letter-spacing:-.065em!important}
+.platform-page-heading p{color:#858991!important;font-size:14px!important}
+.platform-content :is(.section-heading-row h2,.home-category-section h2){color:#17191d!important;font-size:clamp(21px,2vw,27px)!important;font-weight:670!important;letter-spacing:-.055em!important}
+.platform-content :is(.builder-step,.builder-progress,.review-card,.review-options,.profile-editor-panel,.profile-collections-section,.profile-renqs-section,.profile-badges-section,.admin-section,.admin-users-section,.notes-main,.collection-detail-manager,.multiplayer-participants,.multiplayer-invite-box,.multiplayer-proposals,.renq-panel,.grade-panel,.social-discover,.social-feed-page,.inbox-workspace,.my-renq-card,.my-renqs-summary,.my-renqs-empty){border:1px solid rgba(28,35,45,.065)!important;border-radius:25px!important;background:rgba(255,255,255,.83)!important;box-shadow:0 10px 34px rgba(27,35,48,.045)!important;backdrop-filter:blur(18px) saturate(135%)!important}
+.platform-content :is(input:not([type=checkbox]):not([type=radio]),textarea,select){min-height:45px;border:1px solid rgba(28,35,45,.1)!important;border-radius:14px!important;background:rgba(255,255,255,.88)!important;color:#17191d!important;box-shadow:inset 0 1px 2px rgba(20,25,32,.025)!important}
+.platform-content :is(input,textarea,select):focus{outline:3px solid rgba(255,121,0,.14)!important;border-color:rgba(255,121,0,.55)!important}
+.platform-content :is(button,.button-primary,.builder-next,.multiplayer-primary,.home-create-button){transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease!important}
+.platform-content :is(button,.button-primary,.builder-next,.multiplayer-primary):not(:disabled):hover{transform:translateY(-1px)}
+.platform-content :is(.button-primary,.builder-next,.multiplayer-primary){border-radius:14px!important;background:#ff7900!important;border-color:#ff7900!important;box-shadow:0 7px 20px rgba(255,121,0,.2)!important}
+.platform-content :is(.button-primary,.builder-next,.multiplayer-primary):hover:not(:disabled){background:#e86b00!important}
+.platform-content :is(.topbar-dropdown,.renq-modal,.confirm-dialog,.dialog-content,[role=dialog]){border-radius:25px!important;box-shadow:0 28px 90px rgba(20,25,34,.2)!important}
+.platform-mobile-nav{z-index:300!important;left:16px!important;right:16px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:auto!important;min-height:70px!important;padding:8px 10px!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:25px!important;background:rgba(255,255,255,.82)!important;box-shadow:0 14px 44px rgba(27,35,48,.16)!important;backdrop-filter:blur(28px) saturate(175%)!important}
+.mobile-nav-link{min-width:0!important;min-height:52px!important;border-radius:17px!important;color:#888d96!important;font-size:9px!important;font-weight:650!important;gap:3px!important}
+.mobile-nav-link.is-active{color:#e86b00!important;background:rgba(255,121,0,.09)!important}
+.mobile-nav-link.mobile-create-link{width:48px!important;height:48px!important;min-height:48px!important;border-radius:17px!important;background:#17191d!important;color:#fff!important;box-shadow:0 7px 17px rgba(23,25,29,.18)!important}
+.mobile-nav-link.mobile-create-link>span:last-child{display:none!important}
+.platform-route-transition{animation:renqd-soft-enter .34s cubic-bezier(.2,.7,.2,1) both!important}
+@keyframes renqd-soft-enter{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
+/* Home: editorial hero and destination cards. */
+.home-app{max-width:1380px;margin:0 auto}
+.home-create-focus{position:relative!important;min-height:340px!important;padding:clamp(34px,5vw,66px)!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:34px!important;background:radial-gradient(ellipse at 82% 18%,rgba(255,255,255,.92),transparent 32%),radial-gradient(ellipse at 96% 95%,rgba(255,121,0,.17),transparent 38%),linear-gradient(118deg,#fff 0%,#fff8f1 56%,#f8e9dc 100%)!important;box-shadow:0 22px 65px rgba(34,39,48,.075),inset 0 1px 0 #fff!important}
+.home-create-copy{max-width:680px}
+.home-create-eyebrow{color:#c35c00!important;font-size:10px!important;letter-spacing:.16em!important;font-weight:760!important}
+.home-create-copy h1{margin:20px 0 0!important;color:#17191d!important;font-size:clamp(44px,6.2vw,76px)!important;line-height:.96!important;font-weight:690!important;letter-spacing:-.075em!important}
+.home-create-copy h1 em{color:#ff7900!important;font-style:normal!important}
+.home-create-copy p{color:#777e88!important;font-size:14px!important;line-height:1.6!important}
+.home-create-button{min-height:50px!important;padding:0 22px!important;border-radius:999px!important;background:#17191d!important;color:#fff!important;box-shadow:0 10px 24px rgba(23,25,29,.16)!important}
+.home-create-button:hover{background:#343840!important;transform:translateY(-2px)}
+.home-create-mark{color:rgba(255,121,0,.12)!important;font-size:clamp(190px,24vw,310px)!important;right:7%!important}
+.home-create-mark span{color:rgba(255,121,0,.5)!important}
+.home-resume-section{margin-top:30px!important;padding:24px!important;border:1px solid rgba(28,35,45,.065)!important;border-radius:26px!important;background:rgba(255,255,255,.82)!important;box-shadow:var(--renqd-shadow-soft)!important}
+.home-resume-card{border-radius:20px!important;background:#fff!important;border:1px solid rgba(28,35,45,.07)!important}
+.home-feature-hubs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;margin:30px 0 42px!important}
+.home-feature-card{min-height:310px!important;border-radius:29px!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 17px 45px rgba(24,30,40,.11)!important;isolation:isolate!important;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s!important}
+.home-feature-card:hover{transform:translateY(-6px) scale(1.008)!important;box-shadow:0 25px 58px rgba(24,30,40,.16)!important}
+.home-feature-pokemon{background:linear-gradient(120deg,#e6f0f9,#c8dff0 58%,#a8c8e3)!important;color:#17344c!important}
+.home-feature-drag{background:linear-gradient(120deg,#271b2b,#51334e 58%,#8c526f)!important;color:#fff!important}
+.home-feature-copy{padding:30px!important}
+.home-feature-copy small{font-size:9px!important;letter-spacing:.17em!important;font-weight:850!important}
+.home-feature-copy strong{font-size:clamp(28px,3vw,39px)!important;line-height:1.02!important;letter-spacing:-.065em!important}
+.home-feature-copy b{font-size:11px!important}
+.home-feature-art img{filter:drop-shadow(0 15px 20px rgba(16,25,35,.18))!important}
+.home-feature-arrow{width:39px!important;height:39px!important;border-radius:50%!important;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(12px)!important}
+.home-category-section{margin-top:48px!important}.home-category-grid{gap:14px!important}
+.home-category-card{min-height:158px!important;padding:20px!important;border:1px solid rgba(28,35,45,.055)!important;border-radius:23px!important;background:rgba(255,255,255,.83)!important;box-shadow:0 8px 26px rgba(27,35,48,.045)!important;transition:transform .25s,box-shadow .25s!important}
+.home-category-card:hover{transform:translateY(-4px)!important;box-shadow:0 17px 38px rgba(27,35,48,.09)!important}
+.home-category-icon{width:42px!important;height:42px!important;border-radius:14px!important;background:#f2eee7!important}
+.home-category-card strong{font-size:14px!important;font-weight:680!important;color:#242830!important}
+.home-category-card small{font-size:10px!important;color:#858991!important}
+@media(max-width:950px){.platform-sidebar{width:220px!important}.platform-main{margin-left:220px!important}}
+@media(max-width:680px){
+.platform-sidebar{display:none!important}.platform-main{margin:0!important}
+.platform-topbar{height:64px!important;min-height:64px!important;padding:0 14px!important}
+.platform-content{width:100%!important;padding:20px 16px calc(105px + env(safe-area-inset-bottom))!important}
+.platform-mobile-nav{display:flex!important}
+.home-create-focus{min-height:0!important;padding:30px 24px!important;border-radius:27px!important}
+.home-create-copy h1{font-size:clamp(43px,12vw,60px)!important}
+.home-create-mark{right:-2%!important;top:52%!important;font-size:150px!important;opacity:.65}
+.home-feature-hubs{grid-template-columns:1fr!important;gap:13px!important;margin:24px 0 34px!important}
+.home-feature-card{min-height:250px!important;border-radius:24px!important}
+.home-feature-copy{padding:24px!important}
+.home-feature-copy strong{font-size:34px!important}
+.home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.home-category-card{min-height:145px!important;padding:15px!important;border-radius:19px!important}
+.home-resume-section{padding:16px!important;border-radius:21px!important}
+.platform-page-heading h1{font-size:32px!important}
+}
+@media(max-width:380px){.platform-content{padding-left:12px!important;padding-right:12px!important}.home-category-grid{gap:8px!important}.home-category-card{min-height:132px!important}}
+@media(prefers-reduced-motion:reduce){.platform-route-transition,.home-feature-card,.home-category-card{animation:none!important;transition:none!important}.platform-content *{scroll-behavior:auto!important}}
+.renqd-loading{min-height:65vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:35px;color:#17191d}
+.renqd-loading-brand{font-size:38px;font-weight:780;letter-spacing:-.09em}.renqd-loading-brand span{color:#ff7900}
+.renqd-loading-caption{font-size:12px;color:#858991}
+.renqd-loading-progress{width:112px;height:3px;margin-top:8px;overflow:hidden;border-radius:99px;background:#e4e6e9}
+.renqd-loading-progress span{display:block;width:40%;height:100%;border-radius:inherit;background:#ff7900;animation:renqd-loading-run 1.15s ease-in-out infinite}
+.renqd-loading-skeleton{display:grid;grid-template-columns:repeat(3,62px);gap:8px;margin-top:30px}
+.renqd-loading-skeleton i{height:8px;border-radius:99px;background:linear-gradient(90deg,#e9eaed,#f5f5f6,#e9eaed);background-size:200% 100%;animation:renqd-shimmer 1.4s linear infinite}
+.renqd-loading-skeleton i:nth-child(2){width:48px}.renqd-loading-skeleton i:nth-child(3){width:35px}
+@keyframes renqd-loading-run{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@keyframes renqd-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.renqd-loading *{animation:none!important}}
+/* Pokémon and Drag Race feature surfaces retain their own franchise colors. */
+.platform-content :is(.pokemon-mode-card,.pokemon-nae-mode-card,.pokemon-nae-lobby-panel,.pokemon-nae-result-card,.pokemon-nae-wizard-panel,.pokemon-nae-pause-card,.pokemon-nae-export-card,.pokemon-favourite-choice-card,.pokemon-favourite-overall-section,.pokemon-social-card,.pokemon-profile-recent-card,.pokemon-picker-card,.pokemon-hub-hero,.pokemon-profile-hero,.drag-race-module-card,.drag-race-pop-card,.drag-race-pop-season-card,.drag-lalaparuza-card,.drag-track-card,.drag-track-hof-card,.drag-config-card,.drag-guess-card,.drag-answer-card,.ss-panel,.ss-saved-card,.ss-finish-card,.world-hub-hero){
+  border-radius:26px!important;
+  box-shadow:0 12px 36px rgba(20,27,38,.075)!important;
+  transition:transform .24s ease,box-shadow .24s ease!important;
+}
+.platform-content :is(.pokemon-mode-card,.pokemon-nae-mode-card,.drag-race-module-card,.drag-race-pop-card,.drag-race-pop-season-card,.drag-lalaparuza-card,.drag-track-card,.drag-track-hof-card,.pokemon-favourite-choice-card,.pokemon-picker-card):hover{
+  transform:translateY(-3px);
+  box-shadow:0 19px 44px rgba(20,27,38,.11)!important;
+}
+.platform-content :is(.pokemon-hub-hero,.pokemon-profile-hero,.drag-race-hero,.drag-race-pop-hero,.world-hub-hero){overflow:hidden;border-radius:32px!important}
+.platform-content :is(.pokemon-section-heading,.pokemon-favourite-section-heading,.drag-race-section-heading,.drag-race-pop-section-heading,.drag-track-section-head){letter-spacing:-.04em}
+.platform-content :is(.pokemon-nae-section-nav,.pokemon-nae-sort-grid button,.pokemon-nae-type-grid button){border-radius:14px!important}
+.platform-content :is(.drag-race-pop-card-art,.pokemon-favourite-card-art){overflow:hidden;border-radius:20px!important}
+/* Admin, moderation, profile and community workspaces. */
+.platform-content :is(.admin-stat-card,.admin-user-card,.admin-detail-hero,.admin-detail-section,.admin-audit-section,.admin-audit-item,.moderation-audit-section,.moderation-list-section,.moderation-ranking-card,.social-feed-card,.social-ranking-card,.social-user-card,.dm-chat-panel,.dm-conversation-item,.profile-collection-item-row,.profile-collection-card,.profile-stat-card){
+  border:1px solid rgba(28,35,45,.065)!important;border-radius:20px!important;
+  background:rgba(255,255,255,.86)!important;
+  box-shadow:0 8px 26px rgba(27,35,48,.045)!important;
+}
+.platform-content :is(.admin-user-card,.moderation-ranking-card,.social-ranking-card,.social-feed-card,.dm-conversation-item,.profile-collection-item-row){transition:transform .2s ease,box-shadow .2s ease!important}
+.platform-content :is(.admin-user-card,.moderation-ranking-card,.social-ranking-card,.social-feed-card,.dm-conversation-item,.profile-collection-item-row):hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(27,35,48,.08)!important}
+.platform-content :is(table,.admin-table,.moderation-table){border-collapse:separate!important;border-spacing:0!important;overflow:hidden;border:1px solid rgba(28,35,45,.07)!important;border-radius:18px!important;background:rgba(255,255,255,.88)!important}
+.platform-content :is(th,td){border-color:rgba(28,35,45,.06)!important}
+.platform-content :is(th){background:#f7f8fa!important;color:#666d77!important;font-size:10px!important;font-weight:720!important;letter-spacing:.04em}
+.platform-content :is(.admin-section-heading,.moderation-section-heading,.social-section-heading,.profile-section-title){letter-spacing:-.04em}
+/* Ranking builder, saved Renqs, multiplayer and catalog work surfaces. */
+.platform-content :is(.builder-category-card,.builder-mode-card,.explore-card,.rank-hero,.renq-experience-hero,.renq-speed-panel,.renq-versus-card,.renq-panel,.renq-title-panel,.grade-item-card,.grade-config-section,.grade-saved-edit-row,.grade-unrated-row,.multiplayer-session-panel,.multiplayer-proposal-card,.multiplayer-proposal-item,.multiplayer-standing-row,.catalog-search-panel,.catalog-panel-heading,.collection-detail-manager-panel,.notes-item-card,.notes-share-panel,.my-renq-card-shell,.profile-renq-card,.profile-collection-card){
+  border-radius:22px!important;
+  border-color:rgba(28,35,45,.075)!important;
+  box-shadow:0 10px 32px rgba(27,35,48,.055)!important;
+}
+.platform-content :is(.builder-category-card,.builder-mode-card,.explore-card,.profile-renq-card,.my-renq-card-shell){transition:transform .22s ease,box-shadow .22s ease!important}
+.platform-content :is(.builder-category-card,.builder-mode-card,.explore-card,.profile-renq-card,.my-renq-card-shell):hover{transform:translateY(-3px);box-shadow:0 17px 40px rgba(27,35,48,.09)!important}
+.platform-content :is(.renq-sort-row,.multiplayer-standing-row,.renq-reveal-participant-row,.notes-folder-row,.notes-invite-row){border-color:rgba(28,35,45,.07)!important}
+.platform-content :is(.renq-card-cover,.my-renq-card-art,.profile-renq-card img,.profile-collection-card img){border-radius:16px!important}
+/* Contextual accent tokens: orange core, blue Pokémon, editorial magenta Drag Race. */
+.platform-frame:has(.platform-nav-link.is-active[href^="/pokemon"]){--section-accent:#397bb8;--section-accent-dark:#285f96;--section-tint:rgba(57,123,184,.1)}
+.platform-frame:has(.platform-nav-link.is-active[href^="/drag-race"]){--section-accent:#df3b91;--section-accent-dark:#bd2876;--section-tint:rgba(223,59,145,.1)}
+.platform-frame:has(.platform-nav-link.is-active[href^="/pokemon"]) .platform-nav-link.is-active,.platform-frame:has(.platform-nav-link.is-active[href^="/drag-race"]) .platform-nav-link.is-active{background:var(--section-tint)!important;color:var(--section-accent-dark)!important;border-color:color-mix(in srgb,var(--section-accent) 15%,transparent)!important;box-shadow:0 5px 16px color-mix(in srgb,var(--section-accent) 9%,transparent)!important}
+.platform-frame:has(.platform-nav-link.is-active[href^="/pokemon"]) .platform-content :is(.button-primary,.builder-next,.multiplayer-primary),.platform-frame:has(.platform-nav-link.is-active[href^="/drag-race"]) .platform-content :is(.button-primary,.builder-next,.multiplayer-primary){background:var(--section-accent)!important;border-color:var(--section-accent)!important;box-shadow:0 7px 20px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
+.platform-frame:has(.platform-nav-link.is-active[href^="/pokemon"]) .platform-content :is(.button-primary,.builder-next,.multiplayer-primary):hover,.platform-frame:has(.platform-nav-link.is-active[href^="/drag-race"]) .platform-content :is(.button-primary,.builder-next,.multiplayer-primary):hover{background:var(--section-accent-dark)!important}
+.platform-frame:has(.platform-nav-link.is-active[href^="/pokemon"]) .platform-content :is(input,textarea,select):focus,.platform-frame:has(.platform-nav-link.is-active[href^="/drag-race"]) .platform-content :is(input,textarea,select):focus{outline-color:color-mix(in srgb,var(--section-accent) 18%,transparent)!important;border-color:color-mix(in srgb,var(--section-accent) 60%,white)!important}
+/* Empty, loading and error states; keep semantic colors and messages unchanged. */
+.platform-content :is(.admin-empty,.catalog-empty,.dm-empty-list,.dra-profile-empty,.drag-game-empty,.drag-race-catalog-review-empty,.drag-track-empty,.drag-track-social-empty,.grade-label-empty,.moderation-empty,.notes-empty,.pokemon-favourite-empty,.pokemon-favourite-export-empty,.pokemon-profile-empty,.pokemon-result-comments-empty,.profile-empty-state,.profile-follow-modal-empty,.review-empty,.social-empty,.social-feed-empty,.saved-renq-cover-empty){
+  padding:clamp(24px,4vw,42px)!important;
+  border:1px dashed rgba(28,35,45,.14)!important;
+  border-radius:24px!important;
+  background:rgba(255,255,255,.62)!important;
+  color:#777e88!important;
+}
+.platform-content :is(.multiplayer-error,.my-renqs-error,.pokemon-nae-error,.renq-cover-error,.renq-error,.renq-title-error,.social-error,.notes-global-error,.dm-error,.title-error-inline){
+  border:1px solid rgba(208,74,65,.14)!important;
+  border-radius:15px!important;
+  background:rgba(255,244,242,.88)!important;
+}
+.platform-content :is(.my-renqs-loading,.pokemon-daily-loading,.pokemon-favourite-loading,.drag-track-poster-loading,.drag-track-social-loading,.social-loading){
+  border-radius:20px!important;
+  background:linear-gradient(100deg,#eceef1 20%,#f7f8f9 40%,#eceef1 60%)!important;
+  background-size:200% 100%!important;
+  animation:renqd-shimmer 1.4s linear infinite;
+}
+.platform-content :is(audio,[class*="audio-player"],[class*="music-player"],[class*="preview-player"],.ss-audio,.review-item-audio){
+  border-radius:18px!important;
+}
+.platform-content audio{max-width:100%;accent-color:var(--section-accent,var(--renqd-orange))}
+@media(prefers-reduced-motion:reduce){.platform-content :is(.my-renqs-loading,.pokemon-daily-loading,.pokemon-favourite-loading,.drag-track-poster-loading,.drag-track-social-loading,.social-loading){animation:none!important;background:#eceef1!important}}
