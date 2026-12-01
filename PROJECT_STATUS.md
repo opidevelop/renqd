@@ -2822,3 +2822,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Le schede delle sfide mostrano ora le azioni di scelta della vincitrice anche quando la sfida è già conclusa. L'utente può quindi riaprire una sfida conclusa e modificarne il risultato, come richiesto.
 - Il commit `eb5fa7c5` contiene la modifica UI. Il commit include la logica di invalidazione selettiva già introdotta in `b141ca3a`.
 - TypeScript, ESLint, build, test funzionali e collaudo visuale non sono stati eseguiti. Deployment Vercel sul commit più recente da verificare.
+
+
+### Correzione layout impostazioni Slayoff — 1 dicembre 2026
+
+- Individuata la causa delle due colonne: la griglia interna delle impostazioni era già verticale, ma il contenitore esterno `.drag-config-card` manteneva due colonne e collocava il blocco musica/tempo a fianco del blocco franchise/Queen.
+- Impostata a una colonna anche la griglia esterna, con i blocchi a larghezza piena. Franchise, numero Queen, stagioni, selezione Queen, selezione musica e tempo sono ora impilati verticalmente, ciascuno su una riga/blocco dedicato.
+- Modificata l'etichetta del pulsante di ricerca musicale da «Cerca su iTunes» a «Aggiungi»; la ricerca e l'aggiunta alla playlist mantengono lo stesso comportamento.
+- Verifica statica del contenuto modificato: da eseguire dopo il commit. TypeScript, ESLint, build, test visuale e deployment non ancora verificati.
