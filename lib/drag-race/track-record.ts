@@ -27,7 +27,7 @@ export type TrackRecordData = {
   episodes: TrackRecordEpisode[];
   queens: TrackRecordQueen[];
   custom_placements?: Array<{ placement_key: string; label: string; score: number; color: string }>;
-  source_metadata?: { source_id?: string; source_version?: string; source_url?: string; generated_at?: string; placement_mode?: "MANUAL" };
+  source_metadata?: { source_id?: string; source_version?: string; source_url?: string; generated_at?: string; placement_mode?: "MANUAL"; source_sheet?: string; source_file?: string; imported_at?: string };
 };
 const isElimination = (placement: string | null) => {
   if (!placement) return false;
