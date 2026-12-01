@@ -81,7 +81,7 @@ export function SlayoffGame({franchises,seasons,queens}:Props){
    if(nextPrelim.every(m=>m.winner)){const entrants=[...byes,...nextPrelim.map(m=>m.winner!)];const usedSongs=new Set(nextPrelim.map(match=>match.songId).filter((id):id is string=>Boolean(id)));nextRounds=buildMain(entrants,songs,usedSongs);setRounds(nextRounds);}
   }else if(active.type==="round"){
    nextRounds=rounds.map((list,r)=>r===active.round?list.map(m=>m.id===active.match.id?{...m,winner:winnerId}:m):list);
-   if(active.round<rounds.length-1){const nextIndex=Math.floor(active.index/2),slot=active.index%2;nextRounds=nextRounds.map((list,r)=>r===active.round+1?list.map((m,i)=>i===nextIndex?{...m,[slot===0?"a":"b"]:pendingWinner}:m):list);}
+   if(active.round<rounds.length-1){const nextIndex=Math.floor(active.index/2),slot=active.index%2;nextRounds=nextRounds.map((list,r)=>r===active.round+1?list.map((m,i)=>i===nextIndex?{...m,[slot===0?"a":"b"]:winnerId}:m):list);}
    setRounds(nextRounds);
    if(active.round===rounds.length-2&&nextRounds[active.round].every(m=>m.winner)){
     const losers=nextRounds[active.round].map(m=>m.a===m.winner?m.b:m.a).filter((id):id is string=>Boolean(id));
