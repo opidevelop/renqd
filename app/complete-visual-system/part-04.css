@@ -1,0 +1,106 @@
+
+.public-home-v2 .landing-secondary { min-height: 50px; border: 1px solid var(--rq-line-strong); border-radius: 999px; background: rgba(255,255,255,.72); color: var(--rq-ink); }
+.public-home-v2 .landing-showcase-card { border: 1px solid rgba(255,255,255,.82); border-radius: 30px; background: rgba(255,255,255,.9); box-shadow: var(--rq-shadow-lg); }
+.public-home-v2 .landing-floating { border: 1px solid rgba(255,255,255,.78); border-radius: 18px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-md); backdrop-filter: blur(18px); }
+.public-home-v2 .landing-features { gap: 18px; }
+.public-home-v2 .landing-features>article { border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.78); box-shadow: var(--rq-shadow-xs); }
+.public-home-v2 .landing-feature-icon { border-radius: 15px; }
+.public-home-v2 .landing-pokemon { overflow: hidden; border: 1px solid rgba(55,121,216,.12); border-radius: 32px; background: linear-gradient(115deg,#edf4ff,#dceaff); }
+.public-home-v2 .landing-final-cta { border-radius: 32px; background: linear-gradient(115deg,#fff 0%,#fbf0e5 100%); }
+.auth-page { min-height: 100dvh; padding: 28px 18px; background: radial-gradient(ellipse at 50% 12%,#fff 0%,#f7f5f1 62%); }
+.auth-card { width: min(100%, 470px); border: 1px solid rgba(255,255,255,.88); border-radius: 30px; background: rgba(255,255,255,.86); box-shadow: var(--rq-shadow-lg); backdrop-filter: blur(26px) saturate(155%); }
+.auth-brand img { width: 148px; height: auto; }
+.auth-eyebrow { color: #a9560d; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
+.auth-copy h1 { color: var(--rq-ink); font-size: clamp(28px,5vw,36px); font-weight: 780; letter-spacing: -.065em; }
+.auth-copy p { color: #777c84; line-height: 1.65; }
+.auth-field label { color: #555b64; font-size: 12px; font-weight: 700; }
+.auth-field input { min-height: 48px; border: 1px solid var(--rq-line-strong); border-radius: 14px; background: rgba(255,255,255,.9); }
+.auth-submit { min-height: 50px; border: 0; border-radius: 999px; background: var(--rq-orange); color: #fff; font-weight: 760; box-shadow: 0 9px 22px rgba(255,121,0,.2); }
+.auth-submit:hover { background: var(--rq-orange-deep); transform: translateY(-1px); }
+.auth-links a, .auth-back { color: #a9560d; font-weight: 650; }
+.auth-alert { border-radius: 14px; }
+@media (max-width: 640px) {
+  .public-home-v2 .landing-header { min-height: 64px; }
+  .public-home-v2 .landing-logo img { width: 104px; }
+  .public-home-v2 .landing-hero { padding-block: 48px; }
+  .public-home-v2 .landing-hero h1 { font-size: clamp(43px,12vw,64px); }
+  .auth-card { border-radius: 24px; }
+}
+
+/* Components discovered in the class-to-style audit: no orphaned visual wrappers. */
+.platform-overline { display: inline-flex; align-items: center; gap: 8px; color: #a9560d; font-size: 10px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+.auth-captcha { display: flex; min-height: 68px; align-items: center; justify-content: center; padding: 12px; border: 1px solid var(--rq-line); border-radius: 16px; background: rgba(247,245,241,.72); }
+.auth-captcha-error { color: #a83c37; font-size: 12px; font-weight: 650; }
+.auth-captcha-hint { color: var(--rq-muted); font-size: 11px; line-height: 1.5; }
+.builder-review { display: grid; gap: 22px; }
+.builder-review .review-combined-card { border: 1px solid var(--rq-line); border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: var(--rq-shadow-sm); }
+.review-depth-section, .speed-duration-section { padding: clamp(18px,2.4vw,28px); border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.8); box-shadow: var(--rq-shadow-xs); }
+.collection-detail-page { display: grid; gap: 24px; }
+.collection-detail-page :where(.collection-header, .collection-detail-header) { overflow: hidden; border: 1px solid var(--rq-line); border-radius: 30px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-sm); }
+.pokemon-public-result-shell { display: grid; gap: 22px; padding: clamp(18px,3vw,34px); border: 1px solid var(--rq-line); border-radius: 30px; background: rgba(255,255,255,.86); box-shadow: var(--rq-shadow-md); }
+.rank-list { display: grid; gap: 10px; }
+.rank-list > * { border-color: var(--rq-line); border-radius: 17px; }
+.renq-battle-panel, .renq-publishing { padding: clamp(18px,2.5vw,30px); border: 1px solid var(--rq-line); border-radius: 26px; background: rgba(255,255,255,.86); box-shadow: var(--rq-shadow-sm); }
+.renq-publishing { background: linear-gradient(130deg,#fff 0%,#fff5eb 100%); }
+.renq-reveal-back { border: 1px solid rgba(255,255,255,.76); border-radius: 26px; background: linear-gradient(145deg,#fff,#f5f1eb); box-shadow: var(--rq-shadow-md); }
+.saved-renq-reveal-page, .saved-renq-history { display: grid; gap: 18px; }
+.saved-renq-catalog-add { padding: clamp(16px,2vw,24px); border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-xs); }
+.saved-renq-catalog-add-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.saved-renq-catalog-search { min-height: 46px; border: 1px solid var(--rq-line-strong); border-radius: 14px; background: #fff; }
+.saved-renq-catalog-results { display: grid; gap: 8px; margin-top: 12px; }
+.saved-renq-catalog-placeholder { padding: 20px; border: 1px dashed var(--rq-line-strong); border-radius: 16px; color: var(--rq-muted); text-align: center; }
+.saved-renq-catalog-result-copy { min-width: 0; }
+.saved-renq-catalog-feedback { padding: 10px 13px; border-radius: 13px; background: var(--rq-orange-soft); color: #a9560d; font-size: 12px; }
+.notes-close-editor { display: inline-grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--rq-line); border-radius: 50%; background: rgba(255,255,255,.8); color: #737780; }
+.notes-close-editor:hover { background: #fff; color: var(--rq-ink); }
+.dra-lalaparuza-summary { padding: clamp(16px,2.4vw,26px); border: 1px solid rgba(216,74,156,.14); border-radius: 24px; background: linear-gradient(130deg,#fff7fb,#f9e5f1); box-shadow: var(--rq-shadow-sm); }
+.drag-franchise-picker-wrap { padding: clamp(16px,2.4vw,26px); border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-xs); }
+.drag-queen-reveals, .drag-race-pop-modules { display: grid; gap: 16px; }
+.drag-search-field-flat { min-height: 46px; border: 1px solid var(--rq-line-strong); border-radius: 14px; background: rgba(255,255,255,.92); }
+.drag-track-hof-compact, .drag-track-ranked-section { border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-xs); }
+.ss-crown-song { overflow: hidden; border: 1px solid rgba(216,74,156,.16); border-radius: 22px; background: linear-gradient(130deg,#fff7fb,#f9e5f1); box-shadow: var(--rq-shadow-sm); }
+.ss-queen-slot, .ss-queen-empty-slot { min-width: 0; overflow: hidden; border: 1px solid var(--rq-line); border-radius: 19px; background: rgba(255,255,255,.84); box-shadow: var(--rq-shadow-xs); }
+.ss-queen-empty-slot { border-style: dashed; background: rgba(255,255,255,.48); color: var(--rq-muted); }
+.ss-season-franchise { display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid var(--rq-line); border-radius: 999px; background: rgba(255,255,255,.76); color: var(--rq-ink-soft); font-size: 11px; font-weight: 750; }
+.ss-week-story { padding: clamp(18px,2.5vw,28px); border: 1px solid rgba(216,74,156,.12); border-radius: 24px; background: linear-gradient(135deg,#fff,#fff4fa); box-shadow: var(--rq-shadow-xs); }
+@media (max-width: 640px) {
+  .collection-detail-page, .saved-renq-reveal-page, .saved-renq-history { gap: 16px; }
+  .pokemon-public-result-shell { padding: 16px; border-radius: 22px; }
+  .renq-battle-panel, .renq-publishing, .saved-renq-catalog-add { padding: 16px; border-radius: 20px; }
+  .drag-franchise-picker-wrap, .dra-lalaparuza-summary, .ss-week-story { border-radius: 20px; }
+}
+
+.pokemon-profile-preferences-summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 22px; border: 1px solid rgba(55,121,216,.14); border-radius: 22px; background: linear-gradient(120deg,#fff,#f0f6ff); color: var(--rq-ink); cursor: pointer; list-style: none; }
+.pokemon-profile-preferences-summary::-webkit-details-marker { display: none; }
+.pokemon-profile-preferences-summary h2 { margin: 6px 0; font-size: 20px; font-weight: 760; letter-spacing: -.045em; }
+.pokemon-profile-preferences-summary p { margin: 0; color: #707b8b; font-size: 12px; line-height: 1.55; }
+.pokemon-profile-preferences-summary>svg { color: var(--rq-blue); }
+.pokemon-profile-recent { display: grid; gap: 14px; }
+.pokemon-profile-recent-card { border: 1px solid rgba(55,121,216,.13); border-radius: 17px; background: rgba(255,255,255,.9); color: var(--rq-ink); box-shadow: var(--rq-shadow-xs); }
+.pokemon-profile-recent-card:hover { border-color: rgba(55,121,216,.3); box-shadow: var(--rq-shadow-sm); transform: translateY(-2px); }
+
+/* Exact shell geometry: sidebar and content always share the same rail width. */
+.platform-main { margin-left: 248px; }
+.platform-sidebar { width: 248px; }
+.platform-sidebar-brand { margin-bottom: 24px; }
+.platform-nav-link { width: 100%; text-decoration: none; }
+.platform-topbar { justify-content: center; }
+.platform-header-logo { position: absolute; left: 50%; transform: translateX(-50%); }
+.topbar-profile-menu { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .platform-main { margin-left: 218px; }
+  .platform-sidebar { width: 218px; }
+  .platform-sidebar-brand { margin-inline: 10px; }
+  .platform-nav { padding-inline: 10px; }
+  .platform-content { padding-inline: 24px; }
+}
+@media (max-width: 760px) {
+  .platform-main { margin-left: 0; }
+  .platform-topbar { justify-content: center; padding-inline: 16px; }
+  .topbar-profile-menu { right: 16px; }
+  .platform-content { width: 100%; }
+}
+
+.platform-frame :where([class$="-hero"], [class*="-hero "]) { overflow: hidden; border-radius: var(--rq-radius-xl); }
+.platform-frame :where([class*="badge"], [class*="pill"], [class*="tag"]) { border-radius: 999px; }
+.platform-frame :where([class*="badge"], [class*="pill"], [class*="tag"]) :where(svg) { width: 13px; height: 13px; stroke-width: 2; }

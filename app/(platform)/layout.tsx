@@ -25,6 +25,7 @@ import "./drag-race/reference-redesign.css";
 import "./admin-visual.css";
 import "../visual-refresh.css";
 import "./ultra-visual.css";
+import "../complete-visual-system.css";
 export const dynamic = "force-dynamic";
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

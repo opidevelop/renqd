@@ -1,0 +1,101 @@
+
+.home-resume-card { position: relative; min-height: 224px; border: 1px solid var(--rq-line); border-radius: 24px; background: #fff; box-shadow: var(--rq-shadow-sm); }
+.home-resume-art { width: 100%; height: 142px; object-fit: cover; }
+.home-resume-card::after { position: absolute; inset: 70px 0 auto; height: 72px; background: linear-gradient(transparent, rgba(0,0,0,.28)); content: ""; pointer-events: none; }
+.home-category-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.home-category-card { position: relative; min-height: 170px; padding: 24px; border: 1px solid var(--rq-line); border-radius: 24px; background: rgba(255,255,255,.86); box-shadow: var(--rq-shadow-xs); }
+.home-category-card>strong { display: block; margin-top: 20px; font-size: 17px; font-weight: 720; letter-spacing: -.035em; }
+.home-category-card>small { display: block; margin-top: 6px; color: var(--rq-muted); font-size: 12px; }
+.category-card-top span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--rq-orange-soft); color: var(--rq-orange-ink); }
+.home-category-card[data-tone="games"] .category-card-top span { background: var(--rq-blue-soft); color: var(--rq-blue); }
+.home-category-card[data-tone="film"] .category-card-top span { background: #f1edff; color: #7862c8; }
+.home-category-card[data-tone="books"] .category-card-top span { background: #eaf5ee; color: #43835b; }
+.home-category-card[data-tone="sport"] .category-card-top span { background: #fff0e3; color: #c86a12; }
+
+/* Shared page headers, editorial banners and content rails. */
+:where(.platform-frame) :where(.page-heading, .page-header, .section-heading, .admin-page-heading, .pokemon-page-heading, .drag-page-heading) { margin-bottom: 26px; }
+:where(.platform-frame) :where(.page-heading h1, .page-header h1, .section-heading h1, .admin-page-heading h1) { font-size: clamp(30px, 4vw, 48px); font-weight: 760; line-height: 1.02; letter-spacing: -.065em; }
+:where(.platform-frame) :where(.page-heading p, .page-header p, .section-heading p, .admin-page-heading p) { max-width: 680px; color: #777c84; font-size: 14px; line-height: 1.65; }
+:where(.platform-frame) :where(.rank-hero, .home-hero, .pokemon-hero, .drag-race-hero, .admin-hero, [class*="-banner"], [class*="-showcase"]) { overflow: hidden; border-radius: var(--rq-radius-xl); box-shadow: var(--rq-shadow-md); }
+:where(.platform-frame) :where(.rank-hero, .home-hero) { border: 1px solid rgba(255,255,255,.72); }
+:where(.platform-frame) :where(.section-heading-row, .admin-page-heading, .pokemon-section-heading, .drag-section-heading) { gap: 20px; }
+:where(.platform-frame) :where(.section-heading-row svg, .admin-page-heading svg, .pokemon-section-heading svg, .drag-section-heading svg) { stroke-width: 1.8; }
+
+/* Catalog, community, profile and admin surfaces. */
+:where(.platform-frame) :where(.catalog-search-panel, .catalog-selected-entity, .catalog-empty, .community-section, .admin-dashboard-tabs, .admin-page, .admin-section, .admin-users-section, .profile-card, .profile-section, .inbox-panel, .notification-panel, .moderation-panel) { border-color: var(--rq-line); border-radius: var(--rq-radius-lg); background: rgba(255,255,255,.78); box-shadow: var(--rq-shadow-sm); }
+:where(.platform-frame) :where(.admin-dashboard-tabs, .admin-section, .admin-users-section) { padding: clamp(18px,2.4vw,30px); }
+:where(.platform-frame) :where(.admin-page-heading h1) { letter-spacing: -.06em; }
+:where(.platform-frame) :where(.activity-notification, .message-row, .inbox-conversation, .catalog-result-row) { border-color: var(--rq-line); }
+:where(.platform-frame) :where(.activity-notification:hover, .message-row:hover, .inbox-conversation:hover, .catalog-result-row:hover) { background: rgba(255,247,239,.8); }
+:where(.platform-frame) :where(.pokemon-hub-card, .pokemon-game-card, .pokemon-mode-card) { border-radius: 24px; box-shadow: var(--rq-shadow-sm); }
+:where(.platform-frame) :where(.drag-game-card, .drag-mode-card, .drag-track-card, .drag-season-card) { border-radius: 24px; box-shadow: var(--rq-shadow-sm); }
+
+/* Dialogs, popovers and transient feedback. */
+:where(.platform-frame) :where([role="dialog"], .modal, .dialog, .popover, .dropdown-menu) { border-color: var(--rq-line); border-radius: 26px; background: rgba(255,255,255,.96); box-shadow: var(--rq-shadow-lg); backdrop-filter: blur(24px); }
+:where(.platform-frame) :where(.toast, .notification-toast, [data-sonner-toast]) { border: 1px solid var(--rq-line); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: var(--rq-shadow-md); }
+
+/* Loading uses the actual vector brand asset; no hand-drawn wordmark. */
+.renqd-loading { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 28px; background: radial-gradient(ellipse at 50% 42%, #fff 0%, var(--rq-paper) 68%); color: var(--rq-ink); }
+.renqd-loading-brand { display: grid; min-height: 74px; place-items: center; }
+.renqd-loading-brand img { display: block; width: clamp(150px, 22vw, 190px); height: auto; filter: drop-shadow(0 6px 16px rgba(20,25,32,.07)); }
+.renqd-loading-caption { color: #858991; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.renqd-loading-progress { width: 132px; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(25,29,35,.08); }
+.renqd-loading-progress span { display: block; width: 36%; height: 100%; border-radius: inherit; background: var(--rq-orange); animation: rq-loading-progress 1.35s var(--rq-ease) infinite; }
+.renqd-loading-skeleton { display: flex; gap: 6px; margin-top: 8px; }
+.renqd-loading-skeleton i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,121,0,.35); animation: rq-loading-dot 1.2s ease-in-out infinite; }
+.renqd-loading-skeleton i:nth-child(2) { animation-delay: .14s; }
+.renqd-loading-skeleton i:nth-child(3) { animation-delay: .28s; }
+@keyframes rq-loading-progress { 0% { transform: translateX(-120%); } 55% { transform: translateX(190%); } 100% { transform: translateX(390%); } }
+@keyframes rq-loading-dot { 0%, 80%, 100% { opacity: .35; transform: scale(.8); } 40% { opacity: 1; transform: scale(1.25); } }
+
+/* Motion is restrained and always honors the system preference. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.platform-frame) :where(.card, .community-card, .review-card, .explore-card, .home-resume-card, .home-category-card, .builder-mode-card, .builder-category-card) { transition: transform .24s var(--rq-ease), box-shadow .24s var(--rq-ease), border-color .24s var(--rq-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 1100px) {
+  .platform-sidebar { width: 218px; }
+  .platform-content { padding-inline: 28px; }
+}
+@media (max-width: 760px) {
+  .platform-sidebar { display: none; }
+  .platform-topbar { min-height: 62px; }
+  .platform-header-logo img { width: 98px; max-height: 38px; }
+  .platform-content { padding: 22px 16px 112px; }
+  .home-create-focus { min-height: 330px; border-radius: 27px; }
+  .home-create-copy { width: 100%; padding: 28px 24px; }
+  .home-create-copy h1 { font-size: clamp(40px, 11vw, 58px); }
+  .home-create-focus::before { top: 16%; right: -42%; width: 90vw; }
+  .home-resume-grid { grid-template-columns: 1fr; }
+  .home-category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+  .home-category-card { min-height: 150px; padding: 18px; border-radius: 19px; }
+  .home-category-card>strong { margin-top: 14px; font-size: 15px; }
+  .section-heading-row { align-items: start; }
+  .section-heading-row h2 { font-size: 28px; }
+  .platform-mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (max-width: 390px) {
+  .home-category-grid { grid-template-columns: 1fr; }
+  .home-category-card { min-height: 128px; }
+}
+
+/* High-visibility feature cards: distinct art direction, shared geometry. */
+.home-feature-hubs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.home-feature-card { position: relative; display: flex; min-height: 286px; align-items: stretch; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.62); border-radius: 30px; box-shadow: var(--rq-shadow-md); transition: transform .3s var(--rq-ease), box-shadow .3s var(--rq-ease); }
+.home-feature-card:hover { transform: translateY(-4px); box-shadow: var(--rq-shadow-lg); }
+.home-feature-pokemon { background: linear-gradient(118deg,#eaf2ff 0%,#dceaff 52%,#c9ddfb 100%); }
+.home-feature-drag { background: linear-gradient(118deg,#fff0f8 0%,#f9dff0 52%,#f0cce3 100%); }
+.home-feature-copy { position: relative; z-index: 3; display: flex; width: 58%; flex-direction: column; align-items: flex-start; justify-content: center; padding: 30px; }
+.home-feature-copy::before { margin-bottom: 12px; color: rgba(23,25,29,.54); font-size: 9px; font-weight: 850; letter-spacing: .18em; }
+.home-feature-pokemon .home-feature-copy::before { content: "RENQD WORLDS · 01"; }
+.home-feature-drag .home-feature-copy::before { content: "RENQD WORLDS · 02"; }
+.home-feature-copy strong { max-width: 290px; color: var(--rq-ink); font-size: clamp(26px,3vw,39px); font-weight: 780; line-height: .98; letter-spacing: -.065em; }
+.home-feature-copy p { max-width: 260px; margin: 12px 0 20px; color: rgba(23,25,29,.66); font-size: 12px; line-height: 1.6; }
+.home-feature-arrow { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(23,25,29,.12); border-radius: 50%; background: rgba(255,255,255,.62); color: var(--rq-ink); backdrop-filter: blur(12px); }
+.home-feature-art { position: absolute; z-index: 1; inset: 0 0 0 auto; width: 56%; overflow: hidden; }
+.home-feature-art::before { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg,rgba(234,242,255,.98),rgba(234,242,255,.08) 56%,transparent); content: ""; }
+.home-feature-drag .home-feature-art::before { background: linear-gradient(90deg,rgba(255,240,248,.98),rgba(255,240,248,.08) 56%,transparent); }
+.home-feature-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.home-feature-mon, .home-feature-queen { position: absolute; z-index: 2; width: 46%; max-height: 92%; object-fit: contain; filter: drop-shadow(0 16px 22px rgba(27,31,38,.2)); }
