@@ -359,3 +359,12 @@
 .drag-track-queen-details>article.is-open{border-color:#9c79ae;box-shadow:0 5px 16px #47315114}
 @media(max-width:760px){.drag-track-table-controls{align-items:stretch;flex-direction:column}.drag-track-table-controls>div{justify-content:center}.drag-track-bottom-actions button{flex:1}.drag-track-queen-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.drag-track-table-controls,.drag-track-queen-details{display:none!important}.drag-track-export-capture{overflow:visible!important}}
+
+/* Final layout refinement: keep table zoom docked at the lower right */
+.drag-track-table-controls{justify-content:flex-end;gap:12px}
+.drag-track-table-controls>div:first-child{order:2}
+.drag-track-table-controls>.drag-track-bottom-actions{order:1}
+.drag-track-table-controls>div:first-child{padding-left:12px;border-left:1px solid #e8e0eb}
+.drag-track-reference-table td.drag-track-contestant{background:#fff!important;color:#111!important}
+.drag-track-reference-table td.drag-track-contestant strong,.drag-track-reference-table td.drag-track-contestant a{color:#111!important}
+@media(max-width:760px){.drag-track-table-controls{justify-content:stretch}.drag-track-table-controls>div:first-child{order:2;border-left:0;padding-left:0}.drag-track-table-controls>.drag-track-bottom-actions{order:1}}
