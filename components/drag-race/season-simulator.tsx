@@ -65,7 +65,8 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
  const [activeIds,setActiveIds]=useState<string[]>([]);
  const [eliminatedIds,setEliminatedIds]=useState<string[]>([]);
  const [episodes,setEpisodes]=useState<SimEpisode[]>([]);
- const [episodeNumber,setEpisodeNumber]=useState(1);\n const [storyExpanded,setStoryExpanded]=useState(false);
+ const [episodeNumber,setEpisodeNumber]=useState(1);
+ const [storyExpanded,setStoryExpanded]=useState(false);
  const [currentEpisode,setCurrentEpisode]=useState<SimEpisode|null>(null);
  const [finalists,setFinalists]=useState<string[]>([]);
   const [winnerId,setWinnerId]=useState("");
