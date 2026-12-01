@@ -2884,3 +2884,25 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Season Simulator dall'inizio alla fine: relazioni, episodi, salvataggio bottom three, lipsync, finale obbligatoria e Track Record.
 - Verifica pratica della preview musicale sui browser/dispositivi dell'utente; la riproduzione automatica dipende dalle policy del browser e richiede l'interazione esplicita «Avvia Lipsync».
 - I controlli automatici superati non sostituiscono il collaudo funzionale autenticato. La funzionalità è pubblicata su Production ed è pronta per la revisione manuale dell'utente.
+
+
+## 1 dicembre 2026 — Redesign Track Record Studio (in verifica)
+
+### Modifiche implementate su main
+- Pagina archivio riprogettata: selettore franchise singolo con US predefinito, stagioni presentate in griglia di poster e avvio della Track Record cliccando il poster.
+- Track Record delle stagioni ufficiali già salvate separate nella sezione espandibile «Stagioni già rankate»; stagioni custom in area distinta.
+- Editor riorganizzato secondo la reference fornita: Rank, Contestant, Photo, Age, Location, PPE, colonne episodio e Final Placement. Aggiunta palette selezionabile dei placement con i colori delle regole esistenti, informazioni di challenge, metadati concorrente e piazzamenti finali.
+- Esportazione PNG dimensionata sull'intera tabella e colonne CSV/Excel riallineate alla nuova struttura.
+- Le stagioni ufficiali non consentono modifiche al roster o alla struttura degli episodi; tali operazioni restano disponibili per le stagioni custom. I risultati e i placement restano manuali.
+- Nessuna migrazione o nuova tabella Supabase introdotta.
+
+### Commit applicativi
+- `a9bbabbd` — redesign selettore stagioni e archivio Track Record.
+- `e1e25c4e`, `cbe9ca46` — metadati concorrente e correzione tipo dati.
+- `2c9e35da`, `9eec6733`, `d216df19`, `3aff694a`, `7ecf276f`, `db8289c6`, `faf2e14e`, `2c749029` — tabella reference, palette, vincoli custom e correzioni export/build.
+
+### Verifiche e pubblicazione
+- GitHub Actions sul commit `db8289c6`: TypeScript e ESLint superati; build di produzione in corso al momento dell'aggiornamento.
+- GitHub Actions sul commit `faf2e14e`: TypeScript in corso al momento dell'aggiornamento.
+- Deployment Vercel Production del commit `db8289c6`: BUILDING; non considerare ancora pubblicata la nuova interfaccia.
+- Restano da verificare l'esito CI sul commit finale, il deployment Production sul commit finale e il collaudo visuale/funzionale autenticato desktop e mobile.
