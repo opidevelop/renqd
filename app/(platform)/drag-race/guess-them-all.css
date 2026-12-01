@@ -89,3 +89,14 @@
 /* Keep the Name ’Em All primary action centered as a complete control. */
 .drag-race-pop-guess .drag-start-row{display:flex;align-items:center;justify-content:center;width:100%}
 .drag-race-pop-guess .drag-start-row button{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:min(100%,360px)}
+
+/* Franchise flags: consistent emoji glyph coverage across desktop and mobile browsers. */
+.drag-franchise-flag{display:inline-flex;align-items:center;justify-content:center;flex:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-variant-emoji:emoji;line-height:1.2;white-space:nowrap}
+.drag-franchise-picker-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.drag-franchise-picker-toolbar button{min-height:36px;padding:8px 13px;border:1px solid #ead8f0;border-radius:999px;background:#fffaff;color:#875594;font-size:10px;font-weight:900}
+.drag-franchise-picker-toolbar button:disabled{opacity:.45;cursor:default}
+.drag-guess-season-toggle>span{display:flex!important;align-items:center;gap:9px!important;flex-wrap:wrap}
+.drag-guess-season-toggle>span .drag-franchise-flag{font-size:20px}
+.drag-guess-season-toggle strong{font-size:12px!important}
+.drag-guess-season-nav button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:600px){.drag-franchise-picker-toolbar button{flex:1}}

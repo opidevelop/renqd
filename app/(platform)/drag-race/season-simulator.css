@@ -41,3 +41,72 @@
 .ss-confetti{display:flex;justify-content:space-around;align-items:flex-start;width:100%;height:26px;overflow:hidden}.ss-confetti i{display:block;width:7px;height:13px;border-radius:2px;background:#e36cae;animation:ss-confetti-fall 1.4s ease-in-out infinite}.ss-confetti i:nth-child(3n){background:#9b70d8;animation-delay:.18s}.ss-confetti i:nth-child(3n+1){background:#f2bd61;animation-delay:.36s}.ss-confetti i:nth-child(4n){transform:rotate(35deg);animation-delay:.5s}@keyframes ss-confetti-fall{0%{opacity:0;transform:translateY(-18px) rotate(0)}35%{opacity:1}100%{opacity:0;transform:translateY(25px) rotate(180deg)}}@media(prefers-reduced-motion:reduce){.ss-confetti i{animation:none;opacity:.8}}
 
 @media(prefers-reduced-motion:reduce){.ss-lipsync-performance article{animation:none!important}}
+
+/* Season Simulator — narrated show flow and reveal states */
+.ss-story-text,.ss-story-list p{color:#705c73;font-size:13px;line-height:1.85}
+.ss-story-list{display:grid;gap:9px}
+.ss-story-list article{padding:13px 15px;border:1px solid #ead8f0;border-radius:13px;background:linear-gradient(140deg,#fff,#fff7fc)}
+.ss-featured-queen,.ss-queen-reveal-card{display:grid;justify-items:center;gap:8px;padding:14px;border:1px solid #ead8f0;border-radius:16px;background:#fff;text-align:center;animation:ss-queen-reveal .55s cubic-bezier(.2,.8,.2,1) both}
+.ss-featured-queen img,.ss-queen-reveal-card img{width:clamp(112px,20vw,190px);aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:13px}
+.ss-featured-queen strong,.ss-queen-reveal-card strong{font-size:14px;font-weight:950}
+.ss-featured-queen span,.ss-queen-reveal-card span,.ss-reward-card>span{color:#a04477;font-size:9px;font-weight:950;letter-spacing:1.5px}
+.ss-reward-card{display:grid;gap:7px;padding:16px;border:1px solid #e8d2e2;border-radius:15px;background:linear-gradient(120deg,#fff4fa,#f4eaff)}
+.ss-reward-card strong{color:#4b354e;font-size:14px}
+.ss-reward-card p{margin:0;color:#8e748d;font-size:10px}
+.ss-safe-reveal,.ss-top-reveal,.ss-bottom-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.ss-queen-reveal-card p{margin:0;color:#8d788f;font-size:10px;line-height:1.6}
+.ss-top-reveal .is-winner{border-color:#e6c46e;background:linear-gradient(150deg,#fff9e9,#fff)}
+.ss-top-reveal .is-winner h3{margin:0;color:#bd7a23;font-size:19px}
+.ss-bottom-three article{display:grid;justify-items:center;gap:8px;padding:13px;border:1px solid #e9cbd8;border-radius:15px;background:linear-gradient(145deg,#fff,#fff4f8);animation:ss-queen-reveal .55s ease both}
+.ss-bottom-three article img{width:100%;max-width:160px;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px}
+.ss-bottom-three article span{color:#b24c7d;font-size:9px;font-weight:950;letter-spacing:1px}
+.ss-bottom-three article.is-saved{border-color:#9fcfb0;background:#f2fbf5;box-shadow:0 0 0 2px #d8efe0}
+.ss-bottom-three article button,.ss-elimination-picks button{padding:8px 11px;border:1px solid #e4d3e2;border-radius:999px;background:#fff;color:#8c4278;font-size:10px;font-weight:900}
+.ss-choice-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.ss-song-card{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:16px;padding:16px;border:1px solid #e8d8e8;border-radius:18px;background:linear-gradient(125deg,#fff3f9,#f2eaff);box-shadow:0 12px 30px #46264d0c}
+.ss-song-card>img{width:116px;height:116px;object-fit:cover;border-radius:13px;background:#f5e8f0}
+.ss-song-card>div{display:grid;gap:6px;min-width:0}
+.ss-song-card>div>span{color:#a04477;font-size:9px;font-weight:950;letter-spacing:1.5px}
+.ss-song-card strong{color:#38283e;font-size:clamp(16px,2.4vw,23px);line-height:1.15}
+.ss-song-card small,.ss-song-card a{color:#806c88;font-size:11px}
+.ss-song-missing{grid-template-columns:40px minmax(0,1fr) auto}
+.ss-song-missing>svg{color:#a04477}
+.ss-lipsync-performance{align-items:center}
+.ss-lipsync-performance article{min-width:125px}
+.ss-lipsync-performance article img{width:110px;height:135px;object-fit:cover;object-position:top;border-radius:13px}
+.ss-elimination-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ss-elimination-picks button{display:grid;justify-items:center;gap:8px;padding:12px;border-radius:15px}
+.ss-elimination-picks img{width:100%;max-width:160px;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px}
+.ss-elimination-picks small{color:#a04477;font-size:9px;font-weight:900}
+.ss-finale-panel{overflow:hidden}
+.ss-finalists{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ss-finalist-card{display:grid;justify-items:center;gap:8px;padding:12px;border:1px solid #ead8e3;border-radius:15px;background:#fff}
+.ss-finalist-card img{width:100%;max-width:150px;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px}
+.ss-finalist-card strong{font-size:11px}
+.ss-crown-reveal{position:relative;display:grid;justify-items:center;gap:10px;overflow:hidden;padding:28px 18px;border:1px solid #e9d39b;border-radius:20px;background:radial-gradient(circle at 50% 0,#fff5d5,#fff 68%);text-align:center;animation:ss-queen-reveal .7s ease both}
+.ss-crown-reveal>svg{color:#c28a2f}
+.ss-crown-reveal>span{color:#b47a25;font-size:12px;font-weight:1000;letter-spacing:2px}
+.ss-crown-reveal h3{margin:0;color:#4a344b;font-size:clamp(27px,5vw,44px)}
+.ss-crown-reveal img{width:clamp(140px,28vw,220px);aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:15px}
+.ss-crown-reveal p{color:#a37a3c;font-size:9px;font-weight:950;letter-spacing:1.7px}
+.ss-abandon-button{width:max-content!important;min-height:32px!important;padding:7px 11px!important;font-size:9px!important}
+.ss-modal-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(35,24,39,.48);backdrop-filter:blur(5px)}
+.ss-confirm-modal{width:min(100%,440px);display:grid;gap:14px;padding:24px;border:1px solid #ead8e3;border-radius:20px;background:#fff;box-shadow:0 24px 80px #23182730}
+.ss-confirm-modal h2{margin:0;color:#392640;font-size:22px}
+.ss-confirm-modal p{margin:0;color:#806c88;font-size:12px;line-height:1.7}
+.ss-confirm-modal>div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.ss-readonly-queen{display:flex;align-items:center;gap:8px;min-width:140px;text-align:left}
+.ss-readonly-queen img,.ss-readonly-queen i{width:34px;height:42px;object-fit:cover;object-position:top;border-radius:7px;background:#f6eaf2}
+.ss-readonly-queen i{display:grid;place-items:center;font-style:normal;color:#a04477;font-weight:950}
+.ss-readonly-queen strong{font-size:10px}
+.ss-readonly-table table tbody tr:nth-child(even){background:#fffafd}
+.ss-readonly-table table td{font-variant-numeric:tabular-nums}
+.ss-track-record-export table tbody tr:nth-child(even){background:#fffafd}
+.ss-track-record-export table td{font-variant-numeric:tabular-nums}
+@keyframes ss-queen-reveal{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.ss-song-card{grid-template-columns:80px minmax(0,1fr);gap:10px;padding:11px}.ss-song-card>img{width:80px;height:80px}.ss-song-missing{grid-template-columns:30px minmax(0,1fr)}.ss-song-missing button{grid-column:1/-1}.ss-safe-reveal,.ss-top-reveal,.ss-bottom-three{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-elimination-picks{grid-template-columns:1fr 1fr}.ss-abandon-button{width:max-content!important}}
+@media(prefers-reduced-motion:reduce){.ss-featured-queen,.ss-queen-reveal-card,.ss-bottom-three article,.ss-crown-reveal{animation:none!important}}
+
+.ss-bottom-three article p,.ss-top-reveal .is-winner p{max-width:250px;margin:0;color:#8d788f;font-size:10px;line-height:1.55;text-align:center}
+.ss-season-episode-count{color:#8e748d;font-size:10px;font-weight:850;letter-spacing:.4px}
+.drag-season-picker-card .drag-franchise-flag{font-size:19px}

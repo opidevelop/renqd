@@ -935,3 +935,41 @@ Il campo «Altri twist configurabili» deve essere eliminato dalla configurazion
 
 ### 38. Slayoff — duello attivo e apertura delle altre sfide
 Il duello attivo deve adottare la stessa impostazione grafica delle modalità Lipsync for Your Life e Guess the Lipsync: card musicale con artwork, titolo, artista e player, seguita dalle card delle due Queen. Le altre sfide della fase mostrano soltanto le partecipanti, le informazioni essenziali del brano e un unico pulsante «Apri round». Non devono esporre fonte, stato «Preview disponibile/non disponibile» né controlli per assegnare la vincitrice. Il pulsante rende la sfida selezionata il duello attivo; soltanto da lì si registra o modifica il risultato.
+
+
+## Decision update — 1 dicembre 2026 (seguito)
+
+Le seguenti decisioni sono state approvate dall'utente per la nuova fase di implementazione Drag Race. Non riaprono le decisioni precedenti non coinvolte.
+
+### 39. Selezione franchise multipla
+Il selettore franchise parte con tutti i franchise selezionati. Sono presenti due azioni distinte, «Seleziona tutto» e «Deseleziona tutto». Ogni card permette di selezionare o deselezionare individualmente il relativo franchise. La selezione multipla deve essere disponibile anche in Guess Them All e mantenere coerenti le stagioni disponibili.
+
+### 40. Bandiere franchise condivise
+Le bandiere devono essere visualizzate coerentemente in tutte le interfacce Drag Race tramite un componente condiviso, con font emoji espliciti e fallback compatibili con desktop e mobile. Non introdurre dipendenze esterne per la sola resa delle bandiere.
+
+### 41. Guess Them All — identificazione delle stagioni
+Ogni scheda o intestazione di stagione durante la partita deve mostrare bandiera, nome del franchise e nome della stagione. La selezione dei franchise è multipla e parte da tutti selezionati.
+
+### 42. Season Simulator — relazioni e narrazione
+Entrando nella configurazione delle relazioni, la modalità casuale genera automaticamente una rete di relazioni tra più Queen; non soltanto coppie disgiunte. La modalità manuale permette di impostare l'intensità di ogni relazione. Le relazioni durante l'episodio vengono raccontate in linguaggio naturale, senza mostrare valori numerici o dati interni.
+
+La narrazione degli episodi è generata dal sito e non è modificabile. Titolo e descrizione della main challenge sono adattati al linguaggio Drag Race. Mini challenge, vincitrice e premio sono generati automaticamente e narrati; non sono campi editabili.
+
+### 43. Season Simulator — judging e sequenza eliminazione
+La sequenza dell'episodio è: narrazione, mini challenge, main challenge, dinamiche Werk Room, judging con sole Queen SAFE visibili, reveal animato di HIGH e WINNER, presentazione delle tre Queen a rischio, salvataggio di una Queen tra le tre (casuale o manuale), Lipsync for Your Life e rivelazione Shantay/Sashay direttamente nella sequenza del lipsync.
+
+Le fotografie delle Queen devono accompagnare le presentazioni e i reveal. La card lipsync mostra artwork, titolo e artista; l'avvio fa partire automaticamente la preview e le animazioni. Dopo la performance, la scelta casuale o manuale determina la Queen eliminata. La musica si arresta automaticamente al cambio di fase.
+
+### 44. Season Simulator — finale obbligatoria
+Il Lipsync for the Crown è obbligatorio per qualsiasi formato finale, inclusi TOP2, TOP3, TOP4 e POINTS. Il formato continua a determinare il numero e la selezione delle finaliste, ma non può saltare il lipsync per la corona. La vincitrice viene scelta casualmente o manualmente dopo la performance e poi rivelata con «CONDRAGULATIONS!».
+
+### 45. Season Simulator — numero episodi e uscita
+Il numero di episodi impostato in configurazione è il numero effettivo della stagione: il simulatore non deve anticipare la finale solo perché il cast è sceso al numero di finaliste. Se necessario, gli episodi rimanenti possono concludersi senza eliminazione, preservando il cast per la finale. Le Queen eliminate sono mostrate in ordine cronologico di uscita, dalla prima eliminata in alto alla più recente in fondo.
+
+Il comando «Abbandona senza salvare» è secondario e apre una conferma interna a Renqd, senza notifiche native del browser. La dicitura «Queen attive» diventa «Queen in gara».
+
+### 46. Track Record — stagione completata
+La Track Record finale segue la struttura visiva della reference Track Record Editor indicata dall'utente: fotografie delle Queen, ranking, PPE, colonne episodio e placement con i colori definiti dalle regole di punteggio già presenti nel catalogo. Il podio e i placement finali usano colori distintivi coerenti. Le Queen eliminate sono ordinate dalla più recentemente eliminata alla prima eliminata, che resta in fondo alla tabella. La rappresentazione deve restare leggibile su desktop e mobile.
+
+### 47. Implementazione tecnica e compatibilità
+Riutilizzare il catalogo Drag Race v2 e la sorgente lipsync dinamica già presente nel progetto, senza introdurre nuovi servizi musicali o tabelle se non strettamente necessario. Conservare le regole e i twist già supportati, l'autenticazione e le policy esistenti. La sessione deve continuare a essere salvata tramite le RPC già presenti; non introdurre un percorso parallelo di persistenza.
