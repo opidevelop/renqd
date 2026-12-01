@@ -2989,3 +2989,48 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Testare l'esportazione Google Sheets con un foglio condiviso in sola lettura e un link non accessibile.
 - Collaudo visuale desktop/mobile di bandiere, selettore franchise, Hall of Fame e podio Slayoff.
 - Deployment Production non effettuato: i tentativi automatici Vercel associati ai push su main continuano a ricevere HTTP 402 api-deployments-free-per-day. Non eseguire un deployment manuale finché l'utente non lo autorizza e il limite non è ripristinato.
+
+
+## 1 dicembre 2026 — Verifica conclusiva blocco Drag Race / Track Record
+
+### Stato repository
+- Branch: main.
+- Ultimo commit applicativo verificato: d6a7f5cde38a0ce61a850401f18a81f9ab05afb4.
+- Documentazione decisioni aggiornata nel commit b4136aa8cba1574817788d7d833dd18c9d448de7.
+- Nessun branch alternativo creato.
+- Nessuna migrazione Supabase, nuova tabella o modifica RLS introdotta.
+
+### Importatore personale — analisi del workbook fornito
+- File analizzato: «Copia di Drag Race(1).xlsx», circa 162 MB.
+- Workbook: 94 fogli totali; 90 fogli stagione riconosciuti e 4 fogli di supporto esclusi (HOF, 2026 circle, Punteggi, P).
+- Struttura rilevata: 1.037 righe Queen e 895 colonne episodio complessive.
+- 88 stagioni hanno una corrispondenza franchise automatica con i codici presenti nel catalogo.
+- MX LR1 e DUVTW1 non corrispondono a franchise condivisi presenti in Renqd: la UI consente di associarli manualmente a un franchise esistente oppure a Custom / Altro.
+- Il lettore browser estrae soltanto workbook, relazioni, shared strings e XML dei fogli; i media incorporati non vengono inviati al server. Per il percorso Google Sheets, il lettore server ignora analogamente i file media.
+- Le intestazioni Queens e Contestants sono riconosciute.
+- Le regole PPE sono lette dalla tabella esistente drag_race_track_record_scoring_rules; il foglio Punteggi non viene importato come stagione.
+- La preview consente selezione/deselezione multipla, modifica franchise/stagione, associazione manuale Queen via nome/alias, anteprima episodi e placement, rilevamento duplicati e conferma esplicita.
+- Le importazioni sono PRIVATE, non sovrascrivono schede esistenti e registrano foglio/file/timestamp nella metadata della scheda.
+- Le Queen non associate restano identità custom personali. I fogli non corrispondenti a franchise ufficiali possono essere importati come Custom / Altro.
+- I placement non riconosciuti restano custom con punteggio zero e non entrano nel PPE; i placement riconosciuti con punteggio zero (ad esempio ELIM) continuano invece a contribuire al calcolo secondo le regole Renqd.
+- La Hall of Fame deduplica le Queen e mostra la vittoria più recente disponibile. Le stagioni ufficiali sono rankate solo se almeno una Queen è winner; le schede senza winner sono mostrate in Da completare. Le stagioni custom mostrano esplicitamente il proprio stato.
+
+### Verifiche automatiche
+- GitHub Actions Code quality sul commit 70dca1067608dd036ba39a28da0365ff3298128c: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
+- GitHub Actions Code quality sul commit d6a7f5cde38a0ce61a850401f18a81f9ab05afb4: SUCCESS — parser Drag Race, TypeScript, ESLint e build Production.
+- GitHub Actions sul commit documentale b4136aa8cba1574817788d7d833dd18c9d448de7: TypeScript e ESLint superati; build Production in corso al momento dell'aggiornamento.
+- Analisi locale del workbook: 90/90 fogli stagione riconosciuti; 88 franchise associati automaticamente, 2 da associare manualmente.
+- Non sono stati eseguiti test browser end-to-end autenticati né test visuali su dispositivi reali.
+
+### Limiti e verifiche ancora necessarie
+- La mappatura automatica delle colonne supporta il formato del workbook allegato (intestazioni Queen/Contestant e colonne EP/EPISODE numerate). Un workbook con intestazioni completamente differenti non dispone ancora di una procedura UI di mappatura manuale delle colonne.
+- Il caricamento locale da 162 MB è predisposto per preprocessing nel browser; il flusso deve ancora essere provato in un browser reale con il file completo.
+- Il percorso Google Sheets deve essere provato con un documento condiviso in sola lettura; i documenti privati non sono accessibili senza un'autenticazione Google dedicata.
+- Associazioni Queen, duplicati, placement, PPE e importazione parziale devono essere collaudati end-to-end.
+- Bandiere, Hall of Fame, selettore franchise, card, fotografie Queen e podio Slayoff devono essere verificati visivamente su desktop e mobile.
+
+### Deployment
+- Nessun deployment Production eseguito manualmente.
+- I tentativi automatici associati ai push su main continuano a essere bloccati da Vercel con HTTP 402 api-deployments-free-per-day per il limite giornaliero di 100 deploy.
+- L'ultimo Production READY continua a non contenere queste modifiche.
+- Non considerare il blocco pubblicato o collaudato su renqd.app fino a un deployment READY sul commit aggiornato e alla verifica degli alias Production.
