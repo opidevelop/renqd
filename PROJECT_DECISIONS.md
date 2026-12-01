@@ -1068,3 +1068,10 @@ Le seguenti scelte definiscono il perimetro del redesign visuale e non modifican
 - Il titolo e la descrizione del sito devono essere sorgenti UTF-8 corrette in metadata Next.js, Open Graph e Twitter. Il titolo canonico è «Renqd — Rank. Compare. Share.».
 - Le superfici di card, menu e configurazione devono essere uniformi: i wrapper di testo non devono introdurre fondi bianchi separati rispetto alla superficie della componente.
 - Per questo intervento non sono autorizzate modifiche a autenticazione, autorizzazioni, route, API, database, schema, RLS o logiche applicative.
+
+
+## Decisioni approvate — correzione superfici card Drag Race e pannello catalogo (1 dicembre 2026)
+
+- Nelle card Drag Race non devono comparire superfici o bande bianche indipendenti dietro/sopra/sotto i testi: l'intera card mantiene una sola superficie coerente e tutti i wrapper testuali/pseudo-elementi restano trasparenti.
+- Nel controllo «Impostazioni catalogo», il bordo visivo appartiene al contenitore esterno. Il summary interno non deve avere un proprio bordo, pill, sfondo o ombra. L'indicatore di focus da tastiera, quando presente, deve essere esterno al summary e non alterare il layout.
+- La correzione è esclusivamente visiva; comportamento details/summary, apertura/chiusura e strumenti di gestione catalogo restano invariati.
