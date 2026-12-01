@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft,Trophy} from "lucide-react";
+import {ArrowLeft} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 type Winner={id:string;name:string;imageUrl:string|null;franchiseCode:string;seasonNumber:number|null;year:number|null;seasonTitle:string;recordId:string};
@@ -8,7 +8,7 @@ export default async function TrackRecordHallOfFamePage(){
  const {data:{user}}=await db.auth.getUser();
  if(!user)return null;
  const [{data:records},{data:franchises},{data:queens}]=await Promise.all([
-  db.from("drag_race_track_records").select("id,title,visibility,updated_at,record_data").is("deleted_at",null).order("updated_at",{ascending:false}),
+  db.from("drag_race_track_records").select("id,title,visibility,updated_at,record_data").eq("owner_id",user.id).is("deleted_at",null).order("updated_at",{ascending:false}),
   db.from("drag_race_franchises").select("code,name"),
   db.from("drag_race_queens").select("id,image_url").range(0,4999)
  ]);
@@ -35,6 +35,6 @@ export default async function TrackRecordHallOfFamePage(){
     <div className="drag-track-hof-full-image">{entry.imageUrl?<img src={entry.imageUrl} alt={entry.name} loading="lazy"/>:<span>{entry.name.slice(0,1)}</span>}<span className="drag-track-hof-crown">♛</span></div>
     <div className="drag-track-hof-full-copy"><strong>{entry.name}</strong><span>{entry.seasonTitle}</span><small>{entry.seasonNumber!==null?"Season "+entry.seasonNumber:"Stagione custom"}{entry.year?" · "+entry.year:""}</small></div>
    </Link>)}</div>
-  </section>):<div className="drag-track-empty"><strong>La Hall of Fame è ancora vuota.</strong><p>Le vincitrici appariranno qui quando saranno contrassegnate nelle Track Record.</p></div>}
+  </section>):<div className="drag-track-empty"><strong>La Hall of Fame è ancora vuota.</strong><p>Le vincitrici appariranno qui quando saranno contrassegnate nelle Track Record personali.</p></div>}
  </main>;
 }
