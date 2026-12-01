@@ -1,0 +1,8 @@
+/* RENQD ultra-minimal visual layer; preserves existing routes and interactions. */
+.platform-frame{--canvas:#f7f5f1!important;--ink:#17191d!important;--muted:#858991!important;--line:rgba(28,35,45,.075)!important;min-height:100dvh!important;background:radial-gradient(900px 520px at 92% -12%,rgba(255,121,0,.075),transparent 68%),#f7f5f1!important;color:#17191d!important}
+.platform-sidebar{width:246px!important;padding:25px 17px 22px!important;gap:30px!important;background:rgba(255,255,255,.82)!important;border-right:1px solid rgba(28,35,45,.055)!important;box-shadow:12px 0 42px rgba(28,35,45,.035)!important;backdrop-filter:blur(28px) saturate(155%)!important}
+.platform-sidebar-brand{width:100%!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:4px 13px!important}
+.platform-sidebar-brand img{width:auto!important;max-width:128px!important;max-height:35px!important}.platform-nav{gap:7px!important}
+.platform-nav-link{min-height:48px!important;padding:0 14px!important;gap:13px!important;border:1px solid transparent!important;border-radius:15px!important;color:#747983!important;font-size:13px!important;font-weight:620!important;transition:background .22s,color .22s,transform .22s,box-shadow .22s!important}
+.platform-nav-link svg{width:19px!important;height:19px!important;stroke-width:1.8!important}
+.platform-nav-link:hover{background:rgba(255,121,0,.075)!important;color:#c65e00!important;transform:tra¶»§q«^

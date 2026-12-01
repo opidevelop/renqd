@@ -1,0 +1,45 @@
+/* Renqd visual system â€” Apple-like glass, editorial spacing, section color accents */
+:root {
+  color-scheme: light;
+  --brand: #ff7900;
+  --brand-strong: #e96800;
+  --brand-soft: #fff0e3;
+  --canvas: #f4f6f9;
+  --background: #f4f6f9;
+  --surface: rgba(255,255,255,.82);
+  --surface-solid: #fff;
+  --ink: #17191d;
+  --foreground: #17191d;
+  --muted: #737985;
+  --line: rgba(29,37,49,.09);
+  --line-strong: rgba(29,37,49,.14);
+  --glass: rgba(255,255,255,.72);
+  --glass-strong: rgba(255,255,255,.88);
+  --shadow-soft: 0 10px 34px rgba(27,39,58,.055);
+  --shadow-card: 0 18px 48px rgba(27,39,58,.075), inset 0 1px 0 rgba(255,255,255,.85);
+  --shadow-float: 0 24px 70px rgba(27,39,58,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  --radius-card: 26px;
+  --radius-panel: 22px;
+  --radius-control: 15px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  --section-pokemon: #438fe8;
+  --section-pokemon-soft: #eaf4ff;
+  --section-drag: #d84a91;
+  --section-drag-soft: #fff0f7;
+  --section-notes: #398b73;
+  --section-notes-soft: #eaf7f2;
+  --section-admin: #6e7c96;
+  --section-admin-soft: #eef1f7;
+}
+
+html { scroll-behavior: smooth; background: var(--canvas); }
+body {
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--font-sans);
+  letter-spacing: -.012em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-co¶»§q«^
