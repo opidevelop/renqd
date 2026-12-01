@@ -3061,3 +3061,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Nessuna modifica a schema, RLS, dati o catalogo condiviso.
 - Commit applicativo: `402ca9c8cb4a2bff6f3b41ccc7bda3bc4a4f3383`.
 - CI, deployment Production e test autenticato con due profili: da verificare. Il deployment non va considerato pubblicato finché Vercel non conferma READY sul commit aggiornato e gli alias Production.
+
+
+## 1 dicembre 2026 — Redesign visuale globale trasferito su main
+
+- Recuperato il lavoro approvato dal branch `design/ultra-minimal-apple-refresh` (commit di completamento `9582b9ade36a711bf4a027a5ca43ad9060bc66e4`, basato su `e080770c20dd5c44b830cc88a7ba2d6b6ae87b0c`).
+- Trasferiti su `main` esclusivamente i layer visuali approvati: `app/visual-refresh.css`, `app/ultra-design.css`, `app/(platform)/ultra-visual.css`, il loading branded e i relativi import nei layout. Aggiunta anche la specifica `docs/design/REDESIGN_2026-12-01.md`.
+- Aggiornati questo registro e `PROJECT_DECISIONS.md` mantenendo intatti i successivi aggiornamenti di main, inclusi gli interventi Hall of Fame del 1 dicembre.
+- Non trasferiti il branch alternativo `design/complete-apple-redesign`, `app/complete-visual-system.css`, né modifiche a `components/platform-shell.tsx` o alla logica Home: il precedente tentativo di merge `a6d052c` era stato correttamente annullato da `0905c34` dopo un trasferimento incompleto.
+- Nessuna modifica a database, schema, API, permessi, dati o logica applicativa.
+- Sul branch sorgente risultavano superati `npm run build`, TypeScript e `git diff --check`; dopo il trasferimento sul main aggiornato restano da verificare CI/build e deployment Vercel.
+- Stato produzione: il push a `main` avvia il normale flusso Git di Vercel per `renqd.app`; non considerare il redesign pubblicato finché il deployment Production non risulta `READY` e l'alias `renqd.app` non è verificato. Il controllo visuale autenticato desktop/mobile resta da eseguire.

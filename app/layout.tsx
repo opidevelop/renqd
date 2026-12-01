@@ -4,6 +4,8 @@ import "./globals.css";
 import "./renqd-identity.css";
 import "./brand-system.css";
 import "./mobile-native.css";
+import "./visual-refresh.css";
+import "./ultra-design.css";
 import PageTransition from "@/components/page-transition";
 const geistSans=Geist({variable:"--font-geist-sans",subsets:["latin"]});
 const geistMono=Geist_Mono({variable:"--font-geist-mono",subsets:["latin"]});

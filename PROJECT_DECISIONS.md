@@ -1042,3 +1042,18 @@ Nelle righe dei Renq musicali pubblicati, il pulsante Play è collocato nell'are
 
 ### Chiarimento applicativo — Hall of Fame personale
 La regola personale si applica a entrambe le superfici: la Hall of Fame incorporata nella pagina `/drag-race/track-record` e la pagina dedicata `/drag-race/track-record/hall-of-fame`. Entrambe devono derivare le vincitrici esclusivamente dai Track Record con `owner_id` uguale all'utente autenticato.
+
+## 1 dicembre 2026 — Redesign visuale globale Renqd (approvazione utente)
+
+Le seguenti scelte definiscono il perimetro del redesign visuale e non modificano le regole funzionali delle modalità già approvate:
+- Direzione estetica: ultra-minimal, premium, contemporanea, ispirata ai pattern Apple; interfaccia chiara, superfici glass/traslucide, profondità tramite ombre diffuse e angoli molto arrotondati.
+- Palette: arancione Renqd come colore d'azione principale; colori secondari e accenti variabili in base alla macro-sezione (Pokémon, Drag Race e aree generaliste).
+- Tipografia: stack di sistema con priorità a SF Pro su piattaforme Apple e fallback nativi sugli altri sistemi.
+- Navigazione: riprogettazione della sidebar desktop e della bottom navigation mobile.
+- Contenuti: card editoriali e visuali ad alta qualità, immagini prominenti, overlay leggibili e micro-interazioni discrete.
+- Motion: transizioni fluide, hover, modali e stati di caricamento coordinati; rispettare prefers-reduced-motion.
+- Loading: identità Renqd all'apertura e skeleton/placeholder durante il caricamento delle schermate.
+- Ambito: intera applicazione (landing, autenticazione, home, hub, ranking, profili, cataloghi, admin, player, notifiche, modali e viste mobile/desktop).
+- Vincolo: interventi esclusivamente presentazionali; preservare route, permessi, dati, contratti API, logica di gioco, ranking e comportamento dei controlli. Nessuna modifica DB/schema autorizzata o necessaria per il redesign.
+- Modalità di lavoro: il redesign è stato sviluppato in isolamento su `design/ultra-minimal-apple-refresh` e trasferito su `main` preservando gli aggiornamenti successivi; una sola Preview Vercel finale dopo completamento e verifiche, non un deployment per checkpoint.
+- Specifica cromatica delle reference: fondo avorio, nero e arancione corallo Renqd #FF7900; mantenere card morbide, grafici essenziali e gerarchia editoriale pulita. Il secondo riferimento richiede superfici traslucide/vetro satinato, profondità, elementi flottanti, ampio respiro e interazioni curate.
