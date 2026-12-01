@@ -1057,3 +1057,14 @@ Le seguenti scelte definiscono il perimetro del redesign visuale e non modifican
 - Vincolo: interventi esclusivamente presentazionali; preservare route, permessi, dati, contratti API, logica di gioco, ranking e comportamento dei controlli. Nessuna modifica DB/schema autorizzata o necessaria per il redesign.
 - Modalità di lavoro: il redesign è stato sviluppato in isolamento su `design/ultra-minimal-apple-refresh` e trasferito su `main` preservando gli aggiornamenti successivi; una sola Preview Vercel finale dopo completamento e verifiche, non un deployment per checkpoint.
 - Specifica cromatica delle reference: fondo avorio, nero e arancione corallo Renqd #FF7900; mantenere card morbide, grafici essenziali e gerarchia editoriale pulita. Il secondo riferimento richiede superfici traslucide/vetro satinato, profondità, elementi flottanti, ampio respiro e interazioni curate.
+
+
+## Decisioni approvate — correzioni shell, landing, SEO e superfici (1 dicembre 2026)
+
+- Il pittogramma ufficiale nella sidebar desktop deve essere centrato e privo di riquadro, fondo, bordo e ombra decorativa.
+- La sidebar desktop resta fissata al viewport per tutta la navigazione e lo scroll. Le transizioni di route non devono applicare `transform` al wrapper che contiene la shell o altri elementi fixed.
+- La landing pubblica `/` non deve mostrare il banner/promozione Pokémon. Restano invariati i percorsi Accedi, Registrati e recupero credenziali.
+- Il pulsante «Ho già un account» deve contenere interamente il testo, senza overflow o clipping, anche su viewport mobile.
+- Il titolo e la descrizione del sito devono essere sorgenti UTF-8 corrette in metadata Next.js, Open Graph e Twitter. Il titolo canonico è «Renqd — Rank. Compare. Share.».
+- Le superfici di card, menu e configurazione devono essere uniformi: i wrapper di testo non devono introdurre fondi bianchi separati rispetto alla superficie della componente.
+- Per questo intervento non sono autorizzate modifiche a autenticazione, autorizzazioni, route, API, database, schema, RLS o logiche applicative.
