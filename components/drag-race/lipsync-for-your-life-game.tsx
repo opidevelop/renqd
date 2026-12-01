@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from "react";
+import {useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {CatalogReportButton} from "@/components/drag-race/catalog-report-button";
 import {FranchisePicker} from "@/components/drag-race/franchise-picker";
