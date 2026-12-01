@@ -2939,3 +2939,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il template PH-S04 è stato verificato in lettura dopo l'inserimento: 10 episodi, 12 Queen e 0 Queen con placement già valorizzati.
 - TypeScript, ESLint, build Production, deployment Vercel sul commit applicativo finale, controllo alias `renqd.app` e collaudo visuale/funzionale desktop/mobile: ancora da completare.
 - Non considerare la revisione pubblicata finché il workflow GitHub e il deployment Vercel riferiti al commit più recente non risultano entrambi riusciti/READY.
+
+
+### Verifica conclusiva CI — 1 dicembre 2026
+- GitHub Actions Code quality sul commit `e93b8af66b6f1bf7a00a530e388c947e56d35b32` (run `46633342080`): SUCCESS. TypeScript, ESLint e build Production completati senza errori.
+- Il commit applicativo con l'allineamento degli export CSV/Excel (`813f4620d2ecf663704012dfd1c00f93f12383c9`) ha a sua volta workflow SUCCESS (run `46633134761`).
+- L'inserimento Supabase PH-S04 è verificato: 12 Queen, 10 episodi, 0 Queen con placement compilati.
+
+### Deployment Production — bloccato dal limite Vercel
+- La creazione del deployment Production per `e93b8af66b6f1bf7a00a530e388c947e56d35b32` è stata rifiutata da Vercel con HTTP 402 `api-deployments-free-per-day` (limite giornaliero di 100 creazioni deployment raggiunto; retry indicato dal provider dopo 24 ore).
+- La via CLI alternativa non è disponibile in questo ambiente.
+- L'ultimo deployment Production ancora READY è `dpl_5n7bQti8yzRjiP9zvjemHUv5F2aL`, commit `84647d30b99a8d7d06371b6f6449a3b93a77a1f0`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`. Questo deployment **non contiene** le ultime modifiche Track Record/Season Simulator.
+- Non dichiarare la revisione pubblicata e non chiedere all'utente di collaudarla su `renqd.app` finché Vercel non accetta un deployment sul commit corrente e lo stato non è READY con gli alias corretti.
