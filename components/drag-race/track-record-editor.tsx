@@ -77,7 +77,6 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
   if(updateError){setError("Titolo non aggiornato: "+updateError.message);setRecordTitle(title);}
   setTitleSaving(false);
  }
- async function updateQueenMeta(queenKey:string,field:"age"|"location",value:string){if(!canEdit)return;const next:TrackRecordData={...dataRef.current,queens:dataRef.current.queens.map(q=>(q.id??q.name)===queenKey?{...q,[field]:field==="age"?(value.trim()?Number(value):null):(value.trim()||null)}:q)};await persistData(next);}
  async function updatePlacement(queenKey:string,episode:number,placement:string){
   if(!canEdit)return;
   const base=dataRef.current;
@@ -164,7 +163,6 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
  async function exportPng(){if(!exportRef.current||exportBusy)return;setExportBusy(true);setError("");try{const table=exportRef.current.querySelector("table");if(!table)throw new Error("Tabella non disponibile");const image=await toPng(table,{cacheBust:true,pixelRatio:2,width:table.scrollWidth,height:table.scrollHeight,style:{overflow:"visible",maxWidth:"none",zoom:"1"}});const anchor=document.createElement("a");anchor.href=image;anchor.download=fileBase()+".png";anchor.click();}catch(e){setError("Esportazione PNG non riuscita: "+(e instanceof Error?e.message:"errore sconosciuto"));}finally{setExportBusy(false);}}
  async function shareRecord(){if(visibility!=="PUBLIC"||!socialEnabled)return;const url=window.location.href;try{if(navigator.share)await navigator.share({title:recordTitle,url});else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else{const field=document.createElement("textarea");field.value=url;document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}setShareNotice("Link della Track Record copiato o condiviso.");}catch(e){if(e instanceof Error&&e.name==="AbortError")return;setError("Non è stato possibile condividere il link.");}}
  async function deleteRecord(){if(!canEdit||deleteBusy)return;setDeleteBusy(true);setError("");const {error:deleteError}=await db.from("drag_race_track_records").delete().eq("id",recordId);if(deleteError){setError("Eliminazione non riuscita: "+deleteError.message);setDeleteBusy(false);return;}router.push("/drag-race/track-record");router.refresh();}
- function jumpToEpisode(value:string){if(!value)return;const selector=window.matchMedia("(max-width: 760px)").matches?".drag-track-mobile-episode[data-episode=\""+value+"\"]":".drag-track-table th[data-episode=\""+value+"\"]";document.querySelector(selector)?.scrollIntoView({behavior:"smooth",block:"center"});}
 
  return <main className="drag-race-page drag-race-pop-track-editor">
   <Link className="drag-back" href="/drag-race/track-record"><ArrowLeft size={16}/> Track Record</Link>
