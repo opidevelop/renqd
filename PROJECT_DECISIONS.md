@@ -1030,3 +1030,11 @@ La sezione Hall of Fame di `/drag-race/track-record` include un collegamento all
 
 ### 67. Renq musicali — posizione del player
 Nelle righe dei Renq musicali pubblicati, il pulsante Play è collocato nell'area terminale della riga, accanto alla medaglia quando presente. L'area mantiene un allineamento coerente anche per le posizioni prive di medaglia. La sorgente audio, la logica della preview e la riproduzione globale mutuamente esclusiva restano invariate.
+
+
+## Decisione approvata — Hall of Fame personale (1 dicembre 2026)
+
+- La Hall of Fame Drag Race è personale e deve mostrare esclusivamente le vincitrici presenti nei Track Record di proprietà dell'utente autenticato.
+- Due utenti possono registrare vincitrici differenti per la stessa stagione: ciascuno visualizza soltanto la propria scelta nella propria Hall of Fame. I risultati individuali non vengono aggregati né condivisi tra profili.
+- La regola vale per stagioni ufficiali e custom. Ogni vittoria resta una voce distinta per stagione, anche quando la stessa Queen vince più stagioni.
+- Il filtro per proprietario deve essere applicato alla query server-side sui Track Record (owner_id = auth.uid()), non soltanto al rendering client-side. Il catalogo condiviso di franchise e Queen resta in sola lettura e non viene modificato.
