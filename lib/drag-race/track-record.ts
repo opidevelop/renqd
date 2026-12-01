@@ -11,7 +11,7 @@ export type TrackRecordQueen = {
   id?: string;
   name: string;
   image_url?: string | null;
-  winner?: boolean;
+  winner?: boolean;\n  age?: number | null;\n  location?: string | null;\n  final_placement?: string | null;
   results: TrackRecordResult[];
   ppe_episode_numbers?: number[];
   elimination_tie_order?: number | null;
