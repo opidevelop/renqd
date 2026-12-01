@@ -2786,7 +2786,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Lipsync for Your Life: configurazione verticale con selezione stagioni su riga autonoma; immagine Queen non cliccabile; pulsante Double Sashay; conferma Shantay centrata e intervallo fisso prima del nuovo round ridotto.
 - Guess the Lipsync: quantità e selezione stagioni disposte su righe complete.
 - Guess Them All: risposta corretta persistita subito tramite `drag_race_update_session`; finalizzazione in attesa dei salvataggi già accodati; testo del pulsante di avvio centrato.
-- Bandiere: il codice franchise All Stars `AS` viene visualizzato con il globo.
+- Bandiere: il franchise `GAS` (Global All Stars) mantiene il globo, mentre `AS` (RuPaul’s Drag Race All Stars) mantiene la bandiera USA; i codici nazionali sono normalizzati in emoji.
 - Slayoff: selezione immediata della vincitrice senza modale di doppia conferma; sfide concluse selezionabili nella fase; comando Next Round; randomizzazione limitata agli accoppiamenti ancora da disputare della fase; terzo posto condiviso dalle due sconfitte delle semifinali; ricerca iTunes dedicata e playlist manuale con una traccia distinta per duello; configurazione verticale.
 - Season Simulator: schermata progressiva per narrazione, mini challenge/premio, maxi challenge, relazioni, judging, lipsync e cerimonia; avvio esplicito della preview; scelta manuale della vincitrice. La schermata finale della stagione salvata offre la creazione facoltativa di un normale Renq con le Queen ordinate e i piazzamenti, oltre all'esportazione indipendente PNG/JPG della Track Record.
 - Aggiunto endpoint server-side `/api/itunes/search`, limitato alla ricerca di brani con preview e artwork; nessun segreto o servizio privato aggiunto.
