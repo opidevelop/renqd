@@ -3089,3 +3089,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - TypeScript, ESLint, build Production, workflow GitHub e deployment Vercel: da verificare.
 - Collaudo visuale desktop/mobile di sidebar, landing, card e metadata browser: da eseguire.
 - Non considerare la revisione pubblicata finché il deployment Production non risulta READY sul commit aggiornato e l'alias `renqd.app` non è verificato.
+
+
+### Esito verifiche e rilascio — 1 dicembre 2026
+- Vercel Production sul commit applicativo `0aec057f463cb328067ae5dabff7f6a399a5978b`: `READY`.
+- Alias `renqd.app` e `www.renqd.app` associati al deployment Production verificati.
+- Build Vercel: compilazione Next.js superata, controllo TypeScript superato, generazione di tutte le 25 pagine statiche completata.
+- Status check Vercel sul commit: `success`.
+- Verifica manuale visuale autenticata desktop/mobile e test di interazione del pulsante landing: ancora da eseguire.
