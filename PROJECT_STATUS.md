@@ -3142,3 +3142,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Commit correzione: `8885e1d4c2dc792d399d74a3e87a8a6c44a7d9a4`.
 - Build Production Vercel avviata sul commit; compilazione Next.js e TypeScript superate nei log iniziali, deployment ancora in finalizzazione all'ultima verifica.
 - Resta da effettuare il collaudo visuale desktop/mobile direttamente nell'app. I due sfondi aggiuntivi presenti negli archivi originali (`dragrace_5.png` e `pokemon_4.png`) non sono ancora nel repository e non sono usati dalle schermate correnti.
+
+
+## 1 dicembre 2026 — Ricostruzione banner Home Pokémon e Drag Race
+
+- La precedente composizione dei due banner Home è stata rimossa a livello di presentazione: non vengono più riutilizzati gli overlay e i posizionamenti accumulati nei fogli precedenti.
+- I banner usano le basi originali fornite dall'utente: `pokemon_1.webp` e `dragrace_2.webp` (palco Drag Race senza Queen già incorporate).
+- Ricostruita la gerarchia: copy leggibile nella colonna sinistra; artwork Pokémon e cutout Queen confinati nella colonna destra; CTA separata e ad alto contrasto.
+- Il nuovo CSS è isolato dalla precedente art direction e usa classi dedicate ai due banner Home.
+- Modifica esclusivamente presentazionale; nessuna variazione a route, contenuti, API, database o logiche.
+- Build, verifica responsive visuale e deployment Production: da eseguire. Il precedente limite Vercel 402 resta da considerare prima di un nuovo deployment.
