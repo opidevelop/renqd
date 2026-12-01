@@ -49,7 +49,8 @@ export function TrackRecordHub({userId,templates,records,franchiseNames,hallOfFa
    const roster=sheet.queens.map((queen,index)=>{
     const catalog=queen.catalogQueenId?catalogQueens.find(item=>item.id===queen.catalogQueenId)??null:null;
     const final=queen.rank??queen.results[queen.results.length-1]?.placement??null;
-    const winner=normalize(final??"")==="1st"||normalize(final??"").includes("winner");
+    const finalKey=normalize(final??"");const winner=finalKey==="1st"||finalKey.includes("winner");
+    const finalPlacement=winner?null:finalKey==="2nd"||finalKey==="runner up"?"RUNNER_UP":finalKey==="3rd"?"THIRD":/^\\d+(?:st|nd|rd|th)$/.test(finalKey)?finalKey.toUpperCase():final;
     const results=queen.results.map(result=>{
      if(!result.placement)return {episode:result.episode,placement:null};
      const key=normalize(result.placement);
@@ -60,7 +61,7 @@ export function TrackRecordHub({userId,templates,records,franchiseNames,hallOfFa
      if(!existing){usedCustom.set(key,custom);customPlacements.push(custom);}
      return {episode:result.episode,placement:custom.placement_key};
     });
-    return {id:catalog?.id??"import-"+crypto.randomUUID()+"-"+index,name:catalog?.name??queen.name,image_url:catalog?.image_url??null,winner,final_placement:final,results,ppe_episode_numbers:sheet.episodes.filter(ep=>!ep.title.toLowerCase().includes("final")).map(ep=>ep.number)};
+    return {id:catalog?.id??"import-"+crypto.randomUUID()+"-"+index,name:catalog?.name??queen.name,image_url:catalog?.image_url??null,winner,final_placement:finalPlacement,results,ppe_episode_numbers:sheet.episodes.filter(ep=>!ep.title.toLowerCase().includes("final")).map(ep=>ep.number)};
    });
    const episodes=sheet.episodes.map(ep=>({number:ep.number,title:ep.title,counts_for_ppe:!ep.title.toLowerCase().includes("final")}));
    const recordData={franchise_code:code,season_number:seasonNumber,year:null,episodes,queens:roster,custom_placements:customPlacements,source_template_id:template?.id,source_metadata:{source_id:"user-import",source_version:"1",placement_mode:"MANUAL" as const,source_sheet:sheet.sheetName,source_file:importFile?.name??"Google Sheets",imported_at:new Date().toISOString()}};

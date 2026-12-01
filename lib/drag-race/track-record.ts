@@ -20,6 +20,7 @@ export type TrackRecordQueen = {
   elimination_tie_order?: number | null;
 };
 export type TrackRecordData = {
+  source_template_id?: string | null;
   franchise_code?: string;
   season_number?: number;
   year?: number | null;

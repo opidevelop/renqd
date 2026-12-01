@@ -37,7 +37,7 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
  const [deleteOpen,setDeleteOpen]=useState(false);const [deleteBusy,setDeleteBusy]=useState(false);const [shareNotice,setShareNotice]=useState("");const [exportBusy,setExportBusy]=useState(false);
  const [visibilityMenu,setVisibilityMenu]=useState(false);const [zoom,setZoom]=useState(100);const [openPlacement,setOpenPlacement]=useState<string|null>(null);const [queenExpanded,setQueenExpanded]=useState<string|null>(null);
 
- const isCustomSeason=data.source_metadata?.source_id==="user-custom";
+ const isCustomSeason=data.source_metadata?.source_id==="user-custom"||(data.source_metadata?.source_id==="user-import"&&!data.source_template_id);
  const canManageRoster=canEdit&&isCustomSeason;
  const availableRules=useMemo(()=>[...rules,...(data.custom_placements??[]).map((x,index)=>({...x,sort_order:1000+index}))],[rules,data.custom_placements]);
  const sorted=useMemo(()=>sortTrackRecordQueens(data,rules),[data,rules]);
