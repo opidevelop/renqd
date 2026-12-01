@@ -11,7 +11,7 @@ import {ArrowLeft,ArrowRight,Check,Crown,LoaderCircle,Music2,Plus,RefreshCw,Save
 
 type Queen={id:string;name:string;aliases:string[];image_url:string|null;image_path?:string|null;franchiseCodes:string[];custom?:boolean};
 type QueenPhotoProps={id:string;name:string;src?:string|null;className?:string};
-function QueenPhoto({id,name,src,className}:QueenPhotoProps){return <img className={className} src={src||("/api/drag-race/queen-image?id="+encodeURIComponent(id))} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer"/>;}
+function QueenPhoto({id,name,src,className}:QueenPhotoProps){return <img className={className} src={src||("/api/drag-race/queen-image?id="+encodeURIComponent(id))} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onClick={event=>{event.preventDefault();event.stopPropagation();}}/>;}
 type Franchise={code:string;name:string;region?:string;flag?:string;usage_count?:number};
 type SeasonOption={id:string;franchise_code:string;season_number:number;year:number|null;name:string;cast_ids:string[]};
 type Song=DynamicLipsync;
