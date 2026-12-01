@@ -4,7 +4,7 @@ import { readDragRaceWorkbook } from "@/lib/drag-race/xlsx-reader";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 type ParsedQueen = { name: string; rank: string | null; results: Array<{ episode: number; placement: string | null }> };
 type ParsedEpisode = { number: number; title: string };
@@ -62,7 +62,7 @@ async function loadBytes(request: Request): Promise<{bytes: Buffer; fileName: st
   const form = await request.formData();
   const file = form.get("file");
   if (file instanceof File) {
-    if (!file.name.toLowerCase().endsWith(".xlsx") || file.size < 100 || file.size > 10 * 1024 * 1024) throw new Error("Il file deve essere un .xlsx valido, massimo 10 MB.");
+    if (!file.name.toLowerCase().endsWith(".xlsx") || file.size < 100 || file.size > 250 * 1024 * 1024) throw new Error("Il file deve essere un .xlsx valido, massimo 250 MB.");
     return {bytes:Buffer.from(await file.arrayBuffer()),fileName:file.name};
   }
   const sheetUrl = String(form.get("sheetUrl") ?? "").trim();
@@ -83,7 +83,7 @@ async function loadBytes(request: Request): Promise<{bytes: Buffer; fileName: st
   }
   if (!response.ok) throw new Error(response.status===401||response.status===403?"Google Sheets non è accessibile: condividilo in sola lettura tramite link.":"Impossibile scaricare il Google Sheet.");
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length < 100 || bytes.length > 10 * 1024 * 1024) throw new Error("Il Google Sheet esportato supera il limite di 10 MB o non è un XLSX valido.");
+  if (bytes.length < 100 || bytes.length > 250 * 1024 * 1024) throw new Error("Il Google Sheet esportato supera il limite di 250 MB o non è un XLSX valido.");
   return {bytes,fileName:"Google Sheets.xlsx"};
 }
 
@@ -92,8 +92,26 @@ export async function POST(request: Request) {
   const {data:{user}} = await supabase.auth.getUser();
   if (!user) return NextResponse.json({error:"Autenticazione richiesta."},{status:401});
   try {
-    const {bytes,fileName} = await loadBytes(request);
-    const workbook = readDragRaceWorkbook(bytes);
+    let workbook: Array<{name:string;rows:unknown[][]}>;let fileName="Workbook Excel";
+    if(request.headers.get("content-type")?.includes("application/json")){
+      const body=await request.json().catch(()=>null) as {fileName?:unknown;sheets?:unknown} | null;
+      if(!body||!Array.isArray(body.sheets)||body.sheets.length>200)throw new Error("Dati workbook non validi.");
+      let cellCount=0;
+      workbook=body.sheets.map((raw,index)=>{
+        if(!raw||typeof raw!=="object")throw new Error("Foglio Excel non valido.");
+        const sheet=raw as {name?:unknown;rows?:unknown};
+        if(typeof sheet.name!=="string"||sheet.name.length>100||!Array.isArray(sheet.rows)||sheet.rows.length>1000)throw new Error("Struttura foglio Excel non valida.");
+        const rows=sheet.rows.map(row=>{
+          if(!Array.isArray(row)||row.length>100)throw new Error("Riga Excel non valida.");
+          cellCount+=row.length;if(cellCount>100000)throw new Error("Il workbook contiene troppe celle.");
+          return row.map(value=>value===null||typeof value==="string"||typeof value==="number"||typeof value==="boolean"?value:null);
+        });
+        return {name:sheet.name,rows};
+      });
+      fileName=typeof body.fileName==="string"?body.fileName.slice(0,160):fileName;
+    }else{
+      const loaded=await loadBytes(request);fileName=loaded.fileName;workbook=readDragRaceWorkbook(loaded.bytes);
+    }
     const parsed = workbook.flatMap(sheet => {
       if (["HOF","2026 circle","Punteggi","P"].includes(sheet.name)) return [];
       const result = parseSeason(sheet.name,sheet.rows);

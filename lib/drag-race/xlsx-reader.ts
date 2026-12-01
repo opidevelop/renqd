@@ -25,6 +25,8 @@ function readZipEntries(bytes: Uint8Array): Map<string, Uint8Array> {
     const name = new TextDecoder().decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength));
     cursor += 46 + nameLength + extraLength + commentLength;
     if (name.endsWith("/")) continue;
+    const needed = name === "xl/workbook.xml" || name === "xl/_rels/workbook.xml.rels" || name === "xl/sharedStrings.xml" || /^xl\\/worksheets\\/sheet\\d+\\.xml$/.test(name);
+    if (!needed) continue;
     totalExpanded += uncompressedSize;
     if (totalExpanded > 20 * 1024 * 1024) throw new Error("Il workbook supera il limite di decompressione consentito.");
     if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Contenuto ZIP non valido.");
