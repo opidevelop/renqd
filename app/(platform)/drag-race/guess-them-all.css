@@ -85,3 +85,7 @@
 .drag-race-pop-guess .drag-guess-found strong{text-align:center}
 .drag-race-pop-guess .drag-guess-season-toggle>span>span{font-size:12px;line-height:1}
 .drag-race-pop-guess .drag-guess-season-toggle strong{font-size:14px}
+
+/* Keep the Name ’Em All primary action centered as a complete control. */
+.drag-race-pop-guess .drag-start-row{display:flex;align-items:center;justify-content:center;width:100%}
+.drag-race-pop-guess .drag-start-row button{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:min(100%,360px)}

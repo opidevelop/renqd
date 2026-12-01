@@ -104,3 +104,9 @@ a.drag-lalaparuza-card:focus-visible{outline:3px solid rgba(220,85,157,.45);outl
 .drag-start-row-centered{justify-content:center!important}
 .drag-start-row-centered button{width:min(100%,360px);min-height:52px;font-size:14px!important;font-weight:900!important;letter-spacing:.01em}
 @media(min-width:700px){.drag-start-row-centered button{width:360px}}
+
+/* Lipsync for Your Life — centered confirmation and full-row configuration */
+.drag-race-pop-your-life .drag-queen-pair .drag-queen-card>button{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:7px;min-height:42px}
+.drag-race-pop-your-life .drag-start-row-centered{display:flex;align-items:center;justify-content:center;width:100%}
+.drag-race-pop-your-life .drag-start-row-centered button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.drag-race-pop-guess-lipsync .drag-config-block{width:100%;min-width:0}
