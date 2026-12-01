@@ -3131,3 +3131,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Catalogo Drag Race: rimosso il feedback rosa hover/active e sostituito il focus rosa con un contorno neutro.
 - Restano da verificare visivamente in browser i quattro esiti: superfici interne delle card Drag Race, focus del controllo catalogo, sidebar durante lo scroll e spaziatura verticale della home.
 - Il commit è presente su `main`; la pubblicazione Production e la verifica dell'alias `renqd.app` non sono dichiarate completate finché Vercel non conferma il deployment del commit.
+
+
+## 1 dicembre 2026 — Correzione art direction banner franchise
+
+- Corretto l'errore del primo rilascio: gli sfondi caricati erano stati sovrascritti dalle regole gradient `!important` presenti in `visual-refresh.css` e `ultra-visual.css`. Le immagini di base originali non risultavano quindi visibili.
+- Aggiunto `app/(platform)/franchise-art-direction.css`, importato per ultimo dal layout della piattaforma, con regole esplicite e prioritarie per gli sfondi originali.
+- I testi sono mantenuti nella colonna sinistra; artwork Pokémon e cutout Queen sono confinati alla colonna destra su Home, hub Pokémon, Name 'Em All, hub Drag Race e hero dei giochi Drag Race.
+- Ripristinato `components/pokemon/name-em-all.tsx` alla versione precedente alle sostituzioni non richieste delle specie Pokémon.
+- Commit correzione: `8885e1d4c2dc792d399d74a3e87a8a6c44a7d9a4`.
+- Build Production Vercel avviata sul commit; compilazione Next.js e TypeScript superate nei log iniziali, deployment ancora in finalizzazione all'ultima verifica.
+- Resta da effettuare il collaudo visuale desktop/mobile direttamente nell'app. I due sfondi aggiuntivi presenti negli archivi originali (`dragrace_5.png` e `pokemon_4.png`) non sono ancora nel repository e non sono usati dalle schermate correnti.
