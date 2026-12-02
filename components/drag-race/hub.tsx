@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { FranchiseBanner } from "@/components/franchise-banner";
+import { BannerArtImage } from "@/components/banner-art-editor";
 import {
   ArrowUpRight,
   Download,
@@ -38,6 +39,7 @@ const modules = [
     href: "/drag-race/season-simulator",
     status: "Gioca",
     tone: "rose",
+    bannerId: "", queenArts: [],
   },
   {
     title: "Track Record",
@@ -48,6 +50,7 @@ const modules = [
     href: "/drag-race/track-record",
     status: "Gioca",
     tone: "violet",
+    bannerId: "", queenArts: [],
   },
   {
     title: "Guess Them All",
@@ -58,6 +61,8 @@ const modules = [
     href: "/drag-race/guess-them-all",
     status: "Gioca",
     tone: "lilac",
+    bannerId: "drag-race-guess-them-all",
+    queenArts: ["/images/banners/drag-race/queens/guess-queen-01.webp","/images/banners/drag-race/queens/guess-queen-02.webp"],
   },
   {
     title: "Lalaparuza",
@@ -68,6 +73,7 @@ const modules = [
     href: "/drag-race/lalaparuza",
     status: "Gioca",
     tone: "plum",
+    bannerId: "", queenArts: [],
   },
 ] as const;
 
@@ -265,12 +271,13 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
           <p>Quattro modi per entrare nella storia di Drag Race.</p>
         </div>
         <div className="drag-race-module-grid drag-race-pop-grid">
-          {modules.map(({ title, eyebrow, desc, icon: Icon, href, status, tone }) => (
-            <Link className="drag-race-module-card drag-race-pop-card" data-tone={tone} key={title} href={href}>
+          {modules.map(({ title, eyebrow, desc, icon: Icon, href, status, tone, bannerId, queenArts }) => (
+            <Link className={"drag-race-module-card drag-race-pop-card"+(bannerId?" drag-race-pop-card--guess-art":"")} data-tone={tone} key={title} href={href}>
               <span className="drag-race-pop-card-top" aria-hidden="true" />
               <span className="drag-race-pop-card-art" aria-hidden="true">
                 <span className="drag-race-pop-card-halo" />
                 <Icon size={34} strokeWidth={1.65} />
+                {queenArts.map((src,index)=><BannerArtImage key={src} bannerId={bannerId} slot={index+1} className={"drag-race-pop-guess-queen drag-race-pop-guess-queen--"+(index+1)} src={src} alt={"Queen provvisoria "+(index+1)}/>)}
                 <span className="drag-race-pop-card-star">✦</span>
               </span>
               <span className="drag-race-module-copy drag-race-pop-card-copy">
