@@ -449,6 +449,7 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 .drag-race-pop-guess-queen{position:absolute;bottom:-17px;width:auto;max-width:58%;height:156px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(58,31,66,.2));pointer-events:none}
 .drag-race-pop-guess-queen--1{left:-7px;transform:rotate(-5deg)}
 .drag-race-pop-guess-queen--2{right:-9px;height:148px;transform:rotate(5deg)}
-.drag-race-pop-card--guess-art .rq-banner-art-edit{position:absolute;z-index:6;top:-7px;right:-6px}
+.drag-race-module-card-shell{position:relative;min-width:0}
+.drag-race-module-card-shell--guess-art .rq-banner-art-edit{position:absolute;z-index:6;top:5px;right:5px}
 @media(max-width:760px){.drag-race-pop-card--guess-art .drag-race-pop-card-art{width:100px;height:100px}.drag-race-pop-guess-queen{height:132px}.drag-race-pop-guess-queen--2{height:126px}}
 @media(max-width:390px){.drag-race-pop-card--guess-art .drag-race-pop-card-art{width:78px;height:78px}.drag-race-pop-guess-queen{height:112px}.drag-race-pop-guess-queen--2{height:106px}}
