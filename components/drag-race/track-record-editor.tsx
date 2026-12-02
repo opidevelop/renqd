@@ -121,11 +121,6 @@ export function TrackRecordEditor({recordId,title,visibility:initialVisibility,i
   const next:TrackRecordData={...dataRef.current,queens:dataRef.current.queens.map(q=>(q.id??q.name)===queenKey?{...q,elimination_tie_order:order}:q)};
   await persistData(next);
  }
- async function updateEpisodeTitle(episode:number,titleValue:string){
-  if(!canEdit)return;
-  const next:TrackRecordData={...dataRef.current,episodes:dataRef.current.episodes.map(ep=>ep.number===episode?{...ep,title:titleValue.trim()||("Episodio "+episode)}:ep)};
-  await persistData(next);
- }
  async function updateEpisodeMetadata(episode:number,field:"subtitle"|"mini_challenge"|"maxi_challenge"|"lip_sync_song",value:string){
   if(!canEdit)return;
   const next:TrackRecordData={...dataRef.current,episodes:dataRef.current.episodes.map(ep=>ep.number===episode?{...ep,[field]:value.trim()||null}:ep)};
