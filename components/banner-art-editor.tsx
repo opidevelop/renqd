@@ -10,6 +10,8 @@ type Ctx={owner:boolean;settings:Settings;previews:Settings;setPreview:(id:strin
 const C=createContext<Ctx|null>(null);
 export function BannerArtProvider({children,isOwner}:{children:ReactNode;isOwner:boolean}){
  const [settings,setSettings]=useState<Settings>({});
+ const [previews,setPreviews]=useState<Settings>({});
+ const setPreview=useCallback((id:string,slot:number,value:Override|null)=>{setPreviews(current=>{const next:Settings={...current,[id]:{...(current[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}return next;});},[]);
  useEffect(()=>{let live=true;fetch("/api/site-banner-art",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(live&&v.settings)setSettings(v.settings);}).catch(()=>{});return()=>{live=false;};},[]);
  const save=useCallback(async(id:string,slot:number,value:Override|null)=>{const next:Settings={...settings,[id]:{...(settings[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}const r=await fetch("/api/site-banner-art",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings:next})});const result=await r.json();if(!r.ok)throw new Error(result.error||"Salvataggio non riuscito.");setSettings(next);},[settings]);
  return <C.Provider value={{owner:isOwner,settings,previews,setPreview,save}}>{children}</C.Provider>;
