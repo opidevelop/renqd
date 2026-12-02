@@ -3425,3 +3425,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Commit: `7f34d5f2276dbf628fd7575f321ea3b9dda506a2`, `ab9d0fed57ebac2a3e32e20c6be8428c2861303c`, `48eb6e1007f4aafa8266265b7d00f2a0503a4b0b`.
 - Il deployment Production più recente confermato READY resta quello sul commit `5775905867466873b6a099752f4007f5fb54704e`. I commit successivi sono su `main`, ma Vercel ha rifiutato i nuovi build per `build-rate-limit`; quindi le modifiche successive non sono ancora in produzione.
 - Nessuna modifica DB/RLS. Verifica visiva autenticata della card e dell'editor ancora da eseguire dopo il prossimo deploy consentito.
+
+
+## 2 dicembre 2026 — Guess Them All: navigazione e suggerimenti
+
+- La navigazione orizzontale delle stagioni/franchise ora consente ai nomi lunghi di andare a capo, con larghezza massima adattiva, allineamento leggibile e bandiera non comprimibile.
+- L'autocomplete dei suggerimenti ricerca nell'intero catalogo Queen (`queens`), non soltanto nel pool selezionato per la partita; non applica più il limite rigido di otto risultati. La validità della risposta resta determinata dal pool della partita, quindi una Queen fuori dai franchise/stagioni selezionati non viene accettata come risposta corretta.
+- Commit applicativo su main: `da807552b05e700aa049d9c81d7b6169e3822617`.
+- Build, CI, deployment Production e verifica visiva: da verificare. Nessuna modifica DB/RLS.

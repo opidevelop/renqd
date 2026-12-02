@@ -1218,3 +1218,9 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 
 - La card Guess Them All nell'hub Drag Race mostra due Queen provvisorie come artwork sovrapposto.
 - Gli artwork sono due slot modificabili tramite `BannerArtImage` e il pannello banner OWNER, con banner ID `drag-race-guess-them-all`. Gli asset iniziali sono placeholder e potranno essere sostituiti dall'OWNER senza modifiche al codice.
+
+
+### Decisioni approvate il 2 dicembre 2026 — Guess Them All
+
+- Le etichette della navigazione tra franchise/stagioni devono restare leggibili anche quando i nomi sono lunghi: consentire il wrapping e mantenere la navigazione orizzontale scorrevole.
+- I suggerimenti di autocomplete devono includere tutte le Queen del catalogo, indipendentemente dai franchise e dalle stagioni selezionati per la partita. La selezione non amplia il pool valido: le Queen fuori partita restano risposte non corrette.
