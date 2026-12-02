@@ -1,6 +1,14 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 type Settings=Record<string,Record<string,unknown>>;
+function validSegments(value:unknown):boolean{
+ if(!Array.isArray(value)||value.length>80)return false;
+ return value.every(segment=>{
+  if(!segment||typeof segment!=="object"||Array.isArray(segment))return false;
+  const item=segment as Record<string,unknown>;
+  return typeof item.text==="string"&&item.text.length<=500&&(item.color===undefined||typeof item.color==="string"&&/^#[0-9a-fA-F]{6}$/.test(item.color));
+ });
+}
 function valid(v:unknown):v is Settings{
  if(!v||typeof v!=="object"||Array.isArray(v)||JSON.stringify(v).length>60000)return false;
  for(const [id,slots] of Object.entries(v as Settings)){
@@ -11,7 +19,7 @@ function valid(v:unknown):v is Settings{
    if(slot==="$banner"){
     if(x.backgroundColor!==undefined&&(typeof x.backgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(x.backgroundColor)))return false;
     if(x.backgroundImage!==undefined&&(typeof x.backgroundImage!=="string"||(!x.backgroundImage.startsWith("https://")&&!x.backgroundImage.startsWith("/images/"))))return false;
-    if(x.segments!==undefined&&(!Array.isArray(x.segments)||x.segments.length>80||!x.segments.every(s=>s&&typeof s==="object"&&typeof (s as any).text==="string"&&(s as any).text.length<=500&&((s as any).color===undefined||typeof (s as any).color==="string"&&/^#[0-9a-fA-F]{6}$/.test((s as any).color)))))return false;
+    if(x.segments!==undefined&&!validSegments(x.segments))return false;
     if(x.textX!==undefined&&(typeof x.textX!=="number"||x.textX< -30||x.textX>30))return false;
     if(x.textY!==undefined&&(typeof x.textY!=="number"||x.textY< -40||x.textY>40))return false;
    }else{
