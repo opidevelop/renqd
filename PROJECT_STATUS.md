@@ -3404,3 +3404,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Non è disponibile in questa sessione un checkout locale collegato al progetto per usare il fallback CLI; non sono state modificate impostazioni di billing o sicurezza.
 - Tutte le modifiche sono committate su GitHub main e superano i controlli automatizzati; Production non è aggiornata da questo intervento. Riprovare il deploy dopo il ripristino della quota e verificare stato READY e alias.
 - Test manuale autenticato OWNER su banner Pokémon/Drag Race e sui flussi Season Simulator (Top 3, Mini Challenge assente, lipsync di ogni formato, Shantay) ancora da eseguire.
+
+## 2 dicembre 2026 — Season Simulator: flusso Top Queens e Lipsync
+
+- La schermata 06 è stata rinominata **Top Queens**: le tre concorrenti vengono mostrate inizialmente tutte come HIGH; la Winner viene estratta casualmente soltanto quando si preme Avanti e si entra nella schermata 07, dove resta disponibile la scelta manuale.
+- La schermata Bottom (08) incorpora il flusso di performance lipsync. Il motore non preassegna più la vincitrice durante la generazione dell'episodio; la selezione avviene dopo «Avvia lipsync», tramite Random (rivelazione di 3 secondi) oppure Pick direttamente sulle card che stanno performando.
+- La schermata Lipsync separata (09) viene saltata; Avanti dalla Bottom porta direttamente alla cerimonia. La navigazione mostra la cerimonia senza uno step Lipsync vuoto.
+- Rimosso il background-image della scena stage in `.ss-episode-step[data-scene="stage"]`; il testo resta bianco.
+- Commit applicativi: `67ea0645cd652c173b60c3d7fceccc13538eef2d`, `5775905867466873b6a099752f4007f5fb54704e`, `c54838a6fc722e62818bcae28089c558e2fd7018`.
+- Deployment Vercel Production READY sul commit `5775905867466873b6a099752f4007f5fb54704e`, URL `renqd-59b52zu0m-opiteam.vercel.app`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` confermati. Build completata in 13 secondi.
+- Il commit successivo `c54838a` contiene solo la rifinitura del label Lipsync e il focus/cursor delle card Pick; il relativo deployment Vercel è stato bloccato dal limite `build-rate-limit`. Il codice è su main, ma questa rifinitura CSS non è ancora in Production.
+- Nessun cambiamento a Supabase, schema, RLS o permessi. Test manuali autenticati dei flussi Top Queens, Random/Pick, salvataggio e cerimonia ancora da eseguire.
+- Banner Guess Them All: individuata la card del modulo nell'hub Drag Race (`components/drag-race/hub.tsx`); le due immagini Queen provvisorie vanno ancora aggiunte come artwork modificabile dal pannello. Non considerare questa parte completata.

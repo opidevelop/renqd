@@ -1205,3 +1205,10 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Tutti i flussi Lipsync condividono la stessa presentazione: card di pari dimensione, song card centrata, superficie performance trasparente, selezione Winner con conferma verde animata e senza il messaggio testuale di fine performance.
 - La schermata Shantay, You Stay usa una card celebrativa con immagine contenuta, nome valorizzato e palette chiara; non deve tornare al pannello nero precedente.
 - Nessuna modifica a schema, database, RLS o permessi. Verifiche automatizzate, build, deployment e test manuale autenticato restano condizioni separate.
+
+### Decisioni approvate il 2 dicembre 2026 — Season Simulator
+
+- Dopo Judging, la schermata **Top Queens** mostra tre Queen tutte con placement HIGH. La Winner non deve essere già evidenziata: viene estratta casualmente quando si preme Avanti e si entra nella schermata Winner; in quella schermata resta disponibile Pick manuale.
+- La schermata **Bottom** ospita anche la performance lipsync. Entrando non deve essere pre-selezionata una Winner. L'utente avvia il lipsync, le card performano e la scelta avviene solo tramite Random (animazione di rivelazione di 3 secondi) o Pick, cliccando direttamente una delle card animate.
+- La schermata Lipsync separata va saltata quando non contiene contenuto distinto: da Bottom, dopo la scelta richiesta, Avanti porta direttamente alla cerimonia. Mantenerla soltanto se un formato futuro richiede passaggi autonomi non rappresentabili nella schermata Bottom.
+- La scena stage di `.ss-episode-step` non deve applicare il background-image gradiente; mantenere il testo bianco.
