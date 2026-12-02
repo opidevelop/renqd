@@ -100,3 +100,10 @@
 .drag-guess-season-toggle strong{font-size:12px!important}
 .drag-guess-season-nav button{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:600px){.drag-franchise-picker-toolbar button{flex:1}}
+
+
+/* Guess Them All: keep every franchise/season label readable in the horizontal navigator. */
+.drag-race-pop-guess .drag-guess-season-nav{align-items:stretch;scrollbar-width:thin;scroll-padding-inline:2px;}
+.drag-race-pop-guess .drag-guess-season-nav button{max-width:min(260px,78vw);min-height:38px;display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:left;padding:8px 12px;}
+.drag-race-pop-guess .drag-guess-season-nav button .drag-franchise-flag{flex:0 0 auto;}
+.drag-race-pop-guess .drag-suggestions{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain;}
