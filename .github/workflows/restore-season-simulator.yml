@@ -1,0 +1,40 @@
+name: Restore simulator source changes
+
+on:
+  push:
+    branches:
+      - restore/season-simulator-transfer-final-20261202
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout transfer branch
+        uses: actions/checkout@v4
+        with:
+          ref: restore/season-simulator-transfer-final-20261202
+          fetch-depth: 0
+
+      - name: Verify and apply patch to feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .transfer/part-*.txt > /tmp/renqd.patch.xz.b64
+          test "$(wc -c < /tmp/renqd.patch.xz.b64)" -eq 70528
+          base64 -d /tmp/renqd.patch.xz.b64 > /tmp/renqd.patch.xz
+          echo "520131ffffa942a27ce1138642501a2ec752dde1bac477eae8dce716837ea0d6  /tmp/renqd.patch.xz" | sha256sum -c -
+          xz -d /tmp/renqd.patch.xz
+          git fetch origin feat/season-simulator-source-parity
+          git checkout -B feat/season-simulator-source-parity origin/feat/season-simulator-source-parity
+          test "$(git rev-parse HEAD)" = "f990a7e82c08ec2b0cbea81fac43464d2bce8cde"
+          git apply --check /tmp/renqd.patch
+          git apply /tmp/renqd.patch
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(drag-race): remove unlicensed artwork dependencies"
+          git push origin HEAD:feat/season-simulator-source-parity
