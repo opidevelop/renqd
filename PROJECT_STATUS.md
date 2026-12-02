@@ -3371,3 +3371,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Metadati episodi read-only; palette placement con priorità richiesta, deduplicazione e posizionamento fixed vicino alla cella, trascinabile.
 - Season Simulator: correzione contrasto CSS per nomi e numeri delle statistiche sulle card bianche; pulsante Custom stat con editor 0–15; restyle setup; rimosse diciture tecniche richieste; HIGH e Winner in schermate separate; flusso lipsync con avvio e scelte Random/Pick.
 - Verifiche build, TypeScript, lint e test manuali: da eseguire dopo il commit. Deploy Vercel: da verificare separatamente; non considerare pubblicato finché deployment Production non è READY e gli alias sono confermati.
+
+
+### Verifica rilascio — Track Record e Season Simulator — 2 dicembre 2026
+
+- Codice applicativo salvato su GitHub `main`; commit finale di rilascio: `6c7eb504c1a368b493bb082a777f10a2cf44875e` (`fix(drag-race): import Track Record data type`).
+- Vercel Production deployment `dpl_Bw5X7mjaBhbaDnTHLEhKJ8CZp3H9`: stato `READY`, associato al commit indicato.
+- Alias Production assegnati: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`.
+- Build Next.js completata; TypeScript terminato senza errori. Il primo tentativo di deploy è stato corretto dopo due errori rilevati dai log (identificatore duplicato nella Hall of Fame e import mancante del tipo TrackRecordData).
+- Test manuali autenticati su Track Record e Season Simulator non ancora eseguiti: verificare in particolare posizionamento/drag del selettore placement, aggiornamento del record esistente, contrasto cast card, editor Custom stat e avanzamento delle schermate lipsync.
