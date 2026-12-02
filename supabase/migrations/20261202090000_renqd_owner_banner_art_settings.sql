@@ -1,0 +1,12 @@
+begin;
+create table if not exists public.site_visual_settings(key text primary key check(key='banner_art'),value jsonb not null default '{}'::jsonb,updated_at timestamptz not null default now());
+insert into public.site_visual_settings(key,value) values('banner_art','{}'::jsonb) on conflict(key) do nothing;
+alter table public.site_visual_settings enable row level security;
+create policy site_visual_settings_public_read on public.site_visual_settings for select to anon,authenticated using(true);
+create policy site_visual_settings_owner_insert on public.site_visual_settings for insert to authenticated with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
+create policy site_visual_settings_owner_update on public.site_visual_settings for update to authenticated using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER')) with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
+grant select on public.site_visual_settings to anon,authenticated;grant insert,update on public.site_visual_settings to authenticated;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('banner-artwork','banner-artwork',true,8388608,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+create policy banner_artwork_public_read on storage.objects for select to anon,authenticated using(bucket_id='banner-artwork');
+create policy banner_artwork_owner_insert on storage.objects for insert to authenticated with check(bucket_id='banner-artwork' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
+commit;
