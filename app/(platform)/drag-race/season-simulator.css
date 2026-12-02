@@ -375,3 +375,168 @@
 .ss-lipsync-controls{animation:ss-lipsync-controls-in .35s ease both}
 @keyframes ss-lipsync-controls-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){.ss-twist-grid{grid-template-columns:1fr}}
+
+
+/* Unified lipsync stage and confirmation states */
+.drag-race-pop-season-sim .ss-lipsync-performance{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  justify-items:stretch;
+  gap:clamp(12px,2.4vw,24px);
+  width:100%;
+  margin:22px auto;
+  padding:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.drag-race-pop-season-sim .ss-lipsync-performance article{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  min-width:0;
+  width:100%;
+  padding:clamp(12px,2vw,20px);
+  border:1px solid rgba(183,139,177,.28);
+  border-radius:20px;
+  background:rgba(255,255,255,.92)!important;
+  color:#49394d!important;
+  box-shadow:0 12px 32px rgba(37,20,43,.08);
+  transition:border-color .25s ease,background .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+.drag-race-pop-season-sim .ss-lipsync-performance article img{
+  display:block;
+  width:min(100%,clamp(112px,19vw,190px))!important;
+  height:auto!important;
+  aspect-ratio:4/5!important;
+  object-fit:cover!important;
+  object-position:top center!important;
+  margin:0 auto;
+  border-radius:14px!important;
+}
+.drag-race-pop-season-sim .ss-lipsync-performance article strong{color:#392b3e!important;font-size:clamp(12px,1.5vw,16px)}
+.drag-race-pop-season-sim .ss-lipsync-performance article small{color:#8a6e89!important}
+.drag-race-pop-season-sim .ss-lipsync-performance article.is-selected{
+  border:2px solid #35a66a!important;
+  background:linear-gradient(155deg,#f0fff5,#fff)!important;
+  box-shadow:0 0 0 4px rgba(53,166,106,.13),0 16px 36px rgba(36,133,81,.16);
+  animation:ss-lipsync-winner-confirm .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.drag-race-pop-season-sim .ss-lipsync-performance article.is-selected strong{color:#187343!important}
+.drag-race-pop-season-sim .ss-song-card{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px;
+  width:min(100%,520px);
+  margin:18px auto!important;
+  text-align:center!important;
+}
+.drag-race-pop-season-sim .ss-song-card>div{
+  display:grid;
+  justify-items:center;
+  gap:5px;
+  width:100%;
+  text-align:center!important;
+}
+.drag-race-pop-season-sim .ss-song-card strong,
+.drag-race-pop-season-sim .ss-song-card small,
+.drag-race-pop-season-sim .ss-song-card span{text-align:center!important}
+.drag-race-pop-season-sim .ss-ceremony{
+  position:relative;
+  overflow:hidden;
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding:clamp(24px,5vw,48px)!important;
+  border:1px solid #eadce9!important;
+  border-radius:26px!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(246,220,239,.8),transparent 58%),
+    linear-gradient(145deg,#fffafd,#f7f0f8)!important;
+  color:#46334a!important;
+  box-shadow:0 18px 50px rgba(53,31,57,.09);
+  text-align:center;
+}
+.drag-race-pop-season-sim .ss-ceremony>svg{color:#b66aa5!important}
+.drag-race-pop-season-sim .ss-ceremony h3{
+  max-width:760px;
+  margin:0!important;
+  color:#4b3150!important;
+  font-size:clamp(24px,4vw,40px)!important;
+  font-weight:750;
+  letter-spacing:-.045em;
+  line-height:1.08;
+  text-align:center;
+}
+.drag-race-pop-season-sim .ss-ceremony article.is-shantay{
+  display:grid!important;
+  grid-template-columns:minmax(110px,180px) minmax(0,1fr);
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:clamp(16px,3vw,28px);
+  width:min(100%,620px)!important;
+  margin:6px auto 0!important;
+  padding:clamp(12px,2.4vw,20px)!important;
+  border:1px solid #d5eadc!important;
+  border-radius:22px!important;
+  background:linear-gradient(135deg,#fff,#f2fbf5)!important;
+  box-shadow:0 14px 34px rgba(46,111,72,.1);
+  text-align:left!important;
+}
+.drag-race-pop-season-sim .ss-shantay-photo{width:100%;min-width:0}
+.drag-race-pop-season-sim .ss-shantay-photo img{
+  display:block;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:4/5!important;
+  object-fit:cover!important;
+  object-position:top center!important;
+  border-radius:14px!important;
+}
+.drag-race-pop-season-sim .ss-shantay-copy{
+  display:grid;
+  justify-items:start;
+  gap:8px;
+  min-width:0;
+  text-align:left;
+}
+.drag-race-pop-season-sim .ss-shantay-copy>span{
+  color:#47845e;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.18em;
+}
+.drag-race-pop-season-sim .ss-shantay-copy>strong{
+  color:#332b37;
+  font-size:clamp(23px,4vw,38px);
+  font-weight:780;
+  letter-spacing:-.045em;
+  line-height:1.05;
+  overflow-wrap:anywhere;
+}
+.drag-race-pop-season-sim .ss-shantay-copy>small{
+  color:#39865b;
+  font-size:10px;
+  font-weight:950;
+  letter-spacing:.14em;
+}
+@keyframes ss-lipsync-winner-confirm{
+  0%{opacity:.65;transform:scale(.96)}
+  65%{transform:scale(1.025)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media(max-width:560px){
+  .drag-race-pop-season-sim .ss-lipsync-performance{gap:9px}
+  .drag-race-pop-season-sim .ss-lipsync-performance article{padding:9px;border-radius:15px}
+  .drag-race-pop-season-sim .ss-ceremony article.is-shantay{grid-template-columns:108px minmax(0,1fr);gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .drag-race-pop-season-sim .ss-lipsync-performance article.is-selected{animation:none}
+}
