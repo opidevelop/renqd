@@ -3321,3 +3321,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Nessuna modifica a ranking, punteggi, API, database, schema, RLS o permessi.
 - Commit applicativi: `0d094cacca7ea811e4e4404e5f5aaf6d943c6d18`, `30a2592e62b5fbd9b491d55c9da26e1f297bf203`, `403143ab2a054e4c6e17cc5c39cbcd2f04091b6c`, `3309c1bba2bdce27b3005a64edde223f0b468abd`, `04ef2c76a1c87168d9863ed740706739285ffd15`.
 - TypeScript, ESLint, Production build, deployment Vercel e test visuale autenticato: da verificare.
+
+
+### Verifica rilascio — 2 dicembre 2026
+- Verifica statica dei file aggiornati: confermata la rimozione dei controlli Borders/Subtexts, la visualizzazione non editabile dei titoli/sottotitoli episodio importati, l’ordine prioritario dei placement, il selettore fixed e le nuove integrazioni Home Pokémon/Hall of Fame.
+- Il commit `378dbf1c5f55c6fa208757505b8501739142e7d4` non ha ancora un deployment associato. Vercel ha restituito lo stato `failure` con URL di upgrade `build-rate-limit`; il progetto segnala come Production deployment ancora quello precedente `dpl_Gj5EGWESRUJjKwV2anKA227D6uy7`.
+- Le modifiche sono quindi su GitHub `main`, ma non sono ancora pubblicate su `renqd.app`. Build completa e test visuale autenticato non sono stati eseguiti in questo ambiente; non dichiarare il rilascio completato.
