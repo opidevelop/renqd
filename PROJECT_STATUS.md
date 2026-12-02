@@ -3280,3 +3280,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions sul commit applicativo `ee0b3375aa99ba9a731a17359debf33b6f8fe5a1`: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS; Production build in corso all'ultimo controllo.
 - Deployment Production non aggiornato: il precedente tentativo Vercel è stato bloccato dal limite `api-deployments-free-per-day` (HTTP 402, attesa indicata 24 ore). L'alias `renqd.app` risulta ancora associato al deployment del commit `06315f87e6f2e659790a91c40a1451b49af155b1`. Non dichiarare le modifiche pubblicate finché un nuovo deployment non risulta READY e l'alias viene verificato.
 - Test visuale autenticato OWNER desktop/mobile e test funzionale di upload, URL, X/Y e reset: da eseguire dopo il rilascio Production.
+
+## 2 dicembre 2026 — Correzione trasformazioni artwork in hover
+
+- Corretto app/(platform)/franchise-banner.css: per gli artwork Pokémon e Queen dei banner interni, la trasformazione effettiva usa sempre i valori correnti --rq-art-x, --rq-art-y e --rq-art-zoom, sia a riposo sia con il puntatore sopra il banner.
+- Rimossa la sostituzione implicita dello zoom con --rq-art-hover-zoom durante hover; l'hover mantiene soltanto la drop-shadow, senza modificare scala o coordinate configurate dall'editor.
+- Il fix è esclusivamente CSS per i banner interni; nessuna modifica a Home, editor, API, dati, permessi o database.
+- Commit su main: bb096d4474580bcf0a2372871e3a9d695507b888.
+- CI e deployment per questo commit: in attesa di esecuzione/verifica. Test manuale OWNER desktop/mobile da eseguire dopo il rilascio.
