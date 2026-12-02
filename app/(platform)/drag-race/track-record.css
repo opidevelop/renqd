@@ -460,3 +460,7 @@
 .drag-track-placement-palette{touch-action:pan-y}
 .drag-track-placement-drag{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:27px;margin:-2px -2px 3px;padding:4px 8px;border-radius:8px;background:#f2edf4;color:#69556f;font-size:9px;font-weight:850;letter-spacing:.04em;cursor:grab;touch-action:none;user-select:none}
 .drag-track-placement-drag:active{cursor:grabbing}
+
+/* Escape the table scroll container: the inline coordinates anchor this fixed palette to its cell. */
+.drag-track-reference-table .drag-track-placement-picker[open] .drag-track-placement-palette{position:fixed!important;z-index:10000!important;top:auto;left:auto;right:auto;transform:none!important;width:min(440px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.drag-track-reference-table .drag-track-final-placement .drag-track-placement-picker[open] .drag-track-placement-palette{position:fixed!important;z-index:10000!important;right:auto;transform:none!important}
