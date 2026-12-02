@@ -57,7 +57,7 @@ export function BannerArtProvider({children,isOwner}:{children:ReactNode;isOwner
 export function useBannerArtEditor(){return useContext(C);}
 export function BannerArtImage({bannerId,slot,src,alt="",className}:{bannerId:string;slot:number;src:string;alt?:string;className:string}){
  const ctx=useContext(C),saved=ctx?.settings[bannerId]?.[String(slot)],preview=ctx?.previews[bannerId]?.[String(slot)],current=preview??saved,home=bannerId.startsWith("home-"),base=home?1:1.08,zoom=current?.zoom??base;
- const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07)),zIndex:current?.order??slot} as CSSProperties;
+ const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07)),"--rq-art-order":String(current?.order??slot)} as CSSProperties;
  const edit=ctx?.owner?<button type="button" className="rq-banner-art-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot,src,kind:"art"});}} data-art-slot={slot} aria-label="Modifica artwork"><Pencil size={13}/></button>:null;
  return <>{<img className={className+" rq-banner-art-image"} src={current?.src||src} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{edit}</>;
 }
