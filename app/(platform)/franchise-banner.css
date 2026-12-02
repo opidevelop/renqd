@@ -94,3 +94,8 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 .platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-art img{filter:none!important}
 .platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-mon-one,.platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-mon-two,.platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-queen-one,.platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-queen-two{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
 @media(max-width:760px){.rq-banner-editor-dock{top:auto;right:8px;bottom:82px;left:8px;width:auto;max-height:72dvh;padding:15px}.rq-banner-art-edit-portal{top:84px!important;right:12px!important}.rq-home-banner-edit{opacity:1!important}}
+
+/* Editor dock can be freely repositioned by dragging its header. */
+.rq-banner-editor-dock>header{cursor:grab;touch-action:none;user-select:none}
+.rq-banner-editor-dock>header:active{cursor:grabbing}
+.rq-banner-editor-dock>header button{cursor:pointer;touch-action:manipulation}

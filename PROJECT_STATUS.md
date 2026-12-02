@@ -3235,3 +3235,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiunta struttura persistente per sfondo (colore/immagine) e segmenti testuali con colore per selezione, mantenendo compatibilità con gli override artwork già salvati.
 - Home: pannello dedicato per testo e sfondo; rimozione di drop-shadow e zoom decorativi hover dagli artwork.
 - Da verificare prima del rilascio: TypeScript, ESLint, build Vercel e test manuale OWNER su Home e banner franchise.
+
+
+## 2 dicembre 2026 — Pannello editor banner riposizionabile
+- Aggiunto trascinamento pointer della testata del pannello OWNER: spostamento libero in entrambe le direzioni, con contenimento entro i bordi visibili del viewport e supporto touch.
+- La posizione viene mantenuta durante il cambio tra modifica artwork e modifica sfondo/testo nella sessione corrente; la X chiude l'editor come prima.
+- Nessuna modifica a persistenza grafica, permessi, API o database.
+- TypeScript, ESLint, build, deployment e prova manuale drag: da verificare.

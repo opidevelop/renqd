@@ -1145,3 +1145,7 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - L'editor consente modifica indipendente degli artwork (sostituzione, zoom, posizione), dello sfondo (colore e immagine) e del testo, inclusi colori applicabili a selezioni di caratteri/parole.
 - Gli aggiornamenti sono mostrati in anteprima live e salvati soltanto su conferma; annullare/chiudere ripristina lo stato salvato.
 - I bagliori/drop-shadow e gli ingrandimenti decorativi hover sugli artwork Home sono rimossi.
+
+
+### Decisione approvata il 2 dicembre 2026 — pannello editor mobile
+- Il pannello OWNER dell'editor banner deve poter essere trascinato liberamente in qualsiasi posizione visibile del viewport. Il trascinamento avviene dalla testata del pannello, senza interferire con i controlli o il contenuto sottostante; la posizione resta mantenuta mentre si cambia tra gli strumenti dell'editor nella sessione corrente.
