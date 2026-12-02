@@ -60,7 +60,7 @@
 .platform-content .rq-franchise-banner:hover .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-hover-zoom,var(--rq-art-zoom,1.08)))!important}
 .platform-content .home-feature-card.home-feature-rebuild .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
 .platform-content .home-feature-card.home-feature-rebuild:hover .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-hover-zoom,1.07))!important}
-.rq-banner-art-edit{position:absolute!important;z-index:20!important;top:9px!important;right:12px!important;display:grid!important;place-items:center!important;width:29px!important;height:29px!important;padding:0!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:50%!important;background:rgba(20,24,32,.72)!important;color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important;backdrop-filter:blur(10px)!important;opacity:0;transition:opacity .18s ease,transform .18s ease!important}
+.rq-banner-art-edit{position:absolute!important;z-index:20!important;top:9px!important;right:12px!important;display:grid!important;place-items:center!important;width:29px!important;height:29px!important;padding:0!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:50%!important;background:rgba(20,24,32,.72)!important;color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important;backdrop-filter:blur(10px)!important;opacity:0;pointer-events:auto!important;transition:opacity .18s ease,transform .18s ease!important}
 .platform-content :is(.rq-franchise-banner:hover,.home-feature-card:hover) .rq-banner-art-edit,.rq-banner-art-edit:focus-visible{opacity:1}.rq-banner-art-edit:hover{transform:scale(1.08)!important}
 .rq-franchise-banner .rq-banner-art-edit[data-art-slot="1"]{right:19%!important}.rq-franchise-banner .rq-banner-art-edit[data-art-slot="2"]{right:2%!important}.rq-franchise-banner .rq-banner-art-edit[data-art-slot="3"]{right:0!important}
 .home-feature-art .rq-banner-art-edit[data-art-slot="1"]{right:50%!important}.home-feature-art .rq-banner-art-edit[data-art-slot="2"]{right:8%!important}
@@ -76,6 +76,12 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 @media(prefers-reduced-motion:reduce){.rq-banner-art-edit{transition:none!important}}
 
 .home-feature-art .rq-banner-art-edit{pointer-events:auto!important}
+/* Keep each pencil independently clickable and anchored to its own artwork slot. */
+.rq-franchise-banner .rq-banner-art-edit[data-art-slot="1"]{right:19%!important}
+.rq-franchise-banner .rq-banner-art-edit[data-art-slot="2"]{right:2%!important}
+.rq-franchise-banner .rq-banner-art-edit[data-art-slot="3"]{right:0!important}
+.home-feature-art .rq-banner-art-edit[data-art-slot="1"]{right:50%!important}
+.home-feature-art .rq-banner-art-edit[data-art-slot="2"]{right:8%!important}
 
 /* Live preview applies to the actual banner art while the owner editor is open. */
 .platform-content .rq-franchise-banner .rq-banner-art-image{transition:transform .12s ease-out!important}
