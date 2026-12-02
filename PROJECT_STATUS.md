@@ -4,7 +4,7 @@
 >
 > Per le decisioni vincolanti consultare prima `PROJECT_DECISIONS.md`. Se questo documento descrive uno stato tecnico che contraddice una decisione, prevale `PROJECT_DECISIONS.md`.
 >
-> **Aggiornato:** 1 dicembre 2026
+> **Aggiornato:** 2 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
 > **Ultimo commit applicativo analizzato su main:** `7d0b64fce17f947a56b2ff082695b76ae37a995b`
@@ -3248,3 +3248,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Diagnosi: il pannello aveva lo stile `cursor: grab` e le funzioni pointer erano dichiarate, ma gli handler non erano collegati all'header e il pannello non applicava la posizione calcolata allo stile. Per questo compariva la manina senza movimento.
 - Correzione: collegati `onPointerDown/Move/Up/Cancel` all'header, aggiunto il ref all'aside e applicate le coordinate `left/top` con disattivazione di `right/bottom` durante il trascinamento. Il pannello resta `position: fixed` e i limiti viewport sono gestiti dalla logica già presente.
 - Stato: modifica committata su `main`; build e deployment da verificare. Test manuale browser ancora necessario.
+
+
+## 2 dicembre 2026 — Correzioni editor visuale banner
+
+- Corretta la chiave di persistenza dell'editor testo: le impostazioni del banner usano ora `$banner` in anteprima, salvataggio e ripristino, coerentemente con la validazione API. La precedente chiave `0` causava il rifiuto «Configurazione non valida» e impediva l'aggiornamento live.
+- Aggiunti `textX` e `textY` alla configurazione del banner, con controlli orizzontale e verticale e anteprima live sul titolo Home. L'API valida i nuovi campi con limiti espliciti.
+- Aggiunto `data-art-slot` a ogni matita e ripristinata l'interattività dei singoli controlli: ogni Pokémon e ogni Queen ha un target distinto, senza sovrapposizione dei pulsanti.
+- Commit applicativi: `b0c2b9c41e29b9ba4f4be5046293933fca50cbff`, `d8956c11bea31f5826e3d6756d2a518cf3a81412`, `a89f96dc01231781080eb8331f82c7e9311ae606`, `98cad158b84d639247e97495a9268fb6084b481c`.
+- Deployment Vercel Production del commit `98cad158b84d639247e97495a9268fb6084b481c`: `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` assegnati.
+- GitHub Actions: controllo TypeScript superato; ESLint e Production build risultano ancora in esecuzione/in attesa all'ultimo controllo.
+- Test manuale autenticato OWNER su desktop e mobile: da eseguire; non dichiarare l'editor collaudato visivamente finché non viene effettuato.
