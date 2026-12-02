@@ -3433,3 +3433,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - L'autocomplete dei suggerimenti ricerca nell'intero catalogo Queen (`queens`), non soltanto nel pool selezionato per la partita; non applica più il limite rigido di otto risultati. La validità della risposta resta determinata dal pool della partita, quindi una Queen fuori dai franchise/stagioni selezionati non viene accettata come risposta corretta.
 - Commit applicativo su main: `da807552b05e700aa049d9c81d7b6169e3822617`.
 - Build, CI, deployment Production e verifica visiva: da verificare. Nessuna modifica DB/RLS.
+
+
+## 2 dicembre 2026 — Correzione Ordine livello artwork banner
+
+- Corretto il binding dell'ordine: il valore salvato dall'editor viene esposto come variabile CSS `--rq-art-order` invece di essere passato come `zIndex` inline non prioritario.
+- Aggiunta una regola CSS specifica per gli artwork dei banner interni e per quelli Home, con priorità sufficiente a prevalere sui vecchi `z-index: ... !important` associati agli slot 1/2/3.
+- L'ordine resta compreso tra 1 e 99; valori maggiori portano l'artwork davanti. Nessuna modifica a API, schema, database, permessi, coordinate o zoom.
+- Commit applicativi su main: `4671b05281aff2463ecd00ae8410fb009bd2b4c3`, `27e906013467066e7a07ec1e5d42f1b90cbf291a`.
+- Build, CI, test manuale OWNER su Home e pagine interne e deployment Production: da verificare. Non considerare la correzione pubblicata finché il deployment Production non risulta READY e gli alias sono confermati.
