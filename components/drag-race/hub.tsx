@@ -272,12 +272,12 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
         </div>
         <div className="drag-race-module-grid drag-race-pop-grid">
           {modules.map(({ title, eyebrow, desc, icon: Icon, href, status, tone, bannerId, queenArts }) => (
-            <Link className={"drag-race-module-card drag-race-pop-card"+(bannerId?" drag-race-pop-card--guess-art":"")} data-tone={tone} key={title} href={href}>
+            <div className={"drag-race-module-card-shell"+(bannerId?" drag-race-module-card-shell--guess-art":"")} key={title}>
+            <Link className={"drag-race-module-card drag-race-pop-card"+(bannerId?" drag-race-pop-card--guess-art":"")} data-tone={tone} href={href}>
               <span className="drag-race-pop-card-top" aria-hidden="true" />
               <span className="drag-race-pop-card-art" aria-hidden="true">
                 <span className="drag-race-pop-card-halo" />
                 <Icon size={34} strokeWidth={1.65} />
-                {queenArts.map((src,index)=><BannerArtImage key={src} bannerId={bannerId} slot={index+1} className={"drag-race-pop-guess-queen drag-race-pop-guess-queen--"+(index+1)} src={src} alt={"Queen provvisoria "+(index+1)}/>)}
                 <span className="drag-race-pop-card-star">✦</span>
               </span>
               <span className="drag-race-module-copy drag-race-pop-card-copy">
@@ -291,6 +291,8 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
               </span>
               <span className="drag-race-pop-card-shine" aria-hidden="true" />
             </Link>
+            {queenArts.map((src,index)=><BannerArtImage key={src} bannerId={bannerId} slot={index+1} className={"drag-race-pop-guess-queen drag-race-pop-guess-queen--"+(index+1)} src={src} alt={"Queen provvisoria "+(index+1)}/>)}
+            </div>
           ))}
         </div>
       </section>
