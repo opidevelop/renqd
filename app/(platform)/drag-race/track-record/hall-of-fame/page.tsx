@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {ArrowLeft} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
+import {FranchiseBanner} from "@/components/franchise-banner";
 export const dynamic="force-dynamic";
 type Winner={id:string;name:string;imageUrl:string|null;franchiseCode:string;seasonNumber:number|null;year:number|null;seasonTitle:string;recordId:string};
 export default async function TrackRecordHallOfFamePage(){
@@ -28,7 +29,7 @@ export default async function TrackRecordHallOfFamePage(){
  for(const winner of winners){const group=groups.get(winner.franchiseCode)??[];group.push(winner);groups.set(winner.franchiseCode,group);}
  return <main className="drag-race-page drag-track-hof-page">
   <Link className="drag-back" href="/drag-race/track-record"><ArrowLeft size={16}/> Track Record</Link>
-  <header className="drag-game-heading"><span>DRAG RACE · TRACK RECORD</span><h1>Hall of <em>Fame.</em></h1><p>Ogni corona conquistata. Ogni stagione. Ogni franchise.</p></header>
+  <FranchiseBanner bannerId="drag-track-hall-of-fame" theme="drag" background="/images/banners/drag-race/dragrace_3.webp" title={<>Hall of <em>Fame.</em></>} description="Ogni corona conquistata. Ogni stagione. Ogni franchise." characters={[{src:"/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp",alt:"Queen Drag Race"},{src:"/images/banners/drag-race/queens/joeyjay.webp",alt:"Queen Drag Race"}]}/>
   {groups.size?Array.from(groups.entries()).map(([code,entries])=><section className="drag-track-section drag-track-hof-franchise" key={code}>
    <div className="drag-track-section-head"><div><span>FRANCHISE</span><h2>{franchiseNames[code]??code}</h2></div><span className="drag-track-hof-count">{entries.length} {entries.length===1?"vittoria":"vittorie"}</span></div>
    <div className="drag-track-hof-full-grid">{entries.map(entry=><Link className="drag-track-hof-full-card" href={"/drag-race/track-record/"+entry.recordId} key={entry.id}>
