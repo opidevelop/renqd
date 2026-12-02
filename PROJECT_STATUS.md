@@ -3327,3 +3327,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Verifica statica dei file aggiornati: confermata la rimozione dei controlli Borders/Subtexts, la visualizzazione non editabile dei titoli/sottotitoli episodio importati, l’ordine prioritario dei placement, il selettore fixed e le nuove integrazioni Home Pokémon/Hall of Fame.
 - Il commit `378dbf1c5f55c6fa208757505b8501739142e7d4` non ha ancora un deployment associato. Vercel ha restituito lo stato `failure` con URL di upgrade `build-rate-limit`; il progetto segnala come Production deployment ancora quello precedente `dpl_Gj5EGWESRUJjKwV2anKA227D6uy7`.
 - Le modifiche sono quindi su GitHub `main`, ma non sono ancora pubblicate su `renqd.app`. Build completa e test visuale autenticato non sono stati eseguiti in questo ambiente; non dichiarare il rilascio completato.
+
+
+## 2 dicembre 2026 — Season Simulator source-parity implementation
+
+- Aggiornato il Season Simulator nel branch `feat/season-simulator-source-parity` mantenendo il flusso guidato a card, il catalogo musicale e le scelte manuali già previste da Renqd.
+- Integrato il motore dedicato con sette skill 0–15 e statistiche di riferimento MyRainboww, scoring per challenge/runway/lipsync, riggory, ritorni, premiere speciali, Fame Games, Slay Off, Reunion e finali a bracket.
+- Corretto il flusso manuale di eliminazione per Lipsync For Your Legacy e Lipsync Assassin; aggiunto il flusso team-based e la gestione iniziale del Platinum Plunger All Winners.
+- Verifiche locali: `node --experimental-strip-types scripts/verify-season-simulator-engine.mjs`, `npx tsc --noEmit`, `git diff --check` e `npm run build` completati con esito positivo.
+- Nota di accuratezza: la parity con la versione live più recente di MyRainboww non è certificabile integralmente senza il sorgente aggiornato; le regole non presenti nelle copie pubbliche consultabili restano da confrontare con il comportamento live.

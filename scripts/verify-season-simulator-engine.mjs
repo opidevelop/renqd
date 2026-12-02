@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { SOURCE_QUEEN_STATS } from '../lib/drag-race/source-queen-stats.ts';
+import {
+  CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, assignRandomChocolateQueen,
+  combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
+  rankEpisodePerformances, rankLipsyncShowdown, resolveDoubleOutcome, resolveQueenSkills,
+  resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
+  scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, validateSeasonConfig,
+} from '../lib/drag-race/season-simulator-engine.ts';
+
+const rng = () => 0.5;
+const queen = (id, name, skills) => ({ id, name, skills });
+
+assert.ok(SOURCE_QUEEN_STATS.length > 500);
+assert.equal(new Set(SOURCE_QUEEN_STATS.map((queen) => queen.name)).size, SOURCE_QUEEN_STATS.length);
+for (const queen of SOURCE_QUEEN_STATS) {
+  const resolved = resolveQueenSkills(queen.name);
+  assert.equal(resolved.source, 'myrainboww', `missing source profile: ${queen.name}`);
+  for (const value of Object.values(resolved.skills)) assert.ok(value >= 0 && value <= 15, `invalid stat: ${queen.name}`);
+}
+
+const known = resolveQueenSkills('Jujubee');
+assert.equal(known.source, 'myrainboww');
+assert.equal(Object.keys(known.skills).length, 7);
+for (const value of Object.values(known.skills)) assert.ok(value >= 0 && value <= 15);
+assert.equal(resolveQueenSkills('Queen Not In Source').source, 'balanced-fallback');
+assert.deepEqual(resolveQueenSkills('Queen Not In Source').skills, DEFAULT_QUEEN_SKILLS);
+
+const acting = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'ACTING');
+assert.ok(acting);
+const weak = { ...DEFAULT_QUEEN_SKILLS, acting: 2 };
+const strong = { ...DEFAULT_QUEEN_SKILLS, acting: 14 };
+assert.ok(scoreChallengePerformance(acting, strong, rng) < scoreChallengePerformance(acting, weak, rng));
+assert.ok(scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 15 }, rng) < scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 1 }, rng));
+assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 20, unfavoritism: 20, riggory: true }, rng), 4);
+assert.equal(combineChallengeAndRunway(20, 10, 5, true), 10);
+assert.equal(combineChallengeAndRunway(20, 10, 5, false), 15);
+
+const cast = Array.from({ length: 12 }, (_, i) => queen(`q${i}`, `Jujubee ${i}`, { ...DEFAULT_QUEEN_SKILLS, acting: i }));
+const ranked = rankEpisodePerformances(cast, acting, { rng, challengeRiggory: true });
+assert.equal(ranked.scores.length, 12);
+assert.equal(ranked.winnerIds.length, 1);
+assert.equal(ranked.bottomIds.length, 2);
+assert.equal(new Set([...ranked.winnerIds, ...ranked.highIds, ...ranked.bottomIds, ...ranked.safeIds, ranked.lowId]).size, 12);
+
+const regular = { premiereFormat: 'NORMAL', returningFormat: 'NONE', seasonFormat: 'REGULAR', finaleFormat: 'TOP3', disableDouble: false, challengeRiggory: false, lipsyncRiggory: false, immunity: false, goldenBeaver: false, fameGames: false, lalaparuzaSmackdown: false, slayOff: false, reunionSmackdown: false, chocolateBar: false, chocolateMode: 'RANDOM', solidBackground: false };
+assert.deepEqual(validateSeasonConfig(regular, 12), []);
+assert.ok(validateSeasonConfig({ ...regular, seasonFormat: 'TEAMS', finaleFormat: 'TOP3' }, 11).some((item) => item.code === 'TEAMS_EVEN_CAST'));
+assert.ok(validateSeasonConfig({ ...regular, premiereFormat: 'DOUBLE', finaleFormat: 'TOP5' }, 10).some((item) => item.code === 'TOP5_DOUBLE_PREMIERE_MIN_CAST'));
+assert.ok(validateSeasonConfig({ ...regular, immunity: true, goldenBeaver: true }, 12).some((item) => item.code === 'IMMUNITY_GOLDEN_BEAVER'));
+assert.ok(validateSeasonConfig({ ...regular, seasonFormat: 'ALL_WINNERS', finaleFormat: 'TOP3' }, 8).some((item) => item.code === 'ALL_WINNERS_FINALE'));
+
+assert.equal(getFinaleTarget('TOP5'), 5);
+assert.equal(getFinaleTarget('TOP3'), 3);
+assert.ok(['TOP5','TOP4','TOP3','TOP2','TEAMS','LFTC','LFTF','JURY'].includes(resolveRandomFinale(createSeededRandom(42))));
+assert.equal(resolveDoubleOutcome([1, 1], 10, false, () => 0), 'DOUBLE_SASHAY');
+assert.equal(resolveDoubleOutcome([9, 9], 10, false, () => 0), 'DOUBLE_SHANTAY');
+assert.equal(resolveDoubleOutcome([9, 9], 10, true, () => 0), 'ELIMINATION');
+assert.equal(assignRandomChocolateQueen(cast, createSeededRandom(5)) !== null, true);
+assert.equal(shouldTriggerReturningFormat({ format: 'LIP_SYNC_SMACKDOWN', activeCount: 3, eliminatedCount: 9, totalCast: 12, episodeNumber: 8, finaleFormat: 'TOP3', alreadyReturned: false }), true);
+
+const showdown = rankLipsyncShowdown(cast, rng);
+assert.equal(showdown.scores.length, 12);
+assert.equal(showdown.winnerIds.length, 1);
+assert.equal(showdown.bottomIds.length, 2);
+assert.ok(scoreFameGamesRunway({ id: "fame", name: "Jujubee", skills: known.skills }, rng) >= 12);
+const assassinBattle = scoreAssassinBattle({ skills: { ...DEFAULT_QUEEN_SKILLS, lipsync: 2 } }, { skills: { ...DEFAULT_QUEEN_SKILLS, lipsync: 15 } }, true, rng);
+assert.equal(assassinBattle.assassinWon, true);
+assert.ok(assassinBattle.assassinScore > assassinBattle.challengeScore);
+
+const teamsConfig = { ...regular, seasonFormat: "TEAMS", finaleFormat: "TEAMS" };
+assert.deepEqual(validateSeasonConfig(teamsConfig, 12), []);
+const assassinConfig = { ...regular, seasonFormat: "LIPSYNC_ASSASSIN" };
+assert.deepEqual(validateSeasonConfig(assassinConfig, 12), []);
+const thailandConfig = { ...regular, seasonFormat: "THAILAND" };
+assert.deepEqual(validateSeasonConfig(thailandConfig, 12), []);
+const legacyConfig = { ...regular, seasonFormat: "LIPSYNC_FOR_YOUR_LEGACY" };
+assert.deepEqual(validateSeasonConfig(legacyConfig, 12), []);
+
+for (const premiereFormat of ["NORMAL", "NO_ELIMINATION", "SLAYERS", "LATE_ENTRY", "DOUBLE", "DOUBLE_NO_ELIMINATION", "DOUBLE_TALENT_SHOW", "DOUBLE_GIRL_GROUPS", "PORKCHOP", "RATE_A_QUEEN", "UK3"]) {
+  const issues = validateSeasonConfig({ ...regular, premiereFormat }, 12);
+  assert.ok(Array.isArray(issues), `premiere validation failed: ${premiereFormat}`);
+}
+assert.equal(shouldTriggerReturningFormat({ format: "CHOOSE", activeCount: 5, eliminatedCount: 7, totalCast: 12, episodeNumber: 8, finaleFormat: "TOP3", alreadyReturned: false }), true);
+assert.equal(shouldTriggerReturningFormat({ format: "LIP_SYNC_SMACKDOWN", activeCount: 3, eliminatedCount: 9, totalCast: 12, episodeNumber: 8, finaleFormat: "TOP3", alreadyReturned: false }), true);
+assert.equal(shouldTriggerReturningFormat({ format: "LALAPARUZA", activeCount: 3, eliminatedCount: 9, totalCast: 12, episodeNumber: 8, finaleFormat: "TOP3", alreadyReturned: false }), true);
+
+console.log('Season simulator engine and format checks passed.');
