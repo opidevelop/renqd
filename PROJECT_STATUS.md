@@ -3341,3 +3341,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 ### Drag Race Season Simulator — 2 December 2026
 - Implemented the source-aligned season simulator and validated its engine, TypeScript, and production build.
 - Replaced external simulator artwork with original CSS treatments and symbols because the referenced public fork had no redistribution license.
+
+
+## 2 dicembre 2026 — Correzioni UX Pokémon, profili, commenti pubblici e Name ’Em All
+
+- Uniformate le card Pokémon: Name ’Em All e Daily Red usano ora il fondo bianco di Ultimate Favourite.
+- Spostata la route `/u/[username]` sotto il route group `(platform)`, così eredita header e sidebar; eliminato il layout isolato precedente.
+- Aggiunta la sezione commenti ai Renq pubblici standard e a Ultimate Favourite. L'API verifica stato `COMPLETED`, visibilità `LIVE`, profilo pubblico e blocchi; Name ’Em All conserva il suo flusso social dedicato.
+- Applicata su Supabase la migration `20261202133415_renqd_public_renq_comments`, con policy SELECT/INSERT limitate ai Renq pubblici e senza allargare le policy di Name ’Em All.
+- Resi trasparenti i wrapper del builder e aggiunta l'animazione di vittoria Name ’Em All con transizione automatica alla pagina risultato e CTA Nuova partita.
+- Verifiche locali: test motore Season Simulator superati; `npx tsc --noEmit`, ESLint sui file modificati, `git diff --check` e `npm run build` superati. Il primo TypeScript dopo lo spostamento route aveva riferimenti `.next/types` obsoleti; dopo la pulizia di `.next` tutte le verifiche sono passate.
+- Commit GitHub e deploy Production: da completare.

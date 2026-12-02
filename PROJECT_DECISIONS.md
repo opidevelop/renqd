@@ -1172,3 +1172,12 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 3. Il selettore placement presenta prima WIN, HIGH, LOW, SAFE, BTM2 ed ELIM, poi gli altri valori. Il pannello è largo, compatto e deve poter uscire dall’area scrollabile della tabella.
 4. La pagina Hall of Fame usa il banner Drag Race condiviso e il relativo sistema OWNER di modifica artwork.
 5. Nella Home Pokémon, le animazioni hover si attivano sul singolo artwork Pokémon, non sul contenitore/card.
+
+
+## 2 dicembre 2026 — Correzioni UX Pokémon, profili, commenti pubblici e Name ’Em All
+
+- Tutte le card delle modalità Pokémon nella hub devono usare lo stesso fondo bianco già approvato per Ultimate Favourite; nessuna card mantiene un gradiente diverso.
+- Le pagine `/u/[username]` fanno parte dell'area autenticata della piattaforma e devono ereditare header e sidebar condivisi di `(platform)`.
+- I Renq completati con visibilità `LIVE`, profilo proprietario pubblico e nessuna condizione di blocco devono mostrare i commenti e consentire agli utenti approvati di commentare. I Renq privati, nascosti, eliminati o appartenenti a profili privati restano esclusi. Le regole social specifiche di Name ’Em All restano separate e invariate.
+- I wrapper di impostazione/revisione del builder (`builder-step`, `builder-review` e `review-card`) non devono imporre un fondo bianco: devono lasciare visibile il fondo della pagina.
+- Al completamento di una partita solo Name ’Em All, mostrare una breve animazione di vittoria, quindi passare automaticamente al risultato salvato. Dal risultato deve essere possibile iniziare una nuova partita; tornando alla pagina dopo la navigazione deve restare disponibile la CTA per una nuova partita.

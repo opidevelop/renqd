@@ -183,9 +183,9 @@ function formatTime(seconds:number) {
   return Math.floor(safe/60).toString().padStart(2,"0")+":"+Math.floor(safe%60).toString().padStart(2,"0");
 }
 function Game({
-  catalog,session,initialDiscoveries,
+  catalog,session,initialDiscoveries,onFinished,
 }:{
-  catalog:PokemonCatalog;session:ActiveSession;initialDiscoveries:number[];
+  catalog:PokemonCatalog;session:ActiveSession;initialDiscoveries:number[];onFinished:()=>void;
 }) {
   const router=useRouter();
   const [found,setFound]=useState<Set<number>>(new Set(initialDiscoveries));
@@ -208,6 +208,8 @@ function Game({
   const [collapsedGenerations,setCollapsedGenerations]=useState<Set<number>>(new Set());
   const [collapsedSpecialSections,setCollapsedSpecialSections]=useState<Set<string>>(new Set());
   const [isFinishing,setIsFinishing]=useState(false);
+  const [showVictory,setShowVictory]=useState(false);
+  const victoryTimerRef=useRef<number|null>(null);
   const inputRef=useRef<HTMLInputElement>(null);
   const config=session.config as WizardConfig;
   const spellingHelp=config.spellingHelp!==false;
@@ -318,6 +320,8 @@ function Game({
     return ()=>window.clearInterval(id);
   },[deadline,paused,isFinishing,unlimited]);
 
+  useEffect(()=>()=>{if(victoryTimerRef.current!==null)window.clearTimeout(victoryTimerRef.current);},[]);
+
   const finish=useCallback(async(reason:string)=>{
     if(isFinishing)return;
     if(reason==="TIMER_EXPIRED"&&(!deadline||Date.now()<deadline+2000)){
@@ -327,8 +331,9 @@ function Game({
     setIsFinishing(true);
     const result=await finishNameEmAllAction(session.id,reason);
     if(!result.ok){setMessage(result.error??"Non è stato possibile salvare il risultato.");setIsFinishing(false);return;}
-    router.refresh();
-  },[deadline,isFinishing,router,session.id]);
+    setShowVictory(true);
+    victoryTimerRef.current=window.setTimeout(()=>{onFinished();router.refresh();},2200);
+  },[deadline,isFinishing,onFinished,router,session.id]);
 
   useEffect(()=>{
     if(unlimited||paused||isFinishing||!deadline||Date.now()<deadline+2000)return;
@@ -425,6 +430,16 @@ function Game({
 
   return (
     <section className="pokemon-nae-game">
+      {showVictory&&<div className="pokemon-nae-victory-overlay" role="status" aria-live="assertive">
+        <div className="pokemon-nae-victory-confetti" aria-hidden="true">{Array.from({length:18},(_,index)=><i key={index} style={{left:((index*37)%97)+"%",animationDelay:((index%6)*.11)+"s",animationDuration:(1.35+(index%4)*.16)+"s"}}/>)}</div>
+        <div className="pokemon-nae-victory-card">
+          <span className="pokemon-nae-victory-icon"><Sparkles size={30}/></span>
+          <span className="pokemon-nae-victory-kicker">RENQD × POKÉMON · NAME ’EM ALL</span>
+          <h2>{percent===100?"Pokédex completato!":"Sfida completata!"}</h2>
+          <p>Il tuo risultato è pronto.</p>
+          <span className="pokemon-nae-victory-progress"><b>{found.size}</b> Pokémon scoperti <i/> {percent}%</span>
+        </div>
+      </div>}
       <header className="pokemon-nae-game-header">
         <div><span className="pokemon-page-eyebrow">RENQD × POKÉMON · IN PARTITA</span><h1>Name ’Em All</h1><p>Riconosci le specie del tuo catalogo. Le forme associate si sbloccano senza punti aggiuntivi.</p></div>
         <div className="pokemon-nae-game-header-actions"><button type="button" className="pokemon-favourite-secondary" onClick={()=>setSettingsOpen(value=>!value)}><Settings size={15}/> Impostazioni</button><button type="button" className="pokemon-favourite-secondary" onClick={()=>void togglePause()} disabled={paused}><Pause size={15}/> Pausa</button></div>
@@ -650,6 +665,7 @@ export function NameEmAllExperience({activeSession,initialDiscoveries=[],latestR
   const [catalog,setCatalog]=useState<PokemonCatalog|null>(null);
   const [error,setError]=useState("");
   const [showWizard,setShowWizard]=useState(false);
+  const [showLatestResult,setShowLatestResult]=useState(false);
   const [catalogReady,setCatalogReady]=useState(false);
   const [syncError,setSyncError]=useState("");
   useEffect(()=>{let alive=true;fetch("/data/pokemon/catalog.json").then(r=>r.json()).then((data:PokemonCatalog)=>{if(alive)setCatalog(data);}).catch(()=>{if(alive)setError("Catalogo non disponibile.");});return()=>{alive=false;};},[]);
@@ -683,13 +699,14 @@ export function NameEmAllExperience({activeSession,initialDiscoveries=[],latestR
       ? await createNameEmAllSoloAction(payload)
       : await createNameEmAllMultiplayerAction(payload,config.mode);
     if(!result.ok)throw new Error(result.error??"Avvio non riuscito.");
+    setShowLatestResult(false);
     router.refresh();
   };
   if(!catalog)return <div className="pokemon-favourite-loading"><LoaderCircle size={18}/> Caricamento Pokédex… {error}</div>;
   if(activeSession?.status==="LOBBY")return <NameEmAllMultiplayerLobby session={activeSession} participants={initialParticipants} currentUserId={currentUserId}/>;
   if(activeSession&&activeSession.game_mode!=="SOLO")return <PokemonNameEmAllMultiplayerGame catalog={catalog} session={activeSession} initialDiscoveries={initialDiscoveries} initialParticipants={initialParticipants} initialDiscoverers={initialDiscoverers} currentUserId={currentUserId} currentUserRole={currentUserRole}/>;
-  if(activeSession)return <Game catalog={catalog} session={activeSession} initialDiscoveries={initialDiscoveries}/>;
-  if(latestResult&&!showWizard)return <ResultView result={latestResult} catalog={catalog} onNewGame={()=>setShowWizard(true)} canManageVisibility/>;
+  if(activeSession)return <Game catalog={catalog} session={activeSession} initialDiscoveries={initialDiscoveries} onFinished={()=>setShowLatestResult(true)}/>;
+  if(latestResult&&(!showWizard||showLatestResult))return <ResultView result={latestResult} catalog={catalog} onNewGame={()=>{setShowLatestResult(false);setShowWizard(true);}} canManageVisibility/>;
   return <><p className={catalogReady?"pokemon-catalog-sync is-ready":"pokemon-catalog-sync"}>{catalogReady?<CheckCircle2 size={14}/>:<LoaderCircle size={14}/>} {catalogReady?"Catalogo server verificato · "+catalog.speciesCount+" specie":syncError||"Verifica del catalogo server in corso…"}</p><Wizard catalog={catalog} onStart={start} catalogReady={catalogReady}/></>;
 }
 

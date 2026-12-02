@@ -1,0 +1,21 @@
+/* Renq builder: the step/review wrappers are layout containers, not white cards. */
+.platform-content :is(.builder-step,.builder-review,.review-card){
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Pokémon mode cards share the same white surface as Ultimate Favourite. */
+.platform-content .pokemon-mode-name,.platform-content .pokemon-mode-daily{background:#fffdfa!important}
+
+/* Name ’Em All — short victory transition before the saved result screen. */
+.pokemon-nae-victory-overlay{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;overflow:hidden;padding:24px;background:rgba(9,20,37,.78);backdrop-filter:blur(16px);animation:nae-victory-in .28s ease both}
+.pokemon-nae-victory-card{position:relative;z-index:2;display:grid;justify-items:center;gap:12px;width:min(460px,100%);padding:38px 28px;border:1px solid rgba(238,205,145,.45);border-radius:28px;background:radial-gradient(circle at 50% 0,rgba(115,166,208,.26),transparent 52%),linear-gradient(145deg,#132b49,#203f62 65%,#315b79);color:#fff;text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.32);animation:nae-victory-card-in .55s cubic-bezier(.18,.82,.22,1) both}
+.pokemon-nae-victory-icon{display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(240,207,147,.55);border-radius:24px;background:linear-gradient(145deg,rgba(248,218,162,.24),rgba(248,218,162,.06));color:#f5d69c;box-shadow:0 0 42px rgba(244,204,129,.2);animation:nae-victory-pulse 1.2s ease-in-out infinite}
+.pokemon-nae-victory-kicker{color:#e9c98f;font-size:9px;font-weight:900;letter-spacing:.18em}
+.pokemon-nae-victory-card h2{margin:0;color:#fff;font-size:clamp(28px,6vw,42px);letter-spacing:-.045em}.pokemon-nae-victory-card p{margin:0;color:#cbd8e6;font-size:13px}
+.pokemon-nae-victory-progress{display:flex;align-items:center;gap:8px;margin-top:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.07);color:#e5edf6;font-size:10px}.pokemon-nae-victory-progress b{color:#f4d79f;font-size:16px}.pokemon-nae-victory-progress i{width:3px;height:3px;border-radius:50%;background:#c9d6e5}
+.pokemon-nae-victory-confetti{position:absolute;inset:0;pointer-events:none}.pokemon-nae-victory-confetti i{position:absolute;top:-18px;width:7px;height:13px;border-radius:2px;background:#f1d59d;opacity:0;animation:nae-victory-confetti 1.7s ease-out forwards}.pokemon-nae-victory-confetti i:nth-child(3n){background:#9dc6e9}.pokemon-nae-victory-confetti i:nth-child(3n + 1){background:#f2a6a6}.pokemon-nae-victory-confetti i:nth-child(4n){width:5px;height:5px;border-radius:50%}
+@keyframes nae-victory-in{from{opacity:0}to{opacity:1}}@keyframes nae-victory-card-in{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes nae-victory-pulse{0%,100%{transform:scale(1);box-shadow:0 0 26px rgba(244,204,129,.14)}50%{transform:scale(1.07);box-shadow:0 0 46px rgba(244,204,129,.28)}}@keyframes nae-victory-confetti{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(110vh) rotate(520deg)}}
+@media(prefers-reduced-motion:reduce){.pokemon-nae-victory-overlay,.pokemon-nae-victory-card,.pokemon-nae-victory-icon,.pokemon-nae-victory-confetti i{animation:none!important}.pokemon-nae-victory-overlay{opacity:1}}

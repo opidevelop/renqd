@@ -6,10 +6,13 @@ import { ArrowLeft, Trophy } from "lucide-react";
 import ReportRenqMenu from "@/components/report-renq-menu";
 import { PokemonFavouritePublicView } from "@/components/pokemon/ultimate-favourite";
 import { PokemonNameEmAllPublicResultView } from "@/components/pokemon/name-em-all";
+import { PublicRenqComments } from "@/components/public-renq-comments";
 import { FavouriteMatrix } from "@/lib/pokemon/catalog";
 import "./report-renq.css";
 
 export const dynamic = "force-dynamic";
+
+type PublicComment={id:string;body:string;created_at:string;author_id:string;author_name:string;username:string;avatar_url:string|null};
 
 export default async function PublicRenqPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -38,10 +41,25 @@ export default async function PublicRenqPage({ params }: { params: Promise<{ slu
   const snapshot = (settings.savedSnapshot ?? {}) as { items?: { id?:string; title:string; image_url?:string|null; description?:string|null; rank_position?:number|null }[] };
   const items = (snapshot.items ?? []).slice().sort((a,b)=>(a.rank_position??999)-(b.rank_position??999));
   const { data: profile } = await supabase.from("public_profiles").select("username,display_name,is_private").eq("user_id", ranking.user_id).maybeSingle();
+  const isPublicRanking=!ranking.hidden_at&&!ranking.deleted_at&&ranking.visibility==="LIVE"&&settings.access!=="private"&&profile?.is_private===false;
+  let publicComments:PublicComment[]=[];let publicCommentCount=0;let currentAuthorName="Allenatore";let currentAuthorUsername="";let currentAuthorAvatarUrl:string|null=null;
+  if(isPublicRanking&&ranking.mode!=="POKEMON_NAME_EM_ALL"){
+    const [{data:commentRows,count},{data:currentAuthor}]=await Promise.all([
+      supabase.from("ranking_comments").select("id,body,created_at,author_id",{count:"exact"}).eq("ranking_id",ranking.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(100),
+      supabase.from("public_profiles").select("username,display_name,avatar_url").eq("user_id",user.id).maybeSingle(),
+    ]);
+    publicCommentCount=count??0;currentAuthorName=currentAuthor?.display_name||currentAuthor?.username||"Allenatore";currentAuthorUsername=currentAuthor?.username??"";
+    currentAuthorAvatarUrl=await getProfileMediaUrl(supabase,currentAuthor?.avatar_url??null);
+    const authorIds=[...new Set((commentRows??[]).map(row=>row.author_id))];
+    const {data:authors}=authorIds.length?await supabase.from("public_profiles").select("user_id,username,display_name,avatar_url").in("user_id",authorIds):{data:[]};
+    const authorMap=new Map((authors??[]).map(author=>[author.user_id,author]));
+    publicComments=await Promise.all((commentRows??[]).map(async row=>{const author=authorMap.get(row.author_id);return {...row,author_name:author?.display_name||author?.username||"Allenatore",username:author?.username??"",avatar_url:await getProfileMediaUrl(supabase,author?.avatar_url??null)};}));
+  }
+  const publicCommentsView=isPublicRanking&&ranking.mode!=="POKEMON_NAME_EM_ALL"?<PublicRenqComments rankingId={ranking.id} initialComments={publicComments} initialCommentCount={publicCommentCount} currentAuthorName={currentAuthorName} currentAuthorUsername={currentAuthorUsername} currentAuthorAvatarUrl={currentAuthorAvatarUrl}/>:null;
   if (ranking.mode === "POKEMON_ULTIMATE_FAVOURITE") {
     const matrix = (settings.matrix ?? {}) as FavouriteMatrix;
     const ownerName = profile?.display_name || profile?.username || "Utente Renqd";
-    return <PokemonFavouritePublicView matrix={matrix} ownerName={ownerName} />;
+    return <><PokemonFavouritePublicView matrix={matrix} ownerName={ownerName} />{publicCommentsView}</>;
   }
   if (ranking.mode === "POKEMON_NAME_EM_ALL") {
     const result = (settings.resultSnapshot ?? {}) as Record<string, unknown>;
@@ -122,6 +140,7 @@ export default async function PublicRenqPage({ params }: { params: Promise<{ slu
     <section className="profile-renqs-section"><div className="profile-section-heading"><div><span>IL RISULTATO</span><h2>La classifica</h2></div><Trophy size={20}/></div>
       {items.length ? <div className="saved-renq-list">{items.map((item,index)=>{const rank=item.rank_position??index+1;const medal=rank<=3?["🥇","🥈","🥉"][rank-1]:null;return <article className={"saved-renq-row"+(rank<=3?" is-top-"+rank:"")} key={item.id??index}><span className="saved-renq-position">{String(rank).padStart(2,"0")}</span>{item.image_url?<img src={item.image_url} alt="" loading="lazy"/>:<span className="saved-renq-item-placeholder"><Trophy size={18}/></span>}<div className="saved-renq-item-copy"><strong>{item.title}</strong>{item.description&&<small>{item.description}</small>}</div>{medal&&<span className={"saved-renq-medal medal-"+rank}>{medal}</span>}</article>;})}</div> : <div className="profile-empty-state"><Trophy size={22}/><strong>Anteprima della classifica non disponibile</strong></div>}
     </section>
+    {publicCommentsView}
     {canReport && <ReportRenqMenu rankingId={ranking.id} alreadyReported={Boolean(reportStatus.data)}/>}
     <div className="profile-public-footer">renqd<span>.</span></div>
   </main>;
