@@ -1212,3 +1212,9 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - La schermata **Bottom** ospita anche la performance lipsync. Entrando non deve essere pre-selezionata una Winner. L'utente avvia il lipsync, le card performano e la scelta avviene solo tramite Random (animazione di rivelazione di 3 secondi) o Pick, cliccando direttamente una delle card animate.
 - La schermata Lipsync separata va saltata quando non contiene contenuto distinto: da Bottom, dopo la scelta richiesta, Avanti porta direttamente alla cerimonia. Mantenerla soltanto se un formato futuro richiede passaggi autonomi non rappresentabili nella schermata Bottom.
 - La scena stage di `.ss-episode-step` non deve applicare il background-image gradiente; mantenere il testo bianco.
+
+
+### Decisioni approvate il 2 dicembre 2026 — Guess Them All
+
+- La card Guess Them All nell'hub Drag Race mostra due Queen provvisorie come artwork sovrapposto.
+- Gli artwork sono due slot modificabili tramite `BannerArtImage` e il pannello banner OWNER, con banner ID `drag-race-guess-them-all`. Gli asset iniziali sono placeholder e potranno essere sostituiti dall'OWNER senza modifiche al codice.

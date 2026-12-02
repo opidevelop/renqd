@@ -3415,4 +3415,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Deployment Vercel Production READY sul commit `5775905867466873b6a099752f4007f5fb54704e`, URL `renqd-59b52zu0m-opiteam.vercel.app`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` confermati. Build completata in 13 secondi.
 - Il commit successivo `c54838a` contiene solo la rifinitura del label Lipsync e il focus/cursor delle card Pick; il relativo deployment Vercel è stato bloccato dal limite `build-rate-limit`. Il codice è su main, ma questa rifinitura CSS non è ancora in Production.
 - Nessun cambiamento a Supabase, schema, RLS o permessi. Test manuali autenticati dei flussi Top Queens, Random/Pick, salvataggio e cerimonia ancora da eseguire.
-- Banner Guess Them All: individuata la card del modulo nell'hub Drag Race (`components/drag-race/hub.tsx`); le due immagini Queen provvisorie vanno ancora aggiunte come artwork modificabile dal pannello. Non considerare questa parte completata.
+- Banner Guess Them All: completato nell'hub Drag Race (`components/drag-race/hub.tsx`): aggiunti due artwork Queen provvisori, gestiti da `BannerArtImage` con slot 1 e 2 e modificabili dal pannello OWNER. I file sono in `public/images/banners/drag-race/queens/guess-queen-01.webp` e `guess-queen-02.webp`.
+
+
+## 2 dicembre 2026 — Guess Them All artwork
+
+- Aggiunti due ritratti Queen provvisori, derivati dai PNG disponibili nella Library e convertiti in WebP trasparenti ottimizzati per la card hub.
+- Gli artwork sono agganciati al banner ID `drag-race-guess-them-all`, slot 1 e 2, tramite `BannerArtImage`: l'OWNER può sostituirli e riposizionarli dal pannello banner.
+- Commit: `7f34d5f2276dbf628fd7575f321ea3b9dda506a2`, `ab9d0fed57ebac2a3e32e20c6be8428c2861303c`, `48eb6e1007f4aafa8266265b7d00f2a0503a4b0b`.
+- Il deployment Production più recente confermato READY resta quello sul commit `5775905867466873b6a099752f4007f5fb54704e`. I commit successivi sono su `main`, ma Vercel ha rifiutato i nuovi build per `build-rate-limit`; quindi le modifiche successive non sono ancora in produzione.
+- Nessuna modifica DB/RLS. Verifica visiva autenticata della card e dell'editor ancora da eseguire dopo il prossimo deploy consentito.
