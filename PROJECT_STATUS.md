@@ -3219,3 +3219,5 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - Corretto il tema delle card dei Renq pubblicati: fondo scuro, titoli e metadati bianchi, mantenendo intatte le immagini di copertina.
 - Resi trasparenti metadati e CTA «Apri classifica», con badge modalità in tinta scura anziché bianca.
+
+- Migration Supabase registrata con versione remota `20261202075854`; il file locale è stato riallineato allo stesso identificativo.
