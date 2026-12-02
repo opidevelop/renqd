@@ -3,6 +3,13 @@ import { ArrowLeft, ExternalLink, Info } from "lucide-react";
 
 const sources = [
   {
+    name: "PokeAPI Sprites — Pokémon official artwork",
+    description: "Immagini official-artwork dei Pokémon utilizzate esclusivamente nei banner delle sezioni Pokémon di Renqd.",
+    url: "https://github.com/PokeAPI/sprites",
+    license: "Il repository PokeAPI Sprites distribuisce immagini e sprite dei Pokémon. I personaggi, i nomi e le illustrazioni Pokémon restano proprietà dei rispettivi titolari dei diritti; Renqd non rivendica alcuna titolarità.",
+    attribution: "Artwork recuperati dalla directory sprites/pokemon/other/official-artwork del progetto PokeAPI Sprites. PokeAPI è un progetto fan-made e non è affiliato né approvato da Nintendo, Game Freak o The Pokémon Company.",
+  },
+  {
     name: "Wikipedia",
     description: "Fonte primaria per i nomi dei concorrenti e le informazioni sulle edizioni dei reality.",
     url: "https://it.wikipedia.org/",

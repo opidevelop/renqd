@@ -3152,3 +3152,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il nuovo CSS è isolato dalla precedente art direction e usa classi dedicate ai due banner Home.
 - Modifica esclusivamente presentazionale; nessuna variazione a route, contenuti, API, database o logiche.
 - Build, verifica responsive visuale e deployment Production: da eseguire. Il precedente limite Vercel 402 resta da considerare prima di un nuovo deployment.
+
+
+## 2 dicembre 2026 — Art direction completa banner Pokémon e Drag Race
+
+- Mappatura basi originali: Pokémon Home pokemon_1, /pokemon pokemon_2, Name 'Em All pokemon_3; Drag Race Home dragrace_1, /drag-race dragrace_3, Season Simulator dragrace_4, Lalaparuza/Guess dragrace_2, Lipsync dragrace_3, Slayoff dragrace_1.
+- Artwork Pokémon: Dragonite (149), Dragapult (887), Glaceon (471), Leafeon (470), Espeon (196), Ambipom (424), Milotic (350), Gliscor (472). Aggiunta attribuzione PokeAPI Sprites esclusivamente in /attributions.
+- Rimossi dai banner Home gli eyebrow e le righe descrittive richieste; restano titolo e CTA.
+- Distribuite tutte le 12 immagini Queen senza riutilizzarne alcuna nei sette banner Drag Race; eliminate le immagini di fallback non richieste.
+- Ingranditi i personaggi e aggiunte transizioni hover con rispetto di prefers-reduced-motion; copy e CTA restano a sinistra, personaggi a destra.
+- Rimossa l'intestazione dalla pagina Track Record: la Hall of Fame è ora il primo contenuto della pagina dopo il link di ritorno.
+- Nessuna modifica a database, schema, RLS, API, route o logiche applicative.
+- Build, CI, verifica visuale responsive e deployment Production: da eseguire; non considerare pubblicato fino a Vercel READY sul commit aggiornato e verifica alias renqd.app.

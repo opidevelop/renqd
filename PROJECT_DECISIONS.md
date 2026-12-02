@@ -1075,3 +1075,14 @@ Le seguenti scelte definiscono il perimetro del redesign visuale e non modifican
 - Nelle card Drag Race non devono comparire superfici o bande bianche indipendenti dietro/sopra/sotto i testi: l'intera card mantiene una sola superficie coerente e tutti i wrapper testuali/pseudo-elementi restano trasparenti.
 - Nel controllo «Impostazioni catalogo», il bordo visivo appartiene al contenitore esterno. Il summary interno non deve avere un proprio bordo, pill, sfondo o ombra. L'indicatore di focus da tastiera, quando presente, deve essere esterno al summary e non alterare il layout.
 - La correzione è esclusivamente visiva; comportamento details/summary, apertura/chiusura e strumenti di gestione catalogo restano invariati.
+
+
+## Decisione approvata — Banner franchise e micro-interazioni (2 dicembre 2026)
+
+- Le basi grafiche sono quelle fornite dall'utente: Pokémon Home pokemon_1, hub /pokemon pokemon_2, Name 'Em All pokemon_3; Drag Race Home dragrace_1, hub /drag-race dragrace_3, Season Simulator dragrace_4, Lalaparuza dragrace_2, Guess the Lipsync dragrace_2, Lipsync for Your Life dragrace_3, Slayoff dragrace_1.
+- Pokémon: Home Dragonite e Dragapult; /pokemon Glaceon, Leafeon ed Espeon; /pokemon/name-em-all Ambipom, Milotic e Gliscor. Le attribuzioni Pokémon sono inserite esclusivamente nella pagina /attributions.
+- Queen: Home Monét X Change e Joey Jay; /drag-race Valeria in Mermaid Couture ed Elektra; Season Simulator Maitetxu e Flesh; Lalaparuza Morouli e Untitled Design; Guess the Lipsync cutout high-resolution; Lipsync for Your Life Americana denim couture; Slayoff Regina dorata e dc0g3vj. Ogni file Queen è usato una sola volta nei banner.
+- Tutti i banner mantengono copy e CTA a sinistra e artwork esclusivamente a destra, con personaggi più grandi e animazione hover discreta. Rispettare prefers-reduced-motion.
+- Nei due banner Home non mostrare le righe descrittive «Pokémon · Collezione · Sfide» e «RuPaul · Trixie · Drag Race», né gli eyebrow «RENQD × Pokémon/Drag Race»; restano titolo e CTA.
+- La pagina /drag-race/track-record non mostra un hero/banner: dopo il collegamento di ritorno inizia direttamente con la Hall of Fame.
+- Modifica esclusivamente presentazionale e attribuzioni; nessuna variazione a route, permessi, dati, API, database o logiche applicative.

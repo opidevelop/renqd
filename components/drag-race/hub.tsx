@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { DRAG_RACE_BRAND_IMAGES } from "@/lib/drag-race/brand-art";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -269,31 +268,10 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
 
         <div className="world-hub-art world-hub-drag-art drag-race-pop-portraits" aria-hidden="true">
           <div className="drag-race-pop-portrait drag-race-pop-portrait-one">
-            <img src="/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
-              const image = event.currentTarget;
-              if (image.dataset.fallbackUsed) return;
-              image.dataset.fallbackUsed = "true";
-              image.src = DRAG_RACE_BRAND_IMAGES.trixieFallback;
-            }} />
-            <span>THE ICON</span>
+            <img src="/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp" alt="" decoding="async" />
           </div>
           <div className="drag-race-pop-portrait drag-race-pop-portrait-two">
-            <img src="/images/banners/drag-race/queens/elektra.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
-              const image = event.currentTarget;
-              if (image.dataset.fallbackUsed) return;
-              image.dataset.fallbackUsed = "true";
-              image.src = DRAG_RACE_BRAND_IMAGES.naomiFallback;
-            }} />
-            <span>THE SUPERMODEL</span>
-          </div>
-          <div className="drag-race-pop-portrait drag-race-pop-portrait-three">
-            <img src="/images/banners/drag-race/queens/regina-dorata-con-drappo-arancio.webp" alt="" referrerPolicy="no-referrer" decoding="async" onError={(event) => {
-              const image = event.currentTarget;
-              if (image.dataset.fallbackUsed) return;
-              image.dataset.fallbackUsed = "true";
-              image.src = DRAG_RACE_BRAND_IMAGES.monetFallback;
-            }} />
-            <span>THE WINNER</span>
+            <img src="/images/banners/drag-race/queens/elektra.webp" alt="" decoding="async" />
           </div>
           <div className="drag-race-pop-spark drag-race-pop-spark-one">✦</div>
           <div className="drag-race-pop-spark drag-race-pop-spark-two">✧</div>
