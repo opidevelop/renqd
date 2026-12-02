@@ -1,27 +1,51 @@
-/* New compact franchise headers — internal pages only. Home banners remain untouched. */
+/* Compact internal franchise banners. Home banners are deliberately excluded. */
 .platform-content .rq-franchise-banner{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;width:100%!important;min-height:148px!important;height:148px!important;box-sizing:border-box!important;margin:0 0 22px!important;padding:20px clamp(20px,3vw,34px)!important;overflow:hidden!important;border:0!important;border-radius:20px!important;box-shadow:none!important;background-image:linear-gradient(90deg,rgba(18,18,24,.82) 0%,rgba(18,18,24,.66) 36%,rgba(18,18,24,.12) 67%,rgba(18,18,24,0) 100%),var(--rq-franchise-banner-bg)!important;background-size:cover!important;background-position:center 48%!important;background-repeat:no-repeat!important}
 .platform-content .rq-franchise-banner--pokemon{background-image:linear-gradient(90deg,rgba(242,247,252,.94) 0%,rgba(242,247,252,.84) 36%,rgba(242,247,252,.18) 68%,rgba(242,247,252,0) 100%),var(--rq-franchise-banner-bg)!important}
-.platform-content .rq-franchise-banner__copy{position:relative!important;z-index:4!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;width:min(58%,620px)!important;max-width:58%!important;min-width:0!important}
-.platform-content .rq-franchise-banner__eyebrow{display:block!important;margin:0!important;color:rgba(255,255,255,.78)!important;font-size:8px!important;font-weight:850!important;letter-spacing:1.6px!important;text-transform:uppercase!important}
+.platform-content .rq-franchise-banner__copy{position:relative!important;z-index:5!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;width:min(58%,620px)!important;max-width:58%!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;clip-path:none!important;mask:none!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;transform:none!important;text-indent:0!important}
+.platform-content .rq-franchise-banner__copy::before,.platform-content .rq-franchise-banner__copy::after{content:none!important;display:none!important}
+.platform-content .rq-franchise-banner__eyebrow{display:block!important;margin:0!important;padding:0!important;color:rgba(255,255,255,.78)!important;font-size:8px!important;font-weight:850!important;letter-spacing:1.6px!important;text-transform:uppercase!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__eyebrow{color:#607b96!important}
-.platform-content .rq-franchise-banner__copy h1{margin:0!important;padding:0!important;color:#fff!important;font-size:clamp(25px,3.2vw,39px)!important;font-weight:850!important;line-height:.98!important;letter-spacing:-1.6px!important;text-shadow:none!important}
+.platform-content .rq-franchise-banner__copy h1{display:block!important;max-width:100%!important;margin:0!important;padding:0!important;overflow:visible!important;clip-path:none!important;mask:none!important;color:#fff!important;font-size:clamp(25px,3.2vw,39px)!important;font-weight:850!important;line-height:.98!important;letter-spacing:-1.6px!important;text-shadow:none!important;transform:none!important;text-indent:0!important;white-space:normal!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__copy h1{color:#18334e!important}
 .platform-content .rq-franchise-banner__copy h1 em{color:#ffacd3!important;font-style:normal!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__copy h1 em{color:#347fbe!important}
-.platform-content .rq-franchise-banner__copy p{max-width:490px!important;margin:3px 0 0!important;color:rgba(255,255,255,.86)!important;font-size:10px!important;line-height:1.45!important;font-weight:520!important}
+.platform-content .rq-franchise-banner__copy p{display:block!important;max-width:490px!important;margin:3px 0 0!important;padding:0!important;overflow:visible!important;color:rgba(255,255,255,.86)!important;font-size:10px!important;line-height:1.45!important;font-weight:520!important;text-indent:0!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__copy p{color:#536a80!important}
-.platform-content .rq-franchise-banner__detail{margin-top:3px!important;color:rgba(255,255,255,.74)!important;font-size:8px!important;font-weight:800!important;letter-spacing:1px!important}
+.platform-content .rq-franchise-banner__detail{margin-top:3px!important;padding:0!important;color:rgba(255,255,255,.74)!important;font-size:8px!important;font-weight:800!important;letter-spacing:1px!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__detail{color:#607b96!important}
-.platform-content .rq-franchise-banner__character{position:absolute!important;z-index:2!important;display:block!important;bottom:-2px!important;right:0!important;width:auto!important;height:174px!important;max-width:36%!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 10px 13px rgba(0,0,0,.2))!important;transform:translateY(0) scale(1)!important;transform-origin:center bottom!important;transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease!important;pointer-events:none!important}
+.platform-content .rq-franchise-banner__character{position:absolute!important;z-index:2!important;display:block!important;top:0!important;bottom:auto!important;right:0!important;width:auto!important;height:218px!important;max-width:39%!important;max-height:none!important;object-fit:contain!important;object-position:center top!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 10px 13px rgba(0,0,0,.2))!important;transform:scale(1.08)!important;transform-origin:center top!important;transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease!important;pointer-events:none!important}
 .platform-content .rq-franchise-banner__character--1{right:18%!important;z-index:2!important}
 .platform-content .rq-franchise-banner__character--2{right:1%!important;z-index:3!important}
 .platform-content .rq-franchise-banner__character--3{right:0!important;z-index:1!important}
-.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:27%!important;height:155px!important}
-.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:12%!important;height:176px!important}
-.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-1%!important;height:158px!important}
-.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character{transform:translateY(-5px) scale(1.035)!important;filter:drop-shadow(0 15px 16px rgba(0,0,0,.26))!important}
-.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character--1{transform:translateY(-4px) scale(1.025)!important}
-.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character--3{transform:translateY(-3px) scale(1.02)!important}
-@media(max-width:760px){.platform-content .rq-franchise-banner{height:136px!important;min-height:136px!important;margin-bottom:18px!important;padding:16px 18px!important;border-radius:17px!important}.platform-content .rq-franchise-banner__copy{width:59%!important;max-width:59%!important;gap:4px!important}.platform-content .rq-franchise-banner__copy h1{font-size:clamp(22px,5vw,30px)!important;letter-spacing:-1.1px!important}.platform-content .rq-franchise-banner__copy p{font-size:9px!important;max-width:95%!important}.platform-content .rq-franchise-banner__character{height:150px!important;max-width:42%!important}.platform-content .rq-franchise-banner__character--1{right:17%!important}.platform-content .rq-franchise-banner__character--2{right:0!important}.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:25%!important;height:132px!important}.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:10%!important;height:151px!important}.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-2%!important;height:135px!important}}
-@media(max-width:420px){.platform-content .rq-franchise-banner{height:126px!important;min-height:126px!important;padding:14px!important}.platform-content .rq-franchise-banner__copy{width:61%!important;max-width:61%!important}.platform-content .rq-franchise-banner__copy h1{font-size:22px!important}.platform-content .rq-franchise-banner__copy p{font-size:8px!important}.platform-content .rq-franchise-banner__character{height:136px!important;max-width:43%!important}}
-@media(prefers-reduced-motion:reduce){.platform-content .rq-franchise-banner__character{transition:none!important;transform:none!important}}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:27%!important;height:205px!important}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:12%!important;height:224px!important}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-1%!important;height:208px!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:205px!important;max-width:35%!important;transform:scale(1.16)!important;transform-origin:center top!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--1{right:22%!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--2{right:8%!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--3{right:-2%!important}
+.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character{transform:scale(1.16)!important;filter:drop-shadow(0 15px 16px rgba(0,0,0,.26))!important}
+.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character--1{transform:scale(1.12)!important}
+.platform-content .rq-franchise-banner:hover .rq-franchise-banner__character--3{transform:scale(1.1)!important}
+@media(max-width:760px){
+.platform-content .rq-franchise-banner{height:136px!important;min-height:136px!important;margin-bottom:18px!important;padding:16px 18px!important;border-radius:17px!important}
+.platform-content .rq-franchise-banner__copy{width:59%!important;max-width:59%!important;gap:4px!important}
+.platform-content .rq-franchise-banner__copy h1{font-size:clamp(22px,5vw,30px)!important;letter-spacing:-1.1px!important}
+.platform-content .rq-franchise-banner__copy p{font-size:9px!important;max-width:95%!important}
+.platform-content .rq-franchise-banner__character{height:196px!important;max-width:43%!important}
+.platform-content .rq-franchise-banner__character--1{right:17%!important}
+.platform-content .rq-franchise-banner__character--2{right:0!important}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:25%!important;height:188px!important}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:10%!important;height:202px!important}
+.platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-2%!important;height:190px!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:188px!important;max-width:40%!important;transform:scale(1.14)!important}
+}
+@media(max-width:420px){
+.platform-content .rq-franchise-banner{height:126px!important;min-height:126px!important;padding:14px!important}
+.platform-content .rq-franchise-banner__copy{width:61%!important;max-width:61%!important}
+.platform-content .rq-franchise-banner__copy h1{font-size:22px!important}
+.platform-content .rq-franchise-banner__copy p{font-size:8px!important}
+.platform-content .rq-franchise-banner__character{height:184px!important;max-width:43%!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:176px!important;max-width:40%!important}
+}
+@media(prefers-reduced-motion:reduce){.platform-content .rq-franchise-banner__character{transition:none!important}}

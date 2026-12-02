@@ -1099,3 +1099,11 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Conservare la mappatura di sfondi e personaggi già approvata per /pokemon, /pokemon/name-em-all, /drag-race, Season Simulator, Lalaparuza, Guess the Lipsync, Lipsync for Your Life e Slayoff.
 - Track Record resta priva di banner e deve iniziare con la Hall of Fame.
 - Non modificare i due banner Home, route, permessi, dati, API, database o logiche applicative. Rispettare prefers-reduced-motion.
+
+
+## 2 dicembre 2026 — Rifinitura copy e zoom artwork banner interni
+
+- Confermata l'altezza attuale dei banner interni: non va modificata.
+- Il copy deve stare direttamente sullo sfondo, senza pannello/riquadro, bordo, radius, shadow o pseudo-elementi; il testo non deve essere tagliato sul lato sinistro.
+- Gli artwork Pokémon e Queen devono essere più zoomati. È accettabile che il crop escluda parti del corpo o dell'illustrazione, ma la parte superiore con il volto deve restare sempre visibile. Usare contenimento e ancoraggio dall'alto, non un crop centrato che possa tagliare le facce.
+- La regola riguarda esclusivamente i banner interni; banner Home e relative regole restano invariati.

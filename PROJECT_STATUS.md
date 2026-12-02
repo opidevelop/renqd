@@ -3182,3 +3182,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiunto foglio CSS isolato `franchise-banner.css`, importato dopo il CSS di art direction Home. Il vecchio foglio di art direction è stato ridotto alle sole regole Home.
 - Modifica presentazionale; nessun intervento su route, permessi, API, database, schema o logiche.
 - Build, CI, verifica visuale responsive e deployment Production: da eseguire.
+
+
+## 2 dicembre 2026 — Rifinitura banner interni (in corso)
+
+- Applicato un reset esplicito del wrapper copy per eliminare pannelli ereditati, pseudo-elementi, radius, sfondo, ombra e clipping; testo e titoli restano direttamente sullo sfondo e ancorati al padding sinistro del banner.
+- Aumentato lo zoom degli artwork Pokémon e Queen con ancoraggio superiore (object-position: center top, top: 0): il crop può interessare le parti inferiori, non la zona del volto.
+- Conservate le altezze già approvate (148 px desktop, 136 px mobile, 126 px small mobile). Home esclusa.
+- Build, CI, verifica visuale responsive e deployment Production: da verificare dopo il push.
