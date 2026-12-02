@@ -22,7 +22,7 @@ assert.equal(first.fullText,again.fullText,"la narrazione deve essere riproducib
 assert.deepEqual(first.dynamics,again.dynamics,"le dinamiche devono essere deterministiche");
 assert.ok(first.dynamics.length<=5,"What happened behind the scenes deve mostrare al massimo cinque dinamiche");
 assert.equal(first.confessionals.length,3,"il cast iniziale deve avere tre confessionali");
-assert.ok(first.dynamics.some(item=>item.id==="mini-b"),"la vincitrice della mini challenge deve comparire tra le dinamiche");
+assert.ok(first.dynamics.some(item=>item.id==="mini-b-1"),"la vincitrice della mini challenge deve comparire tra le dinamiche");
 assert.ok(first.challengeIntro.includes("passerella"),"la challenge deve avere una descrizione specifica");
 assert.ok(first.miniChallengeIntro?.includes("Bianca"),"il recap mini challenge deve nominare la vincitrice");
 
