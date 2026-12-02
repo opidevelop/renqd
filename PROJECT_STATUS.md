@@ -3348,7 +3348,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Uniformate le card Pokémon: Name ’Em All e Daily Red usano ora il fondo bianco di Ultimate Favourite.
 - Spostata la route `/u/[username]` sotto il route group `(platform)`, così eredita header e sidebar; eliminato il layout isolato precedente.
 - Aggiunta la sezione commenti ai Renq pubblici standard e a Ultimate Favourite. L'API verifica stato `COMPLETED`, visibilità `LIVE`, profilo pubblico e blocchi; Name ’Em All conserva il suo flusso social dedicato.
-- Applicata su Supabase la migration `20261202133415_renqd_public_renq_comments`, con policy SELECT/INSERT limitate ai Renq pubblici e senza allargare le policy di Name ’Em All.
+- Applicate su Supabase le migration `20261202133415_renqd_public_renq_comments` e `20261202134721_renqd_public_renq_comments_approval_guard`: policy SELECT/INSERT limitate ai Renq pubblici, con controllo account approvato e senza allargare le policy di Name ’Em All.
 - Resi trasparenti i wrapper del builder e aggiunta l'animazione di vittoria Name ’Em All con transizione automatica alla pagina risultato e CTA Nuova partita.
 - Verifiche locali: test motore Season Simulator superati; `npx tsc --noEmit`, ESLint sui file modificati, `git diff --check` e `npm run build` superati. Il primo TypeScript dopo lo spostamento route aveva riferimenti `.next/types` obsoleti; dopo la pulizia di `.next` tutte le verifiche sono passate.
-- Commit GitHub e deploy Production: da completare.
+- Commit GitHub `de7e43c18c15e3fb7d7a185d17c2bd977d366c99` pubblicato su `main`; deployment Vercel Production `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` assegnati.
