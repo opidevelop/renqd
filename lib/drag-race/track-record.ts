@@ -99,7 +99,7 @@ function terminalBase(raw: string): string {
   return raw;
 }
 function hasTerminalPlacement(queen: TrackRecordQueen): boolean {
-  if(queen.winner||["RUNNER_UP","THIRD","4TH","5TH","6TH","7TH","8TH","9TH","10TH"].includes(canonical(queen.final_placement)))return true;
+  if(queen.winner||["RUNNER_UP","THIRD","4TH","5TH","6TH","7TH","8TH","9TH","10TH","MISS_CON"].includes(canonical(queen.final_placement)))return true;
   let lastTerminal = -1;
   let lastReturn = -1;
   queen.results.slice().sort((a,b)=>a.episode-b.episode).forEach(result=>{
@@ -127,6 +127,7 @@ function getExitInfo(queen: TrackRecordQueen, episodeCount:number): ExitInfo {
   if(queen.final_placement==="8TH") return {priority:episodeCount+993,tieKey:"FINAL:8TH"};
   if(queen.final_placement==="9TH") return {priority:episodeCount+992,tieKey:"FINAL:9TH"};
   if(queen.final_placement==="10TH") return {priority:episodeCount+991,tieKey:"FINAL:10TH"};
+  if(queen.final_placement==="MISS_CON") return {priority:episodeCount,tieKey:"EXIT:"+episodeCount};
   if(has("LSFTC_L3")) return {priority:episodeCount+998,tieKey:"FINAL:LSFTC_L3"};
   if(has("LSFTC_L1")||has("LSFTC_L2")) return {priority:episodeCount+997,tieKey:"FINAL:LSFTC_SEMI"};
   const eliminations:number[]=[];
