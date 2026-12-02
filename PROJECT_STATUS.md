@@ -3450,3 +3450,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Nessuna modifica a dimensioni, coordinate, zoom, ordine livelli, editor banner, API o database.
 - Commit CSS su `main`: `67a32bdf65c1aec4d1a194ebbbe115abb0d09d8e`.
 - Nessun deploy manuale avviato; verifica visiva della correzione ancora da eseguire.
+
+
+## 2 dicembre 2026 — Season Simulator: leggibilità e relazioni
+
+- Mini Challenge: centratura dedicata alla card THE PRIZE, compreso il testo del premio.
+- Runway: sostituita la visualizzazione delle statistiche numeriche con una classifica dalla migliore alla meno riuscita, ordinata sul punteggio effettivo della runway (valore più basso = performance migliore).
+- Maxi Challenge: aggiunta una preview narrativa delle Queen in evidenza e di quelle in difficoltà, derivata dai punteggi della challenge.
+- Lipsync Pick: rimossa l'intercettazione del click dalle immagini Queen, così il tap/click sulla foto attiva il contenitore-card e la selezione manuale.
+- Relazioni: corretto il bug che azzerava tutte le relazioni dopo la prima puntata; gli eventi aggiornano intensità e cronologia, ora mostrate nel recap narrativo dell'episodio.
+- Nessuna modifica a schema Supabase, RPC, RLS o permessi. Test TypeScript, lint, test motore, build e verifica manuale da eseguire; nessun deployment manuale avviato.
