@@ -1107,3 +1107,11 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Il copy deve stare direttamente sullo sfondo, senza pannello/riquadro, bordo, radius, shadow o pseudo-elementi; il testo non deve essere tagliato sul lato sinistro.
 - Gli artwork Pokémon e Queen devono essere più zoomati. È accettabile che il crop escluda parti del corpo o dell'illustrazione, ma la parte superiore con il volto deve restare sempre visibile. Usare contenimento e ancoraggio dall'alto, non un crop centrato che possa tagliare le facce.
 - La regola riguarda esclusivamente i banner interni; banner Home e relative regole restano invariati.
+
+
+## 2 dicembre 2026 — Banner Guess Them All, zoom personaggi e allineamento Home
+
+- La pagina `/drag-race/guess-them-all` deve usare il componente banner interno condiviso in tutte le schermate (configurazione, partita e risultato), con lo sfondo Drag Race già approvato. Non riutilizzare una Queen già assegnata a un altro banner: per questa intestazione si usa il palco senza cutout.
+- Nei banner interni, le Queen vengono ingrandite almeno al doppio rispetto alla dimensione CSS precedente, mantenendo l'ancoraggio superiore per non tagliare i volti. Il crop delle parti inferiori è ammesso.
+- Gli artwork Pokémon vengono ulteriormente ingranditi, mantenendo la parte alta del disegno visibile; l'hover deve produrre un cambiamento di scala chiaramente percepibile su tutti i Pokémon, compresi Leafeon e Milotic.
+- Su richiesta esplicita del 2 dicembre, è autorizzata una sola modifica ai banner Home, in deroga al precedente vincolo di non modificarli: spostare il copy più a sinistra e ridurne leggermente la dimensione, così che resti interamente nella parte sinistra dell'overlay. Sfondi, artwork, CTA e composizione generale Home restano invariati.

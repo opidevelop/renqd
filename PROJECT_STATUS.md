@@ -3190,3 +3190,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aumentato lo zoom degli artwork Pokémon e Queen con ancoraggio superiore (object-position: center top, top: 0): il crop può interessare le parti inferiori, non la zona del volto.
 - Conservate le altezze già approvate (148 px desktop, 136 px mobile, 126 px small mobile). Home esclusa.
 - Build, CI, verifica visuale responsive e deployment Production: da verificare dopo il push.
+
+
+## 2 dicembre 2026 — Follow-up banner Guess Them All e artwork
+
+- Aggiunto il nuovo banner condiviso alla pagina Drag Race Guess Them All in configurazione, partita e risultato; usa il fondale dragrace_2 senza riutilizzare cutout Queen già assegnati.
+- Raddoppiate le altezze CSS delle Queen nei banner interni (ancoraggio superiore, crop inferiore consentito) per preservare la zona dei volti.
+- Aumentata la dimensione degli artwork Pokémon e corretto il valore di riposo/hover: il secondo artwork (Leafeon e Milotic) ora passa da scala 1 a scala 1.2 al passaggio del puntatore.
+- Sui due banner Home, spostato il testo più a sinistra e ridotta leggermente la dimensione del titolo per mantenerlo nella zona sinistra dell'overlay; nessun cambio a sfondi, immagini o CTA.
+- Build, CI, verifica visuale responsive e deployment Production: da verificare dopo il push.
