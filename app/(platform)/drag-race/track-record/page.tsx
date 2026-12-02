@@ -1,5 +1,6 @@
 import {createClient} from "@/lib/supabase/server";
 import {TrackRecordHub} from "@/components/drag-race/track-record-hub";
+import type {TrackRecordData} from "@/lib/drag-race/track-record";
 export const dynamic="force-dynamic";
 type HallOfFameEntry={id:string;queenId:string|null;queenName:string;imageUrl:string|null;franchiseCode:string;seasonNumber:number|null;year:number|null;seasonTitle:string;recordId:string};
 export default async function TrackRecordPage(){
