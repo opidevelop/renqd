@@ -3497,3 +3497,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La generazione narrativa è deterministica a parità di dati e non modifica scoring, placement, eliminazioni, ritorni, twist o altre regole competitive.
 - Nessuna modifica a schema/database Supabase, RPC, RLS, permessi o servizi esterni.
 - Aggiunto un test automatico dedicato. TypeScript, ESLint, build Production, GitHub Actions, deployment e test manuale autenticato restano da verificare dopo il push.
+
+## 2 dicembre 2026 — Verifica finale del motore narrativo
+
+- GitHub Actions: run `46959062440` sul commit `00f7a29b2ef9d5384be12182df6144c048ff631b` concluso con `success`. Superati test del motore narrativo, TypeScript, ESLint e build Next.js Production.
+- Il test dedicato verifica prima puntata senza recap, descrizione challenge, mini challenge, limite massimo di cinque dinamiche, recap basato su vincitrice/eliminata, confessionali del solo cast attivo, differenziazione delle voci, determinismo e mancata ripetizione degli eventi relazionali.
+- Vercel Production: deployment `dpl_E7xPMHbwSMvkdJFzL8j3WQXirzF5` sul commit applicativo `c4bdadfb37f7bdda6c0d92e7696d76a14315f773` in stato `READY`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`.
+- Il commit `00f7a29` contiene solo la correzione di un'asserzione del test; non modifica il codice applicativo già pubblicato. Il controllo Vercel sul commit test-only è stato bloccato dal limite di build giornaliero. Il runtime Production corrisponde quindi al codice applicativo dell'ultimo deployment `READY`.
+- Rimane da eseguire il collaudo funzionale manuale con una stagione reale e una sessione autenticata.
