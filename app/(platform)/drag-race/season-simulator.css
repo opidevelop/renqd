@@ -540,3 +540,8 @@
 @media(prefers-reduced-motion:reduce){
   .drag-race-pop-season-sim .ss-lipsync-performance article.is-selected{animation:none}
 }
+
+
+/* The moving lipsync portraits are also the direct Pick targets. */
+.drag-race-pop-season-sim .ss-lipsync-performance article[role="button"]{cursor:pointer;}
+.drag-race-pop-season-sim .ss-lipsync-performance article[role="button"]:focus-visible{outline:3px solid #b6538d;outline-offset:3px;}
