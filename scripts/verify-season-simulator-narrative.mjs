@@ -30,7 +30,7 @@ const previousEpisode={
   number:1,challenge:"Snatch Game",judgeFormat:"STANDARD",
   placements:{a:"WIN",b:"HIGH",c:"BTM2",d:"ELIM"},challengeWinnerId:"a",challengeWinnerIds:["a","b","c"],
   bottomIds:["c"],savedQueenId:null,lipsyncWinnerId:"c",eliminatedIds:["d"],outcome:"ELIMINATION",
-  confessionals:first.confessionals
+  confessionals:first.confessionals,dynamics:first.dynamics
 };
 const second=buildEpisodeNarrative({
   episodeNumber:2,challenge:"Snatch Game",activeQueenIds:["a","b","c"],queens,previousEpisodes:[previousEpisode],
@@ -43,7 +43,23 @@ assert.ok(second.recap?.includes("Aurora"),"il recap deve citare la vincitrice e
 assert.ok(second.recap?.includes("Dahlia"),"il recap deve ricordare l'eliminata");
 assert.ok(second.dynamics.some(item=>item.kind==="relationship"),"le dinamiche devono includere la storia delle relazioni");
 assert.ok(second.confessionals.every(item=>item.queenId!=="d"),"le eliminate non devono ricevere confessionali del cast attivo");
+assert.ok(second.confessionals.every(item=>!first.confessionals.some(old=>old.queenId===item.queenId&&old.quote===item.quote)),"una Queen non deve ripetere il proprio confessional nella stessa stagione");
 assert.ok(second.dynamics.length<=5,"il limite massimo di cinque dinamiche deve valere anche nelle puntate successive");
 assert.ok(describeMainChallenge("Snatch Game").includes("improvvisare"),"la descrizione Snatch Game deve essere contestuale");
 assert.equal(buildMiniChallengeNarrative(null),null,"una mini challenge assente non deve generare testo");
+
+const secondEpisodeForHistory={
+  ...previousEpisode,number:2,challenge:"Snatch Game",placements:{a:"HIGH",b:"WIN",c:"SAFE",d:"ELIM"},
+  challengeWinnerId:"b",bottomIds:[],eliminatedIds:[],dynamics:second.dynamics,confessionals:second.confessionals
+};
+const third=buildEpisodeNarrative({
+  episodeNumber:3,challenge:"Ball",activeQueenIds:["a","b","c"],queens,
+  previousEpisodes:[previousEpisode,secondEpisodeForHistory],
+  relationships:[
+    {id:"ab",a:"a",b:"b",type:"Rivali",strength:72,history:["Relazione iniziale","Episodio 1: Aurora conquista la vittoria proprio mentre Bianca resta in HIGH."]},
+    {id:"ac",a:"a",b:"c",type:"Nemiche",strength:82,history:["Relazione iniziale"]}
+  ],seed:"test-season"
+});
+assert.ok(!third.dynamics.some(item=>item.id.startsWith("relation-ab-")),"lo stesso evento relazionale non deve essere ripetuto nelle puntate successive");
+
 console.log("Season Simulator narrative verification passed.");

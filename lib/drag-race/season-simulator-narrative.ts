@@ -9,7 +9,7 @@ export interface NarrativeEpisode {
   number: number; challenge: string; judgeFormat?: string; placements: Record<string, NarrativePlacement>;
   challengeWinnerId?: string | null; challengeWinnerIds?: string[]; miniChallengeWinnerId?: string | null;
   miniReward?: string | null; bottomIds?: string[]; savedQueenId?: string | null; lipsyncWinnerId?: string | null;
-  eliminatedIds?: string[]; outcome?: string; returningQueenId?: string | null; confessionals?: NarrativeConfessional[];
+  eliminatedIds?: string[]; outcome?: string; returningQueenId?: string | null; confessionals?: NarrativeConfessional[]; dynamics?: NarrativeDynamic[];
 }
 export interface NarrativeRelationship { id: string; a: string; b: string; type: string; strength: number; history: string[]; }
 export interface NarrativeDynamic { id: string; title: string; text: string; kind: "queen" | "relationship"; }
@@ -79,10 +79,10 @@ const MINI_COPY: Record<string,string> = {
   "Runway sprint":"Una mini passerella a tempo mette alla prova gusto e capacità di decidere sotto pressione."
 };
 const VOICE_OPENERS: Record<Voice,string[]> = {
-  comic:["Se devo dire la verità,","Il mio piano è semplice:"],
-  fashion:["Per me ogni dettaglio","La mia estetica"],
-  performer:["Quando si accendono le luci,","Il palco"],
-  strategist:["Osservo prima di parlare:","Preferisco leggere la situazione;"]
+  comic:["Se devo dirla tutta, c'è una cosa che non cambierà:","Il mio piano è semplice:"],
+  fashion:["La mia visione è chiara:","Ogni dettaglio racconta una scelta precisa:"],
+  performer:["La mia energia parla da sola:","Il palco è il posto in cui so esattamente chi sono:"],
+  strategist:["La mia strategia parte da qui:","Ho osservato abbastanza per sapere una cosa:"]
 };
 const STATE_LINES: Record<StoryState,string[]> = {
   FIRST:["sono qui per farmi notare senza chiedere il permesso.","voglio mostrare chi sono, non adattarmi a quello che si aspettano.","questa stagione deve avere la mia firma."],
@@ -150,13 +150,15 @@ function queenArc(queen:NarrativeQueen,episodes:NarrativeEpisode[]):{dynamic:Nar
   else if(p==="HIGH"&&prev==="HIGH"){title="La costanza paga";text=queen.name+" ha centrato due ottime performance consecutive e sta costruendo una traiettoria solida.";priority=6;}
   else if(p==="HIGH"){title="Sotto i riflettori";text=queen.name+" arriva da un HIGH e vuole trasformare una buona prova in una vittoria.";priority=5;}
   else if(recent.length===3&&recent.every(x=>x==="SAFE")){title="La zona di comfort";text=queen.name+" è rimasta al sicuro nelle ultime tre puntate, ma per scalare la classifica deve trovare un momento da protagonista.";priority=4;}
-  return text?{dynamic:{id:"queen-"+queen.id,title:title+" · "+queen.name,text,kind:"queen"},priority}:null;
+  const dynamicId="queen-"+queen.id+"-"+last.number;
+  if(episodes.some(ep=>ep.dynamics?.some(item=>item.id===dynamicId)))return null;
+  return text?{dynamic:{id:dynamicId,title:title+" · "+queen.name,text,kind:"queen"},priority}:null;
 }
-function relationshipDynamic(rel:NarrativeRelationship,names:Map<string,NarrativeQueen>,active:Set<string>):{dynamic:NarrativeDynamic;priority:number}|null {
+function relationshipDynamic(rel:NarrativeRelationship,names:Map<string,NarrativeQueen>,active:Set<string>,episodes:NarrativeEpisode[]):{dynamic:NarrativeDynamic;priority:number}|null {
   if(!active.has(rel.a)||!active.has(rel.b))return null;
   const a=queenName(rel.a,names),b=queenName(rel.b,names);
   const events=(rel.history??[]).filter(x=>x&&x!=="Relazione iniziale"),latest=events[events.length-1];
-  if(latest)return{dynamic:{id:"relation-"+rel.id,title:a+" × "+b+" · "+rel.type,text:latest,kind:"relationship"},priority:7+Math.min(2,events.length)};
+  if(latest){const eventId="relation-"+rel.id+"-"+hashSeed(latest);if(episodes.some(ep=>ep.dynamics?.some(item=>item.id===eventId)))return null;return{dynamic:{id:eventId,title:a+" × "+b+" · "+rel.type,text:latest,kind:"relationship"},priority:7+Math.min(2,events.length)};}
   const context:Record<string,string>={
     "Amiche":"L'amicizia tra "+a+" e "+b+" offre un punto di appoggio, ma la gara mette alla prova ogni alleanza.",
     "Alleate":a+" e "+b+" condividono un'alleanza che potrebbe diventare un vantaggio, se riusciranno a fidarsi fino in fondo.",
@@ -169,7 +171,9 @@ function relationshipDynamic(rel:NarrativeRelationship,names:Map<string,Narrativ
     "In competizione":a+" e "+b+" puntano allo stesso obiettivo e nessuna delle due vuole fare un passo indietro."
   };
   const tension=rel.strength>=75?" Il loro legame è tra i più forti del Werk Room.":rel.strength<=35?" La fiducia tra loro è fragile e una divergenza può diventare un conflitto.":" Il rapporto resta in equilibrio, ma la competizione potrebbe cambiarlo.";
-  return{dynamic:{id:"relation-"+rel.id,title:a+" × "+b+" · "+rel.type,text:(context[rel.type]??a+" e "+b+" stanno ancora definendo il proprio rapporto.")+tension,kind:"relationship"},priority:rel.strength>=75||rel.strength<=35?6:3};
+  const initialId="relation-"+rel.id+"-initial";
+  if(episodes.some(ep=>ep.dynamics?.some(item=>item.id===initialId)))return null;
+  return{dynamic:{id:initialId,title:a+" × "+b+" · "+rel.type,text:(context[rel.type]??a+" e "+b+" stanno ancora definendo il proprio rapporto.")+tension,kind:"relationship"},priority:rel.strength>=75||rel.strength<=35?6:3};
 }
 function voiceFor(queen:NarrativeQueen):Voice {
   const ranked=Object.entries(queen.skills??{}).filter(([,v])=>Number.isFinite(v)).sort((a,b)=>Number(b[1])-Number(a[1]));
@@ -200,8 +204,8 @@ function buildConfessionals(queens:NarrativeQueen[],activeIds:string[],episodes:
 function buildDynamics(input:BuildEpisodeNarrativeInput,names:Map<string,NarrativeQueen>):NarrativeDynamic[] {
   const active=new Set(input.activeQueenIds),items:Array<{dynamic:NarrativeDynamic;priority:number}>=[];
   for(const q of input.queens){if(active.has(q.id)){const arc=queenArc(q,input.previousEpisodes);if(arc)items.push(arc);}}
-  for(const rel of input.relationships){const item=relationshipDynamic(rel,names,active);if(item)items.push(item);}
-  if(input.miniChallenge&&input.miniChallengeWinnerId){const winner=queenName(input.miniChallengeWinnerId,names);items.push({dynamic:{id:"mini-"+input.miniChallengeWinnerId,title:"Mini challenge · "+winner,text:winner+" ha vinto "+input.miniChallenge+(input.miniReward?" e ha ottenuto: "+input.miniReward:"."),kind:"queen"},priority:5});}
+  for(const rel of input.relationships){const item=relationshipDynamic(rel,names,active,input.previousEpisodes);if(item)items.push(item);}
+  if(input.miniChallenge&&input.miniChallengeWinnerId){const winner=queenName(input.miniChallengeWinnerId,names);items.push({dynamic:{id:"mini-"+input.miniChallengeWinnerId+"-"+input.episodeNumber,title:"Mini challenge · "+winner,text:winner+" ha vinto "+input.miniChallenge+(input.miniReward?" e ha ottenuto: "+input.miniReward:"."),kind:"queen"},priority:5});}
   const unique=new Map<string,{dynamic:NarrativeDynamic;priority:number}>();
   for(const item of items){const old=unique.get(item.dynamic.id);if(!old||item.priority>old.priority)unique.set(item.dynamic.id,item);}
   return[...unique.values()].sort((a,b)=>b.priority-a.priority||a.dynamic.id.localeCompare(b.dynamic.id)).slice(0,5).map(x=>x.dynamic);
