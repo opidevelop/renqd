@@ -1,0 +1,40 @@
+name: Restore simulator source changes
+
+on:
+  push:
+    branches:
+      - restore/season-simulator-transfer-20261202
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout transfer branch
+        uses: actions/checkout@v4
+        with:
+          ref: restore/season-simulator-transfer-20261202
+          fetch-depth: 0
+
+      - name: Verify and apply patch to feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .transfer/part-*.txt > /tmp/renqd.patch.xz.b64
+          test "$(wc -c < /tmp/renqd.patch.xz.b64)" -eq 70540
+          base64 -d /tmp/renqd.patch.xz.b64 > /tmp/renqd.patch.xz
+          echo "c36a9caaec9394258de5e0f55f7600ace8bc28dfd8a5e8a3758b306f51e16366  /tmp/renqd.patch.xz" | sha256sum -c -
+          xz -d /tmp/renqd.patch.xz
+          git fetch origin feat/season-simulator-source-parity
+          git checkout -B feat/season-simulator-source-parity origin/feat/season-simulator-source-parity
+          test "$(git rev-parse HEAD)" = "4031500c98b8b97fb8a7c42112283b48cb21d784"
+          git apply --check /tmp/renqd.patch
+          git apply /tmp/renqd.patch
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat(drag-race): align season simulator with source formats"
+          git push origin HEAD:feat/season-simulator-source-parity
