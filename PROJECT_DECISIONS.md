@@ -1124,3 +1124,9 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Le impostazioni sono conservate in `site_visual_settings`; la lettura è pubblica, la scrittura è consentita soltanto a un profilo OWNER. I file sono conservati nel bucket pubblico `banner-artwork`, con upload riservato all'OWNER.
 - La sidebar desktop è renderizzata sotto `document.body` tramite portal per evitare containing block creati dai wrapper di route.
 - Nei Renq pubblicati, testi, metadati e azione «Apri classifica» devono mantenere contrasto bianco sul visual; metadati e CTA non devono introdurre fondi bianchi separati.
+
+
+## 2 dicembre 2026 — Contrasto card Renq pubblicati
+
+- Le card dei Renq pubblicati e le card della collezione in Rankings usano superfici scure con testi bianchi ad alto contrasto.
+- Metadati, badge tipologia e azione «Apri classifica» non devono introdurre fondi bianchi autonomi; le immagini di copertina inline restano preservate.

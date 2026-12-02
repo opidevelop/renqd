@@ -3213,3 +3213,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Spostata la sidebar desktop in un React portal su `document.body` per isolarla dai containing block creati dai wrapper animati e mantenere il posizionamento fisso durante lo scroll.
 - Aggiunte regole di contrasto per i Renq pubblicati e rimosse superfici bianche indipendenti da metadati e pulsante «Apri classifica».
 - Verifiche TypeScript, ESLint, migration Supabase, responsive e deployment: da eseguire.
+
+
+## 2 dicembre 2026 — Contrasto card pubblicate e superfici Rankings
+
+- Corretto il tema delle card dei Renq pubblicati: fondo scuro, titoli e metadati bianchi, mantenendo intatte le immagini di copertina.
+- Resi trasparenti metadati e CTA «Apri classifica», con badge modalità in tinta scura anziché bianca.
