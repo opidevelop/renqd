@@ -3479,3 +3479,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Applicata la stessa separazione al ranking dello Slay Off.
 - Aggiunti test automatici per cast da 2 a 12 Queen, con verifica di disgiunzione TOP/BOTTOM e copertura di tutte le concorrenti.
 - Nessuna modifica UI, DB, schema, RPC, RLS o permessi. Build e test da eseguire dopo il push; nessun deploy manuale avviato.
+
+
+## 2 dicembre 2026 — Season Simulator: Lipsync for the Win
+
+- Uniformata la presentazione delle Queen nel Lipsync for the Win a quella del lipsync delle bottom: card verticali, immagini grandi in proporzione 4:5, nome e statistica leggibili, griglia stabile.
+- Le card restano visibili per tutta la performance e dopo la preview; la selezione manuale è attiva quando il lipsync è pronto e la Queen vincitrice rimane evidenziata senza rimuovere le altre concorrenti.
+- La stessa superficie grafica viene usata da tutti i formati di lipsync, così da evitare differenze tra Top 2 e Bottom.
+- Nessuna modifica a logica di punteggio, database, schema, RPC, RLS o permessi. Build, test e deploy da verificare.
