@@ -10,7 +10,8 @@
     "pokemon:catalog:sync": "node scripts/sync-pokemon-catalog.mjs",
     "pokemon:catalog:verify": "node scripts/verify-pokemon-catalog.mjs",
     "pokemon:implementation:verify": "node scripts/verify-pokemon-implementation.mjs",
-    "drag-race:wikipedia-parser:verify": "node scripts/verify-drag-race-wikipedia-parser.mjs"
+    "drag-race:wikipedia-parser:verify": "node scripts/verify-drag-race-wikipedia-parser.mjs",
+    "drag-race:season-simulator:narrative:verify": "node --experimental-strip-types scripts/verify-season-simulator-narrative.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -44,6 +45,4 @@
   "overrides": {
     "minimatch@3.1.5": {
       "brace-expansion": "^1.1.21"
-    }
-  }
-}
+  ¶»§q«^
