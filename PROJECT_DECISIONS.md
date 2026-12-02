@@ -1130,3 +1130,10 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 
 - Le card dei Renq pubblicati e le card della collezione in Rankings usano superfici scure con testi bianchi ad alto contrasto.
 - Metadati, badge tipologia e azione «Apri classifica» non devono introdurre fondi bianchi autonomi; le immagini di copertina inline restano preservate.
+
+
+## 2 dicembre 2026 — Anteprima live dell'editor artwork
+
+- Durante la modifica OWNER, zoom, posizione e sostituzione immagine si riflettono in tempo reale sull'artwork del banner sottostante; la preview nel pannello segue le stesse coordinate e trasformazioni.
+- Le modifiche live restano temporanee fino al salvataggio; chiudere l'editor senza salvare non modifica le impostazioni persistenti.
+- Le matite della Home intercettano il clic, impedendo la navigazione del Link-card sottostante; i controlli artwork sono sovrapposti al layer cliccabile.

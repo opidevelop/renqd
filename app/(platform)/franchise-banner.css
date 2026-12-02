@@ -76,3 +76,7 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 @media(prefers-reduced-motion:reduce){.rq-banner-art-edit{transition:none!important}}
 
 .home-feature-art .rq-banner-art-edit{pointer-events:auto!important}
+
+/* Live preview applies to the actual banner art while the owner editor is open. */
+.platform-content .rq-franchise-banner .rq-banner-art-image{transition:transform .12s ease-out!important}
+.platform-content .home-feature-card.home-feature-rebuild .rq-banner-art-image{transition:transform .12s ease-out!important}

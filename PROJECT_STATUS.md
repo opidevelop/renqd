@@ -3221,3 +3221,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Resi trasparenti metadati e CTA «Apri classifica», con badge modalità in tinta scura anziché bianca.
 
 - Migration Supabase registrata con versione remota `20261202075854`; il file locale è stato riallineato allo stesso identificativo.
+
+
+## 2 dicembre 2026 — Anteprima live e matite Home
+
+- Aggiunta anteprima live temporanea sul banner reale durante la regolazione di zoom, coordinate e immagine.
+- Allineata l'anteprima del pannello alle stesse trasformazioni X/Y e zoom.
+- Corretto il click delle matite Home: stopPropagation/preventDefault e layer artwork con z-index superiore al link-card.

@@ -30,3 +30,9 @@
 
 .platform-content .home-feature-art .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
 .platform-content .home-feature-card:hover .home-feature-art .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-hover-zoom,1.07))!important}
+
+/* Owner artwork controls must sit above the clickable Home card/link. */
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art{z-index:8!important}
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art .rq-banner-art-edit{z-index:20!important;pointer-events:auto!important;opacity:0}
+.platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-art .rq-banner-art-edit,
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art .rq-banner-art-edit:focus-visible{opacity:1!important}
