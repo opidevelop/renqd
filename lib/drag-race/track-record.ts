@@ -55,25 +55,25 @@ export type TrackRecordData = {
 };
 
 export const QUINT_PLACEMENTS: TrackRecordPlacementScore[] = [
-  ["WIN","WIN","#183b80"],["WIN_LSWIN","WIN","#152b65"],["WIN_LSLOSS","WIN","#65c5e8"],["WIN_LSTIE","WIN","#416d98"],
-  ["TOP","TOP","#58c5e8"],["HIGH","HIGH","#b7e1ee"],["HIGH_TEAM","HIGH TEAM","#8de0d4"],["HIGH_TEAM_PRAISED","HIGH TEAM PRAISED","#54bdb6"],
-  ["SAFE","SAFE","#f7f7fc"],["IN","IN","#d7f6f7"],["LOW","LOW","#f4b7c8"],["BTM","BTM","#f07b65"],
-  ["ELIM","ELIM","#f04444"],["FELIM","ELIM","#98543c"],["EXTM","EXTM","#dc3030"],["WINNER","WINNER","#f5d547"],
-  ["RUNNERUP","RUNNER UP","#c5c7ce"],["MISSCON","MISS CON","#00d9df"],["FIN_TOP3","TOP 3","#a7e6a3"],["FIN_TOP4","TOP 4","#62d98a"],
+  ["WIN","WIN","royalblue"],["WIN_LSWIN","WIN","darkblue"],["WIN_LSLOSS","WIN","deepskyblue"],["WIN_LSTIE","WIN","steelblue"],
+  ["TOP","TOP","deepskyblue"],["HIGH","HIGH","lightblue"],["HIGH_TEAM","HIGH TEAM","aquamarine"],["HIGH_TEAM_PRAISED","HIGH TEAM PRAISED","mediumturquoise"],
+  ["SAFE","SAFE","#f9f9ff"],["IN","IN","lightcyan"],["LOW","LOW","lightpink"],["BTM","BTM","tomato"],
+  ["ELIM","ELIM","red"],["FELIM","ELIM","sienna"],["EXTM","EXTM","red"],["WINNER","WINNER","yellow"],
+  ["RUNNERUP","RUNNER UP","silver"],["MISSCON","MISS CON","cyan"],["FIN_TOP3","TOP 3","lightgreen"],["FIN_TOP4","TOP 4","springgreen"],
   ["LSFTC","LSFTC","#ffae00"],["LSFTC_L1","LOST 1ST ROUND","#ff7c00"],["LSFTC_L2","LOST 2ND ROUND","#ffae00"],["LSFTC_L3","LOST 3RD ROUND","#ffd100"],
-  ["SAFE_R1","SAFE R1","#ef9999"],["SAFE_R2","SAFE R2","#d66c6c"],["SAFE_R3","SAFE R3","#c92845"],
-  ["SMACK_LOSS","LOSS","#ff9e9e"],["SMACK_WIN","WIN","#87c9ee"],["SMACK_SOLO","SOLO","#a8e6a1"],
-  ["FAME","FAME GAMES WINNER","#c7ddb5"],["RUN","RUN","#d3ffb5"],["GUEST","GUEST","#dcdcdc"],["DEPT","DEPT","#d9a8d9"],
-  ["RTRN","RTRN","#efa52b"],["QUIT","QUIT","#d989a6"],["DISQ","DISQ","#252525"],["ELIM_R1","ELIM","#8f1717"],
-  ["CUT","CUT","#ed3535"],["HIGH_CUT","HIGH + CUT","#d66d73"],["BLOCK","BLOCK","#d82e2e"],["HIGH_BLOCK","HIGH + BLOCK","#d66d73"],
-  ["OUT_EVENT","OUT","#79509a"],["LPRZW","WINNER","#c7ddb5"],["LPRZ_L1","LOST 1ST ROUND","#75975e"],["LPRZ_L2","LOST 2ND ROUND","#87ab69"],
-  ["LPRZ_L3","LOST 3RD ROUND","#a3c585"],["LPRZ_L4","LOST 4TH ROUND","#b9d3a2"]
+  ["SAFE_R1","SAFE R1","lightcoral"],["SAFE_R2","SAFE R2","indianred"],["SAFE_R3","SAFE R3","crimson"],
+  ["SMACK_LOSS","LOSS","#ff9e9e"],["SMACK_WIN","WIN","lightskyblue"],["SMACK_SOLO","SOLO","lightgreen"],
+  ["FAME","FAME GAMES WINNER","#C7DDB5"],["RUN","RUN","#D3FFB5"],["GUEST","GUEST","gainsboro"],["DEPT","DEPT","plum"],
+  ["RTRN","RTRN","orange"],["QUIT","QUIT","palevioletred"],["DISQ","DISQ","black"],["ELIM_R1","ELIM","darkred"],
+  ["CUT","CUT","red"],["HIGH_CUT","HIGH + CUT","#D66D73"],["BLOCK","BLOCK","red"],["HIGH_BLOCK","HIGH + BLOCK","#D66D73"],
+  ["OUT_EVENT","OUT","purple"],["LPRZW","WINNER","#C7DDB5"],["LPRZ_L1","LOST 1ST ROUND","#75975E"],["LPRZ_L2","LOST 2ND ROUND","#87AB69"],
+  ["LPRZ_L3","LOST 3RD ROUND","#A3C585"],["LPRZ_L4","LOST 4TH ROUND","#B9D3A2"]
 ].map(([placement_key,label,color],sort_order)=>({placement_key:String(placement_key),label:String(label),color:String(color),score:0,sort_order:sort_order+1000}));
 
 export const QUINT_BORDERS = [
   {id:"POTION",label:"POTION",color:"#fe4eda",width:3},
-  {id:"BEAVER",label:"BEAVER",color:"#d4a900",width:3},
-  {id:"CHOCOLATE",label:"CHOCOLATE",color:"#8b4513",width:3},
+  {id:"BEAVER",label:"BEAVER",color:"gold",width:3},
+  {id:"CHOCOLATE",label:"CHOCOLATE",color:"brown",width:3},
   {id:"SAVED",label:"SAVED",color:"#ffed00",width:3}
 ];
 export const QUINT_SUBTEXTS = [
@@ -199,6 +199,52 @@ export function sortTrackRecordQueens(data: TrackRecordData, rules: TrackRecordP
     eliminatedSoFar+=group.length;
   }
   return rows;
+}
+
+
+export function getQuintPlacementPresentation(
+  placement:string|null|undefined,
+  episode:number,
+  queens:TrackRecordQueen[],
+  rules:TrackRecordPlacementScore[]
+):{label:string;color:string;textColor:string;bold:boolean} {
+  const raw=canonical(placement);
+  if(!raw||raw==="EMPTY")return {label:"",color:"transparent",textColor:"inherit",bold:false};
+  if(raw==="OUT")return {label:"OUT",color:"transparent",textColor:"inherit",bold:false};
+  let prefix="";
+  let base=raw;
+  for(const candidate of ["RTRN","QUIT","DISQ","DEPT"]){
+    if(raw.startsWith(candidate+"_")){prefix=candidate+" ";base=raw.slice(candidate.length+1);break;}
+  }
+  const canonicalForCount=(value:string)=>{
+    let id=canonical(value);
+    for(const candidate of ["RTRN","QUIT","DISQ","DEPT"])if(id.startsWith(candidate+"_"))id=id.slice(candidate.length+1);
+    if(id.startsWith("WIN_"))return "WIN";
+    if(id==="WIN2")return "WIN";
+    if(["TOP2","TOP3"].includes(id))return "TOP";
+    if(["BTM2","BTM3","BTM6"].includes(id))return "BTM";
+    if(id==="DELIM")return "ELIM";
+    return id;
+  };
+  const column=queens.flatMap(queen=>queen.results.filter(result=>result.episode===episode).map(result=>({raw:canonical(result.placement),base:canonicalForCount(result.placement??"")})));
+  const count=(id:string)=>column.filter(item=>item.base===id).length;
+  const winCount=count("WIN");
+  const strictWinCount=column.filter(item=>item.raw==="WIN").length;
+  const topCount=count("TOP");
+  const btmCount=count("BTM");
+  const elimCount=count("ELIM")+count("FELIM");
+  const elimOnlyCount=count("ELIM");
+  const rule=rules.find(item=>item.placement_key===base)??QUINT_PLACEMENTS.find(item=>item.placement_key===base);
+  let label=rule?.label??base;
+  let color=rule?.color??"#888888";
+  let textColor="#000000";
+  let bold=["WIN","WINNER","RUNNERUP","MISSCON","FIN_TOP3","FIN_TOP4","LSFTC","LSFTC_L1","LSFTC_L2","LSFTC_L3","ELIM","FELIM","EXTM","DEPT","RTRN","QUIT","DISQ","CUT","BLOCK","OUT_EVENT"].includes(base);
+  if(base==="TOP"){const size=winCount+topCount;label=size>=2?"TOP"+size:"TOP";}
+  if(base==="BTM"){const size=elimCount>0?elimCount+btmCount:btmCount;label=size>=2?"BTM"+size:"BTM";if(elimCount===0&&btmCount>=2)color="hotpink";}
+  if(base==="WIN"&&strictWinCount>=2)color="darkblue";
+  if(base==="ELIM"&&elimOnlyCount>=2){color="darkred";textColor="#ffffff";}
+  if(["WIN","WIN_LSWIN","WIN_LSTIE","FELIM","SAFE_R1","SAFE_R2","SAFE_R3","DISQ","OUT_EVENT","ELIM_R1"].includes(base))textColor="#ffffff";
+  return {label:prefix+label,color,textColor,bold};
 }
 
 export function getTrackRecordPlacementLabel(placement:string|null|undefined,rules:TrackRecordPlacementScore[]):string {
