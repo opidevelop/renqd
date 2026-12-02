@@ -25,6 +25,7 @@ html{scroll-behavior:smooth}body{background:var(--renqd-paper);color:var(--renqd
 .auth-field label{color:#4d535c!important}
 .auth-field input{min-height:49px!important;border:1px solid rgba(28,35,45,.1)!important;border-radius:14px!important;background:#fff!important}
 .auth-submit{min-height:50px!important;border:0!important;border-radius:999px!important;background:#17191d!important;box-shadow:0 9px 22px rgba(23,25,29,.15)!important}
+.auth-page .auth-submit{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .auth-links a,.auth-back{color:#c65e00!important}
 /* Shared overlays, popovers, notifications and accessible control states. */
 :where([role=dialog],[data-radix-dialog-content],.confirm-dialog,.renq-modal,.topbar-dropdown,.notification-menu,.notification-dropdown){border:1px solid rgba(28,35,45,.08)!important;border-radius:25px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 28px 90px rgba(20,25,34,.2)!important;backdrop-filter:blur(28px) saturate(155%)!important}
