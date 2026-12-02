@@ -1233,3 +1233,8 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - La prima puntata non deve contenere un recap inventato di una puntata precedente.
 - La narrazione è descrittiva e non può modificare scoring, placement, vincitrici, eliminazioni, ritorni, twist, casualità o altre regole competitive.
 - Conservare la compatibilità con le sessioni già salvate e i vecchi episodi che non contengono le nuove sezioni narrative. Nessuna nuova tabella o migration Supabase è autorizzata o necessaria.
+
+### Decisione approvata il 2 dicembre 2026 — artwork Guess Them All nella pagina Drag Race
+
+- Nella sola pagina `/drag-race` non devono essere mostrate le due immagini decorative delle Queen provvisorie sulla card «Guess Them All».
+- La rimozione è limitata alla home Drag Race: non eliminare gli asset, non modificare l'editor artwork/banner e non cambiare la resa delle immagini nelle altre pagine o nei banner.

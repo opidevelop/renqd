@@ -3505,3 +3505,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Vercel Production: deployment `dpl_E7xPMHbwSMvkdJFzL8j3WQXirzF5` sul commit applicativo `c4bdadfb37f7bdda6c0d92e7696d76a14315f773` in stato `READY`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`.
 - Il commit `00f7a29` contiene solo la correzione di un'asserzione del test; non modifica il codice applicativo già pubblicato. Il controllo Vercel sul commit test-only è stato bloccato dal limite di build giornaliero. Il runtime Production corrisponde quindi al codice applicativo dell'ultimo deployment `READY`.
 - Rimane da eseguire il collaudo funzionale manuale con una stagione reale e una sessione autenticata.
+
+## 2 dicembre 2026 — Rimozione artwork Queen dalla sola pagina /drag-race
+
+- Rimossi dalla card «Guess Them All» nella home `/drag-race` i due elementi `BannerArtImage` delle Queen provvisorie.
+- Rimossi dalla stessa card i riferimenti di rendering e le classi dedicate all'overlay artwork, ripristinando l'icona standard della card.
+- Modifica circoscritta a `components/drag-race/hub.tsx`. Nessun asset eliminato; nessuna modifica a editor banner, altre pagine Drag Race, database o servizi esterni.
+- Build, controlli CI e deployment Production da verificare.
