@@ -105,3 +105,14 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 .rq-banner-editor-dock>header{cursor:grab;touch-action:none;user-select:none}
 .rq-banner-editor-dock>header:active{cursor:grabbing}
 .rq-banner-editor-dock>header button{cursor:pointer;touch-action:manipulation}
+
+/* Editor values are the artwork's actual resting transform, never an hover-only preview.
+   Hover may retain the visual shadow, but must not replace the saved/live X, Y or zoom. */
+.platform-content .rq-franchise-banner .rq-banner-art-image,
+.platform-content .rq-franchise-banner:hover .rq-banner-art-image{
+  transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1.08))!important;
+  transform-origin:center top!important;
+}
+.platform-content .rq-franchise-banner:hover .rq-banner-art-image{
+  filter:drop-shadow(0 15px 16px rgba(0,0,0,.26))!important;
+}
