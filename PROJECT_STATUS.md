@@ -3228,3 +3228,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiunta anteprima live temporanea sul banner reale durante la regolazione di zoom, coordinate e immagine.
 - Allineata l'anteprima del pannello alle stesse trasformazioni X/Y e zoom.
 - Corretto il click delle matite Home: stopPropagation/preventDefault e layer artwork con z-index superiore al link-card.
+
+
+## 8. Editor visuale banner — 2 dicembre 2026
+- In corso: sostituzione del modal OWNER con pannello laterale docked, renderizzato come sibling del contenuto cliccabile; i controlli del pannello non possono attivare il Link della card.
+- Aggiunta struttura persistente per sfondo (colore/immagine) e segmenti testuali con colore per selezione, mantenendo compatibilità con gli override artwork già salvati.
+- Home: pannello dedicato per testo e sfondo; rimozione di drop-shadow e zoom decorativi hover dagli artwork.
+- Da verificare prima del rilascio: TypeScript, ESLint, build Vercel e test manuale OWNER su Home e banner franchise.

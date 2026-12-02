@@ -2,39 +2,61 @@
 import {createContext,useCallback,useContext,useEffect,useRef,useState} from "react";
 import type {CSSProperties,ReactNode} from "react";
 import {createPortal} from "react-dom";
+import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
-import {Pencil,ImagePlus,RotateCcw,Check,X,LoaderCircle} from "lucide-react";
-type Override={src?:string;x?:number;y?:number;zoom?:number};
-type Settings=Record<string,Record<string,Override>>;
-type Ctx={owner:boolean;settings:Settings;previews:Settings;setPreview:(id:string,slot:number,value:Override|null)=>void;save:(id:string,slot:number,value:Override|null)=>Promise<void>};
-const C=createContext<Ctx|null>(null);
+import {Pencil,ImagePlus,RotateCcw,Check,X,LoaderCircle,Type,Palette} from "lucide-react";
+type Override={src?:string;x?:number;y?:number;zoom?:number};type Segment={text:string;color?:string};type BannerMeta={backgroundColor?:string;backgroundImage?:string;segments?:Segment[]};type Settings=Record<string,Record<string,any>>;type Target={id:string;slot:number;src:string;kind:"art"|"banner"};
+type Ctx={owner:boolean;settings:Settings;previews:Settings;setPreview:(id:string,slot:number,value:any|null)=>void;save:(id:string,slot:number,value:any|null)=>Promise<void>;open:(target:Target)=>void};
+const C=createContext<Ctx|null>(null),metaKey="$banner";
 export function BannerArtProvider({children,isOwner}:{children:ReactNode;isOwner:boolean}){
- const [settings,setSettings]=useState<Settings>({});
- const [previews,setPreviews]=useState<Settings>({});
- const setPreview=useCallback((id:string,slot:number,value:Override|null)=>{setPreviews(current=>{const next:Settings={...current,[id]:{...(current[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}return next;});},[]);
+ const [settings,setSettings]=useState<Settings>({}),[previews,setPreviews]=useState<Settings>({}),[target,setTarget]=useState<Target|null>(null),[draft,setDraft]=useState<any>({}),[busy,setBusy]=useState(false),[error,setError]=useState(""),[url,setUrl]=useState("");
+ const file=useRef<HTMLInputElement>(null),textArea=useRef<HTMLTextAreaElement>(null);
+ const setPreview=useCallback((id:string,slot:number,value:any|null)=>{setPreviews(current=>{const next:Settings={...current,[id]:{...(current[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}return next;});},[]);
  useEffect(()=>{let live=true;fetch("/api/site-banner-art",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(live&&v.settings)setSettings(v.settings);}).catch(()=>{});return()=>{live=false;};},[]);
- const save=useCallback(async(id:string,slot:number,value:Override|null)=>{const next:Settings={...settings,[id]:{...(settings[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}const r=await fetch("/api/site-banner-art",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings:next})});const result=await r.json();if(!r.ok)throw new Error(result.error||"Salvataggio non riuscito.");setSettings(next);},[settings]);
- return <C.Provider value={{owner:isOwner,settings,previews,setPreview,save}}>{children}</C.Provider>;
+ const save=useCallback(async(id:string,slot:number,value:any|null)=>{const next:Settings={...settings,[id]:{...(settings[id]||{})}};if(value)next[id][String(slot)]=value;else{delete next[id][String(slot)];if(!Object.keys(next[id]).length)delete next[id];}const r=await fetch("/api/site-banner-art",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings:next})});const result=await r.json();if(!r.ok)throw new Error(result.error||"Salvataggio non riuscito.");setSettings(next);},[settings]);
+ const open=useCallback((value:Target)=>{const existing=value.kind==="banner"?(previews[value.id]?.[metaKey]??settings[value.id]?.[metaKey]??{}):(previews[value.id]?.[String(value.slot)]??settings[value.id]?.[String(value.slot)]??{});setTarget(value);setDraft(value.kind==="banner"?{backgroundColor:existing.backgroundColor??"",backgroundImage:existing.backgroundImage??"",segments:existing.segments??[]}:{src:existing.src??value.src,x:existing.x??0,y:existing.y??0,zoom:existing.zoom??(value.id.startsWith("home-")?1:1.08)});setUrl("");setError("");},[previews,settings]);
+ const close=()=>{if(target)setPreview(target.id,target.kind==="banner"?0:target.slot,null);setTarget(null);setError("");};
+ const update=(patch:any)=>{if(!target)return;const next={...draft,...patch};setDraft(next);setPreview(target.id,target.kind==="banner"?0:target.slot,next);};
+ async function upload(f?:File){if(!f||!target)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>8*1024*1024){setError("Usa JPG, PNG o WebP fino a 8 MB.");return;}setBusy(true);try{const db=createClient(),auth=await db.auth.getUser();if(!auth.data.user)throw new Error("Sessione non valida.");const ext=f.type==="image/jpeg"?"jpg":f.type==="image/png"?"png":"webp",path=auth.data.user.id+"/"+target.id+"/"+(target.kind==="banner"?"background":target.slot)+"/"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("banner-artwork").upload(path,f,{contentType:f.type,cacheControl:"31536000"});if(up.error)throw up.error;const image=db.storage.from("banner-artwork").getPublicUrl(path).data.publicUrl;update(target.kind==="banner"?{backgroundImage:image}:{src:image});}catch(e){setError(e instanceof Error?e.message:"Upload non riuscito.");}finally{setBusy(false);if(file.current)file.current.value="";}}
+ async function persist(value:any|null){if(!target)return;setBusy(true);try{await save(target.id,target.kind==="banner"?0:target.slot,value);setPreview(target.id,target.kind==="banner"?0:target.slot,null);setTarget(null);}catch(e){setError(e instanceof Error?e.message:"Salvataggio non riuscito.");}finally{setBusy(false);}}
+ const textValue=(draft.segments??[]).map((s:Segment)=>s.text).join("");
+ function colorSelection(color:string){const el=textArea.current;if(!el)return;const start=el.selectionStart,end=el.selectionEnd;if(start===end){setError("Seleziona prima una parola o una lettera nel testo.");return;}const text=textValue||"Titolo del banner",before=text.slice(0,start),selected=text.slice(start,end),after=text.slice(end);update({segments:[...(before?[{text:before}]:[]),{text:selected,color},...(after?[{text:after}]:[])]});setError("");}
+ const panel=target&&typeof document!=="undefined"?createPortal(<aside className="rq-banner-editor-dock" role="dialog" aria-label="Editor banner">
+ <header><div><small>RENQD · STUDIO GRAFICO</small><h2>{target.kind==="banner"?"Sfondo e testo":"Artwork del banner"}</h2><p>{target.id.replaceAll("-"," ")}</p></div><button type="button" onClick={close} aria-label="Chiudi editor"><X size={17}/></button></header>
+ {target.kind==="art"?<>
+ <div className="rq-editor-preview"><img src={draft.src||target.src} alt="" style={{transform:"translate("+(draft.x??0)+"%,"+(draft.y??0)+"%) scale("+(draft.zoom??1)+")"}}/></div>
+ <label>Zoom · {Math.round((draft.zoom??1)*100)}%<input type="range" min=".5" max="2.8" step=".01" value={draft.zoom??1} onChange={e=>update({zoom:Number(e.target.value)})}/></label>
+ <label>Posizione orizzontale · {draft.x??0}<input type="range" min="-100" max="100" value={draft.x??0} onChange={e=>update({x:Number(e.target.value)})}/></label>
+ <label>Posizione verticale · {draft.y??0}<input type="range" min="-100" max="100" value={draft.y??0} onChange={e=>update({y:Number(e.target.value)})}/></label>
+ <button type="button" onClick={()=>file.current?.click()} disabled={busy}><ImagePlus size={15}/> Sostituisci artwork</button><input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>void upload(e.target.files?.[0])}/>
+ <label>Oppure URL HTTPS<input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://…"/></label>
+ <button type="button" disabled={!url.trim()} onClick={()=>{try{const u=new URL(url);if(u.protocol!=="https:")throw new Error();update({src:u.toString()});setUrl("");setError("");}catch{setError("URL HTTPS non valido.");}}}>Usa URL</button>
+ </>:<>
+ <section className="rq-editor-section"><h3><Palette size={15}/> Sfondo</h3>
+ <label>Colore di base<input type="color" value={draft.backgroundColor||"#25213a"} onChange={e=>update({backgroundColor:e.target.value})}/></label>
+ <label>Immagine di sfondo (URL HTTPS)<input value={url||draft.backgroundImage||""} onChange={e=>setUrl(e.target.value)} placeholder="https://…"/></label>
+ <div className="rq-editor-actions"><button type="button" onClick={()=>file.current?.click()}><ImagePlus size={14}/> Carica sfondo</button><button type="button" onClick={()=>{update({backgroundImage:""});setUrl("");}}>Rimuovi immagine</button></div><input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>void upload(e.target.files?.[0])}/>
+ <button type="button" disabled={!url.trim()} onClick={()=>{try{const u=new URL(url);if(u.protocol!=="https:")throw new Error();update({backgroundImage:u.toString()});setUrl("");setError("");}catch{setError("URL HTTPS non valido.");}}}>Applica URL sfondo</button></section>
+ <section className="rq-editor-section"><h3><Type size={15}/> Testo del banner</h3><textarea ref={textArea} rows={4} value={textValue||"Il tuo mondo.\nLe tue scelte."} onChange={e=>update({segments:[{text:e.target.value}]})}/>
+ <label>Colore da applicare alla selezione<input type="color" defaultValue="#ff8a35" id="rq-segment-color"/></label><button type="button" onClick={()=>{const el=document.getElementById("rq-segment-color") as HTMLInputElement|null;colorSelection(el?.value||"#ff8a35");}}><Palette size={14}/> Colora testo / singola lettera selezionata</button><p className="rq-editor-hint">Seleziona una o più lettere nel campo, scegli un colore e applicalo. Ripeti per altre parti.</p></section>
+ </>}
+ {error&&<p className="rq-editor-error" role="alert">{error}</p>}
+ <footer><button type="button" onClick={()=>void persist(null)} disabled={busy}><RotateCcw size={14}/> Ripristina predefinito</button><button type="button" className="rq-editor-save" onClick={()=>void persist(target.kind==="banner"?{...draft,backgroundImage:draft.backgroundImage||undefined}:draft)} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Salva modifiche</button></footer>
+ </aside>,document.body):null;
+ return <C.Provider value={{owner:isOwner,settings,previews,setPreview,save,open}}>{children}{panel}</C.Provider>;
 }
 export function BannerArtImage({bannerId,slot,src,alt="",className}:{bannerId:string;slot:number;src:string;alt?:string;className:string}){
  const ctx=useContext(C),saved=ctx?.settings[bannerId]?.[String(slot)],preview=ctx?.previews[bannerId]?.[String(slot)],current=preview??saved,home=bannerId.startsWith("home-"),base=home?1:1.08,zoom=current?.zoom??base;
  const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07))} as CSSProperties;
- const [open,setOpen]=useState(false),[draft,setDraft]=useState<Override>({}),[url,setUrl]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const file=useRef<HTMLInputElement>(null);
- function begin(){const initial={src:saved?.src??src,x:saved?.x??0,y:saved?.y??0,zoom:saved?.zoom??base};setDraft(initial);ctx?.setPreview(bannerId,slot,initial);setError("");setUrl("");setOpen(true);}
- function updateDraft(patch:Partial<Override>){const next={...draft,...patch};setDraft(next);ctx?.setPreview(bannerId,slot,next);}
- function cancel(){ctx?.setPreview(bannerId,slot,null);setOpen(false);}
- async function upload(f?:File){if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>8*1024*1024){setError("Usa JPG, PNG o WebP fino a 8 MB.");return;}setBusy(true);try{const db=createClient(),auth=await db.auth.getUser();if(!auth.data.user)throw new Error("Sessione non valida.");const ext=f.type==="image/jpeg"?"jpg":f.type==="image/png"?"png":"webp",path=auth.data.user.id+"/"+bannerId+"/"+slot+"/"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("banner-artwork").upload(path,f,{contentType:f.type,cacheControl:"31536000"});if(up.error)throw up.error;updateDraft({src:db.storage.from("banner-artwork").getPublicUrl(path).data.publicUrl});setError("");}catch(e){setError(e instanceof Error?e.message:"Upload non riuscito.");}finally{setBusy(false);if(file.current)file.current.value="";}}
- async function persist(value:Override|null){if(!ctx)return;setBusy(true);try{await ctx.save(bannerId,slot,value);ctx.setPreview(bannerId,slot,null);setOpen(false);}catch(e){setError(e instanceof Error?e.message:"Salvataggio non riuscito.");}finally{setBusy(false);}}
- const modal=open&&typeof document!=="undefined"?createPortal(<div className="rq-art-editor-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)cancel();}}><section className="rq-art-editor" role="dialog" aria-modal="true" aria-labelledby="rq-art-title">
- <header><div><small>RENQD · ART DIRECTION</small><h2 id="rq-art-title">Modifica artwork</h2><p>{bannerId.replaceAll("-"," ")} · elemento {slot}</p></div><button type="button" onClick={cancel} aria-label="Chiudi"><X size={17}/></button></header>
- <div className="rq-art-editor-preview"><img src={draft.src||src} alt="" style={{transform:"translate("+(draft.x??0)+"%,"+(draft.y??0)+"%) scale("+(draft.zoom??base)+")"}}/></div>
- <label>Zoom · {Math.round((draft.zoom??base)*100)}%<input type="range" min=".5" max="2.8" step=".01" value={draft.zoom??base} onChange={e=>updateDraft({zoom:Number(e.target.value)})}/></label>
- <label>Posizione orizzontale · {draft.x??0}<input type="range" min="-100" max="100" value={draft.x??0} onChange={e=>updateDraft({x:Number(e.target.value)})}/></label>
- <label>Posizione verticale · {draft.y??0}<input type="range" min="-100" max="100" value={draft.y??0} onChange={e=>updateDraft({y:Number(e.target.value)})}/></label>
- <button type="button" onClick={()=>file.current?.click()} disabled={busy}><ImagePlus size={15}/> Sostituisci immagine</button><input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>void upload(e.target.files?.[0])}/>
- <label>Oppure URL HTTPS<input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://…"/></label><button type="button" disabled={!url.trim()} onClick={()=>{try{const u=new URL(url);if(u.protocol!=="https:")throw new Error();updateDraft({src:u.toString()});setUrl("");setError("");}catch{setError("URL HTTPS non valido.");}}}>Usa URL</button>
- {error&&<p role="alert">{error}</p>}<footer><button type="button" onClick={()=>void persist(null)} disabled={busy}><RotateCcw size={14}/> Ripristina</button><button type="button" onClick={()=>void persist({...draft,src:draft.src!==src?draft.src:undefined})} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Salva</button></footer>
- </section></div>,document.body):null;
- return <>{<img className={className+" rq-banner-art-image"} src={current?.src||src} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{ctx?.owner&&<button type="button" className="rq-banner-art-edit" data-banner-id={bannerId} data-art-slot={slot} onClick={event=>{event.preventDefault();event.stopPropagation();begin();}} aria-label="Modifica artwork"><Pencil size={13}/></button>}{modal}</>;
+ const edit=ctx?.owner&&typeof document!=="undefined"?createPortal(<button type="button" className="rq-banner-art-edit rq-banner-art-edit-portal" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot,src,kind:"art"});}} aria-label="Modifica artwork"><Pencil size={13}/></button>,document.body):null;
+ return <>{<img className={className+" rq-banner-art-image"} src={current?.src||src} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{edit}</>;
+}
+export function BannerHomeLink({bannerId,href,className,defaultBackground,children}:{bannerId:string;href:string;className:string;defaultBackground:string;children:ReactNode}){
+ const ctx=useContext(C),meta=(ctx?.previews[bannerId]?.[metaKey]??ctx?.settings[bannerId]?.[metaKey]??{}) as BannerMeta;
+ const style={"--rq-home-bg-color":meta.backgroundColor||"transparent","--rq-home-bg-image":meta.backgroundImage?'url("'+meta.backgroundImage+'")':'url("'+defaultBackground+'")'} as CSSProperties;
+ return <Link href={href} className={className} style={style}>{children}{ctx?.owner&&<button type="button" className="rq-home-banner-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot:0,src:"",kind:"banner"});}} aria-label="Modifica sfondo e testo banner"><Pencil size={14}/><span>Modifica banner</span></button>}</Link>;
+}
+export function BannerHomeTitle({bannerId,defaultText,className}:{bannerId:string;defaultText:string;className:string}){
+ const ctx=useContext(C),meta=(ctx?.previews[bannerId]?.[metaKey]??ctx?.settings[bannerId]?.[metaKey]??{}) as BannerMeta,segments=meta.segments?.length?meta.segments:[{text:defaultText}];
+ return <strong className={className}>{segments.map((segment,index)=><span key={index} style={{color:segment.color||"inherit",whiteSpace:"pre-wrap"}}>{segment.text}</span>)}</strong>;
 }

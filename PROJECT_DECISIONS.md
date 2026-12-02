@@ -1137,3 +1137,11 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Durante la modifica OWNER, zoom, posizione e sostituzione immagine si riflettono in tempo reale sull'artwork del banner sottostante; la preview nel pannello segue le stesse coordinate e trasformazioni.
 - Le modifiche live restano temporanee fino al salvataggio; chiudere l'editor senza salvare non modifica le impostazioni persistenti.
 - Le matite della Home intercettano il clic, impedendo la navigazione del Link-card sottostante; i controlli artwork sono sovrapposti al layer cliccabile.
+
+
+### Decisioni approvate il 2 dicembre 2026 — editor visuale dei banner
+- L'editor OWNER è un pannello laterale persistente, non un modal, per mantenere visibile il banner reale durante ogni modifica.
+- I controlli dell'editor non devono essere discendenti interattivi delle card/link di navigazione: l'editing non deve attivare il collegamento sottostante.
+- L'editor consente modifica indipendente degli artwork (sostituzione, zoom, posizione), dello sfondo (colore e immagine) e del testo, inclusi colori applicabili a selezioni di caratteri/parole.
+- Gli aggiornamenti sono mostrati in anteprima live e salvati soltanto su conferma; annullare/chiudere ripristina lo stato salvato.
+- I bagliori/drop-shadow e gli ingrandimenti decorativi hover sugli artwork Home sono rimossi.
