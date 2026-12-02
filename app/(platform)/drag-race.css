@@ -453,3 +453,7 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 .drag-race-module-card-shell--guess-art .rq-banner-art-edit{position:absolute;z-index:6;top:5px;right:5px}
 @media(max-width:760px){.drag-race-pop-card--guess-art .drag-race-pop-card-art{width:100px;height:100px}.drag-race-pop-guess-queen{height:132px}.drag-race-pop-guess-queen--2{height:126px}}
 @media(max-width:390px){.drag-race-pop-card--guess-art .drag-race-pop-card-art{width:78px;height:78px}.drag-race-pop-guess-queen{height:112px}.drag-race-pop-guess-queen--2{height:106px}}
+
+
+/* Guess Them All: prevent the Queen artwork filters from casting oversized card-like shadows below the tile. */
+.drag-race-module-card-shell--guess-art > img.drag-race-pop-guess-queen.rq-banner-art-image{filter:none!important}
