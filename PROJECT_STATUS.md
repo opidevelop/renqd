@@ -3164,3 +3164,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Rimossa l'intestazione dalla pagina Track Record: la Hall of Fame è ora il primo contenuto della pagina dopo il link di ritorno.
 - Nessuna modifica a database, schema, RLS, API, route o logiche applicative.
 - Build, CI, verifica visuale responsive e deployment Production: da eseguire; non considerare pubblicato fino a Vercel READY sul commit aggiornato e verifica alias renqd.app.
+
+
+### Esito verifiche e rilascio banner — 2 dicembre 2026
+- Commit applicativi: 331d547e0878c6cc89e395835fa0a46fcc85feb2 (markup, selezione Pokémon/Queen, attribuzioni e Track Record); 4f8a3f3a68075ed6ba48a8b434c78b0d2fbdf499 (nuovo sistema CSS); 34b8fe84833245fbfef738a75c23dbbac8b7a440 (correzione ampiezza copy nei banner gioco).
+- GitHub Actions sul commit 34b8fe84833245fbfef738a75c23dbbac8b7a440: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS.
+- Vercel Production sul commit 34b8fe84833245fbfef738a75c23dbbac8b7a440: READY; alias renqd.app e www.renqd.app assegnati. Build Vercel completata in 13 secondi.
+- La verifica visiva manuale autenticata desktop/mobile resta da eseguire; non dichiarare l'art direction visivamente collaudata fino a tale controllo.
