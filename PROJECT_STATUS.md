@@ -3242,3 +3242,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La posizione viene mantenuta durante il cambio tra modifica artwork e modifica sfondo/testo nella sessione corrente; la X chiude l'editor come prima.
 - Nessuna modifica a persistenza grafica, permessi, API o database.
 - TypeScript, ESLint, build, deployment e prova manuale drag: da verificare.
+
+
+## 2 dicembre 2026 — correzione trascinamento editor banner
+- Diagnosi: il pannello aveva lo stile `cursor: grab` e le funzioni pointer erano dichiarate, ma gli handler non erano collegati all'header e il pannello non applicava la posizione calcolata allo stile. Per questo compariva la manina senza movimento.
+- Correzione: collegati `onPointerDown/Move/Up/Cancel` all'header, aggiunto il ref all'aside e applicate le coordinate `left/top` con disattivazione di `right/bottom` durante il trascinamento. Il pannello resta `position: fixed` e i limiti viewport sono gestiti dalla logica già presente.
+- Stato: modifica committata su `main`; build e deployment da verificare. Test manuale browser ancora necessario.
