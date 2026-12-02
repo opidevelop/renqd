@@ -238,7 +238,7 @@ export function getQuintPlacementPresentation(
   let label=rule?.label??base;
   let color=rule?.color??"#888888";
   let textColor="#000000";
-  let bold=["WIN","WINNER","RUNNERUP","MISSCON","FIN_TOP3","FIN_TOP4","LSFTC","LSFTC_L1","LSFTC_L2","LSFTC_L3","ELIM","FELIM","EXTM","DEPT","RTRN","QUIT","DISQ","CUT","BLOCK","OUT_EVENT"].includes(base);
+  const bold=["WIN","WINNER","RUNNERUP","MISSCON","FIN_TOP3","FIN_TOP4","LSFTC","LSFTC_L1","LSFTC_L2","LSFTC_L3","ELIM","FELIM","EXTM","DEPT","RTRN","QUIT","DISQ","CUT","BLOCK","OUT_EVENT"].includes(base);
   if(base==="TOP"){const size=winCount+topCount;label=size>=2?"TOP"+size:"TOP";}
   if(base==="BTM"){const size=elimCount>0?elimCount+btmCount:btmCount;label=size>=2?"BTM"+size:"BTM";if(elimCount===0&&btmCount>=2)color="hotpink";}
   if(base==="WIN"&&strictWinCount>=2)color="darkblue";
