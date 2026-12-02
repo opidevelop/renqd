@@ -353,7 +353,7 @@ function createTrackRecord(){
    {notice&&<p className="ss-notice" role="status">{notice}</p>}</main>;}
  return <main className="ss-page drag-race-pop-season-sim">
   <Link className="drag-back" href="/drag-race"><ArrowLeft size={16}/> Drag Race</Link>
-  <FranchiseBanner theme="drag" background="/images/banners/drag-race/dragrace_4.webp" title={<>Make <em>herstory.</em></>} description="Crea il cast, costruisci le relazioni e guida ogni episodio fino alla corona." characters={[{src:"/images/banners/drag-race/queens/maitetxu.webp"},{src:"/images/banners/drag-race/queens/flesh.webp"}]} />
+  <FranchiseBanner bannerId="drag-race-season-simulator" theme="drag" background="/images/banners/drag-race/dragrace_4.webp" title={<>Make <em>herstory.</em></>} description="Crea il cast, costruisci le relazioni e guida ogni episodio fino alla corona." characters={[{src:"/images/banners/drag-race/queens/maitetxu.webp"},{src:"/images/banners/drag-race/queens/flesh.webp"}]} />
   {savedSeasons.length>0&&stage==="setup"&&<section className="ss-saved-strip"><div><strong>Le tue stagioni</strong><small>Archivio personale · sola lettura</small></div><Link href="/drag-race/season-simulator/saved">Vedi archivio <ArrowRight size={15}/></Link></section>}
   {stage==="setup"&&<section className="ss-panel">
    <div className="ss-step-label">01 · CONFIGURAZIONE</div><h2>Imposta la tua stagione</h2>

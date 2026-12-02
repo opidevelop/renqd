@@ -256,7 +256,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
 
   return (
     <main className="drag-race-page drag-race-pop-hub">
-      <FranchiseBanner theme="drag" background="/images/banners/drag-race/dragrace_3.webp" title={<>Make it <em>iconic.</em></>} description="La tua scena, le tue Queen, le tue regole. Crea, gioca e riscrivi ogni stagione." characters={[{src:"/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp"},{src:"/images/banners/drag-race/queens/elektra.webp"}]} />
+      <FranchiseBanner bannerId="drag-race-hub" theme="drag" background="/images/banners/drag-race/dragrace_3.webp" title={<>Make it <em>iconic.</em></>} description="La tua scena, le tue Queen, le tue regole. Crea, gioca e riscrivi ogni stagione." characters={[{src:"/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp"},{src:"/images/banners/drag-race/queens/elektra.webp"}]} />
 
       <section className="drag-race-modules drag-race-pop-modules">
         <div className="drag-race-section-heading drag-race-pop-section-heading">
