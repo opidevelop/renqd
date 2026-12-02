@@ -3259,3 +3259,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Deployment Vercel Production del commit `98cad158b84d639247e97495a9268fb6084b481c`: `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` assegnati.
 - GitHub Actions: controllo TypeScript superato; ESLint e Production build risultano ancora in esecuzione/in attesa all'ultimo controllo.
 - Test manuale autenticato OWNER su desktop e mobile: da eseguire; non dichiarare l'editor collaudato visivamente finché non viene effettuato.
+
+
+### Verifica conclusiva editor visuale — 2 dicembre 2026
+
+- Corrette le tipizzazioni dell'editor e della validazione API, eliminando gli errori ESLint rilevati durante la verifica cumulativa.
+- Commit finale del codice: `ef239f7eaf0aec4436fe28c570f55a4d7013fd04`.
+- GitHub Actions sul commit finale: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS.
+- **Deployment Production non aggiornato:** Vercel ha rifiutato il nuovo deployment con errore `402 payment_required`, risorsa `api-deployments-free-per-day`, con indicazione di riprovare dopo 24 ore. L'alias `renqd.app` resta quindi sul precedente deployment READY del commit `06315f87e6f2e659790a91c40a1451b49af155b1`; il codice corretto è presente su GitHub `main`, ma non è ancora pubblicato in Production.
+- Test manuale autenticato OWNER su desktop e mobile: da eseguire dopo il rilascio effettivo.
