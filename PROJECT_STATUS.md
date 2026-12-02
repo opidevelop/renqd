@@ -3442,3 +3442,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - L'ordine resta compreso tra 1 e 99; valori maggiori portano l'artwork davanti. Nessuna modifica a API, schema, database, permessi, coordinate o zoom.
 - Commit applicativi su main: `4671b05281aff2463ecd00ae8410fb009bd2b4c3`, `27e906013467066e7a07ec1e5d42f1b90cbf291a`.
 - Build, CI, test manuale OWNER su Home e pagine interne e deployment Production: da verificare. Non considerare la correzione pubblicata finché il deployment Production non risulta READY e gli alias sono confermati.
+
+
+## 2 dicembre 2026 — Rimozione ombre anomale artwork Guess Them All
+
+- In `app/(platform)/drag-race.css` aggiunto un override mirato agli artwork Queen del solo riquadro Guess Them All (`.drag-race-module-card-shell--guess-art > img.drag-race-pop-guess-queen.rq-banner-art-image`) per disattivare il `drop-shadow` che generava sagome/ombre sovradimensionate sotto la card.
+- Nessuna modifica a dimensioni, coordinate, zoom, ordine livelli, editor banner, API o database.
+- Commit CSS su `main`: `67a32bdf65c1aec4d1a194ebbbe115abb0d09d8e`.
+- Nessun deploy manuale avviato; verifica visiva della correzione ancora da eseguire.
