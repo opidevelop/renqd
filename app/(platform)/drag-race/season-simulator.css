@@ -149,8 +149,8 @@
 
 /* Source-parity season simulator — editorial runway system */
 .ss-setup-panel,.ss-episode-panel{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.1);background-color:#0a0910;background-position:center;background-size:cover;box-shadow:0 28px 90px rgba(0,0,0,.32)}
-.ss-setup-panel{background-image:linear-gradient(115deg,rgba(7,7,13,.96) 0%,rgba(12,9,20,.88) 58%,rgba(7,7,13,.96) 100%),url('/images/drag-race/simulator/werkroom.webp')}
-.ss-episode-panel{background-image:linear-gradient(180deg,rgba(7,7,13,.92),rgba(7,7,13,.96)),url('/images/drag-race/simulator/stage.webp')}
+.ss-setup-panel{background-image:linear-gradient(115deg,rgba(7,7,13,.96) 0%,rgba(12,9,20,.88) 58%,rgba(7,7,13,.96) 100%)}
+.ss-episode-panel{background-image:linear-gradient(180deg,rgba(7,7,13,.92),rgba(7,7,13,.96))}
 .ss-setup-heading,.ss-twist-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:12px 0 24px}
 .ss-setup-heading h2{margin:0 0 7px;font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;font-weight:780;color:#fff}
 .ss-setup-heading p{margin:0;max-width:660px;color:rgba(255,255,255,.62);font-size:14px;line-height:1.6}
@@ -200,14 +200,14 @@
 .ss-bottom-three article button{margin-top:9px;padding:7px 10px;border:1px solid rgba(225,190,130,.38);border-radius:999px;background:rgba(225,190,130,.1);color:#e9c88f;font-size:10px;font-weight:800}
 .ss-bottom-three article button.is-selected{border-color:rgba(130,210,170,.6);background:rgba(76,166,121,.16);color:#a8e0bf}
 .ss-save-instruction{margin:14px 0 0;color:#e5c58d;font-size:12px;line-height:1.5}
-.ss-lipsync-performance{background-image:linear-gradient(90deg,rgba(7,7,13,.82),rgba(7,7,13,.45)),url('/images/drag-race/simulator/lalaparuza.webp');background-size:cover;background-position:center}
-.ss-ceremony{background-image:linear-gradient(180deg,rgba(8,6,13,.65),rgba(8,6,13,.82)),url('/images/drag-race/simulator/smackdown.webp');background-size:cover;background-position:center}
+.ss-lipsync-performance{background-image:linear-gradient(90deg,rgba(7,7,13,.82),rgba(7,7,13,.45));background-size:cover;background-position:center}
+.ss-ceremony{background-image:linear-gradient(180deg,rgba(8,6,13,.65),rgba(8,6,13,.82));background-size:cover;background-position:center}
 .ss-chocolate-reveal{margin-top:16px;padding:16px 18px;border:1px solid rgba(224,188,128,.3);border-radius:14px;background:linear-gradient(135deg,#251b26,#3d2c3b);color:#f1d29a;font-weight:750}
 @media(max-width:720px){.ss-source-grid,.ss-twist-grid,.ss-runway-score-grid{grid-template-columns:1fr}.ss-setup-heading,.ss-twist-heading{flex-direction:column;align-items:flex-start}.ss-twist-heading small{text-align:left}.ss-custom-skills>div{grid-template-columns:repeat(4,minmax(0,1fr))}.ss-source-chip{align-self:flex-start}}
 
 /* MyRainboww-inspired stage art, reworked in Renqd's own visual system. */
-.ss-episode-step[data-scene="werkroom"]{background-image:linear-gradient(180deg,rgba(255,251,253,.94),rgba(255,251,253,.98)),url('/images/drag-race/simulator/werkroom.webp');background-size:cover;background-position:center top}
-.ss-episode-step[data-scene="stage"]{background-image:linear-gradient(180deg,rgba(31,20,43,.86),rgba(31,20,43,.96)),url('/images/drag-race/simulator/stage.webp');background-size:cover;background-position:center;background-color:#21162e;color:#fff}
+.ss-episode-step[data-scene="werkroom"]{background-image:linear-gradient(180deg,rgba(255,251,253,.94),rgba(255,251,253,.98));background-size:cover;background-position:center top}
+.ss-episode-step[data-scene="stage"]{background-image:linear-gradient(180deg,rgba(31,20,43,.86),rgba(31,20,43,.96));background-size:cover;background-position:center;background-color:#21162e;color:#fff}
 .ss-episode-step[data-scene="stage"] h3,.ss-episode-step[data-scene="stage"] p,.ss-episode-step[data-scene="stage"] .ss-step-label{color:#fff}
 .ss-episode-step[data-scene="stage"] .ss-lipsync-performance article,.ss-episode-step[data-scene="stage"] .ss-ceremony{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
 .ss-episode-step[data-solid="true"]{background-image:none!important}
@@ -251,7 +251,7 @@
 .ss-chocolate-picker{display:grid;gap:7px;margin:12px 0;color:rgba(255,255,255,.75);font-size:12px;font-weight:700}
 .ss-chocolate-picker select{min-height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:#17131e;color:#fff}
 .ss-stat-coverage{margin:10px 0 0;color:rgba(255,255,255,.48);font-size:10px;letter-spacing:.03em}
-.ss-returning-event,.ss-fame-games-event,.ss-reunion-event{position:relative;overflow:hidden;padding:clamp(20px,4vw,36px);border:1px solid rgba(224,188,128,.22);border-radius:18px;background:linear-gradient(115deg,rgba(8,7,14,.96),rgba(17,12,24,.88)),url('/images/drag-race/simulator/lalaparuza.webp') center/cover}
+.ss-returning-event,.ss-fame-games-event,.ss-reunion-event{position:relative;overflow:hidden;padding:clamp(20px,4vw,36px);border:1px solid rgba(224,188,128,.22);border-radius:18px;background:linear-gradient(115deg,rgba(8,7,14,.96),rgba(17,12,24,.88)) center/cover}
 .ss-returning-event h3,.ss-fame-games-event h3,.ss-reunion-event h2{margin:8px 0;color:#fff;font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
 .ss-returning-event>p,.ss-fame-games-event>p,.ss-reunion-event>p{max-width:720px;color:rgba(255,255,255,.65);font-size:13px;line-height:1.6}
 .ss-returning-grid,.ss-fame-games-grid,.ss-reunion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:22px 0}
@@ -263,7 +263,7 @@
 .ss-returning-grid small,.ss-fame-games-grid span,.ss-reunion-grid span{color:#d7b783;font-size:9px;font-weight:800;letter-spacing:.1em}
 .ss-fame-games-grid small{color:rgba(255,255,255,.55);font-size:9px}
 .ss-fame-games-grid button:first-child{border-color:rgba(225,190,130,.65);background:rgba(225,190,130,.08)}
-.ss-reunion-event{background-image:linear-gradient(115deg,rgba(8,7,14,.95),rgba(8,7,14,.82)),url('/images/drag-race/simulator/smackdown.webp')}
+.ss-reunion-event{background-image:linear-gradient(115deg,rgba(8,7,14,.95),rgba(8,7,14,.82))}
 .ss-jury-vote-card{margin:18px 0;padding:18px;border:1px solid rgba(225,190,130,.28);border-radius:16px;background:linear-gradient(110deg,rgba(11,8,17,.96),rgba(32,19,37,.88))}
 .ss-jury-vote-card>div:first-child{display:grid;gap:4px}
 .ss-jury-vote-card>div:first-child span{color:#d8b27b;font-size:9px;font-weight:850;letter-spacing:.16em}
@@ -277,7 +277,7 @@
 .ss-jury-vote-card>p{margin:10px 0 0;color:rgba(255,255,255,.65);font-size:11px}
 .ss-special-event-banner{margin:0 0 18px;padding:12px 15px;border:1px solid rgba(222,177,108,.3);border-radius:12px;background:linear-gradient(90deg,rgba(140,72,48,.25),rgba(42,25,48,.4));color:#f0d4a3}
 @media(max-width:600px){.ss-returning-grid,.ss-fame-games-grid,.ss-reunion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ss-porkchop-event{padding:clamp(20px,4vw,36px);border:1px solid rgba(224,188,128,.25);border-radius:18px;background:linear-gradient(115deg,rgba(8,7,14,.96),rgba(17,12,24,.9)),url('/images/drag-race/simulator/stage.webp') center/cover}
+.ss-porkchop-event{padding:clamp(20px,4vw,36px);border:1px solid rgba(224,188,128,.25);border-radius:18px;background:linear-gradient(115deg,rgba(8,7,14,.96),rgba(17,12,24,.9)) center/cover}
 .ss-porkchop-event h3{margin:8px 0;color:#fff;font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
 .ss-porkchop-event>p{max-width:720px;color:rgba(255,255,255,.62);font-size:13px;line-height:1.6}
 .ss-porkchop-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
@@ -346,3 +346,5 @@
 .ss-chocolate-reveal-art{display:grid;place-items:center;width:110px;height:88px;border-radius:14px;background:linear-gradient(145deg,#f6e8ce,#e7c999);font-size:42px}
 .ss-special-event-banner-icon{display:grid;flex:0 0 78px;place-items:center;width:78px;height:62px;border:1px solid rgba(222,177,108,.3);border-radius:12px;background:linear-gradient(145deg,#56364e,#241b2b);font-size:31px}
 .ss-special-event-art-placeholder{display:grid;place-items:center;min-height:100px;border:1px solid rgba(222,177,108,.3);border-radius:16px;background:linear-gradient(145deg,#56364e,#241b2b);font-size:56px}
+
+.ss-reunion-art-placeholder{display:grid;place-items:center;min-height:110px;border:1px solid rgba(222,177,108,.3);border-radius:16px;background:linear-gradient(145deg,#56364e,#241b2b);font-size:52px}
