@@ -1,3 +1,4 @@
+import {BannerArtImage} from "@/components/banner-art-editor";
 import Link from "next/link";
 import {HomeResumeActions} from "@/components/home-resume-actions";
 import {createClient} from "@/lib/supabase/server";
@@ -38,12 +39,12 @@ export default async function PlatformHomePage(){
   <section className="home-feature-hubs" aria-label="Esplora i mondi Renqd">
    <Link href="/pokemon" className="home-feature-card home-feature-pokemon home-feature-rebuild">
     <span className="home-feature-copy"><strong>Il tuo mondo.<br/><em>Le tue scelte.</em></strong><b>Esplora Pokémon <ArrowUpRight size={16}/></b></span>
-    <span className="home-feature-art home-feature-pokemon-art" aria-hidden="true"><img className="home-feature-mon home-feature-mon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png" alt=""/><img className="home-feature-mon home-feature-mon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png" alt=""/></span>
+    <span className="home-feature-art home-feature-pokemon-art"><BannerArtImage bannerId="home-pokemon" slot={1} className="home-feature-mon home-feature-mon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png" alt=""/><BannerArtImage bannerId="home-pokemon" slot={2} className="home-feature-mon home-feature-mon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
    </Link>
    <Link href="/drag-race" className="home-feature-card home-feature-drag home-feature-rebuild">
     <span className="home-feature-copy"><strong>Own your<br/><em>spotlight.</em></strong><b>Entra nel Werk Room <ArrowUpRight size={16}/></b></span>
-    <span className="home-feature-art home-feature-drag-art" aria-hidden="true"><img className="home-feature-queen home-feature-queen-one" src="/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp" alt=""/><img className="home-feature-queen home-feature-queen-two" src="/images/banners/drag-race/queens/joeyjay.webp" alt=""/></span>
+    <span className="home-feature-art home-feature-drag-art"><BannerArtImage bannerId="home-drag-race" slot={1} className="home-feature-queen home-feature-queen-one" src="/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp" alt=""/><BannerArtImage bannerId="home-drag-race" slot={2} className="home-feature-queen home-feature-queen-two" src="/images/banners/drag-race/queens/joeyjay.webp" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
    </Link>
   </section>
