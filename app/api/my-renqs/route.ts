@@ -44,6 +44,7 @@ export async function GET(request: Request) {
       created_at: ranking.created_at,
       rows, category: String(settings.category ?? "custom"),
       coverImage: signed?.signedUrl ?? (typeof settings.coverImageUrl === "string" ? settings.coverImageUrl : rows.find(row => row.image_url)?.image_url ?? null),
+      coverImagePath: coverPath,
       coverPosition: settings.coverPosition && typeof settings.coverPosition === "object" ? settings.coverPosition as { x: number; y: number } : { x: 50, y: 50 }
     };
   }));
