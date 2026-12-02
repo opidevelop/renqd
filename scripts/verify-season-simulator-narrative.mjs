@@ -1,47 +1,49 @@
 import assert from "node:assert/strict";
-import {
-  buildEpisodeNarrative,
-  buildMiniChallengeNarrative,
-  describeMainChallenge,
-  updateRelationshipsAfterEpisode,
-} from "../lib/drag-race/season-simulator-narrative.ts";
+import { buildEpisodeNarrative, buildMiniChallengeNarrative, describeMainChallenge } from "../lib/drag-race/season-simulator-narrative.ts";
 
-const queens = [
-  { id: "a", name: "Aurora" },
-  { id: "b", name: "Bianca" },
-  { id: "c", name: "Cleo" },
-  { id: "d", name: "Dahlia" },
+const queens=[
+  {id:"a",name:"Aurora",skills:{comedy:13,improv:12,acting:9}},
+  {id:"b",name:"Bianca",skills:{design:14,runway:13,acting:8}},
+  {id:"c",name:"Cleo",skills:{dance:14,lipsync:13,comedy:7}},
+  {id:"d",name:"Dahlia",skills:{acting:10,improv:9,runway:8}}
 ];
-const previousEpisode = {
-  number: 1,
-  challenge: "Snatch Game",
-  placements: { a: "WIN", b: "HIGH", c: "BTM2", d: "ELIM" },
-  challengeWinnerId: "a",
-  challengeWinnerIds: ["a", "b", "c"],
-  judgeFormat: "STANDARD",
-  bottomIds: ["c"],
-  savedQueenId: null,
-  lipsyncWinnerId: "c",
-  eliminatedIds: ["d"],
-  outcome: "ELIMINATION",
+const firstInput={
+  episodeNumber:1,challenge:"Design",activeQueenIds:["a","b","c","d"],queens,previousEpisodes:[],
+  relationships:[
+    {id:"ab",a:"a",b:"b",type:"Rivali",strength:64,history:["Relazione iniziale"]},
+    {id:"ac",a:"a",b:"c",type:"Nemiche",strength:78,history:["Relazione iniziale"]},
+    {id:"bd",a:"b",b:"d",type:"Amiche",strength:58,history:["Relazione iniziale"]}
+  ],
+  miniChallenge:"Reading challenge",miniChallengeWinnerId:"b",miniReward:"Un vantaggio nella scelta dell'ordine",seed:"test-season"
 };
-const relationships = [
-  { id: "ab", a: "a", b: "b", type: "Rivali", strength: 64, history: ["Relazione iniziale"] },
-  { id: "ac", a: "a", b: "c", type: "Nemiche", strength: 72, history: ["Relazione iniziale", "Episodio 1: Aurora conquista la vittoria proprio mentre Cleo vacilla."] },
-  { id: "bd", a: "b", b: "d", type: "Amiche", strength: 58, history: ["Relazione iniziale"] },
-];
+const first=buildEpisodeNarrative(firstInput),again=buildEpisodeNarrative(firstInput);
+assert.equal(first.recap,null,"la prima puntata non deve inventare un recap");
+assert.equal(first.fullText,again.fullText,"la narrazione deve essere riproducibile con gli stessi dati");
+assert.deepEqual(first.dynamics,again.dynamics,"le dinamiche devono essere deterministiche");
+assert.ok(first.dynamics.length<=5,"What happened behind the scenes deve mostrare al massimo cinque dinamiche");
+assert.equal(first.confessionals.length,3,"il cast iniziale deve avere tre confessionali");
+assert.ok(first.dynamics.some(item=>item.id==="mini-b"),"la vincitrice della mini challenge deve comparire tra le dinamiche");
+assert.ok(first.challengeIntro.includes("passerella"),"la challenge deve avere una descrizione specifica");
+assert.ok(first.miniChallengeIntro?.includes("Bianca"),"il recap mini challenge deve nominare la vincitrice");
 
-const first = buildEpisodeNarrative({
-  episodeNumber: 1,
-  challenge: "Design",
-  activeQueenIds: ["a", "b", "c", "d"],
-  queens,
-  previousEpisodes: [],
-  relationships,
-  miniChallenge: "Reading challenge",
-  miniChallengeWinnerId: "b",
-  miniReward: "Un vantaggio nella scelta dell'ordine",
-  rng: () => 0.2,
+const previousEpisode={
+  number:1,challenge:"Snatch Game",judgeFormat:"STANDARD",
+  placements:{a:"WIN",b:"HIGH",c:"BTM2",d:"ELIM"},challengeWinnerId:"a",challengeWinnerIds:["a","b","c"],
+  bottomIds:["c"],savedQueenId:null,lipsyncWinnerId:"c",eliminatedIds:["d"],outcome:"ELIMINATION",
+  confessionals:first.confessionals
+};
+const second=buildEpisodeNarrative({
+  episodeNumber:2,challenge:"Snatch Game",activeQueenIds:["a","b","c"],queens,previousEpisodes:[previousEpisode],
+  relationships:[
+    {id:"ab",a:"a",b:"b",type:"Rivali",strength:72,history:["Relazione iniziale","Episodio 1: Aurora conquista la vittoria proprio mentre Bianca resta in HIGH."]},
+    {id:"ac",a:"a",b:"c",type:"Nemiche",strength:82,history:["Relazione iniziale"]}
+  ],seed:"test-season"
 });
-assert.equal(first.recap, null, "la prima puntata non deve inventare un recap");
-assert.ok(¶»§q«^
+assert.ok(second.recap?.includes("Aurora"),"il recap deve citare la vincitrice effettiva dell'episodio precedente");
+assert.ok(second.recap?.includes("Dahlia"),"il recap deve ricordare l'eliminata");
+assert.ok(second.dynamics.some(item=>item.kind==="relationship"),"le dinamiche devono includere la storia delle relazioni");
+assert.ok(second.confessionals.every(item=>item.queenId!=="d"),"le eliminate non devono ricevere confessionali del cast attivo");
+assert.ok(second.dynamics.length<=5,"il limite massimo di cinque dinamiche deve valere anche nelle puntate successive");
+assert.ok(describeMainChallenge("Snatch Game").includes("improvvisare"),"la descrizione Snatch Game deve essere contestuale");
+assert.equal(buildMiniChallengeNarrative(null),null,"una mini challenge assente non deve generare testo");
+console.log("Season Simulator narrative verification passed.");

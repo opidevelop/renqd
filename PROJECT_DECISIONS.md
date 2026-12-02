@@ -1224,3 +1224,12 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 
 - Le etichette della navigazione tra franchise/stagioni devono restare leggibili anche quando i nomi sono lunghi: consentire il wrapping e mantenere la navigazione orizzontale scorrevole.
 - I suggerimenti di autocomplete devono includere tutte le Queen del catalogo, indipendentemente dai franchise e dalle stagioni selezionati per la partita. La selezione non amplia il pool valido: le Queen fuori partita restano risposte non corrette.
+
+## 2 dicembre 2026 — Riprogettazione narrativa del Season Simulator
+
+- La narrazione del Season Simulator deve avere continuità tra gli episodi e utilizzare i dati effettivi della stagione: Queen attive, challenge, mini challenge, placement, vincitrici, bottom, salvataggi, eliminazioni, rientri e cronologia delle relazioni.
+- La schermata «What happened behind the scenes» presenta un massimo di cinque dinamiche rilevanti, selezionate in base agli archi competitivi delle Queen e all'evoluzione dei rapporti.
+- I confessionali devono distinguere la voce delle Queen usando le skill già disponibili nel catalogo e il loro momento nella competizione; evitare di riproporre la stessa battuta alla stessa Queen nella medesima stagione.
+- La prima puntata non deve contenere un recap inventato di una puntata precedente.
+- La narrazione è descrittiva e non può modificare scoring, placement, vincitrici, eliminazioni, ritorni, twist, casualità o altre regole competitive.
+- Conservare la compatibilità con le sessioni già salvate e i vecchi episodi che non contengono le nuove sezioni narrative. Nessuna nuova tabella o migration Supabase è autorizzata o necessaria.
