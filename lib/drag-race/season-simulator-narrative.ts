@@ -211,7 +211,8 @@ function buildDynamics(input:BuildEpisodeNarrativeInput,names:Map<string,Narrati
   return[...unique.values()].sort((a,b)=>b.priority-a.priority||a.dynamic.id.localeCompare(b.dynamic.id)).slice(0,5).map(x=>x.dynamic);
 }
 export function buildEpisodeNarrative(input:BuildEpisodeNarrativeInput):EpisodeNarrativeSections {
-  const names=new Map<string,NarrativeQueen>(input.queens.map(q=>[q.id,q]));
+  const names=new Map<string,NarrativeQueen>();
+  for(const queen of input.queens)names.set(queen.id,queen);
   const seed=[input.seed??"renqd-season",input.episodeNumber,input.challenge,input.activeQueenIds.join(","),input.previousEpisodes.map(ep=>ep.number+":"+ep.challenge+":"+Object.entries(ep.placements).map(([id,p])=>id+"="+p).join(",")).join("|"),input.relationships.map(r=>r.id+":"+r.type+":"+r.strength+":"+r.history.join("/")).join("|")].join("::");
   const rng=input.rng??seededRandom(seed),previous=[...input.previousEpisodes].sort((a,b)=>a.number-b.number),last=previous[previous.length-1];
   const opening=pick(input.episodeNumber===1?OPENERS.first:OPENERS.next,rng)??OPENERS.first[0];
