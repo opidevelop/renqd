@@ -3396,3 +3396,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Shantay, You Stay: riprogettata come card celebrativa chiara, con immagine proporzionata e nome della Queen gerarchicamente valorizzato.
 - Commit applicativi su main: d90e8a8, 9c627ea, d7cbdc2, 3ede86a, b7f2267, 71e2318.
 - Build TypeScript, ESLint, test motore, build Production, deploy e test manuale OWNER: da eseguire/verificare. Non considerare le modifiche pubblicate finché Vercel Production non risulta READY sul commit cumulativo e gli alias sono confermati.
+### Verifica codice e tentativo di rilascio — 2 dicembre 2026
+
+- Commit applicativo cumulativo su main: `f5542ec0c2cf6528408ee650a571b379f71d8982`.
+- GitHub Actions run `46913834322`: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS.
+- Tentato deployment Vercel Production del commit `f5542ec`; Vercel ha rifiutato la richiesta con HTTP 402 (`api-deployments-free-per-day`, oltre 100 deployment giornalieri) e retry indicato tra 24 ore.
+- Non è disponibile in questa sessione un checkout locale collegato al progetto per usare il fallback CLI; non sono state modificate impostazioni di billing o sicurezza.
+- Tutte le modifiche sono committate su GitHub main e superano i controlli automatizzati; Production non è aggiornata da questo intervento. Riprovare il deploy dopo il ripristino della quota e verificare stato READY e alias.
+- Test manuale autenticato OWNER su banner Pokémon/Drag Race e sui flussi Season Simulator (Top 3, Mini Challenge assente, lipsync di ogni formato, Shantay) ancora da eseguire.
