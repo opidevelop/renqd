@@ -43,6 +43,20 @@ assert.equal(ranked.winnerIds.length, 1);
 assert.equal(ranked.bottomIds.length, 2);
 assert.equal(new Set([...ranked.winnerIds, ...ranked.highIds, ...ranked.bottomIds, ...ranked.safeIds, ranked.lowId]).size, 12);
 
+for (const count of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+  const shrinkingCast = cast.slice(0, count);
+  const result = rankEpisodePerformances(shrinkingCast, acting, { rng, challengeRiggory: true });
+  const topIds = new Set([...result.winnerIds, ...result.highIds]);
+  const bottomIds = new Set([...result.bottomIds, ...(result.lowId ? [result.lowId] : [])]);
+  assert.equal([...topIds].some((id) => bottomIds.has(id)), false, `TOP/BOTTOM overlap with cast size ${count}`);
+  assert.equal(new Set([...topIds, ...bottomIds, ...result.safeIds]).size, count, `placements do not cover cast size ${count}`);
+  assert.ok(result.highIds.length <= 2, `too many HIGH placements with cast size ${count}`);
+  const showdownResult = rankLipsyncShowdown(shrinkingCast, rng);
+  const showdownTop = new Set([...showdownResult.winnerIds, ...showdownResult.highIds]);
+  const showdownBottom = new Set([...showdownResult.bottomIds, ...(showdownResult.lowId ? [showdownResult.lowId] : [])]);
+  assert.equal([...showdownTop].some((id) => showdownBottom.has(id)), false, `Slay Off TOP/BOTTOM overlap with cast size ${count}`);
+}
+
 const regular = { premiereFormat: 'NORMAL', returningFormat: 'NONE', seasonFormat: 'REGULAR', finaleFormat: 'TOP3', disableDouble: false, challengeRiggory: false, lipsyncRiggory: false, immunity: false, goldenBeaver: false, fameGames: false, lalaparuzaSmackdown: false, slayOff: false, reunionSmackdown: false, chocolateBar: false, chocolateMode: 'RANDOM', solidBackground: false };
 assert.deepEqual(validateSeasonConfig(regular, 12), []);
 assert.ok(validateSeasonConfig({ ...regular, seasonFormat: 'TEAMS', finaleFormat: 'TOP3' }, 11).some((item) => item.code === 'TEAMS_EVEN_CAST'));

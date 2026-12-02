@@ -3469,3 +3469,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La relazione tra Queen continua a essere inserita nel testo usando il rapporto e la cronologia correnti.
 - Prima puntata: apertura dedicata, senza inventare risultati precedenti.
 - Nessuna modifica a database, schema, RPC o permessi. Verifiche automatiche e build da attendere dopo il push; test funzionale da eseguire nel simulatore.
+
+
+## 2 dicembre 2026 — Season Simulator: fasce TOP/HIGH e BOTTOM senza sovrapposizioni
+
+- Corretto il motore di ranking: con il cast ridotto, le fasce TOP e BOTTOM non possono più includere la stessa Queen.
+- Il gruppo TOP mantiene una vincitrice e fino a due HIGH; il numero di HIGH si riduce automaticamente quando necessario per riservare concorrenti distinte alla fascia BOTTOM.
+- La fascia BOTTOM utilizza soltanto gli slot rimasti, fino a tre (due BOTTOM + una LOW). Con cast di 5 Queen: winner + 2 HIGH e 2 BOTTOM; con 4: winner + 1 HIGH e 2 BOTTOM; con 3: winner + 2 BOTTOM; con 2: winner + 1 BOTTOM.
+- Applicata la stessa separazione al ranking dello Slay Off.
+- Aggiunti test automatici per cast da 2 a 12 Queen, con verifica di disgiunzione TOP/BOTTOM e copertura di tutte le concorrenti.
+- Nessuna modifica UI, DB, schema, RPC, RLS o permessi. Build e test da eseguire dopo il push; nessun deploy manuale avviato.

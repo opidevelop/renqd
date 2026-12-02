@@ -222,10 +222,13 @@ export function rankEpisodePerformances(
   }).sort((a, b) => a.combinedScore - b.combinedScore);
 
   const count = scores.length;
+  // Keep the TOP and BOTTOM groups disjoint as the cast shrinks.
+  // Reserve at least one Queen for the winner and up to two HIGH,
+  // then allocate the remaining available slots to the bottom group.
   const topCount = Math.min(3, Math.max(1, count - 2));
-  const bottomCount = Math.min(3, Math.max(0, count - 2));
+  const bottomCount = Math.min(3, Math.max(0, count - topCount));
   const top = scores.slice(0, topCount);
-  const bottom = scores.slice(-bottomCount).reverse();
+  const bottom = bottomCount ? scores.slice(-bottomCount).reverse() : [];
   const winnerIds = top.slice(0, 1).map((score) => score.queenId);
   const highIds = top.slice(1).map((score) => score.queenId);
   const bottomIds = bottom.slice(0, Math.min(2, bottom.length)).map((score) => score.queenId);
@@ -253,8 +256,10 @@ export function rankLipsyncShowdown(queens: SimulatorQueen[], rng: () => number 
     const lipsyncScore = scoreLipsyncPerformance(skills, { riggory: true }, rng);
     return { queenId: queen.id, challengeScore: -lipsyncScore, runwayScore: 0, combinedScore: -lipsyncScore };
   }).sort((a, b) => a.combinedScore - b.combinedScore);
-  const top = scores.slice(0, Math.min(3, scores.length));
-  const bottom = scores.slice(-Math.min(3, scores.length)).reverse();
+  const topCount = Math.min(3, Math.max(1, scores.length - 2));
+  const bottomCount = Math.min(3, Math.max(0, scores.length - topCount));
+  const top = scores.slice(0, topCount);
+  const bottom = bottomCount ? scores.slice(-bottomCount).reverse() : [];
   const topIds = new Set(top.map((score) => score.queenId));
   const bottomIds = new Set(bottom.map((score) => score.queenId));
   return {
