@@ -41,12 +41,12 @@ export default async function PlatformHomePage(){
     <span className="home-feature-copy"><BannerHomeTitle bannerId="home-pokemon" defaultText={"Il tuo mondo.\nLe tue scelte."} className="home-feature-title"/><b>Esplora Pokémon <ArrowUpRight size={16}/></b></span>
     <span className="home-feature-art home-feature-pokemon-art"><BannerArtImage bannerId="home-pokemon" slot={1} className="home-feature-mon home-feature-mon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png" alt=""/><BannerArtImage bannerId="home-pokemon" slot={2} className="home-feature-mon home-feature-mon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
-   </Link>
-   <Link href="/drag-race" className="home-feature-card home-feature-drag home-feature-rebuild">
+   </BannerHomeLink>
+   <BannerHomeLink href="/drag-race" bannerId="home-drag-race" className="home-feature-card home-feature-drag home-feature-rebuild" defaultBackground="/images/banners/drag-race/dragrace_1.webp">
     <span className="home-feature-copy"><BannerHomeTitle bannerId="home-drag-race" defaultText={"Own your\nspotlight."} className="home-feature-title"/><b>Entra nel Werk Room <ArrowUpRight size={16}/></b></span>
     <span className="home-feature-art home-feature-drag-art"><BannerArtImage bannerId="home-drag-race" slot={1} className="home-feature-queen home-feature-queen-one" src="/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp" alt=""/><BannerArtImage bannerId="home-drag-race" slot={2} className="home-feature-queen home-feature-queen-two" src="/images/banners/drag-race/queens/joeyjay.webp" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
-   </Link>
+   </BannerHomeLink>
   </section>
   <section className="home-category-section"><div className="section-heading-row"><div><span className="home-create-eyebrow">PARTI DA UNA CATEGORIA</span><h2>Esplora le tue <em>passioni.</em></h2></div></div><div className="home-category-grid">{cats.map(({title,id,detail,tone,icon:Icon})=><Link href={"/create?category="+id} key={id} className={"home-category-card tone-"+tone}><span className="home-category-icon"><Icon size={22}/></span><strong>{title}</strong><small>{detail}</small><span className="category-arrow">↗</span></Link>)}</div></section>
   <footer className="home-attribution-footer"><span>renqd.</span><Link href="/attributions" aria-label="Informazioni sulle attribuzioni" title="Attribuzioni"><span aria-hidden="true">i</span></Link></footer>
