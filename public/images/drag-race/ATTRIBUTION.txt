@@ -1,0 +1,5 @@
+Drag Race simulator visual references
+Source repository used for local visual references:
+https://github.com/BriannaElianna/Drag-Race-Simulator-1
+
+The repository did not include a LICENSE file when inspected. Public availability does not establish permission to redistribute or publicly host its images. Verify rights/permissions before production publication. This file records provenance; it is not a license grant.
