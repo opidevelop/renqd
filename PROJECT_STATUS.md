@@ -3268,3 +3268,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions sul commit finale: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS.
 - **Deployment Production non aggiornato:** Vercel ha rifiutato il nuovo deployment con errore `402 payment_required`, risorsa `api-deployments-free-per-day`, con indicazione di riprovare dopo 24 ore. L'alias `renqd.app` resta quindi sul precedente deployment READY del commit `06315f87e6f2e659790a91c40a1451b49af155b1`; il codice corretto è presente su GitHub `main`, ma non è ancora pubblicato in Production.
 - Test manuale autenticato OWNER su desktop e mobile: da eseguire dopo il rilascio effettivo.
+
+
+## 2 dicembre 2026 — Ripristino superfici e modifica copertine Renq
+
+- Ripristinata la superficie chiara originale delle card in «I miei Renq» e delle card Renq nel profilo: fondo bianco, testo scuro, metadati senza pannelli neri. Ripristinato il contrasto bianco del titolo nella hero della pagina Renq pubblicato.
+- Ripristinato nella griglia «I miei Renq» il comando matita per ciascuna copertina, distinto dal comando cestino. L'editor riutilizza `RenqCoverPicker`: upload JPG/PNG/WebP, URL HTTPS, posizionamento X/Y e ripristino.
+- Collegata la modifica alla API esistente `update-cover` e alla RPC `renqd_update_saved_cover`; nessuna nuova migration. Aggiunto il path Storage nei dati iniziali e nei risultati di ricerca.
+- Corretto il rendering della lista perché le modifiche locali alle copertine e le eliminazioni aggiornino anche la vista predefinita senza filtri.
+- Commit applicativi: `75cf69cfa4084aa29312d2b0cbd774bc8520f4a9`, `8b61080f78a206e231f0e05740e2f539e7c4fb25`, `817da4ab2487b283d982b0f950c1712f662f6370`, `ee0b3375aa99ba9a731a17359debf33b6f8fe5a1`.
+- GitHub Actions sul commit applicativo `ee0b3375aa99ba9a731a17359debf33b6f8fe5a1`: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS; Production build in corso all'ultimo controllo.
+- Deployment Production non aggiornato: il precedente tentativo Vercel è stato bloccato dal limite `api-deployments-free-per-day` (HTTP 402, attesa indicata 24 ore). L'alias `renqd.app` risulta ancora associato al deployment del commit `06315f87e6f2e659790a91c40a1451b49af155b1`. Non dichiarare le modifiche pubblicate finché un nuovo deployment non risulta READY e l'alias viene verificato.
+- Test visuale autenticato OWNER desktop/mobile e test funzionale di upload, URL, X/Y e reset: da eseguire dopo il rilascio Production.
