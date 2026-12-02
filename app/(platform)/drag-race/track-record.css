@@ -442,3 +442,10 @@
 .drag-track-history-actions{display:flex;align-items:center;gap:5px}
 .drag-track-history-actions button{width:34px;padding:0!important}
 @media(max-width:760px){.drag-track-addons-panel{grid-template-columns:1fr}.drag-track-settings-panel{grid-template-columns:1fr}.drag-track-episode-meta{min-width:78px}}
+
+
+/* Compact, wide placement picker: detached from table overflow so the last rows remain usable. */
+.drag-track-placement-picker{position:relative}
+.drag-track-placement-picker[open] .drag-track-placement-palette{position:fixed!important;z-index:10000!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 24px))!important;max-height:min(190px,42vh)!important;overflow-y:auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:10px!important;border-radius:14px!important;box-shadow:0 18px 55px rgba(0,0,0,.28)!important}
+.drag-track-placement-picker[open] .drag-track-placement-palette button{min-width:0!important;min-height:34px!important;padding:7px 5px!important;white-space:normal!important;font-size:10px!important;line-height:1.15!important;border-radius:7px!important}
+@media(max-width:520px){.drag-track-placement-picker[open] .drag-track-placement-palette{width:calc(100vw - 20px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:34vh!important}}
