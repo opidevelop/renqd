@@ -20,7 +20,7 @@
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:27%!important;height:410px!important}
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:12%!important;height:448px!important}
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-1%!important;height:416px!important}
-.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:410px!important;max-width:35%!important;transform:scale(1.16)!important;transform-origin:center top!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:260px!important;max-width:35%!important;transform:scale(1)!important;transform-origin:center top!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--1{right:22%!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--2{right:8%!important}
 .platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character--3{right:-2%!important}
@@ -38,7 +38,7 @@
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--1{right:25%!important;height:376px!important}
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--2{right:10%!important;height:404px!important}
 .platform-content .rq-franchise-banner:has(.rq-franchise-banner__character--3) .rq-franchise-banner__character--3{right:-2%!important;height:380px!important}
-.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:376px!important;max-width:40%!important;transform:scale(1.14)!important}
+.platform-content .rq-franchise-banner--pokemon .rq-franchise-banner__character{height:245px!important;max-width:40%!important;transform:scale(1)!important}
 }
 @media(max-width:420px){
 .platform-content .rq-franchise-banner{height:126px!important;min-height:126px!important;padding:14px!important}

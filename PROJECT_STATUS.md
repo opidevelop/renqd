@@ -3199,3 +3199,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aumentata la dimensione degli artwork Pokémon e corretto il valore di riposo/hover: il secondo artwork (Leafeon e Milotic) ora passa da scala 1 a scala 1.2 al passaggio del puntatore.
 - Sui due banner Home, spostato il testo più a sinistra e ridotta leggermente la dimensione del titolo per mantenerlo nella zona sinistra dell'overlay; nessun cambio a sfondi, immagini o CTA.
 - Build, CI, verifica visuale responsive e deployment Production: da verificare dopo il push.
+
+
+### Correzione sizing Pokémon — 2 dicembre 2026
+- Verificata la cascata responsive dopo l'aumento Queen: gli artwork Pokémon sono fissati a 260 px desktop, 245 px mobile e 230 px small mobile, con scala di riposo 1 e hover 1.2 (1.16 su mobile). Le altezze Queen restano indipendenti.
