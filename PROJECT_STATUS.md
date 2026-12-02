@@ -3336,3 +3336,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Corretto il flusso manuale di eliminazione per Lipsync For Your Legacy e Lipsync Assassin; aggiunto il flusso team-based e la gestione iniziale del Platinum Plunger All Winners.
 - Verifiche locali: `node --experimental-strip-types scripts/verify-season-simulator-engine.mjs`, `npx tsc --noEmit`, `git diff --check` e `npm run build` completati con esito positivo.
 - Nota di accuratezza: la parity con la versione live più recente di MyRainboww non è certificabile integralmente senza il sorgente aggiornato; le regole non presenti nelle copie pubbliche consultabili restano da confrontare con il comportamento live.
+
+
+### Drag Race Season Simulator — 2 December 2026
+- Implemented the source-aligned season simulator and validated its engine, TypeScript, and production build.
+- Replaced external simulator artwork with original CSS treatments and symbols because the referenced public fork had no redistribution license.
