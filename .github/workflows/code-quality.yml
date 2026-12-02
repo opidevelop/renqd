@@ -26,6 +26,8 @@ jobs:
         run: npm ci
       - name: Drag Race Wikipedia parser
         run: npm run drag-race:wikipedia-parser:verify
+      - name: Season Simulator narrative engine
+        run: npm run drag-race:season-simulator:narrative:verify
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: ESLint
