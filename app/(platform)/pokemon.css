@@ -2071,3 +2071,5 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-nae-result-card.mode-solo{border-color:#cbb8e8;box-shadow:0 18px 44px rgba(141,112,199,.12)}
 @keyframes pokemon-result-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img{animation:none}}
+
+.platform-content .pokemon-mode-card,.platform-content .pokemon-mode-card.pokemon-mode-name,.platform-content .pokemon-mode-card.pokemon-mode-daily{background:#fff!important}

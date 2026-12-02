@@ -43,3 +43,8 @@
 .platform-content .home-feature-pokemon.home-feature-rebuild .home-feature-art .rq-banner-art-image{pointer-events:auto!important;cursor:pointer!important}
 .platform-content .home-feature-pokemon.home-feature-rebuild:hover .home-feature-art .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important;filter:drop-shadow(0 14px 20px rgba(12,20,34,.22))!important}
 .platform-content .home-feature-pokemon.home-feature-rebuild .home-feature-art .rq-banner-art-image:hover{transform:translate(var(--rq-art-x,0%),calc(var(--rq-art-y,0%) - 8px)) scale(var(--rq-art-hover-zoom,1.07))!important;filter:drop-shadow(0 20px 24px rgba(12,20,34,.3))!important}
+
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image,
+.platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-art img.rq-banner-art-image,
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image:hover{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image:hover{filter:drop-shadow(0 20px 24px rgba(12,20,34,.3))!important}

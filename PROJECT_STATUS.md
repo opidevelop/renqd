@@ -3352,3 +3352,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Resi trasparenti i wrapper del builder e aggiunta l'animazione di vittoria Name ’Em All con transizione automatica alla pagina risultato e CTA Nuova partita.
 - Verifiche locali: test motore Season Simulator superati; `npx tsc --noEmit`, ESLint sui file modificati, `git diff --check` e `npm run build` superati. Il primo TypeScript dopo lo spostamento route aveva riferimenti `.next/types` obsoleti; dopo la pulizia di `.next` tutte le verifiche sono passate.
 - Commit GitHub `de7e43c18c15e3fb7d7a185d17c2bd977d366c99` pubblicato su `main`; deployment Vercel Production `READY`, alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` assegnati.
+
+
+## 2 dicembre 2026 — Correzioni editor banner e uniformità card Pokémon
+
+- Home: il testo e la CTA condividono ora lo stesso wrapper di trasformazione; spostamento X/Y applicato all’intero blocco.
+- Home: corrette le regole CSS con priorità maggiore che annullavano il transform degli artwork a riposo; zoom e coordinate configurati sono applicati anche senza hover, mentre l’hover conserva soltanto l’ombra.
+- Editor: corretto il payload di salvataggio dei banner, evitando di inviare `backgroundColor: ""` che veniva respinto dalla validazione API.
+- Banner interni Pokémon/Drag Race: aggiunti controlli OWNER per modificare testo, posizione del testo, colore e immagine di sfondo, con anteprima live e persistenza tramite API esistente.
+- Hub Pokémon: tutte le card modalità hanno ora fondo bianco uniforme come Ultimate Favourite.
+- Nessuna modifica a schema, API permissions o database. Verifiche automatizzate e test manuali OWNER da eseguire prima del rilascio Production.
