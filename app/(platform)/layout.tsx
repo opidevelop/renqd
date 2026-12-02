@@ -27,6 +27,7 @@ import "../visual-refresh.css";
 import "./ultra-visual.css";
 import "../complete-visual-system.css";
 import "./franchise-art-direction.css";
+import "./franchise-banner.css";
 export const dynamic = "force-dynamic";
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

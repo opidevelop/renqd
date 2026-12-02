@@ -3171,3 +3171,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions sul commit 34b8fe84833245fbfef738a75c23dbbac8b7a440: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS.
 - Vercel Production sul commit 34b8fe84833245fbfef738a75c23dbbac8b7a440: READY; alias renqd.app e www.renqd.app assegnati. Build Vercel completata in 13 secondi.
 - La verifica visiva manuale autenticata desktop/mobile resta da eseguire; non dichiarare l'art direction visivamente collaudata fino a tale controllo.
+
+
+## 2 dicembre 2026 — Ricostruzione da zero dei banner interni franchise
+
+- Nuovo componente condiviso `components/franchise-banner.tsx` per le intestazioni interne Pokémon e Drag Race; eliminate le vecchie intestazioni markup da hub Pokémon, Name 'Em All, hub Drag Race, Season Simulator, Lalaparuza, Guess the Lipsync, Slayoff e Lipsync for Your Life.
+- I nuovi banner sono compatti (126–148 px), orizzontali, con sfondo originale e testo a sinistra. Le immagini dei personaggi sono elementi `img` diretti, senza wrapper, card, cornici o container individuali.
+- Mantenute le selezioni e le basi grafiche approvate. Track Record resta senza banner.
+- I due banner Home e il relativo CSS sono rimasti invariati.
+- Aggiunto foglio CSS isolato `franchise-banner.css`, importato dopo il CSS di art direction Home. Il vecchio foglio di art direction è stato ridotto alle sole regole Home.
+- Modifica presentazionale; nessun intervento su route, permessi, API, database, schema o logiche.
+- Build, CI, verifica visuale responsive e deployment Production: da eseguire.

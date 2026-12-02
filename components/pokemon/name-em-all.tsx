@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import Link from "next/link";
+import { FranchiseBanner } from "@/components/franchise-banner";
 import { useRouter } from "next/navigation";
 import { toPng } from "html-to-image";
 import { createClient } from "@/lib/supabase/client";
@@ -85,20 +86,7 @@ function Wizard({catalog,onStart,catalogReady}:{catalog:PokemonCatalog;onStart:(
 
   return (
     <section className="pokemon-nae-wizard">
-      <header className="pokemon-nae-wizard-hero pokemon-hub-hero">
-        <div className="pokemon-hub-hero-copy">
-          <p className="pokemon-hub-kicker">RENQD × POKÉMON · NAME ’EM ALL</p>
-          <h1>La tua prossima <em>sfida.</em></h1>
-          <p>Componi il Pokédex, scegli come giocare e prepara la tua sessione. Ogni dettaglio è nelle tue mani.</p>
-          <span className="pokemon-nae-wizard-count">PASSAGGIO {step+1} DI 7 <i/> {mainSpecies.length.toLocaleString("it-IT")} SPECIE SELEZIONABILI</span>
-        </div>
-        <div className="pokemon-nae-wizard-characters" aria-hidden="true">
-          <span className="pokemon-hub-orbit"/>
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/424.png" alt=""/>
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png" alt=""/>
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/472.png" alt=""/>
-        </div>
-      </header>
+      <FranchiseBanner theme="pokemon" background="/images/banners/pokemon/pokemon_3.webp" title={<>La tua prossima <em>sfida.</em></>} description="Componi il Pokédex, scegli come giocare e prepara la tua sessione." eyebrow="NAME ’EM ALL" detail={`PASSAGGIO ${step+1} DI 7 · ${mainSpecies.length.toLocaleString("it-IT")} SPECIE SELEZIONABILI`} characters={[{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/424.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/472.png"}]} />
       <nav className="pokemon-nae-stepper" aria-label="Passaggi configurazione">
         {wizardTitles.map((title,index)=><button type="button" key={title} onClick={()=>index<=step&&setStep(index)} className={index===step?"is-active":index<step?"is-done":""} disabled={index>step}>
           <span>{index<step?<Check size={13}/>:index+1}</span><small>{title}</small>

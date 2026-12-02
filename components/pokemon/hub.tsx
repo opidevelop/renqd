@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FranchiseBanner } from "@/components/franchise-banner";
 import { ArrowUpRight, Check, Circle, Crown, Grid3X3, Puzzle, Sparkles, Swords } from "lucide-react";
 
 const modes = [
@@ -12,10 +13,7 @@ const modes = [
 export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean }) {
   return (
     <main className="pokemon-hub">
-      <section className="world-hub-hero world-hub-pokemon">
-        <div className="world-hub-copy"><span>RENQD × POKÉMON</span><h1>Pokémon,<br/><em>il tuo universo.</em></h1><p>Colleziona preferenze, mettiti alla prova e affronta le sfide quotidiane.</p><div className="world-hub-tags"><i>COLLEZIONA</i><i>GIOCA</i><i>SFIDE QUOTIDIANE</i></div></div>
-        <div className="world-hub-art world-hub-pokemon-art" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png" alt=""/><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png" alt=""/><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png" alt=""/></div>
-      </section>
+      <FranchiseBanner theme="pokemon" background="/images/banners/pokemon/pokemon_2.webp" title={<>Pokémon, <em>il tuo universo.</em></>} description="Colleziona preferenze, mettiti alla prova e affronta le sfide quotidiane." characters={[{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"}]} />
       <section className="pokemon-hub-modes">
         <div className="pokemon-section-heading"><div><span className="pokemon-page-eyebrow">SCEGLI LA TUA ESPERIENZA</span><h2>Le modalità.</h2></div></div>
         <div className="pokemon-mode-grid">

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { FranchiseBanner } from "@/components/franchise-banner";
 import {
   ArrowUpRight,
   Download,
@@ -255,29 +256,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
 
   return (
     <main className="drag-race-page drag-race-pop-hub">
-      <section className="world-hub-hero world-hub-drag drag-race-pop-hero">
-        <div className="world-hub-copy drag-race-pop-hero-copy">
-          <span className="drag-race-pop-overline"><Sparkles size={12} /> RENQD ORIGINAL · DRAG RACE</span>
-          <h1>Make it<br /><em>iconic.</em></h1>
-          <p>La tua scena, le tue Queen, le tue regole. Crea, gioca e riscrivi ogni stagione.</p>
-          <div className="world-hub-tags drag-race-pop-tags">
-            <i>QUEEN</i><i>LIPSYNC</i><i>CREATIVITÀ</i>
-          </div>
-          <div className="drag-race-pop-edition"><Star size={11} fill="currentColor" /> THE POP COLLECTIBLE EDITION</div>
-        </div>
-
-        <div className="world-hub-art world-hub-drag-art drag-race-pop-portraits" aria-hidden="true">
-          <div className="drag-race-pop-portrait drag-race-pop-portrait-one">
-            <img src="/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp" alt="" decoding="async" />
-          </div>
-          <div className="drag-race-pop-portrait drag-race-pop-portrait-two">
-            <img src="/images/banners/drag-race/queens/elektra.webp" alt="" decoding="async" />
-          </div>
-          <div className="drag-race-pop-spark drag-race-pop-spark-one">✦</div>
-          <div className="drag-race-pop-spark drag-race-pop-spark-two">✧</div>
-        </div>
-        <div className="drag-race-pop-hero-orbit" aria-hidden="true">R</div>
-      </section>
+      <FranchiseBanner theme="drag" background="/images/banners/drag-race/dragrace_3.webp" title={<>Make it <em>iconic.</em></>} description="La tua scena, le tue Queen, le tue regole. Crea, gioca e riscrivi ogni stagione." characters={[{src:"/images/banners/drag-race/queens/valeria-in-mermaid-couture.webp"},{src:"/images/banners/drag-race/queens/elektra.webp"}]} />
 
       <section className="drag-race-modules drag-race-pop-modules">
         <div className="drag-race-section-heading drag-race-pop-section-heading">

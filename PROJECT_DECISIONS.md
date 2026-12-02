@@ -1086,3 +1086,16 @@ Le seguenti scelte definiscono il perimetro del redesign visuale e non modifican
 - Nei due banner Home non mostrare le righe descrittive «Pokémon · Collezione · Sfide» e «RuPaul · Trixie · Drag Race», né gli eyebrow «RENQD × Pokémon/Drag Race»; restano titolo e CTA.
 - La pagina /drag-race/track-record non mostra un hero/banner: dopo il collegamento di ritorno inizia direttamente con la Hall of Fame.
 - Modifica esclusivamente presentazionale e attribuzioni; nessuna variazione a route, permessi, dati, API, database o logiche applicative.
+
+
+## Decisione approvata — Ricostruzione completa banner interni franchise (2 dicembre 2026)
+
+Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre relative ai banner delle pagine interne. I due banner della Home restano invariati e non devono essere toccati.
+
+- Eliminare integralmente le precedenti intestazioni/banner dalle pagine interne Pokémon e Drag Race e ricostruirle con un componente condiviso dedicato, senza riutilizzare i vecchi wrapper/hero.
+- Tutti i nuovi banner interni devono essere bassi e orizzontali (circa 126–148 px in funzione del viewport), con sfondo originale fornito dall'utente, testo leggibile a sinistra e artwork a destra.
+- Le Queen devono essere immagini cutout direttamente posizionate sul banner: nessun container, card, cornice, riquadro, sfondo, bordo, radius o ombra del contenitore attorno a ciascuna Queen. Ammessa soltanto una leggera drop-shadow sull'immagine stessa per separarla dallo sfondo.
+- I Pokémon sono trattati allo stesso modo come artwork trasparenti, senza card o riquadri individuali.
+- Conservare la mappatura di sfondi e personaggi già approvata per /pokemon, /pokemon/name-em-all, /drag-race, Season Simulator, Lalaparuza, Guess the Lipsync, Lipsync for Your Life e Slayoff.
+- Track Record resta priva di banner e deve iniziare con la Hall of Fame.
+- Non modificare i due banner Home, route, permessi, dati, API, database o logiche applicative. Rispettare prefers-reduced-motion.
