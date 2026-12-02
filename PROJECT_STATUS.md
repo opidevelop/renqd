@@ -3387,3 +3387,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Dopo il deployment READY del commit `6c7eb504c1a368b493bb082a777f10a2cf44875e`, è stato aggiunto un ultimo fix su `main`: commit `352c65aee7ab989ae058f0a2532dfba27758e17b` (palette Track Record realmente fixed sopra lo scroll container e lipsync avviabile anche senza preview audio).
 - Il deployment del commit `352c65a` non è stato creato: Vercel ha rifiutato la richiesta con HTTP 402, limite del piano raggiunto per le API deployments (oltre 100 deployment giornalieri; retry indicato tra 24 ore). Non sono state modificate impostazioni di billing o sicurezza.
 - Production resta sul deployment READY `dpl_Bw5X7mjaBhbaDnTHLEhKJ8CZp3H9` del commit `6c7eb50`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`. Il commit più recente `352c65a` è comunque salvato su GitHub `main`, ma i due fix finali non sono ancora in Production.
+
+## 2 dicembre 2026 — Banner editor e Season Simulator: intervento richiesto
+
+- Editor banner interni: aggiunto il campo sottotitolo accanto al titolo; aggiunto il campo numerico «Ordine livello» per gli artwork Pokémon e Queen (interi 1–99, livelli maggiori davanti), con validazione API.
+- Season Simulator: schermata Top Queens composta da Challenge Winner + due HIGH; Mini Challenge nascosta quando assente.
+- Lipsync: superficie performance trasparente, song card centrata, card Queen con dimensioni uniformi, rimozione del messaggio «La performance è terminata…» e stato vincitrice verde animato dopo la selezione.
+- Shantay, You Stay: riprogettata come card celebrativa chiara, con immagine proporzionata e nome della Queen gerarchicamente valorizzato.
+- Commit applicativi su main: d90e8a8, 9c627ea, d7cbdc2, 3ede86a, b7f2267, 71e2318.
+- Build TypeScript, ESLint, test motore, build Production, deploy e test manuale OWNER: da eseguire/verificare. Non considerare le modifiche pubblicate finché Vercel Production non risulta READY sul commit cumulativo e gli alias sono confermati.
