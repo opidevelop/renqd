@@ -166,12 +166,78 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const stories:Record<string,string[]>={"Amiche":[a+" e "+b+" si cercano in Werk Room e si sostengono, ma la competizione inizia a mettere alla prova la loro amicizia.","Tra "+a+" e "+b+" nasce un'intesa sincera: si confidano strategie e paure."],"Alleate":[a+" e "+b+" decidono di fare squadra, condividendo informazioni e proteggendosi a vicenda.","L'alleanza tra "+a+" e "+b+" diventa sempre più evidente e le altre concorrenti iniziano a notarla."],"Rivali":[a+" e "+b+" si contendono ogni occasione per brillare. Una frecciata in Werk Room riaccende la rivalità.","La competizione tra "+a+" e "+b+" si fa personale: entrambe vogliono dimostrare di essere la migliore."],"Nemiche":[a+" e "+b+" non riescono più a nascondere l'antipatia. Un commento tagliente trasforma il backstage in un campo di battaglia.","Una discussione tra "+a+" e "+b+" divide il Werk Room e costringe le altre Queen a prendere posizione."],"Ex":[a+" e "+b+" cercano di mantenere le distanze, ma il passato torna a galla proprio nel momento peggiore.","Il rapporto irrisolto tra "+a+" e "+b+" riemerge durante una conversazione in Werk Room."],"Mentor e protetta":[a+" guida "+b+" nella preparazione, ma la protetta vuole dimostrare di poter brillare da sola.","Il legame tra "+a+" e "+b+" cambia: la Queen più giovane reclama il proprio spazio."],"Crush":[a+" e "+b+" si scambiano attenzioni e sguardi complici, attirando la curiosità delle altre concorrenti.","Un momento tenero tra "+a+" e "+b+" diventa il gossip della giornata."],"Familiari":[a+" e "+b+" condividono un legame profondo, ma le aspettative reciproche rendono tutto più intenso.","La complicità familiare tra "+a+" e "+b+" viene messa alla prova dalla gara."],"In competizione":[a+" e "+b+" puntano allo stesso obiettivo e nessuna delle due è disposta a fare un passo indietro.","La sfida diretta tra "+a+" e "+b+" accende il Werk Room."]};
   const options=stories[rel.type]??[a+" e "+b+" vivono un nuovo momento decisivo del loro rapporto."];const seed=rel.id.split("").reduce((sum,char)=>sum+char.charCodeAt(0),0);return options[seed%options.length]??options[0];
  }
- function buildEpisodeNarrative(number:number,challenge:string,active:string[]){
-  const names=shuffle(active.map(id=>queenMap.get(id)?.name).filter((name):name is string=>Boolean(name))).slice(0,3);
+ function buildEpisodeNarrative(number:number,challenge:string,active:string[],previousEpisode?:SimEpisode){
+  const nameOf=(id:string)=>queenMap.get(id)?.name??"una Queen";
+  const activeNames=shuffle(active.map(id=>queenMap.get(id)?.name).filter((name):name is string=>Boolean(name)));
   const relation=pick(relationships);
-  const intro=number===1?"Le Queen entrano nel Werk Room consapevoli che ogni dettaglio può fare la differenza. Le prime alleanze iniziano a prendere forma.":"Dopo gli ultimi verdetti, le Queen tornano in Werk Room con nuove tensioni e una sola certezza: nessuna può permettersi di abbassare la guardia.";
-  const castLine=names.length>=2?names.join(", ")+" attirano subito l'attenzione con strategie e personalità molto diverse.":"Le concorrenti cercano di capire come affrontare la nuova prova.";
-  return intro+" "+castLine+" La main challenge di questa settimana è "+challenge+". "+(relation?relationshipStory(relation):"Nel backstage si intrecciano nuove alleanze e vecchie rivalità.")+" In passerella, ogni Queen dovrà dimostrare di meritare il proprio posto nella competizione.";
+  const openers=[
+   "Il Werk Room si riempie di commenti a caldo: nessuna ha ancora digerito del tutto l'ultimo verdetto.",
+   "Le Queen rientrano in Werk Room e l'atmosfera è tutt'altro che rilassata: c'è chi festeggia e chi ha qualcosa da dimostrare.",
+   "Tra ritocchi al look e confessionali al vetriolo, la nuova giornata comincia con gli equilibri della gara ancora scossi.",
+   "La settimana riparte, ma il backstage è ancora concentrato su quello che è successo sul palco."
+  ];
+  const firstEpisodeOpeners=[
+   "Le porte del Werk Room si aprono: nuove personalità, prime occhiate strategiche e nessuna intenzione di passare inosservata.",
+   "È il momento di dare il via alla competizione. Le Queen prendono possesso del Werk Room e iniziano a studiarsi a vicenda.",
+   "Nuova stagione, nuove rivalità potenziali: le concorrenti entrano in Werk Room pronte a lasciare il segno."
+  ];
+  let recap="";
+  if(previousEpisode){
+   const winnerIds=[...new Set([previousEpisode.challengeWinnerId,...(previousEpisode.challengeWinnerIds??[])])].filter(Boolean);
+   const winners=winnerIds.map(nameOf);
+   const highs=Object.entries(previousEpisode.placements).filter(([,placement])=>placement==="HIGH").map(([id])=>nameOf(id));
+   const lows=Object.entries(previousEpisode.placements).filter(([,placement])=>placement==="LOW"||placement==="BTM2").map(([id])=>nameOf(id));
+   const eliminated=(previousEpisode.eliminatedIds??[]).map(nameOf);
+   const winner=pick(winners);
+   const high=pick(highs);
+   const low=pick(lows);
+   const winnerLines=[
+    winner?winner+" arriva ancora con l'adrenalina della vittoria: adesso tutte si chiedono se riuscirà a confermarsi.":"",
+    winner?"La vittoria di "+winner+" ha cambiato il clima in Werk Room: complimenti sinceri da alcune, sorrisi un po' tirati da altre.":"",
+    winner?"Dopo il trionfo di "+winner+", la concorrenza sa che il livello si è alzato.":""
+   ].filter(Boolean);
+   const highLines=[
+    high?"Anche "+high+" vuole capitalizzare l'ottima prova precedente e dimostrare che non è stato un colpo di fortuna.":"",
+    high?"La buona performance di "+high+" ha acceso nuove aspettative: ora serve continuità.":""
+   ].filter(Boolean);
+   const lowLines=[
+    low?"Per "+low+" è tempo di riscatto dopo una settimana complicata: un altro passo falso potrebbe costare caro.":"",
+    low?""+low+" sente ancora il peso dell'ultimo giudizio e cerca una risposta immediata.":""
+   ].filter(Boolean);
+   const exitLines=[
+    eliminated.length?eliminated.join(" e ")+" non sono più in gara, ma la loro uscita continua a pesare sulle concorrenti.":"",
+    eliminated.length?"L'ultima eliminazione ha lasciato un vuoto nel Werk Room e qualche alleanza da riorganizzare.":""
+   ].filter(Boolean);
+   const recapOptions=[...winnerLines,...highLines,...lowLines,...exitLines];
+   recap=shuffle(recapOptions).slice(0,Math.min(2,recapOptions.length)).join(" ");
+   if(!recap)recap="La classifica della scorsa settimana ha rimescolato le carte e tutte cercano il proprio spazio.";
+   recap="Nella scorsa puntata, "+previousEpisode.challenge+" ha lasciato il segno. "+recap;
+  }else{
+   recap=pick(firstEpisodeOpeners)??firstEpisodeOpeners[0];
+  }
+  const castLine=activeNames.length>=3?pick([
+   activeNames.slice(0,3).join(", ")+" si ritrovano al centro dei primi pettegolezzi della giornata.",
+   "Gli sguardi corrono soprattutto tra "+activeNames.slice(0,3).join(", ")+": tra strategie e confessionali, nessuna vuole scoprirsi troppo.",
+   activeNames.slice(0,3).join(", ")+" hanno idee molto diverse su come affrontare la settimana."
+  ])??"":activeNames.join(" e ")+" cercano di capire come muoversi.";
+  const transition=pick([
+   "La produzione non lascia molto tempo per riprendersi: la nuova prova è già alle porte.",
+   "Ma non c'è spazio per restare a rimuginare: è arrivato il momento di cambiare registro.",
+   "Tra una confidenza e una frecciatina, arriva la comunicazione che rimette tutte in movimento."
+  ])??"";
+  const challengeLead=pick([
+   "Questa settimana il palco mette alla prova le concorrenti con",
+   "La nuova sfida sarà",
+   "Ora è il momento di affrontare"
+  ])??"La nuova prova è";
+  const relationship=relation?relationshipStory(relation):"Nel backstage si intrecciano alleanze e rivalità ancora tutte da decifrare.";
+  const ending=pick([
+   "Chi saprà trasformare la pressione in una performance memorabile?",
+   "Per qualcuna è l'occasione del riscatto; per altre, un nuovo rischio da gestire.",
+   "Una cosa è certa: questa prova potrebbe cambiare ancora una volta gli equilibri della gara.",
+   "Le alleanze saranno utili, ma alla fine a parlare sarà la performance."
+  ])??"La gara continua.";
+  return [pick(number===1?firstEpisodeOpeners:openers)??"",recap,castLine,transition,challengeLead+" "+challenge+".",relationship,ending].filter(Boolean).join(" ");
  }
  function generateEpisode(number:number,active:string[]):SimEpisode{
   const live:Queen[]=active.reduce<Queen[]>((list,id)=>{const q=queenMap.get(id);if(q)list.push(q);return list;},[]);
@@ -218,7 +284,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const challengeScores=Object.fromEntries(ranked.scores.map(score=>[score.queenId,score.challengeScore]));
   const runwayScores=Object.fromEntries(ranked.scores.map(score=>[score.queenId,score.runwayScore]));
   const starsAwarded=config.seasonFormat==="ALL_WINNERS"?ranked.scores.slice(0,2).map(score=>score.queenId):[];
-  return {number,title:`Episodio ${number} · ${challenge.label}`,challenge:challenge.label,challengeKind:challenge.kind,miniChallenge:mini,miniChallengeWinnerId,miniReward:mini?pick(rewards)??rewards[0]:null,narrative:buildEpisodeNarrative(number,challenge.label,active),judgeFormat:config.seasonFormat,eliminatedId,placements,comments:episodeComments,challengeWinnerId,challengeWinnerIds:config.seasonFormat==="TEAMS"?ranked.winnerIds:ranked.scores.slice(0,(slayOffEpisode||porkchopPremiereGroup||((number===1)&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"||config.premiereFormat==="UK3"))||config.seasonFormat==="THAILAND"||config.seasonFormat==="LIPSYNC_FOR_YOUR_LEGACY"||config.seasonFormat==="ALL_WINNERS"||doublePremiere)?2:3).map(score=>score.queenId),bottomIds,savedQueenId:null,songId:null,song:null,lipsyncWinnerId,lipsyncWinnerIds:lipsyncWinnerId?[lipsyncWinnerId]:[],immuneId:saveType==="IMMUNITY"?challengeWinnerId:null,goldenBeaverSaveId:null,outcome,eliminatedIds:[],untucked:true,completed:false,challengeScores,runwayScores,lipsyncScores,saveAvailable:Boolean(saveType&&bottomThree.length===3),saveType,specialEvent,starsAwarded,premiereGroup:doublePremiere||porkchopPremiereGroup?(premiereSurvivors.length?"Premiere 2 · secondo gruppo":"Premiere 1 · primo gruppo"):null,teamGroups,assassinId:assassin?.id??null};
+  return {number,title:`Episodio ${number} · ${challenge.label}`,challenge:challenge.label,challengeKind:challenge.kind,miniChallenge:mini,miniChallengeWinnerId,miniReward:mini?pick(rewards)??rewards[0]:null,narrative:buildEpisodeNarrative(number,challenge.label,active,episodes[episodes.length-1]),judgeFormat:config.seasonFormat,eliminatedId,placements,comments:episodeComments,challengeWinnerId,challengeWinnerIds:config.seasonFormat==="TEAMS"?ranked.winnerIds:ranked.scores.slice(0,(slayOffEpisode||porkchopPremiereGroup||((number===1)&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"||config.premiereFormat==="UK3"))||config.seasonFormat==="THAILAND"||config.seasonFormat==="LIPSYNC_FOR_YOUR_LEGACY"||config.seasonFormat==="ALL_WINNERS"||doublePremiere)?2:3).map(score=>score.queenId),bottomIds,savedQueenId:null,songId:null,song:null,lipsyncWinnerId,lipsyncWinnerIds:lipsyncWinnerId?[lipsyncWinnerId]:[],immuneId:saveType==="IMMUNITY"?challengeWinnerId:null,goldenBeaverSaveId:null,outcome,eliminatedIds:[],untucked:true,completed:false,challengeScores,runwayScores,lipsyncScores,saveAvailable:Boolean(saveType&&bottomThree.length===3),saveType,specialEvent,starsAwarded,premiereGroup:doublePremiere||porkchopPremiereGroup?(premiereSurvivors.length?"Premiere 2 · secondo gruppo":"Premiere 1 · primo gruppo"):null,teamGroups,assassinId:assassin?.id??null};
  }
  function updateRelationshipEvents(ep:SimEpisode,eliminated:string[]){return relationships.map(rel=>{const bothBottom=ep.bottomIds.includes(rel.a)&&ep.bottomIds.includes(rel.b);const winnerInPair=ep.challengeWinnerId===rel.a||ep.challengeWinnerId===rel.b;const eliminationInPair=eliminated.includes(rel.a)||eliminated.includes(rel.b);const delta=bothBottom?-12:winnerInPair?8:eliminationInPair?5:0;const a=queenMap.get(rel.a)?.name??"Una Queen";const b=queenMap.get(rel.b)?.name??"un'altra Queen";const event=bothBottom?a+" e "+b+" finiscono entrambe in difficoltà: la tensione tra loro aumenta.":winnerInPair?a+" o "+b+" conquista la vittoria; l'altra deve decidere se festeggiare o rosicare.":eliminationInPair?a+" e "+b+" affrontano un'uscita che cambia gli equilibri del loro rapporto.":null;return{...rel,strength:Math.max(0,Math.min(100,rel.strength+delta)),history:event?[...rel.history,"Episodio "+ep.number+": "+event]:rel.history};});}
  async function persistActive(nextEpisodes:SimEpisode[],nextActive:string[],nextEliminated:string[],nextRelationships:Relationship[],overrides:Record<string,unknown>={}){

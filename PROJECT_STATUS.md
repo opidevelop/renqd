@@ -3460,3 +3460,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Lipsync Pick: rimossa l'intercettazione del click dalle immagini Queen, così il tap/click sulla foto attiva il contenitore-card e la selezione manuale.
 - Relazioni: corretto il bug che azzerava tutte le relazioni dopo la prima puntata; gli eventi aggiornano intensità e cronologia, ora mostrate nel recap narrativo dell'episodio.
 - Nessuna modifica a schema Supabase, RPC, RLS o permessi. Test TypeScript, lint, test motore, build e verifica manuale da eseguire; nessun deployment manuale avviato.
+
+
+## 2 dicembre 2026 — Season Simulator: narrazione episodica dinamica
+
+- La narrazione del nuovo episodio ora riceve l'episodio precedente completato e costruisce un recap usando challenge precedente, vincitrice, HIGH, LOW/BOTTOM ed eventuali eliminate.
+- Introdotte varianti testuali casuali per apertura, reazioni ai risultati, transizioni, introduzione della nuova challenge e chiusura; il racconto non riutilizza più il paragrafo generico fisso.
+- La relazione tra Queen continua a essere inserita nel testo usando il rapporto e la cronologia correnti.
+- Prima puntata: apertura dedicata, senza inventare risultati precedenti.
+- Nessuna modifica a database, schema, RPC o permessi. Verifiche automatiche e build da attendere dopo il push; test funzionale da eseguire nel simulatore.
