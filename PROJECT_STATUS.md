@@ -3288,3 +3288,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Il fix è esclusivamente CSS per i banner interni; nessuna modifica a Home, editor, API, dati, permessi o database.
 - Commit su main: bb096d4474580bcf0a2372871e3a9d695507b888.
 - CI e deployment per questo commit: in attesa di esecuzione/verifica. Test manuale OWNER desktop/mobile da eseguire dopo il rilascio.
+
+## 2 dicembre 2026 — Contrasto testo pulsante login
+
+- Corretto `app/ultra-design.css`: il pulsante `.auth-submit` mantiene il fondo antracite previsto e forza esplicitamente il testo bianco (`color` e `-webkit-text-fill-color`) nella pagina di autenticazione, evitando override di stile che rendevano il testo nero e illeggibile.
+- Modifica solo CSS; nessun cambiamento a login, Auth, CAPTCHA, API o database.
+- Commit: `1f073ba31c5003f6f6199a5f4b27da72565162fb`.
+- Build, controlli CI e test visivo: da verificare. Deployment Production non effettuato.
