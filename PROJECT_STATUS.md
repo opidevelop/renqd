@@ -3380,3 +3380,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Alias Production assegnati: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`.
 - Build Next.js completata; TypeScript terminato senza errori. Il primo tentativo di deploy è stato corretto dopo due errori rilevati dai log (identificatore duplicato nella Hall of Fame e import mancante del tipo TrackRecordData).
 - Test manuali autenticati su Track Record e Season Simulator non ancora eseguiti: verificare in particolare posizionamento/drag del selettore placement, aggiornamento del record esistente, contrasto cast card, editor Custom stat e avanzamento delle schermate lipsync.
+
+
+### Nota finale deployment — 2 dicembre 2026
+
+- Dopo il deployment READY del commit `6c7eb504c1a368b493bb082a777f10a2cf44875e`, è stato aggiunto un ultimo fix su `main`: commit `352c65aee7ab989ae058f0a2532dfba27758e17b` (palette Track Record realmente fixed sopra lo scroll container e lipsync avviabile anche senza preview audio).
+- Il deployment del commit `352c65a` non è stato creato: Vercel ha rifiutato la richiesta con HTTP 402, limite del piano raggiunto per le API deployments (oltre 100 deployment giornalieri; retry indicato tra 24 ore). Non sono state modificate impostazioni di billing o sicurezza.
+- Production resta sul deployment READY `dpl_Bw5X7mjaBhbaDnTHLEhKJ8CZp3H9` del commit `6c7eb50`, con alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app`. Il commit più recente `352c65a` è comunque salvato su GitHub `main`, ma i due fix finali non sono ancora in Production.
