@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RenqCoverPicker } from "@/components/renq-cover-picker";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Clapperboard, Gamepad2, Music2, Plus, Search, SlidersHorizontal, Trophy, X, Trash2 } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clapperboard, Gamepad2, Music2, Plus, Search, SlidersHorizontal, Trophy, X, Trash2, Pencil } from "lucide-react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 
 type RenqCard = {
   id: string; public_slug: string; title: string; mode: string; created_at: string;
   rows: { title: string; image_url?: string | null; rank_position?: number | null }[]; elapsedSeconds?: number | null;
-  category: string; coverImage: string | null; coverPosition: { x: number; y: number };
+  category: string; coverImage: string | null; coverImagePath: string | null; coverPosition: { x: number; y: number };
 };
 const categoryLabels: Record<string,string> = { music:"Musica", games:"Videogiochi", film:"Film e serie", books:"Libri", sport:"Sport", food:"Cibo", travel:"Viaggi", custom:"Personalizzato" };
 const modeLabels: Record<string,string> = { RENQ:"Renq classico", BATTLE_RENQ:"Battle Renq", SPEED_RENQ:"Speed Renq", GRADE:"Grade", POKEMON_ULTIMATE_FAVOURITE:"Ultimate Favourite", POKEMON_NAME_EM_ALL:"Name ’Em All" };
@@ -24,6 +25,8 @@ export function MyRenqsBrowser({ initialItems }: { initialItems: RenqCard[] }) {
   const [error,setError] = useState("");
   const [message,setMessage] = useState("");
   const [deletedIds,setDeletedIds] = useState<string[]>([]);
+  const [editingCoverId,setEditingCoverId] = useState<string|null>(null);
+  const [coverBusy,setCoverBusy] = useState(false);
   const { confirm, dialog } = useConfirmDialog();
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function MyRenqsBrowser({ initialItems }: { initialItems: RenqCard[] }) {
     return () => { window.clearTimeout(timeout); controller.abort(); };
   }, [query,category,mode,initialItems]);
 
-  const filteredItems = !query.trim() && !category && !mode ? initialItems.filter(item => !deletedIds.includes(item.id)) : items;
+  const filteredItems = items.filter(item => !deletedIds.includes(item.id));
   const visibleItems = [...filteredItems].sort((a,b) => {
     if (sortOrder === "oldest") return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     if (sortOrder === "title_asc") return a.title.localeCompare(b.title, "it", { sensitivity: "base" });
@@ -56,6 +59,18 @@ export function MyRenqsBrowser({ initialItems }: { initialItems: RenqCard[] }) {
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
   const reset = () => { setQuery(""); setCategory(""); setMode(""); setSortOrder("newest"); };
+  async function updateCover(item:RenqCard,path:string|null,previewUrl:string|null,position=item.coverPosition) {
+    if(coverBusy)return;
+    setCoverBusy(true);setError("");setMessage("");
+    try{
+      const response=await fetch("/api/rankings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"update-cover",rankingId:item.id,coverImagePath:path,coverImageUrl:path?null:previewUrl,coverPosition:position})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error??"Non è stato possibile aggiornare la copertina.");
+      setItems(current=>current.map(row=>row.id===item.id?{...row,coverImage:previewUrl??row.rows.find(entry=>entry.image_url)?.image_url??null,coverImagePath:path,coverPosition:position}:row));
+      setMessage(typeof result.warning==="string"?result.warning:"Copertina aggiornata.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Non è stato possibile aggiornare la copertina.");}
+    finally{setCoverBusy(false);}
+  }
   async function deleteRenq(item:RenqCard) {
     if(!(await confirm({title:"Spostare il Renq nel cestino?",description:"Potrai ripristinarlo in seguito dalla sezione Cestino.",confirmLabel:"Sposta nel cestino",tone:"danger"})))return;
     setError("");setMessage("");
@@ -84,7 +99,9 @@ export function MyRenqsBrowser({ initialItems }: { initialItems: RenqCard[] }) {
       const Icon = categoryIcons[item.category] ?? Trophy;
       return <article className="my-renq-card-shell" key={item.id}>
         <Link href={(item.mode === "POKEMON_ULTIMATE_FAVOURITE" || item.mode === "POKEMON_NAME_EM_ALL") ? "/r/" + (item.public_slug || item.id) : "/renq/" + (item.public_slug || item.id)} className="my-renq-card"><div className="my-renq-card-art">{item.coverImage ? <img src={item.coverImage} alt="" loading="lazy" style={{objectPosition:item.coverPosition.x+"% "+item.coverPosition.y+"%"}}/> : <span><Icon size={25}/></span>}<div className="my-renq-card-art-shade"/><div className="my-renq-card-top"><span className="my-renq-category"><Icon size={14}/>{categoryLabels[item.category] ?? "Renq"}</span><span className="my-renq-mode">{modeLabels[item.mode] ?? "Renq"}</span></div></div><h2>{item.title}</h2><p className="my-renq-card-meta">{item.rows.length} elementi{item.mode==="SPEED_RENQ"&&item.elapsedSeconds!=null?" · Tempo: "+Math.floor(item.elapsedSeconds/60)+"m "+String(item.elapsedSeconds%60).padStart(2,"0")+"s":""} <i>·</i> Creato il {new Date(item.created_at).toLocaleDateString("it-IT",{day:"2-digit",month:"short",year:"numeric"})}</p><div className="my-renq-preview">{item.rows.slice(0,3).map((row,index)=><div key={index}><span>{String(row.rank_position??index+1).padStart(2,"0")}</span><strong>{row.title}</strong></div>)}</div><div className="my-renq-card-bottom"><span>Apri classifica</span><ArrowUpRight size={17}/></div></Link>
+        <button type="button" className="my-renq-card-edit" onClick={()=>setEditingCoverId(current=>current===item.id?null:item.id)} aria-label={"Modifica copertina di "+item.title} aria-expanded={editingCoverId===item.id}><Pencil size={15}/></button>
         <button type="button" className="my-renq-card-delete" onClick={()=>void deleteRenq(item)} aria-label={"Sposta "+item.title+" nel cestino"}><Trash2 size={15}/></button>
+        {editingCoverId===item.id&&<div className="my-renq-cover-editor" onClick={event=>event.stopPropagation()}><div className="my-renq-cover-editor-head"><strong>Modifica copertina</strong><button type="button" onClick={()=>setEditingCoverId(null)} aria-label="Chiudi editor copertina"><X size={15}/></button></div><RenqCoverPicker value={item.coverImage} onChange={(path,url)=>void updateCover(item,path,url,item.coverPosition)} focusPosition={item.coverPosition} onFocusPreview={position=>setItems(current=>current.map(row=>row.id===item.id?{...row,coverPosition:position}:row))} onFocusChange={position=>void updateCover(item,item.coverImagePath,item.coverImage,position)} onReset={()=>void updateCover(item,null,null,{x:50,y:50})} canReset={Boolean(item.coverImagePath)||Boolean(item.coverImagePath===null&&item.coverImage&&!item.rows.some(row=>row.image_url===item.coverImage))||item.coverPosition.x!==50||item.coverPosition.y!==50} variant="panel"/></div>}
       </article>;
     })}</div>}
     {dialog}
