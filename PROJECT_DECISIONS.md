@@ -1195,3 +1195,13 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Le Queen HIGH sono mostrate prima, mentre l'annuncio della Challenge Winner avviene nella schermata successiva.
 - Il lipsync si avvia con «Avvia lipsync»; al termine della preview vengono proposti «Random» e «Pick» per la scelta della vincitrice.
 - «Custom stat» è un pulsante espandibile che permette di modificare i sette valori della Queen selezionata (0–15).
+
+## 2 dicembre 2026 — Editor banner e uniformità Season Simulator
+
+- Nei banner interni Pokémon e Drag Race l'OWNER può modificare sia il titolo sia il sottotitolo.
+- Nell'editor artwork il campo «Ordine livello» usa valori interi da 1 a 99; un valore più alto porta l'artwork davanti agli elementi con valore inferiore. La configurazione è salvata nel payload grafico esistente, senza migration.
+- Il Season Simulator mostra tre Top Queens includendo la Challenge Winner e due HIGH; la schermata successiva mantiene la scelta/conferma della Winner.
+- Le fasi Mini Challenge prive di contenuto sono nascoste.
+- Tutti i flussi Lipsync condividono la stessa presentazione: card di pari dimensione, song card centrata, superficie performance trasparente, selezione Winner con conferma verde animata e senza il messaggio testuale di fine performance.
+- La schermata Shantay, You Stay usa una card celebrativa con immagine contenuta, nome valorizzato e palette chiara; non deve tornare al pannello nero precedente.
+- Nessuna modifica a schema, database, RLS o permessi. Verifiche automatizzate, build, deployment e test manuale autenticato restano condizioni separate.
