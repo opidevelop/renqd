@@ -1115,3 +1115,12 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Nei banner interni, le Queen vengono ingrandite almeno al doppio rispetto alla dimensione CSS precedente, mantenendo l'ancoraggio superiore per non tagliare i volti. Il crop delle parti inferiori è ammesso.
 - Gli artwork Pokémon vengono ulteriormente ingranditi, mantenendo la parte alta del disegno visibile; l'hover deve produrre un cambiamento di scala chiaramente percepibile su tutti i Pokémon, compresi Leafeon e Milotic.
 - Su richiesta esplicita del 2 dicembre, è autorizzata una sola modifica ai banner Home, in deroga al precedente vincolo di non modificarli: spostare il copy più a sinistra e ridurne leggermente la dimensione, così che resti interamente nella parte sinistra dell'overlay. Sfondi, artwork, CTA e composizione generale Home restano invariati.
+
+
+## 2 dicembre 2026 — Editor owner per artwork dei banner e correzioni UI
+
+- Tutti i banner interni e i due banner Home espongono, esclusivamente al ruolo OWNER, una matita per ciascun artwork Queen o Pokémon.
+- L'editor consente di regolare zoom, posizione orizzontale/verticale, sostituire l'immagine tramite upload JPG/PNG/WebP o URL HTTPS e ripristinare l'immagine originale. Le regolazioni sono persistenti e condivise.
+- Le impostazioni sono conservate in `site_visual_settings`; la lettura è pubblica, la scrittura è consentita soltanto a un profilo OWNER. I file sono conservati nel bucket pubblico `banner-artwork`, con upload riservato all'OWNER.
+- La sidebar desktop è renderizzata sotto `document.body` tramite portal per evitare containing block creati dai wrapper di route.
+- Nei Renq pubblicati, testi, metadati e azione «Apri classifica» devono mantenere contrasto bianco sul visual; metadati e CTA non devono introdurre fondi bianchi separati.

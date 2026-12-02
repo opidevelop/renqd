@@ -3203,3 +3203,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 ### Correzione sizing Pokémon — 2 dicembre 2026
 - Verificata la cascata responsive dopo l'aumento Queen: gli artwork Pokémon sono fissati a 260 px desktop, 245 px mobile e 230 px small mobile, con scala di riposo 1 e hover 1.2 (1.16 su mobile). Le altezze Queen restano indipendenti.
+
+
+## 2 dicembre 2026 — Editor artwork OWNER e rifiniture Renq/sidebar
+
+- Introdotto il componente client condiviso per modificare individualmente gli artwork dei banner, con editor owner-only, zoom, coordinate X/Y, upload o URL immagine e ripristino.
+- Mappati ID stabili per tutti i banner Pokémon e Drag Race, inclusi i due banner Home.
+- Aggiunta persistenza condivisa tramite tabella `site_visual_settings` e bucket Storage `banner-artwork`, con policy RLS che autorizzano la scrittura esclusivamente al ruolo OWNER.
+- Spostata la sidebar desktop in un React portal su `document.body` per isolarla dai containing block creati dai wrapper animati e mantenere il posizionamento fisso durante lo scroll.
+- Aggiunte regole di contrasto per i Renq pubblicati e rimosse superfici bianche indipendenti da metadati e pulsante «Apri classifica».
+- Verifiche TypeScript, ESLint, migration Supabase, responsive e deployment: da eseguire.

@@ -27,3 +27,6 @@
 .platform-content .home-feature-card.home-feature-rebuild .home-feature-copy{width:50%!important;max-width:50%!important}
 .platform-content .home-feature-card.home-feature-rebuild .home-feature-copy>strong{font-size:clamp(28px,3vw,40px)!important;letter-spacing:-1.7px!important}
 @media(max-width:680px){.platform-content .home-feature-card.home-feature-rebuild{padding-left:20px!important;padding-right:20px!important}.platform-content .home-feature-card.home-feature-rebuild .home-feature-copy{width:52%!important;max-width:52%!important}.platform-content .home-feature-card.home-feature-rebuild .home-feature-copy>strong{font-size:clamp(27px,8vw,35px)!important;letter-spacing:-1.3px!important}}
+
+.platform-content .home-feature-art .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
+.platform-content .home-feature-card:hover .home-feature-art .rq-banner-art-image{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-hover-zoom,1.07))!important}

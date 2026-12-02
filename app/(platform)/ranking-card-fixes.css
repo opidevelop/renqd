@@ -1,0 +1,7 @@
+
+/* Published Renq cards: white readable text and transparent metadata/actions. */
+.platform-content .my-renq-card h2,.platform-content .my-renq-card .my-renq-card-meta,.platform-content .my-renq-card .my-renq-card-bottom,.platform-content .profile-renq-card>strong,.platform-content .profile-renq-card>div :is(span,svg){color:#fff!important}
+.platform-content .my-renq-card .my-renq-card-meta,.platform-content .my-renq-card .my-renq-card-bottom,.platform-content .my-renq-card .my-renq-card-bottom>*{background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.platform-content .my-renq-card .my-renq-card-bottom{display:flex!important;align-items:center!important;text-shadow:0 1px 9px rgba(0,0,0,.45)!important}
+.platform-content .my-renq-card .my-renq-card-meta{text-shadow:0 1px 9px rgba(0,0,0,.55)!important}
+.platform-content .profile-renq-card>div{background-image:linear-gradient(0deg,rgba(15,12,10,.78),rgba(15,12,10,.08))!important}
