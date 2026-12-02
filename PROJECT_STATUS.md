@@ -3310,3 +3310,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Vercel Production deployment dpl_Gj5EGWESRUJjKwV2anKA227D6uy7: READY sul commit 9cd2924a93fa58372471e82424313f475048184e; alias renqd.app, www.renqd.app e renqd.vercel.app assegnati. GET /drag-race/track-record risponde HTTP 200 e reindirizza alla login se non autenticati. Nessun runtime error rilevato nell'ultima ora.
 - Non è stato possibile eseguire il test di regressione sul workbook originale Copia di Drag Race.xlsx: il file Library è presente ma il servizio Files non ha autorizzato l'accesso ai byte originali/materializzazione. Il parser è stato aggiornato e supera i controlli statici, ma l'anteprima import con quel workbook resta da verificare.
 - Test manuale dell'editor con sessione OWNER autenticata, inclusi drag-and-drop, Undo/Redo, Border/Subtext, import e salvataggio Supabase: da eseguire dall'utente dopo l'accesso.
+
+
+## 2 dicembre 2026 — Semplificazione Track Record, Hall of Fame e hover Pokémon
+
+- Home Pokémon: l’hover dell’artwork è stato isolato sulle singole immagini, evitando che il semplice hover sulla card attivi zoom e ombra.
+- Hall of Fame: aggiunto il banner Drag Race condiviso `FranchiseBanner`, con artwork Queen gestito dal sistema di modifica OWNER dei banner interni.
+- Track Record: titoli e sottotitoli episodio sono visualizzati dai dati importati e non sono più modificabili; rimossi Borders e Subtexts dalla UI, dalla toolbar e dalle celle. Le celle mostrano solo il placement.
+- Il selettore placement ordina in testa WIN, HIGH, LOW, SAFE, BTM2 ed ELIM; il pannello è più largo e compatto e usa posizionamento fixed per non essere tagliato dall’area scrollabile della tabella.
+- Nessuna modifica a ranking, punteggi, API, database, schema, RLS o permessi.
+- Commit applicativi: `0d094cacca7ea811e4e4404e5f5aaf6d943c6d18`, `30a2592e62b5fbd9b491d55c9da26e1f297bf203`, `403143ab2a054e4c6e17cc5c39cbcd2f04091b6c`, `3309c1bba2bdce27b3005a64edde223f0b468abd`, `04ef2c76a1c87168d9863ed740706739285ffd15`.
+- TypeScript, ESLint, Production build, deployment Vercel e test visuale autenticato: da verificare.
