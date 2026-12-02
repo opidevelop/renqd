@@ -1163,3 +1163,12 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Questa decisione prevale sulle precedenti indicazioni di usare il foglio Punteggi del workbook come fonte del ranking: il workbook è una sorgente di dati per l'importazione personale, non la fonte delle regole competitive.
 
 - Sono adottati anche i comportamenti visivi per-colonna di Quint: numerazione automatica TOPn e BTMn, variazione del colore per vittorie multiple e doppie eliminazioni, e variante BTM hot-pink quando più concorrenti sono salvate senza eliminazioni nella stessa puntata. Le palette predefinite riprendono i colori e i set di Border/Subtext del sorgente Quint.
+
+
+### Decisioni approvate il 2 dicembre 2026 — semplificazione Track Record e banner Hall of Fame
+
+1. Nell’editor Track Record, titolo e sottotitolo episodio sono dati importati e non modificabili manualmente. Le informazioni challenge/lipsync restano gestibili secondo le funzioni esistenti.
+2. Borders e Subtexts vengono rimossi dall’interfaccia e dalle celle; ogni cella contiene esclusivamente il placement.
+3. Il selettore placement presenta prima WIN, HIGH, LOW, SAFE, BTM2 ed ELIM, poi gli altri valori. Il pannello è largo, compatto e deve poter uscire dall’area scrollabile della tabella.
+4. La pagina Hall of Fame usa il banner Drag Race condiviso e il relativo sistema OWNER di modifica artwork.
+5. Nella Home Pokémon, le animazioni hover si attivano sul singolo artwork Pokémon, non sul contenitore/card.
