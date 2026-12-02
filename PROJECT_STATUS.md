@@ -3362,3 +3362,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Banner interni Pokémon/Drag Race: aggiunti controlli OWNER per modificare testo, posizione del testo, colore e immagine di sfondo, con anteprima live e persistenza tramite API esistente.
 - Hub Pokémon: tutte le card modalità hanno ora fondo bianco uniforme come Ultimate Favourite.
 - Nessuna modifica a schema, API permissions o database. Verifiche automatizzate e test manuali OWNER da eseguire prima del rilascio Production.
+
+
+## 2 dicembre 2026 — Implementazione richiesta: Track Record e Season Simulator
+
+- Riutilizzo del record già salvato quando viene selezionata la medesima stagione; apertura diretta dell'ID esistente, senza sovrascrivere placement e dati già inseriti.
+- Hall of Fame deduplicata per franchigia/stagione sul record aggiornato più recente.
+- Metadati episodi read-only; palette placement con priorità richiesta, deduplicazione e posizionamento fixed vicino alla cella, trascinabile.
+- Season Simulator: correzione contrasto CSS per nomi e numeri delle statistiche sulle card bianche; pulsante Custom stat con editor 0–15; restyle setup; rimosse diciture tecniche richieste; HIGH e Winner in schermate separate; flusso lipsync con avvio e scelte Random/Pick.
+- Verifiche build, TypeScript, lint e test manuali: da eseguire dopo il commit. Deploy Vercel: da verificare separatamente; non considerare pubblicato finché deployment Production non è READY e gli alias sono confermati.

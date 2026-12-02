@@ -449,3 +449,14 @@
 .drag-track-placement-picker[open] .drag-track-placement-palette{position:fixed!important;z-index:10000!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 24px))!important;max-height:min(190px,42vh)!important;overflow-y:auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:10px!important;border-radius:14px!important;box-shadow:0 18px 55px rgba(0,0,0,.28)!important}
 .drag-track-placement-picker[open] .drag-track-placement-palette button{min-width:0!important;min-height:34px!important;padding:7px 5px!important;white-space:normal!important;font-size:10px!important;line-height:1.15!important;border-radius:7px!important}
 @media(max-width:520px){.drag-track-placement-picker[open] .drag-track-placement-palette{width:calc(100vw - 20px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:34vh!important}}
+
+/* Read-only centered episode details and a draggable floating placement palette. */
+.drag-track-reference-table th[data-episode]{text-align:center;vertical-align:middle}
+.drag-track-reference-table th[data-episode]>span,.drag-track-reference-table th[data-episode]>.drag-track-episode-title,.drag-track-reference-table th[data-episode]>.drag-track-episode-subtitle{display:block;width:100%;text-align:center}
+.drag-track-reference-table .drag-track-episode-title{margin:5px auto 0;border:0;background:transparent;color:#24202a;font-size:11px;font-weight:800;line-height:1.25}
+.drag-track-reference-table .drag-track-episode-subtitle{margin:3px auto 0;padding:0;border:0;background:transparent;color:#655b67;font-size:9px;line-height:1.3}
+.drag-track-reference-table .drag-track-episode-challenges{display:grid;justify-items:center;gap:3px;margin-top:5px}
+.drag-track-reference-table .drag-track-episode-challenges small{max-width:145px;color:#625865;font-size:8px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.drag-track-placement-palette{touch-action:pan-y}
+.drag-track-placement-drag{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:27px;margin:-2px -2px 3px;padding:4px 8px;border-radius:8px;background:#f2edf4;color:#69556f;font-size:9px;font-weight:850;letter-spacing:.04em;cursor:grab;touch-action:none;user-select:none}
+.drag-track-placement-drag:active{cursor:grabbing}

@@ -1181,3 +1181,17 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - I Renq completati con visibilità `LIVE`, profilo proprietario pubblico e nessuna condizione di blocco devono mostrare i commenti e consentire agli utenti approvati di commentare. I Renq privati, nascosti, eliminati o appartenenti a profili privati restano esclusi. Le regole social specifiche di Name ’Em All restano separate e invariate.
 - I wrapper di impostazione/revisione del builder (`builder-step`, `builder-review` e `review-card`) non devono imporre un fondo bianco: devono lasciare visibile il fondo della pagina.
 - Al completamento di una partita solo Name ’Em All, mostrare una breve animazione di vittoria, quindi passare automaticamente al risultato salvato. Dal risultato deve essere possibile iniziare una nuova partita; tornando alla pagina dopo la navigazione deve restare disponibile la CTA per una nuova partita.
+
+
+## 2 dicembre 2026 — Revisione Track Record e Season Simulator
+
+- I metadati degli episodi, inclusi mini challenge, maxi challenge e brano lipsync, sono dati di sola lettura nell'editor.
+- Quando si seleziona una stagione già salvata, l'editor riapre direttamente il record esistente e conserva ID, placement e modifiche precedenti; non viene creato un nuovo record e non si azzera il Track Record.
+- La Hall of Fame considera un solo record personale per stagione (il più recente) per evitare duplicazioni dovute a record legacy.
+- La palette placement ordina i primi valori esattamente WIN, SAFE, LOW, HIGH, BTM2, ELIM; i successivi mantengono l'ordine originale. Alias e doppioni vengono mostrati una sola volta.
+- Il pannello placement si apre vicino alla cella/final placement selezionata, resta fixed fuori dal clipping della tabella ed è trascinabile.
+- Nel Season Simulator le card del cast restano bianche ma nomi e valori numerici delle statistiche sono scuri e leggibili: il problema segnalato è di contrasto CSS, non di caricamento dei dati.
+- Rimossi «SOURCE ENGINE · 2026», il riepilogo tecnico «Queen stats: …» e la frase «Genera la prossima puntata…».
+- Le Queen HIGH sono mostrate prima, mentre l'annuncio della Challenge Winner avviene nella schermata successiva.
+- Il lipsync si avvia con «Avvia lipsync»; al termine della preview vengono proposti «Random» e «Pick» per la scelta della vincitrice.
+- «Custom stat» è un pulsante espandibile che permette di modificare i sette valori della Queen selezionata (0–15).

@@ -13,8 +13,8 @@ export default async function TrackRecordPage(){
  ]);
  const franchiseNames=Object.fromEntries((f.data??[]).map(x=>[x.code,x.name]));
  const queenById=new Map((queens.data??[]).map(q=>[q.id,q]));
- const hallOfFame:HallOfFameEntry[]=[];
- for(const record of r.data??[]){
+ const hallOfFame:HallOfFameEntry[]=[];const seenSeasons=new Set<string>();
+ for(const record of r.data??[]){const rd=record.record_data as TrackRecordData;const key=String(rd.franchise_code??"CUSTOM")+":"+String(rd.season_number??record.season_id??record.id);if(seenSeasons.has(key))continue;seenSeasons.add(key);
   const recordData=record.record_data as {franchise_code?:string;season_number?:number;year?:number;queens?:Array<{id?:string;name:string;image_url?:string|null;winner?:boolean}>};
   for(const queen of recordData.queens??[])if(queen.winner){
    
