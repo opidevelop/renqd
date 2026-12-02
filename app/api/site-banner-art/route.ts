@@ -20,6 +20,7 @@ function valid(v:unknown):v is Settings{
     if(x.backgroundColor!==undefined&&(typeof x.backgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(x.backgroundColor)))return false;
     if(x.backgroundImage!==undefined&&(typeof x.backgroundImage!=="string"||(!x.backgroundImage.startsWith("https://")&&!x.backgroundImage.startsWith("/images/"))))return false;
     if(x.segments!==undefined&&!validSegments(x.segments))return false;
+    if(x.subtitle!==undefined&&(typeof x.subtitle!=="string"||x.subtitle.length>500))return false;
     if(x.textX!==undefined&&(typeof x.textX!=="number"||x.textX< -30||x.textX>30))return false;
     if(x.textY!==undefined&&(typeof x.textY!=="number"||x.textY< -40||x.textY>40))return false;
    }else{
@@ -27,6 +28,7 @@ function valid(v:unknown):v is Settings{
     if(x.x!==undefined&&(typeof x.x!=="number"||x.x< -100||x.x>100))return false;
     if(x.y!==undefined&&(typeof x.y!=="number"||x.y< -100||x.y>100))return false;
     if(x.zoom!==undefined&&(typeof x.zoom!=="number"||x.zoom<.5||x.zoom>2.8))return false;
+    if(x.order!==undefined&&(typeof x.order!=="number"||!Number.isInteger(x.order)||x.order<1||x.order>99))return false;
    }
   }
  }return true;
