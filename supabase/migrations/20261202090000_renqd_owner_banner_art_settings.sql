@@ -9,4 +9,8 @@ grant select on public.site_visual_settings to anon,authenticated;grant insert,u
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('banner-artwork','banner-artwork',true,8388608,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 create policy banner_artwork_public_read on storage.objects for select to anon,authenticated using(bucket_id='banner-artwork');
 create policy banner_artwork_owner_insert on storage.objects for insert to authenticated with check(bucket_id='banner-artwork' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
+drop policy if exists banner_artwork_owner_update on storage.objects;
+create policy banner_artwork_owner_update on storage.objects for update to authenticated using(bucket_id='banner-artwork' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER')) with check(bucket_id='banner-artwork' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
+drop policy if exists banner_artwork_owner_delete on storage.objects;
+create policy banner_artwork_owner_delete on storage.objects for delete to authenticated using(bucket_id='banner-artwork' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='OWNER'));
 commit;
