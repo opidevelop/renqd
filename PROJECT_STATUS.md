@@ -3295,3 +3295,18 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Modifica solo CSS; nessun cambiamento a login, Auth, CAPTCHA, API o database.
 - Commit: `1f073ba31c5003f6f6199a5f4b27da72565162fb`.
 - Build, controlli CI e test visivo: da verificare. Deployment Production non effettuato.
+
+
+## 2 dicembre 2026 — Implementazione Track Record allineata a Quint
+
+- Implementata la logica di ranking Quint nel motore Renqd: concorrenti ancora attive TBA, ordine delle eliminazioni, ritorni che annullano l'uscita precedente, combinazioni RTRN/QUIT/DISQ/DEPT, finali, posizioni speciali e parità.
+- Allineata la palette ai placement e ai colori Quint, inclusi TOPn/BTMn automatici per colonna, vittorie multiple, doppie eliminazioni e BTM hot-pink quando non ci sono eliminazioni nella puntata.
+- Aggiunti auto-fill OUT in testo ordinario, Borders e Subtexts per cella, palette custom già supportata, Undo/Redo con scorciatoie, drag-and-drop delle Queen e degli episodi custom, metadati episodio modificabili (titolo, sottotitolo, mini/maxi challenge e lipsync) e impostazioni persistenti di aspetto.
+- Corretto il parser di importazione Excel/Google Sheets per separare intestazioni, righe descrittive degli episodi e righe delle concorrenti; i sottotitoli vengono mantenuti e le righe episodio/challenge non sono importate come placement.
+- Nessuna migration Supabase: estensioni salvate nel payload JSONB esistente. Nessuna modifica ad autenticazione, privacy o permessi.
+- Precisazione PPE: Quint non contiene un calcolo numerico Points Per Episode. Il ranking finale non usa il PPE; il valore numerico PPE Renqd resta informativo e compatibile con i record esistenti, senza attribuire a Quint una formula che nel sorgente non esiste.
+- Commit applicativi su main: 0564b75be8981a07a63aca15f74163d312167301, a6141f54d0abf26e5fcddb761854c473d5a8898d, f877c62d3953aff211bd0df71193b53129a6a1b5, 9cd2924a93fa58372471e82424313f475048184e.
+- GitHub Actions sul commit finale 9cd2924a93fa58372471e82424313f475048184e: parser Drag Race SUCCESS, TypeScript SUCCESS, ESLint SUCCESS, Production build SUCCESS (run 46859788319).
+- Vercel Production deployment dpl_Gj5EGWESRUJjKwV2anKA227D6uy7: READY sul commit 9cd2924a93fa58372471e82424313f475048184e; alias renqd.app, www.renqd.app e renqd.vercel.app assegnati. GET /drag-race/track-record risponde HTTP 200 e reindirizza alla login se non autenticati. Nessun runtime error rilevato nell'ultima ora.
+- Non è stato possibile eseguire il test di regressione sul workbook originale Copia di Drag Race.xlsx: il file Library è presente ma il servizio Files non ha autorizzato l'accesso ai byte originali/materializzazione. Il parser è stato aggiornato e supera i controlli statici, ma l'anteprima import con quel workbook resta da verificare.
+- Test manuale dell'editor con sessione OWNER autenticata, inclusi drag-and-drop, Undo/Redo, Border/Subtext, import e salvataggio Supabase: da eseguire dall'utente dopo l'accesso.
