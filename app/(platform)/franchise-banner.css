@@ -126,3 +126,7 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 .platform-content .home-feature-card.home-feature-rebuild:hover .home-feature-art img.rq-banner-art-image,
 .platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image:hover{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) scale(var(--rq-art-zoom,1))!important}
 .platform-content .home-feature-card.home-feature-rebuild .home-feature-copy{transform:translate(var(--rq-home-text-x,0%),var(--rq-home-text-y,0%))!important}
+
+/* The owner-controlled layer order must win over the legacy slot-specific z-index rules. */
+.platform-content .rq-franchise-banner img.rq-banner-art-image[data-art-slot],
+.platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image[data-art-slot]{z-index:var(--rq-art-order,1)!important}
