@@ -207,7 +207,7 @@
 
 /* MyRainboww-inspired stage art, reworked in Renqd's own visual system. */
 .ss-episode-step[data-scene="werkroom"]{background-image:linear-gradient(180deg,rgba(255,251,253,.94),rgba(255,251,253,.98));background-size:cover;background-position:center top}
-.ss-episode-step[data-scene="stage"]{background-image:linear-gradient(180deg,rgba(31,20,43,.86),rgba(31,20,43,.96));background-size:cover;background-position:center;background-color:#21162e;color:#fff}
+.ss-episode-step[data-scene="stage"]{background-image:none!important;background-color:transparent;color:#fff}
 .ss-episode-step[data-scene="stage"] h3,.ss-episode-step[data-scene="stage"] p,.ss-episode-step[data-scene="stage"] .ss-step-label{color:#fff}
 .ss-episode-step[data-scene="stage"] .ss-lipsync-performance article,.ss-episode-step[data-scene="stage"] .ss-ceremony{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
 .ss-episode-step[data-solid="true"]{background-image:none!important}
