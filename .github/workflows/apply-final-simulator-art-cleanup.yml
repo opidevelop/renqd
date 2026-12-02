@@ -1,0 +1,36 @@
+name: Apply final simulator artwork cleanup
+
+on:
+  push:
+    branches:
+      - restore/season-simulator-art-final-20261202
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: restore/season-simulator-art-final-20261202
+          fetch-depth: 0
+      - name: Apply cleanup to feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(wc -c < .transfer/patch.xz.b64)" -eq 4076
+          base64 -d .transfer/patch.xz.b64 > /tmp/patch.xz
+          echo "bc10ef9170b766e08c936241bec1d43fc6f596386fc2a0b598e8139c7893e4a0  /tmp/patch.xz" | sha256sum -c -
+          xz -d /tmp/patch.xz
+          git fetch origin feat/season-simulator-source-parity
+          git checkout -B feat/season-simulator-source-parity origin/feat/season-simulator-source-parity
+          git apply --check /tmp/patch
+          git apply /tmp/patch
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(drag-race): remove external artwork dependencies"
+          git push origin HEAD:feat/season-simulator-source-parity
