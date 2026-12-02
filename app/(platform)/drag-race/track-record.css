@@ -413,3 +413,32 @@
 .drag-track-import-queen-row input{min-width:0;padding:7px 8px;border:1px solid #eadbe5;border-radius:8px;background:#fff;color:#54394d;font-size:10px}
 .drag-track-import-history .drag-track-ranked-list{max-height:360px;overflow:auto}
 @media(max-width:640px){.drag-track-import-queen-row{grid-template-columns:1fr}}
+
+
+/* Quint Track Record editor: settings, cell overlays and keyboard history. */
+.drag-track-table-settings{display:grid;gap:10px;margin:12px 0}
+.drag-track-table-settings>button{justify-self:start;padding:9px 13px;border:1px solid var(--tr-line,#ddd);border-radius:999px;background:var(--surface,#fff);color:var(--text-primary,#29232d);font-size:11px;font-weight:800;cursor:pointer}
+.drag-track-settings-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px;border:1px solid var(--tr-line,#ddd);border-radius:13px;background:var(--surface,#fff)}
+.drag-track-settings-panel label{display:flex;align-items:center;gap:8px;color:var(--text-primary,#29232d);font-size:11px}
+.drag-track-settings-panel input[type=range]{width:100%;min-width:60px}
+.drag-track-addons-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+.drag-track-addons-panel>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:11px;border:1px solid var(--tr-line,#ddd);border-radius:12px;background:var(--surface,#fff)}
+.drag-track-addons-panel strong{width:100%;font-size:11px}
+.drag-track-addons-panel input:not([type=color]){min-width:0;flex:1;padding:7px;border:1px solid #ddd;border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:10px}
+.drag-track-addons-panel input[type=color]{width:30px;height:30px;border:0;background:transparent}
+.drag-track-addons-panel button{padding:7px 10px;border:0;border-radius:7px;background:#76508b;color:#fff;font-size:10px;font-weight:800}
+.drag-track-reference-table tr[draggable=true]{cursor:grab}
+.drag-track-reference-table tr[draggable=true]:active{cursor:grabbing}
+.drag-track-row-grip{display:inline-flex;vertical-align:middle;margin-right:3px;color:#8b8290}
+.drag-track-episode-subtitle,.drag-track-episode-meta{display:block;width:100%;min-width:64px;margin-top:4px;padding:4px;border:1px solid #e4dce8;border-radius:4px;background:#fff;color:#332b38;text-align:center;font-size:9px}
+.drag-track-episode-meta{font-size:8px}
+.drag-track-cell-addons{display:flex;justify-content:center;align-items:center;gap:3px;margin-top:4px}
+.drag-track-cell-addons select{max-width:70px;padding:3px;border:1px solid #ddd;border-radius:4px;background:#fff;color:#333;font-size:8px}
+.drag-track-cell-addons details{position:relative}
+.drag-track-cell-addons details>summary{padding:3px 5px;border:1px solid #ddd;border-radius:4px;background:#fff;color:#333;font-size:8px;cursor:pointer}
+.drag-track-cell-addons details>div{position:absolute;z-index:25;top:100%;right:0;display:grid;min-width:145px;gap:5px;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff;box-shadow:0 8px 20px #0002;text-align:left}
+.drag-track-cell-addons details label{display:flex;align-items:center;gap:6px;color:#333;font-size:9px}
+.drag-track-cell-subtext{display:block;margin-top:3px;color:#333;font-size:8px;font-style:italic;white-space:pre-line}
+.drag-track-history-actions{display:flex;align-items:center;gap:5px}
+.drag-track-history-actions button{width:34px;padding:0!important}
+@media(max-width:760px){.drag-track-addons-panel{grid-template-columns:1fr}.drag-track-settings-panel{grid-template-columns:1fr}.drag-track-episode-meta{min-width:78px}}

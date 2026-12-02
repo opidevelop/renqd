@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type ParsedQueen = { name: string; rank: string | null; results: Array<{ episode: number; placement: string | null }> };
-type ParsedEpisode = { number: number; title: string };
+type ParsedEpisode = { number: number; title: string; subtitle?: string | null };
 type ParsedSheet = { id: string; sheetName: string; suggestedFranchiseCode: string | null; seasonNumber: number | null; episodes: ParsedEpisode[]; queens: ParsedQueen[]; warnings: string[] };
 
 const PREFIXES: Array<[string,string]> = [
@@ -32,30 +32,66 @@ function sheetFranchise(name: string): { code: string | null; season: number | n
   return { code: found ? found[1] : null, season: Number(number[1]) };
 }
 function parseSeason(sheetName: string, rows: unknown[][]): ParsedSheet | null {
-  const headerIndex = rows.findIndex((row,index) => index < 6 && row.some(value => ["contestant","contestants","queen","queens"].includes(normalized(cell(value)))));
-  if (headerIndex < 0) return null;
-  const header = rows[headerIndex] ?? [];
-  const contestantIndex = header.findIndex(value => ["contestant","contestants","queen","queens"].includes(normalized(cell(value))));
-  const episodeColumns = header.flatMap((value,index) => /^(?:ep|episode)\s*\d+$/i.test(cell(value)) ? [{index,number:Number(cell(value).match(/\d+/)?.[0]??0)}] : []);
-  if (contestantIndex < 0 || episodeColumns.length === 0 || episodeColumns.length > 50) return null;
-  const challengeRow = rows[headerIndex + 1] ?? [];
-  const episodes = episodeColumns.map(({index,number}) => ({number,title:cell(challengeRow[index]) || "Episodio "+number}));
-  const rankIndex = header.findIndex(value => normalized(cell(value)) === "rank" || normalized(cell(value)) === "final placement");
-  const queens: ParsedQueen[] = [];
-  for (const row of rows.slice(headerIndex + 2)) {
-    const name = cell(row[contestantIndex]);
-    if (!name || normalized(name) === "contestant" || name.length > 120) continue;
-    const results = episodeColumns.map(({index,number}) => ({episode:number,placement:cell(row[index]) || null}));
-    const rank = rankIndex >= 0 ? cell(row[rankIndex]) || null : null;
-    if (!results.some(result => result.placement) && !rank) continue;
-    queens.push({name,rank,results});
+  const contestantHeaders = new Set(["contestant","contestants","queen","queens","cast","name","contestant name","queen name"]);
+  const normalizedCell = (value: unknown) => normalized(cell(value));
+  const episodeNumber = (value: unknown) => {
+    const raw = cell(value);
+    const match = raw.match(/^(?:ep|episode)\\s*#?\\s*(\\d+)$/i) || raw.match(/^(\\d+)$/);
+    return match ? Number(match[1] || match[2]) : null;
+  };
+  const headerCandidates = rows.slice(0, 12).map((row,index) => {
+    const contestantIndex = row.findIndex(value => contestantHeaders.has(normalizedCell(value)));
+    const episodeColumns = row.flatMap((value,index) => {
+      const number=episodeNumber(value);
+      return number&&number>0&&number<=50?[{index,number}]:[];
+    });
+    return {index,contestantIndex,episodeColumns};
+  }).filter(candidate=>candidate.contestantIndex>=0&&candidate.episodeColumns.length>0);
+  if(!headerCandidates.length)return null;
+  const headerCandidate=headerCandidates.sort((a,b)=>b.episodeColumns.length-a.episodeColumns.length||a.index-b.index)[0];
+  const {index:headerIndex,contestantIndex,episodeColumns}=headerCandidate;
+  const header=rows[headerIndex]??[];
+  const rankIndex=header.findIndex(value=>["rank","final placement","final rank","placement"].includes(normalizedCell(value)));
+  const metadataRows: unknown[][]=[];
+  let firstDataIndex=-1;
+  for(let index=headerIndex+1;index<rows.length;index++){
+    const row=rows[index]??[];
+    const first=cell(row[contestantIndex]);
+    const key=normalized(first);
+    if(!first||contestantHeaders.has(key)||["challenge","episode","episode title","episode name","challenge name","mini challenge","maxi challenge","lip sync","lipsync","episode names","challenge titles"].includes(key)||key.startsWith("episode ")||key.startsWith("ep ")||key.startsWith("challenge ")){
+      if(episodeColumns.some(column=>cell(row[column.index])))metadataRows.push(row);
+      continue;
+    }
+    if(first.length>120||/^(?:total|average|average score|ppe|notes?|source)$/i.test(first))break;
+    firstDataIndex=index;
+    break;
   }
-  if (queens.length === 0) return null;
-  const franchise = sheetFranchise(sheetName);
-  const warnings: string[] = [];
-  if (!franchise.code) warnings.push("Franchise non riconosciuto automaticamente: selezionalo manualmente.");
-  if (!franchise.season) warnings.push("Numero stagione non riconosciuto: inseriscilo manualmente.");
-  if (queens.length < 2) warnings.push("Il foglio contiene meno di due Queen.");
+  if(firstDataIndex<0)return null;
+  const episodes=episodeColumns.map(({index,number})=>{
+    const values=metadataRows.map(row=>cell(row[index])).filter(Boolean);
+    return {number,title:values[0]??"Episodio "+number,subtitle:values.slice(1).join(" · ")||null};
+  });
+  const queens:ParsedQueen[]=[];
+  for(const row of rows.slice(firstDataIndex)){
+    const name=cell(row[contestantIndex]);
+    if(!name)continue;
+    const key=normalized(name);
+    if(contestantHeaders.has(key)||["total","average","average score","ppe","notes","source"].includes(key))break;
+    if(name.length>120)continue;
+    const results=episodeColumns.map(({index,number})=>{
+      const raw=cell(row[index]);
+      return {episode:number,placement:raw&&normalized(raw)!=="nan"?raw:null};
+    });
+    const rank=rankIndex>=0?cell(row[rankIndex])||null:null;
+    if(results.some(result=>result.placement)||rank)queens.push({name,rank,results});
+  }
+  if(!queens.length)return null;
+  const franchise=sheetFranchise(sheetName);
+  const warnings:string[]=[];
+  if(!franchise.code)warnings.push("Franchise non riconosciuto automaticamente: selezionalo manualmente.");
+  if(!franchise.season)warnings.push("Numero stagione non riconosciuto: inseriscilo manualmente.");
+  if(queens.length<2)warnings.push("Il foglio contiene meno di due Queen.");
+  if(metadataRows.length>2)warnings.push("Sono state trovate più righe descrittive: controlla i sottotitoli degli episodi in anteprima.");
   return {id:sheetName,sheetName,suggestedFranchiseCode:franchise.code,seasonNumber:franchise.season,episodes,queens,warnings};
 }
 async function loadBytes(request: Request): Promise<{bytes: Buffer; fileName: string}> {

@@ -1147,3 +1147,17 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 
 ### Decisione approvata il 2 dicembre 2026 — pannello editor mobile
 - Il pannello OWNER dell'editor banner deve poter essere trascinato liberamente in qualsiasi posizione visibile del viewport. Il trascinamento avviene dalla testata del pannello, senza interferire con i controlli o il contenuto sottostante; la posizione resta mantenuta mentre si cambia tra gli strumenti dell'editor nella sessione corrente.
+
+
+## 2 dicembre 2026 — Track Record: allineamento funzionale a Quint
+
+- Quint è il riferimento funzionale per la logica competitiva del Track Record: gestione delle eliminazioni e delle uscite, ritorni in gara, combinazioni di placement, piazzamenti speciali di finale, parità e stato TBA per le concorrenti ancora attive.
+- Renqd conserva integralmente la propria architettura, le route, l'autenticazione, i permessi, la persistenza Supabase e il formato record JSON già esistente. Nessuna migrazione di schema è richiesta per le estensioni, che restano nel payload JSONB del singolo Track Record.
+- Il placement di uscita compila automaticamente OUT nelle successive celle vuote. OUT è testo ordinario, senza colore, badge o formattazione speciale; le celle già valorizzate non vengono sovrascritte.
+- La palette competitiva include i placement standard, le uscite e i rientri, i placement speciali e le combinazioni Quint. Le combinazioni RTRN/QUIT/DISQ/DEPT vengono conservate come valori espliciti del record.
+- Borders e Subtexts sono livelli indipendenti dal placement e vengono memorizzati per singola cella. Sono disponibili i set predefiniti Quint e la possibilità di aggiungere bordi e subtexts personalizzati.
+- L'ordine delle Queen è modificabile con drag-and-drop; il ranking competitivo visualizzato è calcolato con la logica Quint e non dipende dal PPE numerico. Le stagioni custom possono riordinare gli episodi; per le stagioni recuperate dal catalogo è consentito modificare nome, sottotitolo, mini challenge, maxi challenge e brano lipsync senza modificare il roster ufficiale.
+- Sono previsti Undo/Redo, scorciatoie da tastiera Ctrl/Cmd+Z e Ctrl/Cmd+Shift+Z e impostazioni di aspetto persistenti per visibilità di Rank/foto, font, dimensione del testo, spaziatura, dimensione foto e compilazione automatica OUT.
+- L'importazione Excel/Google Sheets deve distinguere intestazioni, righe descrittive degli episodi e righe delle concorrenti; i nomi degli episodi e delle challenge non devono mai essere interpretati come placement. I sottotitoli vengono conservati nei metadati degli episodi.
+- Precisazione tecnica sul PPE: il codice sorgente Quint verificato non contiene una formula numerica PPE né una tabella di punteggi per placement. Quint determina il ranking competitivo, non un valore numerico Points Per Episode. Per non inventare una formula attribuendola a Quint, il PPE numerico Renqd resta un dato informativo legacy e non partecipa al ranking finale. Un eventuale nuovo algoritmo numerico PPE richiede una specifica distinta.
+- Questa decisione prevale sulle precedenti indicazioni di usare il foglio Punteggi del workbook come fonte del ranking: il workbook è una sorgente di dati per l'importazione personale, non la fonte delle regole competitive.
