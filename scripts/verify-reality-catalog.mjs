@@ -40,6 +40,7 @@ const imageColumnHtml = [
   "<tr><th>Concorrente</th><th>Età</th><th>Professione</th></tr>",
   '<tr><td></td><td><a href="/wiki/Alessia_Macari">Alessia Macari</a></td><td>Showgirl</td></tr>',
   '<tr><td>14</td><td><a href="/wiki/Gabriele_Rossi">Gabriele Rossi</a></td><td>Attore</td></tr>',
+  '<tr><td></td><td>Alessia Macari</td><td><a href="/wiki/4_Elements_Challenge">4 Elements Challenge</a></td></tr>',
   "</table>",
 ].join("");
 const shiftedNameColumn = parseRealityContestantsFromHtml(
