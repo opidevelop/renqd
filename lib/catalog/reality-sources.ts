@@ -155,7 +155,7 @@ export function parseRealityContestantsFromHtml(
     if (nameColumn < 0) continue;
 
     for (const row of rows.slice(headerIndex + 1)) {
-      const candidateCells = row.cells.slice(nameColumn, Math.min(row.cells.length, nameColumn + 3));
+      const candidateCells = row.cells.slice(nameColumn, Math.min(row.cells.length, nameColumn + 2));
       const selectedCell = candidateCells.find((candidate) =>
         extractCellLinks(candidate.html).length || isPlausibleContestantName(candidate.text),
       );
