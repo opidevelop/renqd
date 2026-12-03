@@ -3521,3 +3521,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Input: aggiunto un rientro di 10px ai campi senza spaziatura interna individuati nel builder e nelle superfici di ricerca.
 - Intestazione Renq: reso trasparente lo sfondo delle intestazioni senza copertina e dei relativi wrapper copy, senza alterare le intestazioni con banner.
 - Nessuna modifica a schema Supabase, RPC, RLS o permessi. Build, CI e verifica visuale autenticata da eseguire dopo il commit.
+
+## 3 dicembre 2026 — Home: layout Riprendi Renq
+
+- La sezione «Riprendi Renq» ora occupa tutta la larghezza disponibile del contenuto desktop, allineandosi agli altri moduli Home.
+- Le bozze/sessioni sono presentate come card orizzontali compatte, con icona o miniatura, titolo, stato e azione; eliminato il grande spazio verticale vuoto.
+- Rimosso l'overlay pseudo-elemento che produceva la fascia grigia/gradiente anomala sulle card senza copertina.
+- Griglia adattiva su desktop e singola colonna su mobile.
+- Nessuna modifica a query, dati, database, RPC o permessi. Build e deployment da verificare.

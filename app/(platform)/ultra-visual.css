@@ -181,3 +181,41 @@
 .platform-content .renqd-card-heading-copy{
  background:none!important;
 }
+
+/* Home: full-width resume section and compact, correctly composed draft cards. */
+.platform-content .home-resume-section{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;
+}
+.platform-content .home-resume-grid{
+ width:100%!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+ align-items:stretch!important;
+}
+.platform-content .home-resume-card{
+ display:flex!important;position:relative!important;align-items:center!important;
+ gap:14px!important;min-width:0!important;min-height:104px!important;height:auto!important;
+ padding:14px!important;overflow:hidden!important;box-sizing:border-box!important;text-decoration:none!important;
+}
+.platform-content .home-resume-card::after{display:none!important;content:none!important}
+.platform-content .home-resume-art{
+ display:block!important;flex:0 0 72px!important;width:72px!important;height:72px!important;
+ min-width:72px!important;object-fit:cover!important;border-radius:15px!important;
+}
+.platform-content .home-resume-icon{
+ display:grid!important;flex:0 0 54px!important;width:54px!important;height:54px!important;
+ place-items:center!important;border-radius:15px!important;background:#fff0df!important;color:#bd681e!important;
+}
+.platform-content .home-resume-copy{
+ display:grid!important;flex:1 1 auto!important;min-width:0!important;gap:5px!important;
+}
+.platform-content .home-resume-copy strong{
+ overflow-wrap:anywhere!important;color:#252a32!important;font-size:13px!important;line-height:1.35!important;
+}
+.platform-content .home-resume-copy small{color:#858b94!important;font-size:10px!important;line-height:1.4!important}
+.platform-content .home-resume-card>svg{flex:0 0 auto!important;color:#c8752a!important}
+@media(max-width:680px){
+ .platform-content .home-resume-grid{grid-template-columns:1fr!important}
+ .platform-content .home-resume-section{padding:16px!important}
+ .platform-content .home-resume-card{min-height:88px!important;padding:12px!important}
+}
