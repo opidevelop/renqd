@@ -26,22 +26,6 @@ function keepRealityContestant(person:TmdbAggregateCastPerson|TmdbSeasonCastPers
  if("character" in person && isNonContestantCredit(person.character))return false;
  return true;
 }
-async function attachTmdbPersonImages<T extends {title:string;imageUrl?:string}>(items:T[]):Promise<T[]>{
- const output=items.map(item=>({...item}));
- const missing=output.map((item,index)=>({item,index})).filter(entry=>!entry.item.imageUrl);
- for(let offset=0;offset<missing.length;offset+=5){
-  await Promise.all(missing.slice(offset,offset+5).map(async({item,index})=>{
-   try{
-    const result=await tmdb<{results:TmdbPerson[]}>("/search/person",{query:item.title,include_adult:"false"});
-    const key=normalizePersonName(item.title);
-    const exact=(result.results??[]).find(person=>normalizePersonName(person.name)===key&&person.profile_path);
-    if(exact)output[index].imageUrl=image(exact.profile_path);
-   }catch{/* Wiki roster remains usable without an optional profile photo. */}
-  }));
- }
- return output;
-}
-
 const API="https://api.themoviedb.org/3";
 const IMAGE="https://image.tmdb.org/t/p/w500";
 const LANGUAGE="it-IT";
@@ -77,27 +61,13 @@ async function searchEntities(query:string,contentType:string,page:number){
 }
 async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle:string){
  const wikiItems=await loadRealityContestants(showTitle,seasonNumber);
- // Temporary diagnostic mode: only Wikipedia may provide reality contestants and images.
- if(!wikiItems.length)return [];
+ // Temporary diagnostic mode: Wikipedia alone supplies contestant names and images.
  return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:[seasonNumber]}}));
- /* TMDB cast fallback intentionally disabled during the Wikipedia-only diagnostic.
- const path="/tv/"+showId+"/season/"+seasonNumber;
- const aggregate=await tmdb<TmdbAggregateCredits>(path+"/aggregate_credits");
- let cast:TmdbSeasonCastPerson[]=(aggregate.cast??[]).filter(keepRealityContestant);
- if(cast.length<3){
-  const credits=await tmdb<TmdbSeasonCredits>(path+"/credits");
-  cast=[...(credits.cast??[]),...(credits.guest_stars??[])].filter(keepRealityContestant);
- }
- // A one-person or two-person result is not a credible reality cast: it is commonly just the host/presenter in TMDB credits.
- if(cast.length<3)return [];
- const unique=new Map<number,TmdbSeasonCastPerson>();
- for(const person of cast)if(person?.id&&person.name)unique.set(person.id,person);
- return [...unique.values()].map(person=>({id:"tmdb-person-"+person.id,title:person.name,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:image(person.profile_path),payload:{tmdbId:showId,tmdbPersonId:person.id,seasonNumbers:[seasonNumber],mediaType:"reality-contestant"}}));
- */
 }
 async function loadAllRealityCast(showId:number,showTitle:string){
+ // TMDB is retained only to enumerate known seasons; it cannot supply contestants or images.
  let details:TmdbShowDetails|undefined;
- try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Wiki sources can still provide the complete roster. */}
+ try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Wikipedia search can still provide available cast pages. */}
  const seasons=(details?.seasons??[]).filter(season=>season.season_number>0);
  let wikiItems=await loadRealityContestants(showTitle);
  if(seasons.length){
@@ -109,52 +79,17 @@ async function loadAllRealityCast(showId:number,showTitle:string){
    for(const seasonItems of batch)wikiItems.push(...seasonItems);
   }
  }
- if(wikiItems.length){
-  const merged=new Map<string,(typeof wikiItems)[number]>();
-  for(const person of wikiItems){
-   const key=normalizePersonName(person.sourcePageTitle||person.title);
-   const existing=merged.get(key);
-   if(existing){
-    existing.seasonNumbers=[...new Set([...existing.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
-    if(!existing.imageUrl&&person.imageUrl)existing.imageUrl=person.imageUrl;
-   }else merged.set(key,{...person,seasonNumbers:[...person.seasonNumbers]});
-  }
-  wikiItems=[...merged.values()];
-  // Keep Wikipedia images as-is: TMDB person lookup is disabled in this diagnostic.
-  const resolvedShowTitle=details?.name||showTitle;
-  return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
+ const merged=new Map<string,(typeof wikiItems)[number]>();
+ for(const person of wikiItems){
+  const key=normalizePersonName(person.sourcePageTitle||person.title);
+  const existing=merged.get(key);
+  if(existing){
+   existing.seasonNumbers=[...new Set([...existing.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
+   if(!existing.imageUrl&&person.imageUrl)existing.imageUrl=person.imageUrl;
+  }else merged.set(key,{...person,seasonNumbers:[...person.seasonNumbers]});
  }
- return [];
- /* TMDB cast fallback intentionally disabled during the Wikipedia-only diagnostic.
- if(!details)details=await tmdb<TmdbShowDetails>("/tv/"+showId);
- const resolvedShowTitle=details.name||showTitle;
- const resolvedSeasons=(details.seasons??[]).filter(season=>season.season_number>0);
- const aggregate=await tmdb<TmdbAggregateCredits>("/tv/"+showId+"/aggregate_credits");
- const people=new Map<number,{person:TmdbAggregateCastPerson;seasons:number[]}>();
- for(const person of (aggregate.cast??[]).filter(keepRealityContestant)){
-  if(!person?.id||!person.name)continue;
-  const seasonNumbers=[...new Set((person.roles??[]).map(role=>role.season_number).filter((number):number is number=>typeof number==="number"&&Number.isInteger(number)&&number>0))].sort((a,b)=>a-b);
-  people.set(person.id,{person,seasons:seasonNumbers});
- }
- // Do not accept a tiny aggregate result as a complete cast; query every season instead.
- if(people.size<3){
-  people.clear();
-  for(let index=0;index<resolvedSeasons.length;index+=4){
-   const batch=await Promise.all(resolvedSeasons.slice(index,index+4).map(season=>tmdb<TmdbAggregateCredits>("/tv/"+showId+"/season/"+season.season_number+"/aggregate_credits")));
-   batch.forEach((entry,batchIndex)=>{
-    const seasonNumber=resolvedSeasons[index+batchIndex].season_number;
-    for(const person of (entry.cast??[]).filter(keepRealityContestant)){
-     if(!person?.id||!person.name)continue;
-     const existing=people.get(person.id);
-     if(existing){if(!existing.seasons.includes(seasonNumber))existing.seasons.push(seasonNumber);}
-     else people.set(person.id,{person,seasons:[seasonNumber]});
-    }
-   });
-  }
- }
- if(people.size<3)return [];
- return [...people.values()].map(({person,seasons:seasonNumbers})=>({id:"tmdb-person-"+person.id,title:person.name,subtitle:resolvedShowTitle+" · "+(seasonNumbers.length?seasonNumbers.map(number=>"S"+number).join(", "):"Partecipante"),imageUrl:image(person.profile_path),payload:{tmdbId:showId,tmdbPersonId:person.id,seasonNumbers,mediaType:"reality-contestant"}}));
- */
+ const resolvedShowTitle=details?.name||showTitle;
+ return [...merged.values()].map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
 }
 async function loadItems(payload:Record<string,unknown>,contentType:string){
  const id=Number(payload.tmdbId);
