@@ -12,6 +12,15 @@ const show = "Grande Fratello VIP";
 assert.equal(sectionIsContestants("Naufraghi"), true);
 assert.equal(sectionIsContestants("Concorrenti"), true);
 assert.equal(sectionIsContestants("Opinionisti"), false);
+assert.deepEqual(
+  getSeasonContentSections([
+    { index: "1", line: "The Traitors Italia 1", level: 2 },
+    { index: "2", line: "Ruoli e partecipanti", level: 3 },
+    { index: "3", line: "Episodi", level: 3 },
+  ], "1").map((section) => section.index),
+  ["2", "3"],
+  "season subsections must be inspected even when their headings are not hard-coded",
+);
 const seasonOneHtml = [
   '<table class="wikitable sortable">',
   "<tr><th>Concorrente</th><th>Stato</th><th>Altri reality</th></tr>",
