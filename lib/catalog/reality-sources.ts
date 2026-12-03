@@ -29,7 +29,7 @@ type WikiImageResponse = {
 };
 
 const WIKIS: Record<WikiSource, string> = {
-  wikipedia: "https://it.wikipedia.org/w",
+  wikipedia: "https://it.wikipedia.org/w/api.php",
   fandom: "https://bigbrother.fandom.com/api.php",
 };
 
@@ -48,7 +48,7 @@ const SEASON_ORDINALS: Record<string, number> = {
   dodicesima: 12, dodicesimo: 12, twelfth: 12,
 };
 
-const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrente|concorrenti|partecipante|partecipanti|contestant|contestants|housemate|housemates|queen|queens|cast)$/i;
+const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrente|concorrenti|partecipante|partecipanti|naufrago|naufraghi|contestant|contestants|housemate|housemates|queen|queens|cast)$/i;
 const NON_PERSON_PAGE = /^(file|immagine|category|categoria|template|special|help|wikipedia|portale|list of|elenco di|lista di|contestants appearing|list of contestants appearing)/i;
 const NON_CONTESTANT_LINK = /(?:other reality series|reality series\/|list of contestants appearing|elenco concorrenti di altri)/i;
 
@@ -243,8 +243,8 @@ async function parsePage(source: WikiSource, title: string, section?: string) {
   return wikiRequest<WikiParseResponse>(WIKIS[source], params);
 }
 
-function sectionIsContestants(line: string) {
-  return /concorrent|partecipant|housemate|contestant|cast|queens?/i.test(line);
+export function sectionIsContestants(line: string) {
+  return /concorrent|partecipant|naufrag|housemate|contestant|cast|queens?/i.test(line);
 }
 
 export function getSeasonContentSections(
@@ -509,14 +509,14 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
       if (hasDedicatedEditionPages && extractRealitySeasonNumber(title, showTitle) === null) continue;
       try {
         const items = await loadPageContestants(source, title, showTitle, seasonNumber);
-        if (items.length >= 2) collected.push(...items);
+        if (items.length > 0) collected.push(...items);
       } catch {
         // One unavailable or malformed edition must not prevent other editions loading.
       }
     }
 
     const unique = deduplicateContestants(collected);
-    if (unique.length >= 2) {
+    if (unique.length > 0) {
       const enriched = source === "wikipedia" ? await attachWikipediaImages(unique) : unique;
       return formatContestantSubtitles(enriched, showTitle, seasonNumber);
     }
