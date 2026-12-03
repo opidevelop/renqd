@@ -247,6 +247,21 @@ function sectionIsContestants(line: string) {
   return /concorrent|partecipant|housemate|contestant|cast|queens?/i.test(line);
 }
 
+export function getSeasonContentSections(
+  sections: Array<{ index: string; line: string; level?: number }>,
+  sectionIndex: string,
+) {
+  const sectionPosition = sections.findIndex((section) => section.index === sectionIndex);
+  if (sectionPosition < 0) return [];
+  const section = sections[sectionPosition];
+  const childSections: Array<{ index: string; line: string; level?: number }> = [];
+  for (const child of sections.slice(sectionPosition + 1)) {
+    if (typeof section.level === "number" && typeof child.level === "number" && child.level <= section.level) break;
+    if (sectionIsContestants(child.line)) childSections.push(child);
+  }
+  return childSections.length ? childSections : [section];
+}
+
 export function isRelevantPageTitle(title: string, showTitle: string, seasonNumber?: number) {
   const normalizedTitle = normalizeRealityText(title);
   const normalizedShow = normalizeRealityText(showTitle);
@@ -304,14 +319,7 @@ async function loadPageContestants(
     );
     if (seasonSections.length) {
       for (const section of seasonSections) {
-        const sectionPosition = sections.indexOf(section);
-        const childSections: WikiSection[] = [];
-        for (const child of sections.slice(sectionPosition + 1)) {
-          if (typeof section.level === "number" && typeof child.level === "number" && child.level <= section.level) break;
-          if (sectionIsContestants(child.line)) childSections.push(child);
-        }
-        const targetSections = childSections.length ? childSections : [section];
-        for (const target of targetSections) {
+        for (const target of getSeasonContentSections(sections, section.index)) {
           const html = await loadSectionHtml(source, page.title ?? pageTitle, target.index);
           results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, seasonNumber));
         }
@@ -336,8 +344,10 @@ async function loadPageContestants(
   if (seasonSections.length) {
     for (const section of seasonSections) {
       const number = extractRealitySeasonNumber(section.line, showTitle);
-      const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
-      results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, number ?? undefined));
+      for (const target of getSeasonContentSections(sections, section.index)) {
+        const html = await loadSectionHtml(source, page.title ?? pageTitle, target.index);
+        results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, number ?? undefined));
+      }
     }
   }
 
