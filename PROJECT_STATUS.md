@@ -3550,3 +3550,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Non ancora eseguiti: test funzionali autenticati end-to-end con workbook reale, upload e streaming R2 con account OWNER/USER, verifica manuale responsive e test degli archivi dopo la pubblicazione.
 - Il commit locale è stato creato, ma il push Git diretto non è riuscito per assenza di credenziali GitHub nel sandbox. Il commit viene riallineato all'ultimo `main` e pubblicato tramite l'integrazione GitHub.
 - Il deploy audio end-to-end richiede prima la configurazione delle variabili Vercel `CLOUDFLARE_R2_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET` e la CORS policy del bucket. Consultare `docs/rumix/R2_SETUP.md`.
+
+
+## 3 dicembre 2026 — Uniformità grafica e navigazione Rumix
+
+- Commit applicativo su `main`: `9f63bffc4c676c096c4f7043b1d6190dda8e31a1` (`fix(drag-race): align Rumix cards, banner and menus`).
+- Home `/drag-race`: Rumix è stato aggiunto alla griglia standard delle modalità; su desktop le cinque card sono disposte in due righe, tre sopra e due centrate sotto. Rimossa la card Rumix separata full-width.
+- Pagina Rumix: il banner ora usa `FranchiseBanner`, lo stesso componente condiviso di Lalaparuza, con sfondo, testo/sottotitolo, segmenti colorati, posizione del testo e artwork Queen gestibili dal medesimo editor. Rimossa la sezione separata «Modifica artwork del banner» e rimossi dal caricamento client i relativi fetch/configurazioni Queen.
+- Verses, VOTY e Rumixes sono tre card basate sullo stesso markup/stile delle modalità Lalaparuza. Il clic apre o chiude il menu corrispondente; inizialmente i menu sono chiusi e al massimo uno resta aperto.
+- File applicativi: `components/drag-race/hub.tsx`, `components/drag-race/rumix-hub.tsx`, `app/(platform)/drag-race/rumix/rumix.css`, `app/(platform)/drag-race/reference-redesign.css`. Decisioni UX aggiornate in `PROJECT_DECISIONS.md`.
+- Nessuna modifica a Supabase, schema, migrazioni, RPC, RLS o API server.
+- Per rispettare la richiesta di non deployare, aggiunto temporaneamente `vercel.json` con `git.deploymentEnabled.main = false`. Vercel non ha creato deployment per il commit applicativo (ricerca per SHA: zero risultati). Rimuovere questa protezione soltanto quando l'utente autorizzerà il deployment.
+- GitHub Actions Code quality run `47101916498`: in corso al momento dell'aggiornamento; installazione dipendenze in esecuzione, test parser, TypeScript, ESLint e build non ancora completati. Nessun test browser manuale eseguito.
