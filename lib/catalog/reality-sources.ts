@@ -262,7 +262,7 @@ async function parsePage(source: WikiSource, title: string, section?: string) {
 }
 
 export function sectionIsContestants(line: string) {
-  return /.+/.test(line.trim());
+  return /concorrent|partecipant|naufrag|housemate|contestant|cast|queens?/i.test(line);
 }
 
 export function getSeasonContentSections(
@@ -275,7 +275,7 @@ export function getSeasonContentSections(
   const childSections: Array<{ index: string; line: string; level?: number }> = [];
   for (const child of sections.slice(sectionPosition + 1)) {
     if (typeof section.level === "number" && typeof child.level === "number" && child.level <= section.level) break;
-    if (sectionIsContestants(child.line)) childSections.push(child);
+    childSections.push(child);
   }
   return childSections.length ? childSections : [section];
 }
