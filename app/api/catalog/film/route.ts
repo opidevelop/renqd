@@ -13,19 +13,7 @@ type TmdbCredits = { cast?:Array<TmdbMovie & {character?:string}>; crew?:Array<T
 type TmdbSeason = {id:number;name:string;overview?:string;poster_path?:TmdbImage;season_number:number;air_date?:string;episode_count?:number};
 type TmdbShowDetails = {id:number;name:string;poster_path?:TmdbImage;seasons?:TmdbSeason[]};
 type TmdbCastPerson = {id:number;name:string;profile_path?:TmdbImage;known_for_department?:string};
-type TmdbSeasonCastPerson = TmdbCastPerson & {character?:string};
-type TmdbSeasonCredits = {cast?:TmdbSeasonCastPerson[];guest_stars?:TmdbSeasonCastPerson[]};
-type TmdbAggregateRole = {season_number?:number;episode_count?:number;character?:string};
-type TmdbAggregateCastPerson = TmdbCastPerson & {roles?:TmdbAggregateRole[];total_episode_count?:number};
-type TmdbAggregateCredits = {cast?:TmdbAggregateCastPerson[]};
-const NON_CONTESTANT_CREDIT = /host|presenter|presentatore|conduttore|opinionist|giudice|judge|narrator|voce narrante|speaker/i;
 function normalizePersonName(value:string){return value.normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
-function isNonContestantCredit(value?:string){return Boolean(value&&NON_CONTESTANT_CREDIT.test(value));}
-function keepRealityContestant(person:TmdbAggregateCastPerson|TmdbSeasonCastPerson){
- if("roles" in person && person.roles?.some(role=>isNonContestantCredit(role.character)))return false;
- if("character" in person && isNonContestantCredit(person.character))return false;
- return true;
-}
 const API="https://api.themoviedb.org/3";
 const IMAGE="https://image.tmdb.org/t/p/w500";
 const LANGUAGE="it-IT";
@@ -69,7 +57,7 @@ async function loadAllRealityCast(showId:number,showTitle:string){
  let details:TmdbShowDetails|undefined;
  try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Wikipedia search can still provide available cast pages. */}
  const seasons=(details?.seasons??[]).filter(season=>season.season_number>0);
- let wikiItems=await loadRealityContestants(showTitle);
+ const wikiItems=await loadRealityContestants(showTitle);
  if(seasons.length){
   const coveredCounts=new Map<number,number>();
   for(const person of wikiItems)for(const seasonNumber of person.seasonNumbers)coveredCounts.set(seasonNumber,(coveredCounts.get(seasonNumber)??0)+1);
