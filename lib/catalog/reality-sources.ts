@@ -423,8 +423,24 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
     : seasonQueries(showTitle, seasonNumber);
 
   for (const source of ["wikipedia", "fandom"] as const) {
+    try {
+      const directItems = await loadPageContestants(source, showTitle, showTitle, seasonNumber);
+      if (directItems.length >= 2) {
+        const enriched = source === "wikipedia" ? await attachWikipediaImages(directItems) : directItems;
+        return enriched.map((item) => ({
+          ...item,
+          subtitle: seasonNumber !== undefined
+            ? showTitle + " · Stagione " + seasonNumber
+            : item.seasonNumbers.length
+              ? showTitle + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
+              : showTitle,
+        }));
+      }
+    } catch {
+      // The exact show page may not exist on this provider; use its search index.
+    }
+
     const candidates = new Map<string, number>();
-    candidates.set(showTitle, 100);
     for (const query of queries) {
       try {
         for (const title of await findPages(source, query)) {
@@ -440,7 +456,6 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
     }
 
     const rankedPages = [...candidates.entries()]
-      .filter(([title]) => isRelevantPageTitle(title, showTitle, seasonNumber) || normalizeRealityText(title) === normalizeRealityText(showTitle))
       .sort((a, b) => b[1] - a[1]);
 
     for (const [title] of rankedPages) {

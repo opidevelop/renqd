@@ -95,14 +95,36 @@ async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle
  return [...unique.values()].map(person=>({id:"tmdb-person-"+person.id,title:person.name,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:image(person.profile_path),payload:{tmdbId:showId,tmdbPersonId:person.id,seasonNumbers:[seasonNumber],mediaType:"reality-contestant"}}));
 }
 async function loadAllRealityCast(showId:number,showTitle:string){
- const wikiItems=await loadRealityContestants(showTitle);
- if(wikiItems.length){
-  const people=await attachTmdbPersonImages(wikiItems);
-  return people.map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):showTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
+ let details:TmdbShowDetails|undefined;
+ try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Wiki sources can still provide the complete roster. */}
+ const seasons=(details?.seasons??[]).filter(season=>season.season_number>0);
+ let wikiItems=await loadRealityContestants(showTitle);
+ if(seasons.length){
+  const covered=new Set(wikiItems.flatMap(person=>person.seasonNumbers));
+  const missing=seasons.filter(season=>!covered.has(season.season_number));
+  for(let offset=0;offset<missing.length;offset+=4){
+   const batch=await Promise.all(missing.slice(offset,offset+4).map(season=>loadRealityContestants(showTitle,season.season_number)));
+   for(const seasonItems of batch)wikiItems.push(...seasonItems);
+  }
  }
- const details=await tmdb<TmdbShowDetails>("/tv/"+showId);
+ if(wikiItems.length){
+  const merged=new Map<string,(typeof wikiItems)[number]>();
+  for(const person of wikiItems){
+   const key=normalizePersonName(person.sourcePageTitle||person.title);
+   const existing=merged.get(key);
+   if(existing){
+    existing.seasonNumbers=[...new Set([...existing.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
+    if(!existing.imageUrl&&person.imageUrl)existing.imageUrl=person.imageUrl;
+   }else merged.set(key,{...person,seasonNumbers:[...person.seasonNumbers]});
+  }
+  wikiItems=[...merged.values()];
+  const people=await attachTmdbPersonImages(wikiItems);
+  const resolvedShowTitle=details?.name||showTitle;
+  return people.map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
+ }
+ if(!details)details=await tmdb<TmdbShowDetails>("/tv/"+showId);
  const resolvedShowTitle=details.name||showTitle;
- const seasons=(details.seasons??[]).filter(season=>season.season_number>0);
+ const resolvedSeasons=(details.seasons??[]).filter(season=>season.season_number>0);
  const aggregate=await tmdb<TmdbAggregateCredits>("/tv/"+showId+"/aggregate_credits");
  const people=new Map<number,{person:TmdbAggregateCastPerson;seasons:number[]}>();
  for(const person of (aggregate.cast??[]).filter(keepRealityContestant)){
@@ -113,10 +135,10 @@ async function loadAllRealityCast(showId:number,showTitle:string){
  // Do not accept a tiny aggregate result as a complete cast; query every season instead.
  if(people.size<3){
   people.clear();
-  for(let index=0;index<seasons.length;index+=4){
-   const batch=await Promise.all(seasons.slice(index,index+4).map(season=>tmdb<TmdbAggregateCredits>("/tv/"+showId+"/season/"+season.season_number+"/aggregate_credits")));
+  for(let index=0;index<resolvedSeasons.length;index+=4){
+   const batch=await Promise.all(resolvedSeasons.slice(index,index+4).map(season=>tmdb<TmdbAggregateCredits>("/tv/"+showId+"/season/"+season.season_number+"/aggregate_credits")));
    batch.forEach((entry,batchIndex)=>{
-    const seasonNumber=seasons[index+batchIndex].season_number;
+    const seasonNumber=resolvedSeasons[index+batchIndex].season_number;
     for(const person of (entry.cast??[]).filter(keepRealityContestant)){
      if(!person?.id||!person.name)continue;
      const existing=people.get(person.id);
