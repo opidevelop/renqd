@@ -157,8 +157,10 @@ function contestantFromLink(
 }
 
 function rowPerson(row: ParsedRow, showTitle: string, source: WikiSource, sourceUrl: string, seasonNumber?: number) {
-  // Inspect every cell and rank links by their contents, not by a fixed header or column.
-  for (const cell of row.cells) {
+  // The participant is usually in one of the first two populated cells
+  // (after optional rank/image cells). Later columns commonly link to other shows.
+  const populated = row.cells.filter((cell) => cell.text.length > 0).slice(0, 2);
+  for (const cell of populated) {
     const links = extractCellLinks(cell.html);
     for (const link of links) {
       const person = contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber);
