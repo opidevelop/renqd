@@ -3562,3 +3562,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Nessuna modifica a Supabase, schema, migrazioni, RPC, RLS o API server.
 - Per rispettare la richiesta di non deployare, aggiunto temporaneamente `vercel.json` con `git.deploymentEnabled.main = false`. Vercel non ha creato deployment per il commit applicativo (ricerca per SHA: zero risultati). Rimuovere questa protezione soltanto quando l'utente autorizzerà il deployment.
 - GitHub Actions Code quality run `47101916498`: in corso al momento dell'aggiornamento; installazione dipendenze in esecuzione, test parser, TypeScript, ESLint e build non ancora completati. Nessun test browser manuale eseguito.
+
+
+### Verifica conclusiva — allineamento Rumix (3 dicembre 2026)
+
+- HEAD applicativo corrente su `main`: `2bdda651e03b6b1271c3a47c7f8f9637c1a88b73`. Commit correlati: `9f63bffc4c676c096c4f7043b1d6190dda8e31a1` (implementazione), `fdaab07d4222c685955cd9fc706651de57586933` (pulizia import), `2bdda651e03b6b1271c3a47c7f8f9637c1a88b73` (markup card identico a Lalaparuza). Aggiornamento documentale: `e1eae71930952a55adfb097d16ea4d6c25990f0a`.
+- GitHub Actions Code quality #1512 sul commit `9f63bff`: SUCCESS; parser Drag Race, motore narrativo, TypeScript, ESLint e Production Build superati.
+- GitHub Actions Code quality #1513 sul commit documentale `e1eae71` e #1514 sul commit `fdaab07`: SUCCESS; TypeScript, ESLint e Production Build superati.
+- GitHub Actions Code quality #1515 sul commit corrente `2bdda65`: parser e motore narrativo superati, TypeScript superato; ESLint in esecuzione e Production Build in attesa al momento dell'aggiornamento. Non dichiarare ancora la CI finale completata.
+- Vercel: nessun deployment trovato per il commit corrente. La protezione `vercel.json` (`git.deploymentEnabled.main = false`) resta attiva fino a esplicita autorizzazione al rilascio.
+- Nessuna verifica browser autenticata o visuale manuale eseguita; nessuna modifica DB/Supabase.
