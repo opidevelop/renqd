@@ -100,8 +100,9 @@ async function loadAllRealityCast(showId:number,showTitle:string){
  const seasons=(details?.seasons??[]).filter(season=>season.season_number>0);
  let wikiItems=await loadRealityContestants(showTitle);
  if(seasons.length){
-  const covered=new Set(wikiItems.flatMap(person=>person.seasonNumbers));
-  const missing=seasons.filter(season=>!covered.has(season.season_number));
+  const coveredCounts=new Map<number,number>();
+  for(const person of wikiItems)for(const seasonNumber of person.seasonNumbers)coveredCounts.set(seasonNumber,(coveredCounts.get(seasonNumber)??0)+1);
+  const missing=seasons.filter(season=>(coveredCounts.get(season.season_number)??0)<2);
   for(let offset=0;offset<missing.length;offset+=4){
    const batch=await Promise.all(missing.slice(offset,offset+4).map(season=>loadRealityContestants(showTitle,season.season_number)));
    for(const seasonItems of batch)wikiItems.push(...seasonItems);
