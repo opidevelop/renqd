@@ -3609,3 +3609,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Modifiche su `main`: `lib/catalog/reality-sources.ts` limita il recupero a Wikipedia; `app/api/catalog/film/route.ts` disabilita i fallback cast/immagini TMDB; `scripts/verify-reality-catalog.mjs` non considera più Fandom nel perimetro del test diagnostico.
 - La decisione stabile del 19 novembre 2026 sulle fonti Reality TV non viene riscritta: questa è una deroga diagnostica temporanea e reversibile, da rimuovere o sostituire dopo l'analisi dei risultati.
 - Test di parser e build/CI: in attesa di esecuzione sul commit risultante. Nessun deployment Production richiesto in questa fase; prima si esamina il risultato CI e si decide il collaudo.
+
+
+## 3 dicembre 2026 — Correzione endpoint e parser Wikipedia Reality TV
+
+- Corretto l'endpoint MediaWiki italiano da `https://it.wikipedia.org/w` a `https://it.wikipedia.org/w/api.php`: il precedente URL non puntava all'API JSON utilizzata dalle richieste di ricerca, parsing e miniature.
+- Esteso il riconoscimento delle sezioni e delle intestazioni tabellari ai termini «Naufrago» e «Naufraghi», usati nelle pagine dell'Isola dei Famosi.
+- I risultati parziali validi non vengono più scartati solo perché una pagina restituisce meno di due concorrenti; vengono aggregati e deduplicati con gli altri risultati Wikipedia.
+- Aggiornati i test automatici per coprire intestazioni «Naufrago/Naufraghi» e il riconoscimento delle sezioni, mantenendo i test esistenti sul Grande Fratello VIP.
+- Resta attiva la modalità diagnostica Wikipedia-only: TMDB identifica il programma e le stagioni, ma non fornisce concorrenti o fallback; Fandom resta escluso secondo il perimetro diagnostico e le decisioni vincolanti.
+- Nessuna modifica a database, migrazioni, RPC, RLS o permessi.
+- CI e build Production devono risultare verdi prima del rilascio manuale Vercel Production. Il collaudo funzionale autenticato dei due reality resta da confermare dall'utente dopo il deployment.
