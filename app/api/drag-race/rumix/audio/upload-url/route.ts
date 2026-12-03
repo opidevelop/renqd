@@ -19,4 +19,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Il file deve essere MP3, massimo 50 MB, nominato IDCANZONE_Nomecanzone.mp3 (con l'ID selezionato) e accompagnato dalla conferma di autorizzazione." }, { status: 400 });
   }
   const songCode = expectedSongCode;
-  const stem = filename.slice(expectedSongCode.length + 1, -4);¶»§q«^
+  const stem = filename.slice(expectedSongCode.length + 1, -4);
+  const { data: song } = await supabase.from("drag_race_rumix_songs").select("id,song_code").eq("song_code", songCode).is("deleted_at", null).maybeSingle();
+  if (!song) return NextResponse.json({ error: "ID CANZONE non presente nel catalogo. Crea prima la canzone/versione." }, { status: 404 });
+  const cleanStem = stem.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^\.+/, "").slice(0, 100);
+  if (!cleanStem) return NextResponse.json({ error: "Nome file non valido." }, { status: 400 });
+  const safeFilename = `${songCode}_${cleanStem}.mp3`;
+  const objectKey = `rumix/${song.id}/${safeFilename}`;
+  const uploadUrl = await createRumixUploadUrl(storage, objectKey, "audio/mpeg");
+  return NextResponse.json({ uploadUrl, objectKey, filename: safeFilename, songId: song.id, expiresIn: 300 });
+}

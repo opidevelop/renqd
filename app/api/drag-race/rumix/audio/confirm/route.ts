@@ -21,4 +21,27 @@ export async function POST(request: Request) {
   if (!song || !filename.toUpperCase().startsWith(song.song_code.toUpperCase() + "_")) return NextResponse.json({ error: "Il file non corrisponde all'ID CANZONE." }, { status: 400 });
   let head;
   try {
-    head = await headRumixObject(storage, objectKey)¶»§q«^
+    head = await headRumixObject(storage, objectKey);
+  } catch {
+    return NextResponse.json({ error: "Il file non risulta caricato su Cloudflare R2." }, { status: 409 });
+  }
+  if (!head.ContentLength || head.ContentLength > 50 * 1024 * 1024 || head.ContentType !== "audio/mpeg") {
+    return NextResponse.json({ error: "Il file caricato non Ã¨ un MP3 valido o supera 50 MB." }, { status: 400 });
+  }
+  const previousKey = song.audio_object_key;
+  const { error } = await supabase.from("drag_race_rumix_songs").update({
+    audio_object_key: objectKey,
+    audio_filename: filename,
+    audio_status: "AVAILABLE",
+    audio_authorized_at: new Date().toISOString(),
+    audio_authorized_by: user.id,
+    updated_by: user.id,
+  }).eq("id", songId);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  let cleanupWarning: string | null = null;
+  if (previousKey && previousKey !== objectKey) {
+    try { await deleteRumixObject(storage, previousKey); }
+    catch { cleanupWarning = "Nuovo audio attivo; il file precedente resta da pulire su R2."; }
+  }
+  return NextResponse.json({ ok: true, filename, warning: cleanupWarning });
+}

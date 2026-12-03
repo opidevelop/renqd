@@ -24,4 +24,13 @@ export async function POST(request: Request) {
   const access = await getRumixAccess(["OWNER"]);
   if ("response" in access) return access.response;
   const { supabase, user } = access;
-  const body = await request.json().c¶»§q«^
+  const body = await request.json().catch(() => null);
+  const id = typeof body?.id === "string" ? body.id : "";
+  if (!id) return NextResponse.json({ error: "ID verso mancante." }, { status: 400 });
+  const { data, error } = await supabase.from("drag_race_rumix_verses")
+    .update({ deleted_at: null, deleted_by: null, updated_by: user.id })
+    .eq("id", id).not("deleted_at", "is", null).select("id").maybeSingle();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ error: "Verso non trovato nel cestino." }, { status: 404 });
+  return NextResponse.json({ ok: true, restored: true });
+}

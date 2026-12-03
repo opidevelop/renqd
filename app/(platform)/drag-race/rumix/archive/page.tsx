@@ -26,4 +26,16 @@ export default async function RumixArchivePage() {
   const count = (snapshot: unknown) => Array.isArray(snapshot) ? snapshot.length : 0;
   return (
     <main className="drag-race-page rumix-page">
-      <Link className="dra¶»§q«^
+      <Link className="drag-back" href="/drag-race/rumix"><ArrowLeft size={16}/> Rumix</Link>
+      <header className="rumix-archive-heading"><span>THE COLLECTION</span><h1>RUMIX <em>ARCHIVE.</em></h1><p>Le classifiche VOTY e i ranking Rumixes pubblicati su Renqd.</p></header>
+      <section className="rumix-archive-section">
+        <h2><Trophy size={18}/> Verse of the Year</h2>
+        {years.length ? years.map((year) => <div className="rumix-archive-year" key={year}><h3>{year}</h3>{voty.filter((item)=>item.archive_year===year).map((archive)=><Link className="rumix-archive-card" href={"/drag-race/rumix/archive/"+archive.id} key={archive.id}><strong>{archive.title}</strong><span>{count(archive.snapshot)} versi Â· {archive.mode}</span></Link>)}</div>) : <p className="rumix-archive-empty">I primi VOTY appariranno qui dopo la pubblicazione.</p>}
+      </section>
+      <section className="rumix-archive-section">
+        <h2><Disc3 size={18}/> Rumixes</h2>
+        {rumixes.length ? rumixes.map((archive)=><Link className="rumix-archive-card" href={"/drag-race/rumix/archive/"+archive.id} key={archive.id}><strong>{archive.title}</strong><span>{count(archive.snapshot)} canzoni Â· {archive.mode}</span></Link>) : <p className="rumix-archive-empty">Le classifiche Rumixes pubblicate appariranno qui.</p>}
+      </section>
+    </main>
+  );
+}

@@ -24,4 +24,8 @@ export default async function RumixArchiveDetailPage({ params }: { params: Promi
   return (
     <main className="drag-race-page rumix-page">
       <Link className="drag-back" href="/drag-race/rumix/archive"><ArrowLeft size={16}/> Archivio Rumix</Link>
-      <header className="rumix-¶»§q«^
+      <header className="rumix-archive-heading"><span>{archive.kind === "VOTY" ? "VERSE OF THE YEAR Â· "+archive.archive_year : "RUMIXES Â· ARCHIVE"}</span><h1>{archive.title}</h1><p>Pubblicato su Renqd Â· ModalitÃ  {archive.mode}</p></header>
+      <section className="rumix-archive-results">{items.map((item,index)=><article className="rumix-archive-result" key={item.id}><strong className="rumix-archive-position">{String(item.rank_position ?? index+1).padStart(2,"0")}</strong><div><h3>{item.title}</h3>{archive.kind==="VOTY"&&item.description&&<RumixLyricsDisclosure lyrics={item.description}/>}</div>{item.previewUrl&&<MusicPreviewButton src={item.previewUrl} title={item.title}/>}</article>)}</section>
+    </main>
+  );
+}

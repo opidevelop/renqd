@@ -20,4 +20,23 @@ export async function POST(request: Request) {
 
   const { data: season, error: seasonError } = await supabase.from("drag_race_catalog_seasons")
     .select("id,franchise_id,year").eq("id", seasonId).maybeSingle();
-  if (seasonError || !season || season.franc¶»§q«^
+  if (seasonError || !season || season.franchise_id !== franchiseId) return NextResponse.json({ error: "La stagione non appartiene al franchise selezionato." }, { status: 400 });
+  if (season.year && Number(season.year) !== year) return NextResponse.json({ error: "L'anno deve corrispondere all'anno di inizio della stagione nel catalogo." }, { status: 400 });
+
+  const { data: existing } = await supabase.from("drag_race_rumix_songs").select("id").eq("song_code", songCode).maybeSingle();
+  if (existing) return NextResponse.json({ error: "ID CANZONE giÃ  utilizzato. Ogni versione deve avere un identificativo univoco." }, { status: 409 });
+
+  const { data: song, error } = await supabase.from("drag_race_rumix_songs").insert({
+    song_code: songCode,
+    title,
+    version_label: versionLabel,
+    franchise_id: franchiseId,
+    season_id: seasonId,
+    year,
+    audio_status: "DISABLED",
+    created_by: user.id,
+    updated_by: user.id,
+  }).select("id,song_code,title,version_label,franchise_id,season_id,year,audio_status").single();
+  if (error || !song) return NextResponse.json({ error: error?.message ?? "Impossibile creare la canzone." }, { status: 500 });
+  return NextResponse.json({ ok: true, song }, { status: 201 });
+}

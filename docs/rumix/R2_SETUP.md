@@ -46,4 +46,31 @@ Per l'upload diretto dal browser configurare il CORS del bucket con origini espl
       "Accept-Ranges",
       "Content-Range"
     ],
-    "MaxAgeSecon¶»§q«^
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Per test su URL Preview Vercel aggiungere soltanto gli hostname effettivamente utilizzati, evitando wildcard ampie.
+
+## 5. Formato e autorizzazione
+
+- Formato accettato: MP3 (`audio/mpeg`).
+- Dimensione massima per file: 50 MB.
+- Nome obbligatorio: `IDCANZONE_Nomecanzone.mp3`.
+- Il prefisso deve coincidere con l'ID CANZONE giÃ  creato nel catalogo.
+- L'OWNER deve confermare di possedere i diritti o l'autorizzazione per archiviare e riprodurre il file.
+- Il bucket non viene mai reso pubblico. Gli URL firmati sono generati dal backend e hanno durata limitata.
+
+## 6. Verifica prima dell'attivazione
+
+Dopo la configurazione:
+
+1. caricare un MP3 di prova;
+2. verificare HEAD/Content-Type/Content-Length;
+3. riprodurre il brano da un account USER approvato;
+4. verificare le richieste HTTP Range e il salto al timestamp iniziale;
+5. verificare che un account non approvato e un visitatore anonimo non possano ottenere URL audio;
+6. verificare sostituzione file e pulizia del vecchio oggetto.
+
+Non considerare il player audio pronto per Production finchÃ© questi test non sono stati completati.

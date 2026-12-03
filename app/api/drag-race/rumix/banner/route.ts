@@ -23,4 +23,18 @@ export async function POST(request: Request) {
   const leftQueenId = typeof body?.leftQueenId === "string" ? body.leftQueenId : null;
   const rightQueenId = typeof body?.rightQueenId === "string" ? body.rightQueenId : null;
   const ids = [leftQueenId, rightQueenId].filter(Boolean) as string[];
-  if (ids.length) ¶»§q«^
+  if (ids.length) {
+    const { data: queens, error } = await supabase.from("drag_race_catalog_queens").select("id,identity_status").in("id", ids);
+    if (error || (queens ?? []).length !== ids.length || (queens ?? []).some((queen) => queen.identity_status !== "VERIFIED")) {
+      return NextResponse.json({ error: "Seleziona Queen verificate nel catalogo." }, { status: 400 });
+    }
+  }
+  const { error } = await supabase.from("drag_race_rumix_banner_settings").update({
+    left_queen_id: leftQueenId,
+    right_queen_id: rightQueenId,
+    updated_by: user.id,
+    updated_at: new Date().toISOString(),
+  }).eq("singleton", true);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
