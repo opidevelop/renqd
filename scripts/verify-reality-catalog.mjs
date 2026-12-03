@@ -146,3 +146,37 @@ assert.deepEqual(naufraghi.map((person) => person.title), [
   "Alessandro Cecchi Paone",
   "Marco Mazzoli",
 ]);
+
+
+// Structural roster detection: no fixed contestant header or column label is required.
+const traitorsHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Ruolo</th><th>Nome</th><th>Esito</th></tr>",
+  '<tr><td>Traditore</td><td><a href="/wiki/Giuseppe_Giofr%C3%A8">Giuseppe Giofrè</a></td><td>Vincitore</td></tr>',
+  '<tr><td>Leale</td><td><a href="/wiki/Giancarlo_Commare">Giancarlo Commare</a></td><td>Bandito</td></tr>',
+  '<tr><td>Leale</td><td><a href="/wiki/Tess_Masazza">Tess Masazza</a></td><td>Bandita</td></tr>',
+  "</table>",
+].join("");
+const traitors = parseRealityContestantsFromHtml(
+  traitorsHtml,
+  "The Traitors Italia",
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/The_Traitors_Italia",
+  1,
+);
+assert.deepEqual(traitors.map((person) => person.sourcePageTitle), [
+  "Giuseppe Giofrè",
+  "Giancarlo Commare",
+  "Tess Masazza",
+]);
+assert.equal(traitors[0].seasonNumbers[0], 1);
+
+// The same structural rule supports bullet lists with no roster heading.
+const listRoster = parseRealityContestantsFromHtml(
+  '<ul><li><a href="/wiki/Ada_Lovelace">Ada Lovelace</a></li><li><a href="/wiki/Grace_Hopper">Grace Hopper</a></li></ul>',
+  "Test Reality",
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Test_Reality",
+  2,
+);
+assert.deepEqual(listRoster.map((person) => person.sourcePageTitle), ["Ada Lovelace", "Grace Hopper"]);
