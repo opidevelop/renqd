@@ -273,7 +273,8 @@ export function isRelevantPageTitle(title: string, showTitle: string, seasonNumb
     return extractRealitySeasonNumber(title, showTitle) === seasonNumber
       || normalizedTitle === normalizedShow;
   }
-  return extractRealitySeasonNumber(title, showTitle) === null || normalizedTitle === normalizedShow;
+  // In all-seasons mode, dedicated edition pages are valid results too.
+  return true;
 }
 
 function deduplicateContestants(items: RealityContestant[]) {
@@ -499,9 +500,12 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
       }
     }
 
+    const hasDedicatedEditionPages = seasonNumber === undefined
+      && [...candidates.keys()].some((title) => extractRealitySeasonNumber(title, showTitle) !== null);
     const rankedPages = [...candidates.entries()].sort((a, b) => b[1] - a[1]);
     const collected: RealityContestant[] = [];
     for (const [title] of rankedPages) {
+      if (hasDedicatedEditionPages && extractRealitySeasonNumber(title, showTitle) === null) continue;
       try {
         const items = await loadPageContestants(source, title, showTitle, seasonNumber);
         if (items.length >= 2) collected.push(...items);
