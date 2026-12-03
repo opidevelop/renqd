@@ -463,7 +463,8 @@ function formatContestantSubtitles(items: RealityContestant[], showTitle: string
 }
 
 export async function loadRealityContestants(showTitle: string, seasonNumber?: number) {
-  for (const source of ["wikipedia", "fandom"] as const) {
+  // Temporary diagnostic mode: Wikipedia is the only automated reality-cast source.
+  for (const source of ["wikipedia"] as const) {
     const candidates = new Map<string, number>();
 
     if (seasonNumber !== undefined) {
