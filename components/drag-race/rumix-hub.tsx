@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ChevronUp, Disc3, FileSpreadsheet, Headphones, Music2, Plus, Search, Sparkles, Trash2, RotateCcw, UploadCloud } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Disc3, FileSpreadsheet, Headphones, Music2, Plus, Search, Sparkles, Trash2, RotateCcw, UploadCloud, Trophy } from "lucide-react";
 import { MusicPreviewButton } from "@/components/music-preview-button";
+import { FranchiseBanner } from "@/components/franchise-banner";
 
 type Franchise = { id: string; name: string };
 type Season = { id: string; name: string; season_number: number | null; year: number | null; franchise_id: string };
@@ -49,10 +50,10 @@ function errorMessage(value: unknown, fallback: string) {
 export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: boolean }) {
   const router = useRouter();
   const [catalog, setCatalog] = useState<Catalog>(emptyCatalog);
-  const [banner, setBanner] = useState<{left: Queen | null; right: Queen | null}>({left:null,right:null});
   const [deletedVerses, setDeletedVerses] = useState<DeletedVerse[]>([]);
   const currentYear = new Date().getFullYear();
   const [tab, setTab] = useState<Tab>("VERSES");
+  const [expandedTab, setExpandedTab] = useState<Tab | null>(null);
   const [mode, setMode] = useState<Mode>("renq");
   const [visibility, setVisibility] = useState<"reveal" | "live">("reveal");
   const [year, setYear] = useState(currentYear);
@@ -88,26 +89,19 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioAuthorized, setAudioAuthorized] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
-  const [bannerLeftId, setBannerLeftId] = useState("");
-  const [bannerRightId, setBannerRightId] = useState("");
 
   const loadCatalog = useCallback(async () => {
     try {
-      const [catalogResponse, bannerResponse, trashResponse] = await Promise.all([
+      const [catalogResponse, trashResponse] = await Promise.all([
         fetch("/api/drag-race/rumix/catalog", { cache: "no-store" }),
-        fetch("/api/drag-race/rumix/banner", { cache: "no-store" }),
         isOwner ? fetch("/api/drag-race/rumix/trash", { cache: "no-store" }) : Promise.resolve(null),
       ]);
       const catalogData = await catalogResponse.json();
       if (!catalogResponse.ok) throw new Error(errorMessage(catalogData, "Catalogo non disponibile."));
       setCatalog({ ...emptyCatalog, ...catalogData });
       setVotySelection(null);
-      const bannerData = await bannerResponse.json().catch(() => ({}));
-      setBanner({ left: bannerData.left ?? null, right: bannerData.right ?? null });
       const trashData = trashResponse ? await trashResponse.json().catch(() => ({})) : { verses: [] };
       setDeletedVerses(trashData.verses ?? []);
-      setBannerLeftId(bannerData.left?.id ?? "");
-      setBannerRightId(bannerData.right?.id ?? "");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossibile caricare il catalogo Rumix.");
     } finally {
@@ -150,8 +144,6 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
   const selectedSong = catalog.songs.find((song) => song.song_code === verseSongCode) ?? null;
   const eligibleQueens = selectedSong ? catalog.queens.filter((queen) => catalog.participations.some((entry) => entry.queen_id === queen.id && entry.season_id === selectedSong.season_id)) : [];
   const selectedOwnerSong = catalog.songs.find((song) => song.id === uploadSongId) ?? null;
-  const bannerLeft = banner.left ?? catalog.queens[0] ?? null;
-  const bannerRight = banner.right ?? catalog.queens[1] ?? null;
   const seasonsForSongFranchise = catalog.seasons.filter((season) => season.franchise_id === songFranchise);
 
   function toggleSelection(id: string, ids: string[], setter: (next: string[]) => void) {
@@ -286,18 +278,6 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
     finally { setBusy(false); }
   }
 
-  async function saveBanner() {
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const response = await fetch("/api/drag-race/rumix/banner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leftQueenId: bannerLeftId || null, rightQueenId: bannerRightId || null }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(errorMessage(result, "Impossibile aggiornare il banner."));
-      setMessage("Artwork del banner aggiornati.");
-      await loadCatalog();
-    } catch (e) { setError(e instanceof Error ? e.message : "Errore nel salvataggio del banner."); }
-    finally { setBusy(false); }
-  }
-
   const activeItems = tab === "RUMIXES" ? filteredSongs : filteredVerses;
   const selectedCount = tab === "VERSES" ? selectedVerses.length : tab === "VOTY" ? selectedVoty.length : selectedSongs.length;
   const currentSelectedIds = tab === "VERSES" ? selectedVerses : tab === "VOTY" ? selectedVoty : selectedSongs;
@@ -305,46 +285,52 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
   const visibleIds = activeItems.map((item) => item.id);
 
   return (
-    <main className="drag-race-page rumix-page">
+    <main className="drag-race-page rumix-page drag-race-pop-lalaparuza">
       <a className="drag-back" href="/drag-race">← Drag Race</a>
-      <header className="rumix-hero">
-        <div className="rumix-hero-copy">
-          <span className="rumix-eyebrow"><Sparkles size={13}/> RENQD ORIGINAL · DRAG RACE</span>
-          <span className="rumix-kicker">THE MUSIC. THE VERSES. THE RANKING.</span>
-          <h1>RUM<span>IX.</span></h1>
-          <p>Ascolta, riconosci e classifica le performance che hanno fatto la storia di Drag Race.</p>
-          <div className="rumix-hero-tags"><i>01 · VERSES</i><i>02 · VOTY</i><i>03 · RUMIXES</i></div>
-        </div>
-        <div className="rumix-hero-art">
-          {bannerLeft?.image_url ? <div className="rumix-queen rumix-queen-left" role="img" aria-label={bannerLeft.name} style={{backgroundImage:"url("+bannerLeft.image_url+")"}}/> : <span className="rumix-art-placeholder rumix-art-left">R</span>}
-          {bannerRight?.image_url ? <div className="rumix-queen rumix-queen-right" role="img" aria-label={bannerRight.name} style={{backgroundImage:"url("+bannerRight.image_url+")"}}/> : <span className="rumix-art-placeholder rumix-art-right">X</span>}
-          <span className="rumix-art-disc rumix-disc-one"/><span className="rumix-art-disc rumix-disc-two"/>
-          <span className="rumix-art-wordmark">RUMIX<br/>STAGE</span>
-        </div>
-      </header>
+      <FranchiseBanner
+        bannerId="drag-race-rumix"
+        theme="drag"
+        background="/images/banners/drag-race/dragrace_2.webp"
+        title={<>Rumi<em>x.</em></>}
+        description="Ascolta, riconosci e classifica le performance che hanno fatto la storia di Drag Race."
+        characters={[{src:"/images/banners/drag-race/queens/morouli.webp"},{src:"/images/banners/drag-race/queens/untitled-design1.webp"}]}
+      />
 
-      {isOwner && <section className="rumix-banner-editor">
-        <details>
-          <summary>Modifica artwork del banner</summary>
-          <div className="rumix-banner-editor-fields">
-            <label>Queen sinistra<select value={bannerLeftId} onChange={(e)=>setBannerLeftId(e.target.value)}><option value="">Artwork predefinito</option>{catalog.queens.map((queen)=><option key={queen.id} value={queen.id}>{queen.name}</option>)}</select></label>
-            <label>Queen destra<select value={bannerRightId} onChange={(e)=>setBannerRightId(e.target.value)}><option value="">Artwork predefinito</option>{catalog.queens.map((queen)=><option key={queen.id} value={queen.id}>{queen.name}</option>)}</select></label>
-            <button type="button" onClick={()=>void saveBanner()} disabled={busy}>Salva artwork</button>
-          </div>
-        </details>
-      </section>}
+      <section className="drag-lala-section-head rumix-menu-heading">
+        <div><span>CHOOSE YOUR RANKING</span><h2>Pick your <em>verse.</em></h2></div>
+        <small>3 MENÙ · 4 MODALITÀ</small>
+      </section>
+      <section className="drag-lala-collectibles rumix-menu-cards" aria-label="Sezioni Rumix">
+        {([
+          {value:"VERSES",label:"Verses",eyebrow:"SING · RANK · REVEAL",description:"Seleziona e classifica i singoli versi delle Queen.",number:"01",tone:"rose",icon:Music2},
+          {value:"VOTY",label:"VOTY",eyebrow:"VERSE OF THE YEAR",description:"Raccogli i versi dell’anno e incorona la performance migliore.",number:"02",tone:"violet",icon:Trophy},
+          {value:"RUMIXES",label:"Rumixes",eyebrow:"THE COMPLETE SONGS",description:"Seleziona e classifica tutte le canzoni delle challenge Drag Race.",number:"03",tone:"plum",icon:Disc3},
+        ] as Array<{value:Tab;label:string;eyebrow:string;description:string;number:string;tone:string;icon:typeof Music2}>).map(({value,label,eyebrow,description,number,tone,icon:Icon})=>(
+          <button
+            type="button"
+            key={value}
+            className={`drag-lala-card drag-race-pop-card${expandedTab===value?" is-active":""}`}
+            data-tone={tone}
+            aria-expanded={expandedTab===value}
+            aria-controls="rumix-builder"
+            onClick={()=>{
+              setExpandedTab(current=>current===value?null:value);
+              setTab(value);
+              setTitle(value==="VOTY"?"VOTY "+year:value==="RUMIXES"?"Rumixes":"Verses");
+              setFranchiseFilter("");setSeasonFilter("");setQueenFilter("");setYearFilter("");setTypeFilter("Tutte");setSearch("");
+            }}
+          >
+            <span className="drag-race-pop-card-top"><b>{number}</b><span>{label.toUpperCase()}</span></span>
+            <span className="drag-race-pop-card-art" aria-hidden="true"><span className="drag-race-pop-card-halo"/><Icon size={66} strokeWidth={1.6}/><span className="drag-race-pop-card-star">✦</span></span>
+            <span className="drag-race-pop-card-copy"><span className="drag-race-pop-card-eyebrow">{eyebrow}</span><h2>{label}</h2><p>{description}</p></span>
+            <span className="drag-race-pop-card-status">{expandedTab===value?"CHIUDI IL MENU":"APRI IL MENU"} <ArrowUpRight size={15}/></span>
+          </button>
+        ))}
+      </section>
 
       <div className="rumix-archive-link"><Link href="/drag-race/rumix/archive">Consulta l’archivio VOTY e Rumixes <ArrowRight size={14}/></Link></div>
 
-      <section className="rumix-tabs" aria-label="Sezioni Rumix">
-        {([["VERSES","Verses","Singoli versi delle Queen"],["VOTY","VOTY","Verse of the Year"],["RUMIXES","Rumixes","Classifica delle canzoni"]] as Array<[Tab,string,string]>).map(([value,label,sub])=>
-          <button type="button" key={value} className={tab===value?"is-active":""} onClick={()=>{setTab(value);setTitle(value==="VOTY"?"VOTY "+year:value==="RUMIXES"?"Rumixes":"Verses");setFranchiseFilter("");setSeasonFilter("");setQueenFilter("");setYearFilter("");setTypeFilter("Tutte");setSearch("");}}>
-            <span>{label}</span><small>{sub}</small>
-          </button>
-        )}
-      </section>
-
-      <section className="rumix-builder">
+      {expandedTab && <section id="rumix-builder" className="rumix-builder">
         <div className="rumix-builder-heading">
           <div><span className="rumix-section-kicker">BUILD YOUR RANKING</span><h2>{tab==="VERSES"?"Classifica Verses":tab==="VOTY"?"Verse of the Year":"Rumixes"}</h2></div>
           <span className="rumix-selection-count">{selectedCount} selezionati</span>
@@ -391,7 +377,7 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
           <div className="rumix-mode-picker"><span>Modalità</span>{modeOptions.map((option)=><button type="button" key={option.value} className={mode===option.value?"is-active":""} onClick={()=>setMode(option.value)}>{option.label}</button>)}</div>
           <button type="button" className="rumix-create-button" onClick={()=>void createRanking()} disabled={busy||selectedCount===0}><span>{busy?"Preparazione…":"Crea Renq"}</span><ArrowRight size={17}/></button>
         </div>
-      </section>
+      </section>}
 
       {(message||error) && <div className={error?"rumix-feedback is-error":"rumix-feedback"}>{error||message}</div>}
 

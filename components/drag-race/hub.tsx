@@ -69,6 +69,16 @@ const modules = [
     status: "Gioca",
     tone: "plum",
   },
+  {
+    title: "Rumix",
+    eyebrow: "ASCOLTA · CLASSIFICA · RICONOSCI",
+    desc: "Classifica i versi delle Queen, scegli il VOTY e raccogli tutte le canzoni Drag Race.",
+    tags: ["VERSES", "VOTY", "RUMIXES"],
+    icon: Music2,
+    href: "/drag-race/rumix",
+    status: "Gioca",
+    tone: "plum",
+  },
 ] as const;
 
 export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFranchises }: Props) {
@@ -288,21 +298,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
             </div>
           ))}
         </div>
-        <Link className="drag-race-module-card drag-race-pop-card drag-race-rumix-card" data-tone="plum" href="/drag-race/rumix">
-          <span className="drag-race-pop-card-top" aria-hidden="true" />
-          <span className="drag-race-pop-card-art" aria-hidden="true">
-            <span className="drag-race-pop-card-halo" />
-            <Music2 size={34} strokeWidth={1.65} />
-            <span className="drag-race-pop-card-star">✦</span>
-          </span>
-          <span className="drag-race-module-copy drag-race-pop-card-copy">
-            <span className="drag-race-pop-card-eyebrow">CLASSIFICA · ASCOLTA · RICONOSCI</span>
-            <strong>Rumix</strong>
-            <small>Verses, Verse of the Year e ranking di tutte le canzoni Drag Race.</small>
-          </span>
-          <span className="drag-race-module-status drag-race-pop-card-status is-ready">Scopri <ArrowUpRight size={15} /></span>
-          <span className="drag-race-pop-card-shine" aria-hidden="true" />
-        </Link>
+
       </section>
 
       {canManageCatalog && (

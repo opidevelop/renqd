@@ -1256,3 +1256,10 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 12. **Cloudflare R2** è l'archivio audio privato; Supabase resta il database. I bucket non sono pubblici. Il backend emette URL firmati temporanei; il browser non riceve credenziali permanenti. L'audio è collegato alla versione tramite ID CANZONE e chiave oggetto R2, non tramite URL compilati nell'Excel.
 13. VOTY e Rumixes pubblicati sono raccolti in un archivio consultabile interno a Renqd. Le revisioni del Renq pubblicato aggiornano lo snapshot archivio senza cancellare lo storico delle revisioni.
 14. La pagina Rumix include un banner con due artwork Queen sostituibili e riordinabili dall'OWNER. La card Rumix è collocata sotto la griglia 2×2 dei moduli Drag Race.
+
+
+## Decisioni approvate — uniformità UX Rumix (3 dicembre 2026)
+
+1. Nella home `/drag-race`, Rumix è una card standard identica alle altre modalità. Su desktop le cinque card sono disposte in due righe: tre nella prima e due centrate nella seconda.
+2. Il banner della pagina Rumix utilizza integralmente il componente condiviso `FranchiseBanner`, come Lalaparuza e le altre pagine Drag Race: sfondo, testo, sottotitolo, segmenti colorati, posizione del testo e artwork Queen sono gestiti dal medesimo editor. Non deve esistere un editor separato «Modifica artwork del banner».
+3. Verses, VOTY e Rumixes sono tre card con lo stesso design delle modalità di Lalaparuza. Il clic apre/chiude il menu di configurazione corrispondente; al massimo un menu è aperto alla volta e inizialmente tutti i menu sono chiusi.
