@@ -302,10 +302,10 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
       </section>
       <section className="drag-lala-collectibles rumix-menu-cards" aria-label="Sezioni Rumix">
         {([
-          {value:"VERSES",label:"Verses",eyebrow:"SING · RANK · REVEAL",description:"Seleziona e classifica i singoli versi delle Queen.",number:"01",tone:"rose",icon:Music2},
-          {value:"VOTY",label:"VOTY",eyebrow:"VERSE OF THE YEAR",description:"Raccogli i versi dell’anno e incorona la performance migliore.",number:"02",tone:"violet",icon:Trophy},
-          {value:"RUMIXES",label:"Rumixes",eyebrow:"THE COMPLETE SONGS",description:"Seleziona e classifica tutte le canzoni delle challenge Drag Race.",number:"03",tone:"plum",icon:Disc3},
-        ] as Array<{value:Tab;label:string;eyebrow:string;description:string;number:string;tone:string;icon:typeof Music2}>).map(({value,label,eyebrow,description,number,tone,icon:Icon})=>(
+          {value:"VERSES",label:"Verses",eyebrow:"SING · RANK · REVEAL",description:"Seleziona e classifica i singoli versi delle Queen.",tone:"rose",icon:Music2},
+          {value:"VOTY",label:"VOTY",eyebrow:"VERSE OF THE YEAR",description:"Raccogli i versi dell’anno e incorona la performance migliore.",tone:"violet",icon:Trophy},
+          {value:"RUMIXES",label:"Rumixes",eyebrow:"THE COMPLETE SONGS",description:"Seleziona e classifica tutte le canzoni delle challenge Drag Race.",tone:"plum",icon:Disc3},
+        ] as Array<{value:Tab;label:string;eyebrow:string;description:string;tone:string;icon:typeof Music2}>).map(({value,label,eyebrow,description,tone,icon:Icon})=>(
           <button
             type="button"
             key={value}
@@ -320,7 +320,7 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
               setFranchiseFilter("");setSeasonFilter("");setQueenFilter("");setYearFilter("");setTypeFilter("Tutte");setSearch("");
             }}
           >
-            <span className="drag-race-pop-card-top"><b>{number}</b><span>{label.toUpperCase()}</span></span>
+            <span className="drag-race-pop-card-top" aria-hidden="true"/>
             <span className="drag-race-pop-card-art" aria-hidden="true"><span className="drag-race-pop-card-halo"/><Icon size={66} strokeWidth={1.6}/><span className="drag-race-pop-card-star">✦</span></span>
             <span className="drag-race-pop-card-copy"><span className="drag-race-pop-card-eyebrow">{eyebrow}</span><h2>{label}</h2><p>{description}</p></span>
             <span className="drag-race-pop-card-status">{expandedTab===value?"CHIUDI IL MENU":"APRI IL MENU"} <ArrowUpRight size={15}/></span>
