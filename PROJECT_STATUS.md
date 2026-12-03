@@ -4,10 +4,10 @@
 >
 > Per le decisioni vincolanti consultare prima `PROJECT_DECISIONS.md`. Se questo documento descrive uno stato tecnico che contraddice una decisione, prevale `PROJECT_DECISIONS.md`.
 >
-> **Aggiornato:** 2 dicembre 2026
+> **Aggiornato:** 3 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
-> **Ultimo commit applicativo analizzato su main:** `7d0b64fce17f947a56b2ff082695b76ae37a995b`
+> **Ultimo commit applicativo analizzato su main:** `7f11b7533d90bae1661cb9a4f91810e4b32f9e6d`
 
 ## 1. Sintesi esecutiva
 
@@ -3584,3 +3584,17 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Build Vercel: compilazione Next.js riuscita, TypeScript terminato correttamente, generazione statica completata; le route Rumix UI e API sono presenti nel manifest di build. Nessun errore di build rilevato.
 - GitHub Actions Code quality #1515 sul commit applicativo `2bdda65` e #1516 sul commit documentale `0f87f57`: entrambi SUCCESS, inclusi parser, motore narrativo, TypeScript, ESLint e build Production.
 - Nessuna migrazione o modifica DB eseguita durante il rilascio. Nessun test visuale browser autenticato eseguito; verificare la UI con sessione utente e confermare il banner/editor e le tre card interattive. Il catalogo Rumix songs/verses era ancora vuoto all'ultimo audit e non è stato importato con questo deploy.
+
+
+## 3 dicembre 2026 — Correzione catalogo Reality TV: fonti, parser e aggregazione stagioni
+
+- Corretto il modulo lib/catalog/reality-sources.ts: la ricerca prova prima la pagina esatta del programma; i risultati alternativi devono identificare il reality richiesto e, nella modalità per stagione, l'edizione esatta. Le pagine generiche o relative a «Other Reality Series» non vengono accettate come cast.
+- Il parser legge le tabelle HTML MediaWiki riconoscendo l'intestazione della colonna concorrente/partecipante e usa soltanto quella cella. Gestisce intestazioni singolari e plurali, celle immagine vuote, celle numeriche di posizione e link ad altri programmi nelle colonne adiacenti.
+- La gerarchia delle sezioni MediaWiki viene interpretata per edizione: quando una stagione contiene una sottosezione «Concorrenti» viene letta quella; altrimenti viene letta la sezione della stagione. La stessa logica vale per «Per reality» e «Per stagione».
+- La modalità «Per reality» aggrega i risultati di tutte le stagioni censite da TMDB, recuperando anche le edizioni mancanti o con meno di due concorrenti nel roster wiki. I partecipanti sono deduplicati per pagina/persona e mantengono le stagioni di provenienza.
+- Le immagini vengono recuperate dalle miniature delle pagine Wikipedia; per i profili mancanti viene tentata una corrispondenza esatta con TMDB. Per Fandom non vengono riutilizzate automaticamente immagini caricate dalla community; viene tentato il profilo TMDB.
+- La modalità «Per stagione» usa esclusivamente la sezione o la pagina della stagione selezionata. Il fallback TMDB filtra i ruoli esplicitamente riconoscibili come conduzione/opinionisti/giuria e non mostra roster di uno o due elementi, evitando di presentare il solo conduttore come cast.
+- Aggiunto scripts/verify-reality-catalog.mjs e il comando npm run reality:catalog:verify; la suite verifica pertinenza delle pagine, numerazione delle edizioni, gerarchia delle sezioni, estrazione della colonna corretta, celle immagine/rank, esclusione dei link ad altri reality, deduplicazione e provenienza Wikipedia/Fandom.
+- GitHub Actions Code quality #1527 sul commit applicativo 7f11b753: SUCCESS. Superati test Reality TV, parser Drag Race Wikipedia, motore narrativo, TypeScript, ESLint e Production Build.
+- Nessuna modifica a database, migrazioni, RPC, RLS o permessi.
+- Per rispettare il mancato rilascio durante la verifica, vercel.json mantiene temporaneamente git.deploymentEnabled.main = false. Vercel non ha creato deployment per il commit applicativo corrente; Production resta sul deployment precedente. Il test end-to-end autenticato sulla route live resta da eseguire dopo l'autorizzazione al rilascio.
