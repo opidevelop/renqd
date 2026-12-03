@@ -371,7 +371,7 @@ async function findPages(source: WikiSource, query: string) {
     list: "search",
     srsearch: query,
     srnamespace: "0",
-    srlimit: "10",
+    srlimit: "50",
     format: "json",
   });
   return result.query?.search?.map((item) => item.title) ?? [];
@@ -407,8 +407,22 @@ async function attachWikipediaImages(items: RealityContestant[]) {
   return output;
 }
 
+function seasonOrdinal(seasonNumber: number) {
+  return Object.entries(SEASON_ORDINALS).find(([, number]) => number === seasonNumber)?.[0] ?? String(seasonNumber);
+}
+
+export function seasonPageTitleCandidates(showTitle: string, seasonNumber: number) {
+  const ordinal = seasonOrdinal(seasonNumber);
+  return [
+    showTitle + " (" + ordinal + " edizione)",
+    showTitle + " (" + seasonNumber + "ª edizione)",
+    showTitle + " " + ordinal + " edizione",
+    showTitle + " " + seasonNumber + " edizione",
+  ];
+}
+
 function seasonQueries(showTitle: string, seasonNumber: number) {
-  const ordinal = Object.entries(SEASON_ORDINALS).find(([, number]) => number === seasonNumber)?.[0] ?? String(seasonNumber);
+  const ordinal = seasonOrdinal(seasonNumber);
   return [
     showTitle + " " + ordinal + " edizione concorrenti",
     showTitle + " " + seasonNumber + " edizione concorrenti",
@@ -417,64 +431,89 @@ function seasonQueries(showTitle: string, seasonNumber: number) {
   ];
 }
 
+function allSeasonQueries(showTitle: string) {
+  return [
+    showTitle + " edizione concorrenti",
+    showTitle + " edizioni",
+    showTitle + " (prima edizione)",
+    showTitle + " (seconda edizione)",
+    showTitle + " (terza edizione)",
+    showTitle + " (quarta edizione)",
+    showTitle + " (quinta edizione)",
+    showTitle + " (sesta edizione)",
+    showTitle + " (settima edizione)",
+    showTitle + " (ottava edizione)",
+    showTitle + " (nona edizione)",
+    showTitle + " (decima edizione)",
+    showTitle + " (undicesima edizione)",
+    showTitle + " (dodicesima edizione)",
+  ];
+}
+
+function formatContestantSubtitles(items: RealityContestant[], showTitle: string, seasonNumber?: number) {
+  return items.map((item) => ({
+    ...item,
+    subtitle: seasonNumber !== undefined
+      ? showTitle + " · Stagione " + seasonNumber
+      : item.seasonNumbers.length
+        ? showTitle + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
+        : showTitle,
+  }));
+}
+
 export async function loadRealityContestants(showTitle: string, seasonNumber?: number) {
-  const queries = seasonNumber === undefined
-    ? [showTitle + " concorrenti reality cast", showTitle + " partecipanti", showTitle + " concorrenti"]
-    : seasonQueries(showTitle, seasonNumber);
-
   for (const source of ["wikipedia", "fandom"] as const) {
-    try {
-      const directItems = await loadPageContestants(source, showTitle, showTitle, seasonNumber);
-      if (directItems.length >= 2) {
-        const enriched = source === "wikipedia" ? await attachWikipediaImages(directItems) : directItems;
-        return enriched.map((item) => ({
-          ...item,
-          subtitle: seasonNumber !== undefined
-            ? showTitle + " · Stagione " + seasonNumber
-            : item.seasonNumbers.length
-              ? showTitle + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
-              : showTitle,
-        }));
-      }
-    } catch {
-      // The exact show page may not exist on this provider; use its search index.
-    }
-
     const candidates = new Map<string, number>();
-    for (const query of queries) {
-      try {
-        for (const title of await findPages(source, query)) {
-          if (!isRelevantPageTitle(title, showTitle, seasonNumber)) continue;
-          const normalizedTitle = normalizeRealityText(title);
-          const normalizedShow = normalizeRealityText(showTitle);
-          const score = normalizedTitle === normalizedShow ? 100 : seasonNumber !== undefined ? 80 : 60;
-          candidates.set(title, Math.max(candidates.get(title) ?? 0, score));
+
+    if (seasonNumber !== undefined) {
+      // Probe the canonical per-edition Wikipedia titles first. The overview page
+      // is deliberately not allowed to satisfy a request for a different season.
+      for (const title of seasonPageTitleCandidates(showTitle, seasonNumber)) {
+        candidates.set(title, 120);
+      }
+      for (const query of seasonQueries(showTitle, seasonNumber)) {
+        try {
+          for (const title of await findPages(source, query)) {
+            if (isRelevantPageTitle(title, showTitle, seasonNumber)
+              && extractRealitySeasonNumber(title, showTitle) === seasonNumber) {
+              candidates.set(title, Math.max(candidates.get(title) ?? 0, 100));
+            }
+          }
+        } catch {
+          // Continue with the next query/provider.
         }
-      } catch {
-        // Continue with the next query/provider.
+      }
+    } else {
+      for (const query of allSeasonQueries(showTitle)) {
+        try {
+          for (const title of await findPages(source, query)) {
+            if (!isRelevantPageTitle(title, showTitle)) continue;
+            const season = extractRealitySeasonNumber(title, showTitle);
+            // Prefer dedicated edition pages. The overview is only a fallback
+            // for shows whose source does not publish per-season pages.
+            candidates.set(title, Math.max(candidates.get(title) ?? 0, season === null ? 10 : 100 + season));
+          }
+        } catch {
+          // Continue with the next query/provider.
+        }
       }
     }
 
-    const rankedPages = [...candidates.entries()]
-      .sort((a, b) => b[1] - a[1]);
-
+    const rankedPages = [...candidates.entries()].sort((a, b) => b[1] - a[1]);
+    const collected: RealityContestant[] = [];
     for (const [title] of rankedPages) {
       try {
         const items = await loadPageContestants(source, title, showTitle, seasonNumber);
-        if (items.length >= 2) {
-          const enriched = source === "wikipedia" ? await attachWikipediaImages(items) : items;
-          return enriched.map((item) => ({
-            ...item,
-            subtitle: seasonNumber !== undefined
-              ? showTitle + " · Stagione " + seasonNumber
-              : item.seasonNumbers.length
-                ? showTitle + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
-                : showTitle,
-          }));
-        }
+        if (items.length >= 2) collected.push(...items);
       } catch {
-        // Try the next relevant page or provider.
+        // One unavailable or malformed edition must not prevent other editions loading.
       }
+    }
+
+    const unique = deduplicateContestants(collected);
+    if (unique.length >= 2) {
+      const enriched = source === "wikipedia" ? await attachWikipediaImages(unique) : unique;
+      return formatContestantSubtitles(enriched, showTitle, seasonNumber);
     }
   }
   return [];
