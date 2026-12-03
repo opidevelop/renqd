@@ -3512,3 +3512,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Rimossi dalla stessa card i riferimenti di rendering e le classi dedicate all'overlay artwork, ripristinando l'icona standard della card.
 - Modifica circoscritta a `components/drag-race/hub.tsx`. Nessun asset eliminato; nessuna modifica a editor banner, altre pagine Drag Race, database o servizi esterni.
 - Build, controlli CI e deployment Production da verificare.
+
+## 3 dicembre 2026 — Correzioni Reveal, editor e Guess Them All
+
+- Reveal: forzato il colore bianco sui titoli degli elementi nella slide di dettaglio, così nomi di brani, film e contenuti personalizzati restano leggibili sullo sfondo scuro in tutte le modalità Renq.
+- Guess Them All: collegati al banner della pagina di gioco i due artwork Queen già presenti nel repository (guess-queen-01.webp e guess-queen-02.webp). I due slot usano BannerArtImage, quindi l'OWNER può sostituire, spostare, ridimensionare e riordinare gli artwork dall'editor.
+- Review options: rimossi background, bordo e box-shadow dal contenitore esterno, preservando le card interne.
+- Input: aggiunto un rientro di 10px ai campi senza spaziatura interna individuati nel builder e nelle superfici di ricerca.
+- Intestazione Renq: reso trasparente lo sfondo delle intestazioni senza copertina e dei relativi wrapper copy, senza alterare le intestazioni con banner.
+- Nessuna modifica a schema Supabase, RPC, RLS o permessi. Build, CI e verifica visuale autenticata da eseguire dopo il commit.

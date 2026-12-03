@@ -163,3 +163,21 @@
 }
 .platform-content audio{max-width:100%;accent-color:var(--section-accent,var(--renqd-orange))}
 @media(prefers-reduced-motion:reduce){.platform-content :is(.my-renqs-loading,.pokemon-daily-loading,.pokemon-favourite-loading,.drag-track-poster-loading,.drag-track-social-loading,.social-loading){animation:none!important;background:#eceef1!important}}
+
+/* Targeted visual fixes requested on 3 December 2026. */
+.platform-content .review-options{
+ box-shadow:none!important;
+ background:none!important;
+ border:none!important;
+}
+.platform-content :is(.review-item-copy input,.manual-add-form input,.catalog-search input,.drag-search-field input,.pokemon-picker-search input,.pokemon-nae-search input,.pokemon-profile-date-filter input){
+ padding-left:10px!important;
+}
+.platform-content .renq-reveal .renq-reveal-item-copy h2{
+ color:#fff!important;
+}
+.platform-content .renq-card-heading:not(.has-cover),
+.platform-content .renq-card-heading-copy,
+.platform-content .renqd-card-heading-copy{
+ background:none!important;
+}
