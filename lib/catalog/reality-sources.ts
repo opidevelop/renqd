@@ -114,7 +114,7 @@ function isPlausibleContestantName(value: string) {
   const normalized = normalizeRealityText(text);
   if (!normalized || normalized.length < 2 || normalized.length > 90 || /^\d+(?:[.,]\d+)?$/.test(normalized)) return false;
   if (NON_PERSON_PAGE.test(text) || NON_CONTESTANT_LINK.test(normalized)) return false;
-  if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|conduttor[ei]|presentator[ei]|opinionist[ei])$/i.test(normalized)) return false;
+  if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|traditor[ei]|leal[ei]|faithfuls?|traitors?|ruolo|stato|profession[ei]|conduttor[ei]|presentator[ei]|opinionist[ei])$/i.test(normalized)) return false;
   if (/^(conduttor|presentator|opinionist|inviat|giudic|speaker|voice|voce narrante|host)\b/i.test(normalized)) return false;
   return true;
 }
@@ -164,6 +164,13 @@ function rowPerson(row: ParsedRow, showTitle: string, source: WikiSource, source
     const links = extractCellLinks(cell.html);
     for (const link of links) {
       const person = contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber);
+      if (person) return person;
+    }
+    // Some tables render the linked person elsewhere in the row (e.g. an
+    // image/flag cell); accept a plain-name cell before looking at later columns.
+    if (isPlausibleContestantName(cell.text)) {
+      const title = cell.text.trim();
+      const person = contestantFromLink({ title, label: title }, showTitle, source, sourceUrl, seasonNumber);
       if (person) return person;
     }
   }
