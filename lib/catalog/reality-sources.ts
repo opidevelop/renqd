@@ -503,8 +503,9 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
       for (const query of seasonQueries(showTitle, seasonNumber)) {
         try {
           for (const title of await findPages(source, query)) {
-            if (isRelevantPageTitle(title, showTitle, seasonNumber)
-              && extractRealitySeasonNumber(title, showTitle) === seasonNumber) {
+            // The exact overview page may contain a dedicated section for
+            // this season even when its own title has no season number.
+            if (isRelevantPageTitle(title, showTitle, seasonNumber)) {
               candidates.set(title, Math.max(candidates.get(title) ?? 0, 100));
             }
           }
