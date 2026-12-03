@@ -5,9 +5,13 @@ import {
   normalizeRealityText,
   parseRealityContestantsFromHtml,
   seasonPageTitleCandidates,
+  sectionIsContestants,
 } from "../lib/catalog/reality-sources.ts";
 
 const show = "Grande Fratello VIP";
+assert.equal(sectionIsContestants("Naufraghi"), true);
+assert.equal(sectionIsContestants("Concorrenti"), true);
+assert.equal(sectionIsContestants("Opinionisti"), false);
 const seasonOneHtml = [
   '<table class="wikitable sortable">',
   "<tr><th>Concorrente</th><th>Stato</th><th>Altri reality</th></tr>",
@@ -123,3 +127,22 @@ assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 2021-2022", show), 
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (settima edizione)", show), 7);
 
 console.log("Reality TV catalog parser: all checks passed.");
+
+const isolaHtml = [
+  '<table class="wikitable sortable">',
+  "<tr><th>Naufrago</th><th>Esito</th></tr>",
+  '<tr><td><a href="/wiki/Alessandro_Cecchi_Paone">Alessandro Cecchi Paone</a></td><td>Eliminato</td></tr>',
+  '<tr><td><a href="/wiki/Marco_Mazzoli">Marco Mazzoli</a></td><td>Vincitore</td></tr>',
+  "</table>",
+].join("");
+const naufraghi = parseRealityContestantsFromHtml(
+  isolaHtml,
+  "L'isola dei famosi",
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/L%27isola_dei_famosi",
+  1,
+);
+assert.deepEqual(naufraghi.map((person) => person.title), [
+  "Alessandro Cecchi Paone",
+  "Marco Mazzoli",
+]);
