@@ -112,7 +112,7 @@ function extractCellLinks(html: string) {
 function isPlausibleContestantName(value: string) {
   const text = value.replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, " ").trim();
   const normalized = normalizeRealityText(text);
-  if (!normalized || normalized.length < 2 || normalized.length > 90) return false;
+  if (!normalized || normalized.length < 2 || normalized.length > 90 || /^\d+(?:[.,]\d+)?$/.test(normalized)) return false;
   if (NON_PERSON_PAGE.test(text) || NON_CONTESTANT_LINK.test(normalized)) return false;
   if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|conduttor[ei]|presentator[ei]|opinionist[ei])$/i.test(normalized)) return false;
   if (/^(conduttor|presentator|opinionist|inviat|giudic|speaker|voice|voce narrante|host)\b/i.test(normalized)) return false;

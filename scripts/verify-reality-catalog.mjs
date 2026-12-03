@@ -39,6 +39,7 @@ const imageColumnHtml = [
   '<table class="wikitable">',
   "<tr><th>Concorrente</th><th>Età</th><th>Professione</th></tr>",
   '<tr><td></td><td><a href="/wiki/Alessia_Macari">Alessia Macari</a></td><td>Showgirl</td></tr>',
+  '<tr><td>14</td><td><a href="/wiki/Gabriele_Rossi">Gabriele Rossi</a></td><td>Attore</td></tr>',
   "</table>",
 ].join("");
 const shiftedNameColumn = parseRealityContestantsFromHtml(
@@ -50,8 +51,8 @@ const shiftedNameColumn = parseRealityContestantsFromHtml(
 );
 assert.deepEqual(
   shiftedNameColumn.map((person) => person.title),
-  ["Alessia Macari"],
-  "an empty image cell before the contestant name must not hide the participant",
+  ["Alessia Macari", "Gabriele Rossi"],
+  "empty image cells and numeric ranks before the contestant name must not hide the participant",
 );
 
 const seasonSix = parseRealityContestantsFromHtml(
