@@ -53,23 +53,27 @@ async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle
  return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:[seasonNumber]}}));
 }
 async function loadAllRealityCast(showId:number,showTitle:string){
- // TMDB is retained only to enumerate known seasons; it cannot supply contestants or images.
+ // TMDB supplies only the season index. Every known season is queried
+ // independently on Wikipedia so the all-reality roster cannot silently miss
+ // seasons just because an overview page was incomplete.
  let details:TmdbShowDetails|undefined;
- try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Wikipedia search can still provide available cast pages. */}
- const seasons=(details?.seasons??[]).filter(season=>season.season_number>0);
- const wikiItems=await loadRealityContestants(showTitle);
+ try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Fall back to the Wikipedia overview if TMDB is unavailable. */}
+ const seasons=(details?.seasons??[]).filter(season=>season.season_number>0).sort((a,b)=>a.season_number-b.season_number);
+ const collected:Array<Awaited<ReturnType<typeof loadRealityContestants>>[number]>=[];
  if(seasons.length){
-  const coveredCounts=new Map<number,number>();
-  for(const person of wikiItems)for(const seasonNumber of person.seasonNumbers)coveredCounts.set(seasonNumber,(coveredCounts.get(seasonNumber)??0)+1);
-  const missing=seasons.filter(season=>(coveredCounts.get(season.season_number)??0)<2);
-  for(let offset=0;offset<missing.length;offset+=4){
-   const batch=await Promise.all(missing.slice(offset,offset+4).map(season=>loadRealityContestants(showTitle,season.season_number)));
-   for(const seasonItems of batch)wikiItems.push(...seasonItems);
+  for(let offset=0;offset<seasons.length;offset+=4){
+   const batch=await Promise.all(seasons.slice(offset,offset+4).map(async season=>{
+    try{return await loadRealityContestants(showTitle,season.season_number);}catch{return [];}
+   }));
+   for(const seasonItems of batch)collected.push(...seasonItems);
   }
+ }else{
+  collected.push(...await loadRealityContestants(showTitle));
  }
- const merged=new Map<string,(typeof wikiItems)[number]>();
- for(const person of wikiItems){
+ const merged=new Map<string,(typeof collected)[number]>();
+ for(const person of collected){
   const key=normalizePersonName(person.sourcePageTitle||person.title);
+  if(!key)continue;
   const existing=merged.get(key);
   if(existing){
    existing.seasonNumbers=[...new Set([...existing.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
