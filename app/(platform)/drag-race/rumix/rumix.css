@@ -1,0 +1,14 @@
+.rumix-page{padding-bottom:48px}
+.rumix-hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;min-height:320px;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 78% 40%,#5a1837 0,#211323 42%,#100e16 100%);color:#fff;padding:36px 42px;margin:12px 0 24px;isolation:isolate}
+.rumix-hero-copy{position:relative;z-index:3;max-width:560px;align-self:center}
+.rumix-eyebrow,.rumix-kicker,.rumix-section-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.rumix-eyebrow{color:#f4a8c7}.rumix-kicker{margin-top:22px;color:#d9b6c7;font-size:9px}
+.rumix-hero h1{font-size:clamp(64px,9vw,112px);line-height:.86;letter-spacing:-.08em;margin:12px 0 16px;font-weight:950}
+.rumix-hero h1 span{color:#f0a2c2}
+.rumix-hero p{max-width:410px;color:#e3d6df;font-size:15px;line-height:1.6;margin:0}
+.rumix-hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.rumix-hero-tags i{font-style:normal;border:1px solid #ffffff2a;border-radius:999px;padding:7px 10px;color:#f5dce8;font-size:9px;font-weight:800;letter-spacing:.08em}
+.rumix-hero-art{position:relative;min-height:250px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.rumix-art-disc{position:absolute;border:1px solid #ffffff2b;border-radius:50%;aspect-ratio:1;z-index:0}
+.rumix-disc-one{width:280px;background:repeating-radial-gradient(circle,#ffffff10 0 2px,transparent 3px 12px)}
+.rumix-disc-two{width:190px;backg¶»§q«^
