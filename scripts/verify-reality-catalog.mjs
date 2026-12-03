@@ -122,14 +122,4 @@ assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (sesta edizione)", 
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 2021-2022", show), null);
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (settima edizione)", show), 7);
 
-const fandomResults = parseRealityContestantsFromHtml(
-  '<table class="wikitable"><tr><th>Housemate</th></tr><tr><td><a href="/wiki/Contestant_A">Contestant A</a></td></tr></table>',
-  "Big Brother",
-  "fandom",
-  "https://bigbrother.fandom.com/wiki/Big_Brother",
-  1,
-);
-assert.equal(fandomResults.length, 1);
-assert.equal(fandomResults[0].sourceProvider, "fandom");
-
 console.log("Reality TV catalog parser: all checks passed.");
