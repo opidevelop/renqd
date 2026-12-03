@@ -3529,3 +3529,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Rimosso l'overlay pseudo-elemento che produceva la fascia grigia/gradiente anomala sulle card senza copertina.
 - Griglia adattiva su desktop e singola colonna su mobile.
 - Nessuna modifica a query, dati, database, RPC o permessi. Build e deployment da verificare.
+
+## 3 dicembre 2026 — Intestazione Renq senza pannello bianco
+
+- Correzione rafforzata per l'intestazione dei Renq senza copertina: rimossi background, background-color, background-image, ombra e bordi dal contenitore e dai wrapper copy con entrambe le varianti di classe.
+- Disattivati anche eventuali pseudo-elementi responsabili del pannello bianco. Le intestazioni con copertina (.has-cover) mantengono il proprio trattamento grafico.

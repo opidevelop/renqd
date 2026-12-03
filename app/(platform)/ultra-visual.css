@@ -219,3 +219,25 @@
  .platform-content .home-resume-section{padding:16px!important}
  .platform-content .home-resume-card{min-height:88px!important;padding:12px!important}
 }
+
+/* Remove the unintended white panel behind Renq headings (including generated copy wrappers). */
+.platform-content .renq-card-heading:not(.has-cover),
+.platform-content .renq-card-heading:not(.has-cover) :is(.renq-card-heading-copy,.renqd-card-heading-copy),
+.platform-content :is(.renq-card-heading-copy,.renqd-card-heading-copy){
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ border-color:transparent!important;
+}
+.platform-content .renq-card-heading:not(.has-cover) :is(.renq-card-heading-copy,.renqd-card-heading-copy)::before,
+.platform-content .renq-card-heading:not(.has-cover) :is(.renq-card-heading-copy,.renqd-card-heading-copy)::after,
+.platform-content :is(.renq-card-heading-copy,.renqd-card-heading-copy)::before,
+.platform-content :is(.renq-card-heading-copy,.renqd-card-heading-copy)::after{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ border:0!important;
+ content:none!important;
+}
