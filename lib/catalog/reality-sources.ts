@@ -1,161 +1,451 @@
-type WikiSource = "wikipedia" | "fandom";
+export type WikiSource = "wikipedia" | "fandom";
+
 export type RealityContestant = {
   id: string;
   title: string;
   subtitle: string;
   sourceUrl: string;
   sourceProvider: WikiSource;
+  sourcePageTitle: string;
+  seasonNumbers: number[];
+  imageUrl?: string;
 };
 
-type WikiSearchResponse = { query?: { search?: Array<{ title: string }> } };
-type WikiParseResponse = { parse?: { title?: string; wikitext?: { "*"?: string }; sections?: Array<{ index: string; line: string }> } };
+type WikiSearchResponse = {
+  query?: { search?: Array<{ title: string }> };
+};
+type WikiSection = { index: string; line: string; level?: number };
+type WikiParseResponse = {
+  parse?: {
+    title?: string;
+    text?: { "*": string };
+    sections?: WikiSection[];
+  };
+};
+type WikiImageResponse = {
+  query?: {
+    pages?: Record<string, { title?: string; thumbnail?: { source?: string } }>;
+  };
+};
 
 const WIKIS: Record<WikiSource, string> = {
   wikipedia: "https://it.wikipedia.org/w",
   fandom: "https://bigbrother.fandom.com/api.php",
 };
 
-function normalize(value: string) {
-  return value.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const SEASON_ORDINALS: Record<string, number> = {
+  prima: 1, primo: 1, first: 1,
+  seconda: 2, secondo: 2, second: 2,
+  terza: 3, terzo: 3, third: 3,
+  quarta: 4, quarto: 4, fourth: 4,
+  quinta: 5, quinto: 5, fifth: 5,
+  sesta: 6, sesto: 6, sixth: 6,
+  settima: 7, settimo: 7, seventh: 7,
+  ottava: 8, ottavo: 8, eighth: 8,
+  nona: 9, nono: 9, ninth: 9,
+  decima: 10, decimo: 10, tenth: 10,
+  undicesima: 11, undicesimo: 11, eleventh: 11,
+  dodicesima: 12, dodicesimo: 12, twelfth: 12,
+};
+
+const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrenti?|partecipanti?|contestants?|housemates?|queens?|cast)$/i;
+const NON_PERSON_PAGE = /^(file|immagine|category|categoria|template|special|help|wikipedia|portale|list of|elenco di|lista di|contestants appearing|list of contestants appearing)/i;
+const NON_CONTESTANT_LINK = /(?:other reality series|reality series\/|list of contestants appearing|elenco concorrenti di altri)/i;
+
+export function normalizeRealityText(value: string) {
+  return value.normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
-function decodeWikiTitle(value: string) {
-  return value.replace(/_/g, " ").trim();
+function decodeHtml(value: string) {
+  return value
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_match, number: string) => String.fromCodePoint(Number(number)))
+    .replace(/&#x([0-9a-f]+);/gi, (_match, number: string) => String.fromCodePoint(parseInt(number, 16)));
 }
 
-function extractNames(wikitext: string) {
-  const lines = wikitext.split("\n");
-  const candidates: string[] = [];
-  const ignored = /^(file|immagine|category|categoria|template|special|help|wikipedia|portale|s|cite|ref|nowrap|small|flag|sortname):/i;
-  const roleNoise = /^(conduttor|presentator|opinionist|inviat|giudic|autore|regist|speaker|voice|voce narrante|host\b)/i;
-  for (const line of lines) {
-    if (!/^\s*[|!#*;]/.test(line)) continue;
-    const links = [...line.matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)];
-    if (!links.length) continue;
-    const raw = decodeWikiTitle(links[0][1]);
-    if (!raw || ignored.test(raw) || roleNoise.test(raw) || raw.length > 80) continue;
-    if (/^(concorrenti|partecipanti|cast|nome|personaggio|ruolo|posizione|classifica|eliminat|vincitor|finalist|ospit|giuria|giudici)$/i.test(raw)) continue;
-    candidates.push(raw);
+function htmlText(value: string) {
+  return decodeHtml(value
+    .replace(/<(?:sup|style|script)\b[^>]*>[\s\S]*?<\/(?:sup|style|script)>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " "))
+    .trim();
+}
+
+function wikiTitleFromHref(href: string) {
+  const decodedHref = decodeHtml(href);
+  const wikiPath = decodedHref.match(/\/wiki\/([^?#]+)/i);
+  const queryTitle = decodedHref.match(/[?&]title=([^&#]+)/i);
+  const raw = wikiPath?.[1] ?? queryTitle?.[1];
+  if (!raw) return "";
+  try {
+    return decodeURIComponent(raw).replace(/_/g, " ").trim();
+  } catch {
+    return raw.replace(/_/g, " ").trim();
   }
-  const unique = new Map<string, string>();
-  for (const name of candidates) {
-    const key = normalize(name);
-    if (key && key.length > 2 && !unique.has(key)) unique.set(key, name);
+}
+
+function extractCellLinks(html: string) {
+  const links: Array<{ title: string; label: string }> = [];
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const attributes = match[1] ?? "";
+    const href = attributes.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const title = wikiTitleFromHref(href?.[1] ?? href?.[2] ?? href?.[3] ?? "");
+    const label = htmlText(match[2] ?? "");
+    if (!title || !label || NON_PERSON_PAGE.test(title) || NON_CONTESTANT_LINK.test(title.toLowerCase())) continue;
+    if (/^(file|category|categoria|template|special|help|wikipedia|portale):/i.test(title)) continue;
+    if (/^(bandiera|flag|italia|italy|francia|france|spagna|spain|stati uniti|united states)$/i.test(label)) continue;
+    links.push({ title, label });
+  }
+  return links;
+}
+
+function isPlausibleContestantName(value: string) {
+  const text = value.replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, " ").trim();
+  const normalized = normalizeRealityText(text);
+  if (!normalized || normalized.length < 2 || normalized.length > 90) return false;
+  if (NON_PERSON_PAGE.test(text) || NON_CONTESTANT_LINK.test(normalized)) return false;
+  if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|conduttor[ei]|presentator[ei]|opinionist[ei])$/i.test(normalized)) return false;
+  if (/^(conduttor|presentator|opinionist|inviat|giudic|speaker|voice|voce narrante|host)\b/i.test(normalized)) return false;
+  return true;
+}
+
+type ParsedCell = { tag: string; html: string; text: string };
+type ParsedRow = { cells: ParsedCell[] };
+
+function parseRows(tableHtml: string): ParsedRow[] {
+  return [...tableHtml.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((rowMatch) => ({
+    cells: [...(rowMatch[1] ?? "").matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((cellMatch) => ({
+      tag: (cellMatch[1] ?? "").toLowerCase(),
+      html: cellMatch[2] ?? "",
+      text: htmlText(cellMatch[2] ?? ""),
+    })),
+  }));
+}
+
+export function parseRealityContestantsFromHtml(
+  html: string,
+  showTitle: string,
+  source: WikiSource,
+  sourceUrl: string,
+  seasonNumber?: number,
+): RealityContestant[] {
+  const tables = [...html.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)]
+    .filter((match) => /\bclass\s*=\s*["'][^"']*(?:wikitable|sortable|infobox)/i.test(match[1] ?? ""));
+  const found: RealityContestant[] = [];
+
+  for (const table of tables) {
+    const rows = parseRows(table[2] ?? "");
+    const headerIndex = rows.findIndex((row) =>
+      row.cells.some((cell) => cell.tag === "th" && NAME_HEADER.test(cell.text)),
+    );
+    if (headerIndex < 0) continue;
+
+    const header = rows[headerIndex];
+    const nameColumn = header.cells.findIndex((cell) => cell.tag === "th" && NAME_HEADER.test(cell.text));
+    if (nameColumn < 0) continue;
+
+    for (const row of rows.slice(headerIndex + 1)) {
+      const cell = row.cells[nameColumn];
+      if (!cell) continue;
+
+      const links = extractCellLinks(cell.html);
+      const candidates = links.length
+        ? links.map((link) => link.title)
+        : [cell.text];
+
+      for (const candidate of candidates) {
+        const name = candidate.replace(/_/g, " ").trim();
+        if (!isPlausibleContestantName(name)) continue;
+        const key = normalizeRealityText(name);
+        if (!key) continue;
+        found.push({
+          id: "wiki-" + source + "-" + normalizeRealityText(showTitle).replace(/\s+/g, "-") + "-" + key.replace(/\s+/g, "-"),
+          title: name,
+          subtitle: seasonNumber ? showTitle + " · Stagione " + seasonNumber : showTitle,
+          sourceUrl,
+          sourceProvider: source,
+          sourcePageTitle: name,
+          seasonNumbers: seasonNumber ? [seasonNumber] : [],
+        });
+      }
+    }
+  }
+
+  const unique = new Map<string, RealityContestant>();
+  for (const person of found) {
+    const key = normalizeRealityText(person.sourcePageTitle);
+    if (!unique.has(key)) unique.set(key, person);
   }
   return [...unique.values()];
+}
+
+export function extractRealitySeasonNumber(heading: string, showTitle: string): number | null {
+  const normalized = normalizeRealityText(heading);
+  const show = normalizeRealityText(showTitle);
+  const explicit = normalized.match(/(?:stagione|edizione|season)\s*(?:numero\s*)?(\d{1,2})\b/)
+    ?? normalized.match(/\b(\d{1,2})\s*(?:edizione|stagione|season)\b/);
+  if (explicit) { const number = Number(explicit[1]); return number >= 1 && number <= 100 ? number : null; }
+
+  for (const [ordinal, number] of Object.entries(SEASON_ORDINALS)) {
+    if (new RegExp("\\b" + ordinal + "\\b").test(normalized)) return number;
+  }
+
+  if (show && normalized.startsWith(show + " ")) {
+    const suffix = normalized.slice(show.length + 1);
+    const number = suffix.match(/^(\d{1,2})(?:\s|$)/);
+    if (number) { const value = Number(number[1]); return value >= 1 && value <= 100 ? value : null; }
+  }
+  return null;
+}
+
+function sourcePageUrl(source: WikiSource, title: string) {
+  const base = source === "wikipedia"
+    ? "https://it.wikipedia.org/wiki/"
+    : "https://bigbrother.fandom.com/wiki/";
+  return base + encodeURIComponent(title.replace(/ /g, "_"));
 }
 
 async function wikiRequest<T>(endpoint: string, params: Record<string, string>): Promise<T> {
   const url = new URL(endpoint);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "Renqd/1.0 (reality catalog; attribution: https://renqd.app/attributions)" },
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "Renqd/1.0 (reality catalog; attribution: https://renqd.app/attributions)",
+    },
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Wiki provider returned " + response.status);
   return response.json() as Promise<T>;
 }
 
-function seasonOrdinal(number: number) {
-  const ordinals: Record<number, string> = {
-    1: "prima", 2: "seconda", 3: "terza", 4: "quarta", 5: "quinta",
-    6: "sesta", 7: "settima", 8: "ottava", 9: "nona", 10: "decima",
+async function parsePage(source: WikiSource, title: string, section?: string) {
+  const params: Record<string, string> = {
+    action: "parse",
+    page: title,
+    prop: section ? "text" : "text|sections",
+    format: "json",
   };
-  return ordinals[number] ?? String(number);
+  if (section) params.section = section;
+  return wikiRequest<WikiParseResponse>(WIKIS[source], params);
+}
+
+function sectionIsContestants(line: string) {
+  return /concorrent|partecipant|housemate|contestant|cast|queens?/i.test(line);
+}
+
+export function isRelevantPageTitle(title: string, showTitle: string, seasonNumber?: number) {
+  const normalizedTitle = normalizeRealityText(title);
+  const normalizedShow = normalizeRealityText(showTitle);
+  if (!normalizedTitle || !normalizedShow) return false;
+  if (NON_PERSON_PAGE.test(title) || NON_CONTESTANT_LINK.test(normalizedTitle)) return false;
+  const showWords = normalizedShow.split(" ").filter((word) => word.length > 1);
+  if (!showWords.every((word) => normalizedTitle.includes(word))) return false;
+  if (seasonNumber !== undefined) {
+    return extractRealitySeasonNumber(title, showTitle) === seasonNumber
+      || normalizedTitle === normalizedShow;
+  }
+  return extractRealitySeasonNumber(title, showTitle) === null || normalizedTitle === normalizedShow;
+}
+
+function deduplicateContestants(items: RealityContestant[]) {
+  const unique = new Map<string, RealityContestant>();
+  for (const item of items) {
+    const key = normalizeRealityText(item.sourcePageTitle);
+    const existing = unique.get(key);
+    if (!existing) {
+      unique.set(key, { ...item, seasonNumbers: [...new Set(item.seasonNumbers)] });
+    } else {
+      existing.seasonNumbers = [...new Set([...existing.seasonNumbers, ...item.seasonNumbers])].sort((a, b) => a - b);
+    }
+  }
+  return [...unique.values()].map((item) => ({
+    ...item,
+    subtitle: item.seasonNumbers.length
+      ? item.title + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
+      : item.title,
+  }));
+}
+
+async function loadSectionHtml(source: WikiSource, pageTitle: string, sectionIndex: string) {
+  const result = await parsePage(source, pageTitle, sectionIndex);
+  return result.parse?.text?.["*"] ?? "";
+}
+
+async function loadPageContestants(
+  source: WikiSource,
+  pageTitle: string,
+  showTitle: string,
+  seasonNumber?: number,
+): Promise<RealityContestant[]> {
+  const parsed = await parsePage(source, pageTitle);
+  const page = parsed.parse;
+  if (!page) return [];
+  const pageUrl = sourcePageUrl(source, page.title ?? pageTitle);
+  const sections = page.sections ?? [];
+  const results: RealityContestant[] = [];
+
+  if (seasonNumber !== undefined) {
+    const seasonSections = sections.filter((section) =>
+      extractRealitySeasonNumber(section.line, showTitle) === seasonNumber,
+    );
+    if (seasonSections.length) {
+      for (const section of seasonSections) {
+        const sectionPosition = sections.indexOf(section);
+        const childSections: WikiSection[] = [];
+        for (const child of sections.slice(sectionPosition + 1)) {
+          if (typeof section.level === "number" && typeof child.level === "number" && child.level <= section.level) break;
+          if (sectionIsContestants(child.line)) childSections.push(child);
+        }
+        const targetSections = childSections.length ? childSections : [section];
+        for (const target of targetSections) {
+          const html = await loadSectionHtml(source, page.title ?? pageTitle, target.index);
+          results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, seasonNumber));
+        }
+      }
+    } else if (extractRealitySeasonNumber(page.title ?? pageTitle, showTitle) === seasonNumber) {
+      const contestantSections = sections.filter((section) => sectionIsContestants(section.line));
+      if (contestantSections.length) {
+        for (const section of contestantSections) {
+          const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
+          results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, seasonNumber));
+        }
+      } else {
+        results.push(...parseRealityContestantsFromHtml(page.text?.["*"] ?? "", showTitle, source, pageUrl, seasonNumber));
+      }
+    }
+    return deduplicateContestants(results);
+  }
+
+  const seasonSections = sections.filter((section) =>
+    extractRealitySeasonNumber(section.line, showTitle) !== null,
+  );
+  if (seasonSections.length) {
+    for (const section of seasonSections) {
+      const number = extractRealitySeasonNumber(section.line, showTitle);
+      const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
+      results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, number ?? undefined));
+    }
+  }
+
+  if (!results.length) {
+    const contestantSections = sections.filter((section) => sectionIsContestants(section.line));
+    for (const section of contestantSections) {
+      const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
+      results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl));
+    }
+  }
+
+  if (!results.length) {
+    results.push(...parseRealityContestantsFromHtml(page.text?.["*"] ?? "", showTitle, source, pageUrl));
+  }
+  return deduplicateContestants(results);
 }
 
 async function findPages(source: WikiSource, query: string) {
   const result = await wikiRequest<WikiSearchResponse>(WIKIS[source], {
-    action: "query", list: "search", srsearch: query, srlimit: "10", format: "json",
+    action: "query",
+    list: "search",
+    srsearch: query,
+    srnamespace: "0",
+    srlimit: "10",
+    format: "json",
   });
   return result.query?.search?.map((item) => item.title) ?? [];
 }
 
-function pageRelevance(title: string, showTitle: string, seasonNumber?: number) {
-  const normalizedTitle = normalize(title);
-  const normalizedShow = normalize(showTitle);
-  const showWords = normalizedShow.split(" ").filter((word) => word.length > 2);
-  const showMatches = showWords.filter((word) => normalizedTitle.includes(word)).length;
-  let score = showMatches * 5;
-  if (seasonNumber) {
-    const ordinal = normalize(seasonOrdinal(seasonNumber));
-    const hasNumber = new RegExp(`(?:^| )${seasonNumber}(?: |$)`).test(normalizedTitle);
-    const hasOrdinal = normalizedTitle.includes(ordinal);
-    const hasEdition = normalizedTitle.includes("edizione") || normalizedTitle.includes("stagione");
-    if (hasNumber) score += 20;
-    if (hasOrdinal) score += 24;
-    if (hasEdition) score += 8;
-    if (!hasNumber && !hasOrdinal) score -= 30;
+async function attachWikipediaImages(items: RealityContestant[]) {
+  const output = items.map((item) => ({ ...item }));
+  const wikipediaItems = output.filter((item) => item.sourceProvider === "wikipedia");
+  for (let index = 0; index < wikipediaItems.length; index += 50) {
+    const batch = wikipediaItems.slice(index, index + 50);
+    try {
+      const response = await wikiRequest<WikiImageResponse>(WIKIS.wikipedia, {
+        action: "query",
+        titles: batch.map((item) => item.sourcePageTitle).join("|"),
+        prop: "pageimages",
+        piprop: "thumbnail",
+        pithumbsize: "500",
+        format: "json",
+      });
+      const byTitle = new Map<string, string>();
+      for (const page of Object.values(response.query?.pages ?? {})) {
+        if (page.title && page.thumbnail?.source) {
+          byTitle.set(normalizeRealityText(page.title), page.thumbnail.source);
+        }
+      }
+      for (const item of batch) {
+        item.imageUrl = byTitle.get(normalizeRealityText(item.sourcePageTitle));
+      }
+    } catch {
+      // Images are optional; the route also attempts a verified TMDB person match.
+    }
   }
-  return score;
+  return output;
 }
 
-async function readPage(source: WikiSource, title: string, showTitle: string, seasonNumber?: number) {
-  const endpoint = WIKIS[source];
-  const parsed = await wikiRequest<WikiParseResponse>(endpoint, {
-    action: "parse", page: title, prop: "wikitext|sections", format: "json",
-  });
-  const fullText = parsed.parse?.wikitext?.["*"] ?? "";
-  if (!fullText) return [];
-  const sections = parsed.parse?.sections ?? [];
-  const section = sections.find((item) => /concorrent|partecipant|housemate|cast|classifica/i.test(item.line));
-  let sourceText = fullText;
-  if (section) {
-    const sectionResult = await wikiRequest<WikiParseResponse>(endpoint, {
-      action: "parse", page: title, prop: "wikitext", section: section.index, format: "json",
-    });
-    sourceText = sectionResult.parse?.wikitext?.["*"] ?? fullText;
-  }
-  const names = extractNames(sourceText);
-  if (!names.length) return [];
-  const url = source === "wikipedia"
-    ? "https://it.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"))
-    : "https://bigbrother.fandom.com/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
-  return names.map((name, index) => ({
-    id: `wiki-${source}-${normalize(title).replace(/\s+/g, "-")}-${normalize(name).replace(/\s+/g, "-")}-${index}`,
-    title: name,
-    subtitle: seasonNumber ? `${showTitle} · Stagione ${seasonNumber}` : showTitle,
-    sourceUrl: url,
-    sourceProvider: source,
-  } satisfies RealityContestant));
+function seasonQueries(showTitle: string, seasonNumber: number) {
+  const ordinal = Object.entries(SEASON_ORDINALS).find(([, number]) => number === seasonNumber)?.[0] ?? String(seasonNumber);
+  return [
+    showTitle + " " + ordinal + " edizione concorrenti",
+    showTitle + " " + seasonNumber + " edizione concorrenti",
+    showTitle + " stagione " + seasonNumber + " concorrenti",
+    showTitle + " " + seasonNumber + " concorrenti cast",
+  ];
 }
 
 export async function loadRealityContestants(showTitle: string, seasonNumber?: number) {
-  const ordinal = seasonNumber ? seasonOrdinal(seasonNumber) : "";
-  const queries = seasonNumber
-    ? [
-        `${showTitle} ${ordinal} edizione concorrenti`,
-        `${showTitle} ${seasonNumber} edizione concorrenti`,
-        `${showTitle} stagione ${seasonNumber} concorrenti`,
-        `${showTitle} ${seasonNumber} concorrenti cast`,
-      ]
-    : [
-        `${showTitle} concorrenti reality cast`,
-        `${showTitle} partecipanti`,
-        `${showTitle} concorrenti`,
-      ];
+  const queries = seasonNumber === undefined
+    ? [showTitle + " concorrenti reality cast", showTitle + " partecipanti", showTitle + " concorrenti"]
+    : seasonQueries(showTitle, seasonNumber);
 
   for (const source of ["wikipedia", "fandom"] as const) {
     const candidates = new Map<string, number>();
+    candidates.set(showTitle, 100);
     for (const query of queries) {
       try {
         for (const title of await findPages(source, query)) {
-          const score = pageRelevance(title, showTitle, seasonNumber);
-          candidates.set(title, Math.max(candidates.get(title) ?? -Infinity, score));
+          if (!isRelevantPageTitle(title, showTitle, seasonNumber)) continue;
+          const normalizedTitle = normalizeRealityText(title);
+          const normalizedShow = normalizeRealityText(showTitle);
+          const score = normalizedTitle === normalizedShow ? 100 : seasonNumber !== undefined ? 80 : 60;
+          candidates.set(title, Math.max(candidates.get(title) ?? 0, score));
         }
       } catch {
         // Continue with the next query/provider.
       }
     }
+
     const rankedPages = [...candidates.entries()]
-      .filter(([, score]) => !seasonNumber || score >= 5)
+      .filter(([title]) => isRelevantPageTitle(title, showTitle, seasonNumber) || normalizeRealityText(title) === normalizeRealityText(showTitle))
       .sort((a, b) => b[1] - a[1]);
+
     for (const [title] of rankedPages) {
       try {
-        const items = await readPage(source, title, showTitle, seasonNumber);
-        if (items.length >= 2) return items;
+        const items = await loadPageContestants(source, title, showTitle, seasonNumber);
+        if (items.length >= 2) {
+          const enriched = source === "wikipedia" ? await attachWikipediaImages(items) : items;
+          return enriched.map((item) => ({
+            ...item,
+            subtitle: seasonNumber !== undefined
+              ? showTitle + " · Stagione " + seasonNumber
+              : item.seasonNumbers.length
+                ? showTitle + " · " + item.seasonNumbers.map((number) => "S" + number).join(", ")
+                : showTitle,
+          }));
+        }
       } catch {
-        // Try another relevant page or provider.
+        // Try the next relevant page or provider.
       }
     }
   }

@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import {
+  extractRealitySeasonNumber,
+  isRelevantPageTitle,
+  normalizeRealityText,
+  parseRealityContestantsFromHtml,
+} from "../lib/catalog/reality-sources.ts";
+
+const show = "Grande Fratello VIP";
+const seasonOneHtml = [
+  '<table class="wikitable sortable">',
+  "<tr><th>Concorrente</th><th>Stato</th><th>Altri reality</th></tr>",
+  '<tr><td><a href="/wiki/Alessia_Macari">Alessia Macari</a></td><td>Vincitrice</td><td><a href="/wiki/4_Elements_Challenge">4 Elements Challenge</a></td></tr>',
+  '<tr><td><a href="/wiki/Gabriele_Rossi">Gabriele Rossi</a></td><td>Finalista</td><td>—</td></tr>',
+  "</table>",
+].join("");
+const seasonSixHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Nome</th><th>Ingresso</th><th>Uscita</th></tr>",
+  '<tr><td><a href="/wiki/Jessica_Hail%C3%A9_Selassi%C3%A9">Jessica</a></td><td>Giorno 1</td><td>Vincitrice</td></tr>',
+  '<tr><td><a href="/wiki/Davide_Silvestri">Davide</a></td><td>Giorno 5</td><td>Finalista</td></tr>',
+  '<tr><td><a href="/wiki/Gherardo_Gaetani">Barù</a></td><td>Giorno 99</td><td>Finalista</td></tr>',
+  "</table>",
+].join("");
+
+const seasonOne = parseRealityContestantsFromHtml(
+  seasonOneHtml,
+  show,
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Grande_Fratello_VIP",
+  1,
+);
+assert.deepEqual(seasonOne.map((person) => person.title), ["Alessia Macari", "Gabriele Rossi"]);
+assert.equal(seasonOne[0].seasonNumbers[0], 1);
+assert.equal(seasonOne[0].sourceProvider, "wikipedia");
+assert.equal(seasonOne[0].sourceUrl, "https://it.wikipedia.org/wiki/Grande_Fratello_VIP");
+
+const seasonSix = parseRealityContestantsFromHtml(
+  seasonSixHtml,
+  show,
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Grande_Fratello_VIP",
+  6,
+);
+assert.deepEqual(seasonSix.map((person) => person.title), [
+  "Jessica Hailé Selassié",
+  "Davide Silvestri",
+  "Gherardo Gaetani",
+]);
+assert.equal(seasonSix[0].subtitle, "Grande Fratello VIP · Stagione 6");
+
+// Returning contestants keep one stable identity across seasons.
+const returningContestantSeasonOne = parseRealityContestantsFromHtml(
+  '<table class="wikitable"><tr><th>Concorrente</th></tr><tr><td><a href="/wiki/Valeria_Marini">Valeria</a></td></tr></table>',
+  show,
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Grande_Fratello_VIP",
+  1,
+)[0];
+const returningContestantSeasonSeven = parseRealityContestantsFromHtml(
+  '<table class="wikitable"><tr><th>Concorrente</th></tr><tr><td><a href="/wiki/Valeria_Marini">Valeria</a></td></tr></table>',
+  show,
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Grande_Fratello_VIP",
+  7,
+)[0];
+assert.equal(returningContestantSeasonOne.id, returningContestantSeasonSeven.id);
+assert.equal(normalizeRealityText("Jessica Hailé Selassié"), "jessica haile selassie");
+
+// A page about contestants on other reality series must never be treated as this show's cast.
+assert.equal(
+  isRelevantPageTitle(
+    "List of Contestants Appearing on Other Reality Series/4 Elements Challenge",
+    show,
+  ),
+  false,
+);
+assert.equal(isRelevantPageTitle("Grande Fratello VIP (sesta edizione)", show, 6), true);
+assert.equal(isRelevantPageTitle("Grande Fratello VIP (settima edizione)", show, 6), false);
+assert.equal(isRelevantPageTitle("Grande Fratello VIP (nona edizione)", show), false);
+
+// Season numbers are read from the edition heading, not from its broadcast years.
+assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 6 (2021-2022)", show), 6);
+assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (sesta edizione)", show), 6);
+assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 2021-2022", show), null);
+assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (settima edizione)", show), 7);
+
+const fandomResults = parseRealityContestantsFromHtml(
+  '<table class="wikitable"><tr><th>Housemate</th></tr><tr><td><a href="/wiki/Contestant_A">Contestant A</a></td></tr></table>',
+  "Big Brother",
+  "fandom",
+  "https://bigbrother.fandom.com/wiki/Big_Brother",
+  1,
+);
+assert.equal(fandomResults.length, 1);
+assert.equal(fandomResults[0].sourceProvider, "fandom");
+
+console.log("Reality TV catalog parser: all checks passed.");
