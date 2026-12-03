@@ -77,10 +77,10 @@ async function searchEntities(query:string,contentType:string,page:number){
 }
 async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle:string){
  const wikiItems=await loadRealityContestants(showTitle,seasonNumber);
- if(wikiItems.length){
-  const people=await attachTmdbPersonImages(wikiItems);
-  return people.map(person=>({id:person.id,title:person.title,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:[seasonNumber]}}));
- }
+ // Temporary diagnostic mode: only Wikipedia may provide reality contestants and images.
+ if(!wikiItems.length)return [];
+ return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:[seasonNumber]}}));
+ /* TMDB cast fallback intentionally disabled during the Wikipedia-only diagnostic.
  const path="/tv/"+showId+"/season/"+seasonNumber;
  const aggregate=await tmdb<TmdbAggregateCredits>(path+"/aggregate_credits");
  let cast:TmdbSeasonCastPerson[]=(aggregate.cast??[]).filter(keepRealityContestant);
@@ -93,6 +93,7 @@ async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle
  const unique=new Map<number,TmdbSeasonCastPerson>();
  for(const person of cast)if(person?.id&&person.name)unique.set(person.id,person);
  return [...unique.values()].map(person=>({id:"tmdb-person-"+person.id,title:person.name,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:image(person.profile_path),payload:{tmdbId:showId,tmdbPersonId:person.id,seasonNumbers:[seasonNumber],mediaType:"reality-contestant"}}));
+ */
 }
 async function loadAllRealityCast(showId:number,showTitle:string){
  let details:TmdbShowDetails|undefined;
@@ -119,10 +120,12 @@ async function loadAllRealityCast(showId:number,showTitle:string){
    }else merged.set(key,{...person,seasonNumbers:[...person.seasonNumbers]});
   }
   wikiItems=[...merged.values()];
-  const people=await attachTmdbPersonImages(wikiItems);
+  // Keep Wikipedia images as-is: TMDB person lookup is disabled in this diagnostic.
   const resolvedShowTitle=details?.name||showTitle;
-  return people.map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
+  return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
  }
+ return [];
+ /* TMDB cast fallback intentionally disabled during the Wikipedia-only diagnostic.
  if(!details)details=await tmdb<TmdbShowDetails>("/tv/"+showId);
  const resolvedShowTitle=details.name||showTitle;
  const resolvedSeasons=(details.seasons??[]).filter(season=>season.season_number>0);
@@ -151,6 +154,7 @@ async function loadAllRealityCast(showId:number,showTitle:string){
  }
  if(people.size<3)return [];
  return [...people.values()].map(({person,seasons:seasonNumbers})=>({id:"tmdb-person-"+person.id,title:person.name,subtitle:resolvedShowTitle+" · "+(seasonNumbers.length?seasonNumbers.map(number=>"S"+number).join(", "):"Partecipante"),imageUrl:image(person.profile_path),payload:{tmdbId:showId,tmdbPersonId:person.id,seasonNumbers,mediaType:"reality-contestant"}}));
+ */
 }
 async function loadItems(payload:Record<string,unknown>,contentType:string){
  const id=Number(payload.tmdbId);
