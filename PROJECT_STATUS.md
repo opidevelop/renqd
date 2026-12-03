@@ -3631,3 +3631,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Test aggiunti per The Traitors Italia (colonne Ruolo/Nome/Esito senza intestazione concorrenti) e per roster presentati come elenchi. Restano inclusi i casi esistenti Grande Fratello VIP e Isola dei Famosi.
 - Migliorata la risoluzione delle miniature Wikipedia perché ora usa il titolo effettivo della pagina personale collegata. Wikimedia Commons/Wikidata non è ancora integrato.
 - Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Deployment Production non avviato; attendere esito CI e collaudo.
+
+
+### Verifica incrementale — Reality TV (3 dicembre 2026)
+
+- La prima esecuzione CI sul commit d1eca78 ha intercettato un'asserzione non più corretta dopo il passaggio al titolo canonico della voce Wikipedia: il parser restituiva il nome completo della pagina anziché l'etichetta abbreviata del link. La scelta è stata corretta mantenendo il titolo della voce come identità e nome visualizzato.
+- Ulteriore correzione: in modalità «Per stagione» è ammessa anche la pagina esatta del programma quando contiene sezioni dedicate alle singole edizioni; una pagina overview senza sezione corrispondente continua a restituire zero risultati.
+- Aggiunto un test per verificare che le sottosezioni di stagione vengano lette anche quando il titolo non contiene parole chiave predefinite.
+- I commit successivi hanno corretto il difetto individuato, ma al momento non è disponibile un'esecuzione CI conclusiva sul commit finale. TypeScript, ESLint e build Production non sono quindi ancora dichiarati superati. Nessun deployment Production avviato.
