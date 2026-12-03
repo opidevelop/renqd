@@ -132,6 +132,42 @@ function parseRows(tableHtml: string): ParsedRow[] {
   }));
 }
 
+function contestantFromLink(
+  link: { title: string; label: string },
+  showTitle: string,
+  source: WikiSource,
+  sourceUrl: string,
+  seasonNumber?: number,
+): RealityContestant | null {
+  const title = link.title.replace(/_/g, " ").trim();
+  const label = link.label.replace(/\[[^\]]*\]/g, "").trim();
+  const name = isPlausibleContestantName(label) ? label : title;
+  if (!isPlausibleContestantName(name) || !isPlausibleContestantName(title)) return null;
+  const key = normalizeRealityText(title);
+  if (!key) return null;
+  return {
+    id: "wiki-" + source + "-" + normalizeRealityText(showTitle).replace(/\s+/g, "-") + "-" + key.replace(/\s+/g, "-"),
+    title: name,
+    subtitle: seasonNumber ? showTitle + " · Stagione " + seasonNumber : showTitle,
+    sourceUrl,
+    sourceProvider: source,
+    sourcePageTitle: title,
+    seasonNumbers: seasonNumber ? [seasonNumber] : [],
+  };
+}
+
+function rowPerson(row: ParsedRow, showTitle: string, source: WikiSource, sourceUrl: string, seasonNumber?: number) {
+  // Inspect every cell and rank links by their contents, not by a fixed header or column.
+  for (const cell of row.cells) {
+    const links = extractCellLinks(cell.html);
+    for (const link of links) {
+      const person = contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber);
+      if (person) return person;
+    }
+  }
+  return null;
+}
+
 export function parseRealityContestantsFromHtml(
   html: string,
   showTitle: string,
@@ -139,49 +175,31 @@ export function parseRealityContestantsFromHtml(
   sourceUrl: string,
   seasonNumber?: number,
 ): RealityContestant[] {
-  const tables = [...html.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)]
-    .filter((match) => /\bclass\s*=\s*["'][^"']*(?:wikitable|sortable|infobox)/i.test(match[1] ?? ""));
   const found: RealityContestant[] = [];
-
+  const tables = [...html.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)];
   for (const table of tables) {
     const rows = parseRows(table[2] ?? "");
-    const headerIndex = rows.findIndex((row) =>
-      row.cells.some((cell) => cell.tag === "th" && NAME_HEADER.test(cell.text)),
-    );
-    if (headerIndex < 0) continue;
+    const candidates = rows
+      .filter((row) => !row.cells.every((cell) => cell.tag === "th"))
+      .map((row) => rowPerson(row, showTitle, source, sourceUrl, seasonNumber))
+      .filter((person): person is RealityContestant => person !== null);
+    const explicitRoster = rows.some((row) => row.cells.some((cell) =>
+      /concorrent|partecipant|naufrag|housemate|contestant|cast|queen/i.test(cell.text),
+    ));
+    if (candidates.length >= 2 || (candidates.length === 1 && explicitRoster)) found.push(...candidates);
+  }
 
-    const header = rows[headerIndex];
-    const nameColumn = header.cells.findIndex((cell) => cell.tag === "th" && NAME_HEADER.test(cell.text));
-    if (nameColumn < 0) continue;
-
-    for (const row of rows.slice(headerIndex + 1)) {
-      const candidateCells = row.cells.slice(nameColumn, Math.min(row.cells.length, nameColumn + 2));
-      const selectedCell = candidateCells.find((candidate) =>
-        extractCellLinks(candidate.html).length || isPlausibleContestantName(candidate.text),
-      );
-      if (!selectedCell) continue;
-
-      const links = extractCellLinks(selectedCell.html);
-      const candidates = links.length
-        ? links.map((link) => link.title)
-        : [selectedCell.text];
-
-      for (const candidate of candidates) {
-        const name = candidate.replace(/_/g, " ").trim();
-        if (!isPlausibleContestantName(name)) continue;
-        const key = normalizeRealityText(name);
-        if (!key) continue;
-        found.push({
-          id: "wiki-" + source + "-" + normalizeRealityText(showTitle).replace(/\s+/g, "-") + "-" + key.replace(/\s+/g, "-"),
-          title: name,
-          subtitle: seasonNumber ? showTitle + " · Stagione " + seasonNumber : showTitle,
-          sourceUrl,
-          sourceProvider: source,
-          sourcePageTitle: name,
-          seasonNumbers: seasonNumber ? [seasonNumber] : [],
-        });
-      }
+  // Also support repeated bullet/numbered list entries when a page has no roster table.
+  for (const listMatch of html.matchAll(/<(?:ul|ol)\b[^>]*>([\s\S]*?)<\/(?:ul|ol)>/gi)) {
+    const entries = [...(listMatch[1] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)];
+    const candidates: RealityContestant[] = [];
+    for (const entry of entries) {
+      const links = extractCellLinks(entry[1] ?? "");
+      const person = links.map((link) => contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber))
+        .find((item): item is RealityContestant => item !== null);
+      if (person) candidates.push(person);
     }
+    if (candidates.length >= 2) found.push(...candidates);
   }
 
   const unique = new Map<string, RealityContestant>();
@@ -244,7 +262,7 @@ async function parsePage(source: WikiSource, title: string, section?: string) {
 }
 
 export function sectionIsContestants(line: string) {
-  return /concorrent|partecipant|naufrag|housemate|contestant|cast|queens?/i.test(line);
+  return /.+/.test(line.trim());
 }
 
 export function getSeasonContentSections(
@@ -326,13 +344,12 @@ async function loadPageContestants(
         }
       }
     } else if (extractRealitySeasonNumber(page.title ?? pageTitle, showTitle) === seasonNumber) {
-      const contestantSections = sections.filter((section) => sectionIsContestants(section.line));
-      if (contestantSections.length) {
-        for (const section of contestantSections) {
-          const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
-          results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, seasonNumber));
-        }
-      } else {
+      // Inspect every subsection: the roster heading and column labels vary by show.
+      for (const section of sections) {
+        const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
+        results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl, seasonNumber));
+      }
+      if (!results.length) {
         results.push(...parseRealityContestantsFromHtml(page.text?.["*"] ?? "", showTitle, source, pageUrl, seasonNumber));
       }
     }
@@ -353,8 +370,7 @@ async function loadPageContestants(
   }
 
   if (!results.length) {
-    const contestantSections = sections.filter((section) => sectionIsContestants(section.line));
-    for (const section of contestantSections) {
+    for (const section of sections) {
       const html = await loadSectionHtml(source, page.title ?? pageTitle, section.index);
       results.push(...parseRealityContestantsFromHtml(html, showTitle, source, pageUrl));
     }
@@ -434,6 +450,8 @@ function seasonQueries(showTitle: string, seasonNumber: number) {
 
 function allSeasonQueries(showTitle: string) {
   return [
+    showTitle,
+    showTitle + " concorrenti",
     showTitle + " edizione concorrenti",
     showTitle + " edizioni",
     showTitle + " (prima edizione)",
