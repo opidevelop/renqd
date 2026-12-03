@@ -48,7 +48,7 @@ const SEASON_ORDINALS: Record<string, number> = {
   dodicesima: 12, dodicesimo: 12, twelfth: 12,
 };
 
-const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrenti?|partecipanti?|contestants?|housemates?|queens?|cast)$/i;
+const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrente|concorrenti|partecipante|partecipanti|contestant|contestants|housemate|housemates|queen|queens|cast)$/i;
 const NON_PERSON_PAGE = /^(file|immagine|category|categoria|template|special|help|wikipedia|portale|list of|elenco di|lista di|contestants appearing|list of contestants appearing)/i;
 const NON_CONTESTANT_LINK = /(?:other reality series|reality series\/|list of contestants appearing|elenco concorrenti di altri)/i;
 
