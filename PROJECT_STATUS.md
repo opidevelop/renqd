@@ -3600,3 +3600,12 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 
 - GitHub Actions Code quality #1528 sul commit documentale f930243: SUCCESS. Il rilascio Production sopra indicato è stato completato dopo tale verifica.
+
+## 49. Diagnostica temporanea Reality TV — Wikipedia only (3 dicembre 2026)
+
+- Su richiesta dell'utente è stata attivata una modalità diagnostica temporanea per la categoria Reality TV: Wikipedia è l'unica fonte automatica per i concorrenti; Fandom è escluso completamente dal flusso di recupero.
+- TMDB resta attivo soltanto per cercare/identificare il programma e, nella modalità «Per reality», enumerare le stagioni disponibili. Non può fornire concorrenti, cast, immagini dei concorrenti né fallback quando Wikipedia non restituisce risultati.
+- In «Per stagione», un'edizione senza risultati Wikipedia restituisce una lista vuota; in «Per reality», vengono aggregati soltanto i risultati Wikipedia e le relative immagini Wikipedia. Questo comportamento è intenzionale per rendere osservabile la copertura reale del parser.
+- Modifiche su `main`: `lib/catalog/reality-sources.ts` limita il recupero a Wikipedia; `app/api/catalog/film/route.ts` disabilita i fallback cast/immagini TMDB; `scripts/verify-reality-catalog.mjs` non considera più Fandom nel perimetro del test diagnostico.
+- La decisione stabile del 19 novembre 2026 sulle fonti Reality TV non viene riscritta: questa è una deroga diagnostica temporanea e reversibile, da rimuovere o sostituire dopo l'analisi dei risultati.
+- Test di parser e build/CI: in attesa di esecuzione sul commit risultante. Nessun deployment Production richiesto in questa fase; prima si esamina il risultato CI e si decide il collaudo.
