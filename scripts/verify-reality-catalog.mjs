@@ -4,6 +4,7 @@ import {
   isRelevantPageTitle,
   normalizeRealityText,
   parseRealityContestantsFromHtml,
+  seasonPageTitleCandidates,
 } from "../lib/catalog/reality-sources.ts";
 
 const show = "Grande Fratello VIP";
@@ -98,7 +99,22 @@ assert.equal(
 );
 assert.equal(isRelevantPageTitle("Grande Fratello VIP (sesta edizione)", show, 6), true);
 assert.equal(isRelevantPageTitle("Grande Fratello VIP (settima edizione)", show, 6), false);
-assert.equal(isRelevantPageTitle("Grande Fratello VIP (nona edizione)", show), false);
+assert.equal(isRelevantPageTitle("Grande Fratello VIP (nona edizione)", show), true);
+assert.equal(isRelevantPageTitle("Grande Fratello VIP (prima edizione)", show), true);
+assert.deepEqual(seasonPageTitleCandidates(show, 1).slice(0, 2), [
+  "Grande Fratello VIP (prima edizione)",
+  "Grande Fratello VIP (1ª edizione)",
+]);
+assert.equal(
+  isRelevantPageTitle("Grande Fratello VIP (sesta edizione)", show, 6),
+  true,
+  "season mode must accept the exact edition page",
+);
+assert.equal(
+  isRelevantPageTitle("Grande Fratello VIP (settima edizione)", show, 6),
+  false,
+  "season mode must reject a different edition page",
+);
 
 // Season numbers are read from the edition heading, not from its broadcast years.
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 6 (2021-2022)", show), 6);
