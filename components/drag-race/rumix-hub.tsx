@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Disc3, FileSpreadsheet, Headphones, Music2, Plus, Search, Sparkles, Trash2, RotateCcw, UploadCloud, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Disc3, FileSpreadsheet, Headphones, Music2, Plus, Search, Trash2, RotateCcw, UploadCloud, Trophy } from "lucide-react";
 import { MusicPreviewButton } from "@/components/music-preview-button";
 import { FranchiseBanner } from "@/components/franchise-banner";
 
