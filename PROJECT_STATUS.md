@@ -3572,3 +3572,15 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions Code quality #1515 sul commit corrente `2bdda65`: parser e motore narrativo superati, TypeScript superato; ESLint in esecuzione e Production Build in attesa al momento dell'aggiornamento. Non dichiarare ancora la CI finale completata.
 - Vercel: nessun deployment trovato per il commit corrente. La protezione `vercel.json` (`git.deploymentEnabled.main = false`) resta attiva fino a esplicita autorizzazione al rilascio.
 - Nessuna verifica browser autenticata o visuale manuale eseguita; nessuna modifica DB/Supabase.
+
+
+## 3 dicembre 2026 — Deployment Production uniformità Rumix
+
+- L'utente ha autorizzato il rilascio dopo aver richiesto esplicitamente il deploy.
+- Rimossa la sospensione temporanea dei deployment automatici: `vercel.json` ora abilita `git.deploymentEnabled.main = true`.
+- Commit di riattivazione e rilascio: `33d4b4e903624c54ea98a1e7c55329648f73a142`. Include nel suo ancestry l'implementazione Rumix del commit `2bdda651e03b6b1271c3a47c7f8f9637c1a88b73` e i relativi aggiornamenti documentali.
+- Vercel Production deployment: `dpl_6sdh7rycje4bYNjkpuztq1DeqLV1`, URL `renqd-on9v9eg96-opiteam.vercel.app`, stato `READY`, commit `33d4b4e903624c54ea98a1e7c55329648f73a142`, framework Next.js, regione `iad1`, aliasError null.
+- Alias Production confermati: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`, `renqd-opiteam.vercel.app`, `renqd-git-main-opiteam.vercel.app`.
+- Build Vercel: compilazione Next.js riuscita, TypeScript terminato correttamente, generazione statica completata; le route Rumix UI e API sono presenti nel manifest di build. Nessun errore di build rilevato.
+- GitHub Actions Code quality #1515 sul commit applicativo `2bdda65` e #1516 sul commit documentale `0f87f57`: entrambi SUCCESS, inclusi parser, motore narrativo, TypeScript, ESLint e build Production.
+- Nessuna migrazione o modifica DB eseguita durante il rilascio. Nessun test visuale browser autenticato eseguito; verificare la UI con sessione utente e confermare il banner/editor e le tre card interattive. Il catalogo Rumix songs/verses era ancora vuoto all'ultimo audit e non è stato importato con questo deploy.
