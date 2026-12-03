@@ -3620,3 +3620,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Resta attiva la modalità diagnostica Wikipedia-only: TMDB identifica il programma e le stagioni, ma non fornisce concorrenti o fallback; Fandom resta escluso secondo il perimetro diagnostico e le decisioni vincolanti.
 - Nessuna modifica a database, migrazioni, RPC, RLS o permessi.
 - CI e build Production devono risultare verdi prima del rilascio manuale Vercel Production. Il collaudo funzionale autenticato dei due reality resta da confermare dall'utente dopo il deployment.
+
+
+## 3 dicembre 2026 — Parser strutturale Reality TV e aggregazione «Per reality»
+
+- Il parser Wikipedia non dipende più dal nome della colonna: esamina le celle delle righe, individua i link a voci personali e valuta il contenuto delle prime celle popolate, evitando di interpretare i link delle colonne successive (ad esempio altri reality) come concorrenti.
+- Supportate anche liste puntate/numerate con più voci biografiche, oltre alle tabelle. Le sezioni interne delle edizioni vengono analizzate senza richiedere un titolo specifico come «Concorrenti», «Naufraghi», «Traditori» o «Leali».
+- Ruoli come Traditore/Leale, stato, professione e intestazioni non vengono trattati come nomi di persone. L'identità deduplicata usa il titolo effettivo della pagina Wikipedia collegata, non il testo visualizzato nella cella.
+- «Per reality» interroga ora indipendentemente ogni stagione enumerata da TMDB, in batch, e poi unisce i partecipanti deduplicando per pagina Wikipedia e conservando tutte le stagioni di partecipazione. TMDB continua a fornire esclusivamente l'indice delle stagioni; nomi, cast e immagini dei concorrenti restano Wikipedia-only durante la diagnostica.
+- Test aggiunti per The Traitors Italia (colonne Ruolo/Nome/Esito senza intestazione concorrenti) e per roster presentati come elenchi. Restano inclusi i casi esistenti Grande Fratello VIP e Isola dei Famosi.
+- Migliorata la risoluzione delle miniature Wikipedia perché ora usa il titolo effettivo della pagina personale collegata. Wikimedia Commons/Wikidata non è ancora integrato.
+- Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Deployment Production non avviato; attendere esito CI e collaudo.
