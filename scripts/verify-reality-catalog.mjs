@@ -35,6 +35,25 @@ assert.equal(seasonOne[0].seasonNumbers[0], 1);
 assert.equal(seasonOne[0].sourceProvider, "wikipedia");
 assert.equal(seasonOne[0].sourceUrl, "https://it.wikipedia.org/wiki/Grande_Fratello_VIP");
 
+const imageColumnHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Concorrente</th><th>Età</th><th>Professione</th></tr>",
+  '<tr><td></td><td><a href="/wiki/Alessia_Macari">Alessia Macari</a></td><td>Showgirl</td></tr>',
+  "</table>",
+].join("");
+const shiftedNameColumn = parseRealityContestantsFromHtml(
+  imageColumnHtml,
+  show,
+  "wikipedia",
+  "https://it.wikipedia.org/wiki/Grande_Fratello_VIP",
+  1,
+);
+assert.deepEqual(
+  shiftedNameColumn.map((person) => person.title),
+  ["Alessia Macari"],
+  "an empty image cell before the contestant name must not hide the participant",
+);
+
 const seasonSix = parseRealityContestantsFromHtml(
   seasonSixHtml,
   show,

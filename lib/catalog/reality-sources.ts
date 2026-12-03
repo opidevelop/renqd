@@ -155,13 +155,15 @@ export function parseRealityContestantsFromHtml(
     if (nameColumn < 0) continue;
 
     for (const row of rows.slice(headerIndex + 1)) {
-      const cell = row.cells[nameColumn];
-      if (!cell) continue;
+      const candidateCells = row.cells.slice(nameColumn, Math.min(row.cells.length, nameColumn + 3));
+      const selectedCell = candidateCells.find((candidate) => extractCellLinks(candidate.html).length)
+        ?? candidateCells.find((candidate) => isPlausibleContestantName(candidate.text));
+      if (!selectedCell) continue;
 
-      const links = extractCellLinks(cell.html);
+      const links = extractCellLinks(selectedCell.html);
       const candidates = links.length
         ? links.map((link) => link.title)
-        : [cell.text];
+        : [selectedCell.text];
 
       for (const candidate of candidates) {
         const name = candidate.replace(/_/g, " ").trim();
