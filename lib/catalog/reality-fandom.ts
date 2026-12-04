@@ -49,7 +49,7 @@ async function resolveWiki(showTitle: string): Promise<FandomWiki | null> {
   }
   const normalized=normalize(showTitle);
   const aliases:string[]=[showTitle];
-  const withoutCountry=showTitle.replace(/\\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\\b/ig," ").replace(/\\s+/g," ").trim();
+  const withoutCountry=showTitle.replace(/\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\b/ig," ").replace(/\s+/g," ").trim();
   if(withoutCountry&&normalize(withoutCountry)!==normalized) aliases.push(withoutCountry);
   if(/grande fratello/i.test(showTitle)) aliases.push("Big Brother");
   if(/isola dei famosi/i.test(showTitle)) aliases.push("Survivor");
@@ -87,7 +87,7 @@ function seasonNumber(value:string):number|null{
   const normalized=normalize(value);
   const explicit=normalized.match(/(?:stagione|edizione|season)\s*(\d{1,2})\b|\b(\d{1,2})\s*(?:edizione|stagione|season)\b/);
   if(explicit) return Number(explicit[1]??explicit[2]);
-  for(const [word,number] of Object.entries(ORDINALS)) if(new RegExp("\\b"+word+"\\b").test(normalized)) return number;
+  for(const [word,number] of Object.entries(ORDINALS)) if(new RegExp("\b"+word+"\b").test(normalized)) return number;
   return null;
 }
 function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"],number:number){
@@ -170,7 +170,7 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
       let imageUrl=page?.thumbnail?.source??page?.original?.source;
       if(!imageUrl){
         const files=await api<{query?:{pages?:Record<string,{images?:Array<{title:string}>}>}}>(wiki,{action:"query",titles:person.sourcePageTitle,prop:"images",imlimit:"50",format:"json"});
-        const candidates=Object.values(files.query?.pages??{}).flatMap(item=>item.images??[]).filter(file=>/\\.(?:jpg|jpeg|png|webp)$/i.test(file.title));
+        const candidates=Object.values(files.query?.pages??{}).flatMap(item=>item.images??[]).filter(file=>/\.(?:jpg|jpeg|png|webp)$/i.test(file.title));
         const preferred=candidates.find(file=>normalize(file.title).includes(normalize(person.sourcePageTitle)))??candidates[0];
         if(preferred){
           const info=await api<{query?:{pages?:Record<string,{imageinfo?:Array<{url?:string;thumburl?:string}>}>}}>(wiki,{action:"query",titles:preferred.title,prop:"imageinfo",iiprop:"url",iiurlwidth:"500",format:"json"});
