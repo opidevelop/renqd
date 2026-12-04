@@ -35,14 +35,6 @@ function validDomain(value: unknown): string | null {
   catch { return null; }
 }
 async function resolveWiki(showTitle: string): Promise<FandomWiki | null> {
-  const normalizedInput=normalize(showTitle);
-  const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
-    {pattern:/grande fratello vip/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
-    {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
-    {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
-  ];
-  const curatedMatch=curated.find(entry=>entry.pattern.test(normalizedInput));
-  if(curatedMatch) return {domain:curatedMatch.domain,apiUrl:"https://"+curatedMatch.domain+"/api.php",title:curatedMatch.name,url:"https://"+curatedMatch.domain};
   const configured = process.env.FANDOM_REALITY_WIKIS;
   if(configured) {
     try {
@@ -55,6 +47,14 @@ async function resolveWiki(showTitle: string): Promise<FandomWiki | null> {
       }
     } catch { /* Invalid optional configuration is ignored; discovery continues. */ }
   }
+  const normalizedInput=normalize(showTitle);
+  const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
+    {pattern:/grande fratello vip/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
+    {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
+    {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
+  ];
+  const curatedMatch=curated.find(entry=>entry.pattern.test(normalizedInput));
+  if(curatedMatch) return {domain:curatedMatch.domain,apiUrl:"https://"+curatedMatch.domain+"/api.php",title:curatedMatch.name,url:"https://"+curatedMatch.domain};
   const normalized=normalize(showTitle);
   const aliases:string[]=[showTitle];
   const withoutCountry=showTitle.replace(/\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\b/ig," ").replace(/\s+/g," ").trim();
