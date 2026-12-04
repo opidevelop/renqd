@@ -3705,7 +3705,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La risoluzione Fandom verifica che la community contenga il programma o pagine di edizione compatibili con il suo nome. Mantiene i mapping espliciti e prova anche la Community API Fandom per le altre franchise; la configurazione `FANDOM_REALITY_WIKIS` resta disponibile per community specifiche.
 - L'indice delle edizioni combina pagine stagionali, sezioni della pagina principale e categorie Fandom. Il filtro del nome dell'edizione è ancorato al titolo del programma, così «Grande Fratello» non assorbe le edizioni «Grande Fratello VIP».
 - «Per stagione» usa soltanto la pagina o la sezione dell'edizione selezionata. «Per reality» enumera tutte le edizioni reperite, aggrega i partecipanti e deduplica per pagina/persona, mantenendo le stagioni di partecipazione.
-- Il parser Fandom riutilizza il parser strutturale MediaWiki condiviso, che identifica la colonna del partecipante e non tratta le colonne adiacenti (ruolo, esito, altri programmi) come concorrenti.
+- Il parser Fandom riutilizza il parser MediaWiki condiviso: privilegia i primi campi effettivamente popolati della riga, filtra ruoli e intestazioni non-persona e mantiene il titolo canonico della pagina come identità stabile.
 - Le fotografie sono recuperate prima dalle immagini della pagina Fandom e dai file associati il cui nome corrisponde alla persona. Prima di esporle vengono verificati formato, dimensioni e metadati di licenza; le immagini Fair Use, NC/ND o senza licenza verificabile non vengono mostrate. Wikipedia/Commons è fallback soltanto su una pagina biografica con titolo corrispondente e licenza riutilizzabile. In assenza di una foto verificabile resta il placeholder Renqd.
 - I payload dei concorrenti conservano fonte del cast, pagina, fonte della foto, file, licenza, URL licenza e attribuzione. Le risposte di ricerca e stagioni Reality TV non usano cache stale.
 - Nessuna migrazione o modifica al database, a RLS, RPC o permessi. Nessun deployment Production eseguito.
@@ -3724,3 +3724,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - Corretto il riconoscimento delle varianti di titolo regionali durante la risoluzione delle community Fandom; le regole di stagione restano ancorate al nome completo del reality per non mescolare spin-off omonimi.
 - Il parser condiviso conserva il testo visibile del link come nome della persona, mantenendo separato il titolo canonico della pagina usato per deduplicare.
+
+
+## 4 dicembre 2026 — Test parser
+
+- Ripristinata la preferenza del titolo canonico della pagina rispetto al testo abbreviato del link: mantiene nomi completi e identità stabili (ad esempio i link che mostrano soltanto il nome proprio).
+- Corretto il pattern per gli alias regionali nel resolver Fandom.

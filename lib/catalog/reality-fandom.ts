@@ -61,7 +61,7 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
     if(await hasRelevantShowPages(wiki,showTitle).catch(()=>false))return wiki;
   }
   const aliases=new Set([showTitle]);
-  const withoutCountry=showTitle.replace(/\\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\\b/ig," ").replace(/\\s+/g," ").trim();
+  const withoutCountry=showTitle.replace(/\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\b/ig," ").replace(/\s+/g," ").trim();
   if(withoutCountry&&normalize(withoutCountry)!==normalize(showTitle))aliases.add(withoutCountry);
   if(/isola dei famosi/i.test(showTitle))aliases.add("Survivor");
   if(/grande fratello/i.test(showTitle))aliases.add("Big Brother");
