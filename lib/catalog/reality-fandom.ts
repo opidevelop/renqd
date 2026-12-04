@@ -308,6 +308,47 @@ async function wikidataSitelinkTitle(qid:string,site:"itwiki"|"enwiki"){
     return result.entities?.[entityId]?.sitelinks?.[site]?.title??null;
   }catch{return null;}
 }
+export function wikidataArtworkMatchesTitle(label:string,aliases:string[],expectedTitle:string){
+  const expected=normalize(expectedTitle);
+  return normalize(label)===expected||aliases.some(alias=>normalize(alias)===expected);
+}
+async function wikidataImageArtwork(title:string):Promise<RealityImageAsset|null>{
+  for(const language of ["it","en"]){
+    try{
+      const search=await mediaWikiRequest<{search?:Array<{id:string;label:string;aliases?:string[]} >}>(
+        "https://www.wikidata.org/w/api.php",
+        {action:"wbsearchentities",search:title,language,uselang:language,limit:"10",format:"json"},
+      );
+      const exact=(search.search??[]).filter(item=>wikidataArtworkMatchesTitle(item.label,item.aliases??[],title));
+      for(const candidate of exact){
+        const result=await mediaWikiRequest<{
+          entities?:Record<string,{
+            claims?:Record<string,Array<{mainsnak?:{datavalue?:{value?:unknown}}}>>;
+            labels?:Record<string,{value?:string}>;
+            aliases?:Record<string,Array<{value?:string}>>;
+          }>;
+        }>("https://www.wikidata.org/w/api.php",{
+          action:"wbgetentities",ids:candidate.id,props:"claims|labels|aliases",languages:"it|en",format:"json",
+        });
+        const entity=result.entities?.[candidate.id];
+        const label=entity?.labels?.it?.value??entity?.labels?.en?.value??candidate.label;
+        const aliases=[...(entity?.aliases?.it??[]),...(entity?.aliases?.en??[])].map(item=>item.value??"");
+        if(!wikidataArtworkMatchesTitle(label,aliases,title))continue;
+        const fileName=entity?.claims?.P18?.map(claim=>claim.mainsnak?.datavalue?.value).find((value):value is string=>typeof value==="string");
+        if(!fileName)continue;
+        const fileTitle=ensureFileTitle(fileName);
+        const metadata=await mediaWikiRequest<ImageResult>("https://commons.wikimedia.org/w/api.php",{
+          action:"query",titles:fileTitle,prop:"imageinfo",
+          iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json",
+        });
+        const info=Object.values(metadata.query?.pages??{})[0]?.imageinfo?.[0];
+        const asset=info?imageAsset("wikimedia-commons",fileTitle,info,"https://commons.wikimedia.org"):null;
+        if(asset)return asset;
+      }
+    }catch{/* Try the next Wikidata language or the direct Commons search. */}
+  }
+  return null;
+}
 async function wikipediaPageArtwork(title:string,canonicalPersonId?:string){
   const expectedQid=canonicalPersonId?.match(/^(?:wikidata:)?Q\d+$/i)?.[0].replace(/^wikidata:/i,"");
   const sites=[
@@ -368,7 +409,7 @@ async function commonsImageForTitle(title:string,canonicalPersonId?:string){
   }catch{return null;}
 }
 async function getVerifiedWikimediaArtwork(title:string,commonsSearchTitle=title){
-  return await wikipediaPageArtwork(title)??await commonsImageForTitle(commonsSearchTitle);
+  return await wikipediaPageArtwork(title)??await wikidataImageArtwork(title)??await commonsImageForTitle(commonsSearchTitle);
 }
 async function getRealityShowArtwork(wiki:FandomWiki,showTitle:string){
   const direct=await getVerifiedWikimediaArtwork(showTitle);
@@ -475,7 +516,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   const entries=[...seasonMap.entries()].sort((a,b)=>a[0]-b[0]);
   return mapWithConcurrency(entries,4,async([number,pageTitle])=>{
     const searchTitle=pageTitle===showTitle?showTitle+" "+number:pageTitle;
-    const artwork=await getVerifiedWikimediaArtwork(pageTitle,searchTitle);
+    const artwork=await getVerifiedWikimediaArtwork(pageTitle===showTitle?searchTitle:pageTitle,searchTitle);
     return{
       id:domain+":season:"+number,title:showTitle+" · Stagione "+number,
       subtitle:pageTitle===showTitle?"Edizione nella pagina principale":pageTitle,
