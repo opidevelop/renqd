@@ -3816,3 +3816,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - CI sul commit applicativo `26bed303a8347b616930907baca8228d67204dd3`: TypeScript e parser Reality TV/Drag Race/Season Simulator superati; ESLint e build in corso al momento dell'aggiornamento. Da registrare l'esito finale prima del rilascio.
 - Nessun deployment Production avviato. Nessuna modifica a database, schema, migrazioni, RPC, RLS o permessi.
 - Da verificare dopo il rilascio: ricerca e indice edizioni dei tre casi di riferimento (Grande Fratello VIP, Isola dei Famosi, The Traitors Italia), copertina reality, artwork delle edizioni e disponibilità/licenza effettiva dei file Commons/Wikidata. La presenza di un placeholder resta corretta quando nessun file con licenza riutilizzabile supera i controlli.
+
+
+### Esito verifica automatica — aggiornamento
+
+- GitHub Actions Code quality #1627 sul commit applicativo `26bed303a8347b616930907baca8228d67204dd3`: **SUCCESS** — parser Reality TV, parser Drag Race, motore Season Simulator, TypeScript, ESLint e Production Build superati.
+- La run #1629 è stata avviata sul successivo commit documentale; contiene gli stessi sorgenti applicativi già verificati con esito positivo in #1627.
