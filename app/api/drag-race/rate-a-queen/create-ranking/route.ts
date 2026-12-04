@@ -8,7 +8,7 @@ type SeasonRow = { id: string; name: string; season_number: number; year: number
 type FranchiseRow = { id: string; name: string };
 type QueenRow = { id: string; name: string; image_url: string | null };
 type ParticipationRow = { id: string; queen_id: string; season_id: string; image_url: string | null };
-type CastInput = { queenId: string; seasonId: string };
+type CastInput = { queenId: string; seasonId: string | null; manual: boolean };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const modeMap: Record<string, string> = { renq: "RENQ", battle: "BATTLE_RENQ", speed: "SPEED_RENQ", grade: "GRADE" };
@@ -55,12 +55,19 @@ export async function POST(request: Request) {
   for (const raw of rawCast) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return NextResponse.json({ error: "Una partecipazione del cast non è valida." }, { status: 400 });
     const item = raw as Record<string, unknown>;
-    if (typeof item.queenId !== "string" || !uuidPattern.test(item.queenId) || typeof item.seasonId !== "string" || !seasonIds.includes(item.seasonId)) {
-      return NextResponse.json({ error: "Una Queen non appartiene alle stagioni selezionate." }, { status: 400 });
+    if (typeof item.queenId !== "string" || !uuidPattern.test(item.queenId)) {
+      return NextResponse.json({ error: "Una Queen del cast non è valida." }, { status: 400 });
     }
-    cast.push({ queenId: item.queenId, seasonId: item.seasonId });
+    const manual = item.manual === true;
+    if (manual) {
+      if (item.seasonId !== null && item.seasonId !== undefined) return NextResponse.json({ error: "Una Queen aggiunta manualmente non può avere una stagione assegnata." }, { status: 400 });
+      cast.push({ queenId: item.queenId, seasonId: null, manual: true });
+    } else {
+      if (typeof item.seasonId !== "string" || !seasonIds.includes(item.seasonId)) return NextResponse.json({ error: "Una Queen non appartiene alle stagioni selezionate." }, { status: 400 });
+      cast.push({ queenId: item.queenId, seasonId: item.seasonId, manual: false });
+    }
   }
-  const castKeys = cast.map((item) => item.queenId + ":" + item.seasonId);
+  const castKeys = cast.map((item) => item.manual ? "manual:" + item.queenId : item.queenId + ":" + item.seasonId);
   if (new Set(castKeys).size !== castKeys.length) return NextResponse.json({ error: "Il cast contiene partecipazioni duplicate." }, { status: 400 });
 
   try {
@@ -83,8 +90,8 @@ export async function POST(request: Request) {
     const queenMap = new Map(((queenResult.data ?? []) as QueenRow[]).map((item) => [item.id, item]));
     const participationMap = new Map(participations.map((item) => [item.queen_id + ":" + item.season_id, item]));
     for (const item of cast) {
-      if (!participationMap.has(item.queenId + ":" + item.seasonId) || !queenMap.has(item.queenId)) {
-        return NextResponse.json({ error: "Il cast contiene una partecipazione non presente nell'archivio ufficiale." }, { status: 400 });
+      if (!queenMap.has(item.queenId) || (!item.manual && !participationMap.has(item.queenId + ":" + item.seasonId))) {
+        return NextResponse.json({ error: "Il cast contiene una Queen o una partecipazione non presente nell'archivio ufficiale." }, { status: 400 });
       }
     }
 
@@ -93,11 +100,23 @@ export async function POST(request: Request) {
       return (franchiseMap.get(season.franchise_id) ?? "Drag Race") + " · " + season.name.split("·").map((part) => part.trim()).filter(Boolean).pop();
     });
     const items = cast.map((entry) => {
-      const participation = participationMap.get(entry.queenId + ":" + entry.seasonId)!;
       const queen = queenMap.get(entry.queenId)!;
-      const season = seasonMap.get(entry.seasonId)!;
+      const fallbackImage = "/api/drag-race/queen-image?id=" + encodeURIComponent(queen.id);
+      if (entry.manual) {
+        return {
+          title: queen.name,
+          subtitle: "Aggiunta manualmente",
+          imageUrl: safeImage(queen.image_url, fallbackImage),
+          previewUrl: null,
+          source: "manual",
+          provider: "RENQD_RATE_A_QUEEN",
+          externalId: "manual:" + entry.queenId,
+        };
+      }
+      const participation = participationMap.get(entry.queenId + ":" + entry.seasonId)!;
+      const season = seasonMap.get(entry.seasonId!)!;
       const franchiseName = franchiseMap.get(season.franchise_id) ?? "Drag Race";
-      const imageUrl = safeImage(participation.image_url ?? queen.image_url, "/api/drag-race/queen-image?id=" + encodeURIComponent(queen.id));
+      const imageUrl = safeImage(participation.image_url ?? queen.image_url, fallbackImage);
       return {
         title: queen.name,
         subtitle: franchiseName + " · " + (season.name.split("·").map((part) => part.trim()).filter(Boolean).pop() ?? season.name),
@@ -141,7 +160,7 @@ export async function POST(request: Request) {
         mode,
         seasonIds,
         seasonLabels,
-        participations: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId })),
+        participations: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId, manual: item.manual })),
       },
     };
     const slugBase = title.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "rate-a-queen";

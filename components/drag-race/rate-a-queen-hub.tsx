@@ -13,7 +13,7 @@ type Season = { id: string; franchise_code: string; season_number: number; name:
 type Queen = { id: string; name: string; aliases: string[]; image_url: string | null };
 type Participation = { id: string; queen_id: string; season_id: string; image_url: string | null };
 type Mode = "renq" | "battle" | "speed" | "grade";
-type CastEntry = { key: string; queenId: string; seasonId: string; name: string; imageUrl: string; seasonLabel: string; franchiseName: string; franchiseCode: string };
+type CastEntry = { key: string; queenId: string; seasonId: string | null; name: string; imageUrl: string; seasonLabel: string; franchiseName: string; franchiseCode: string; manual?: boolean };
 
 const modeOptions = [
   { value: "renq" as const, label: "Renq", description: "Ordina tutte le Queen come preferisci.", icon: Layers3, tone: "lavender" },
@@ -80,11 +80,16 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
     if (labels.length) setTitle(("Rate-A-Queen · " + labels.join(" + ")).slice(0, 80));
   }
 
-  const availableToAdd = useMemo(() => {
+  const availableToRestore = useMemo(() => {
     const current = new Set(cast.map((item) => item.key));
     const term = search.trim().toLocaleLowerCase("it");
-    return baseCast.filter((item) => !current.has(item.key) && (!term || (item.name + " " + item.seasonLabel).toLocaleLowerCase("it").includes(term)));
+    return baseCast.filter((item) => !current.has(item.key) && (!term || (item.name + " " + item.seasonLabel).toLocaleLowerCase("it").includes(term))).slice(0, 8);
   }, [baseCast, cast, search]);
+  const availableToAdd = useMemo(() => {
+    const current = new Set(cast.map((item) => item.queenId));
+    const term = search.trim().toLocaleLowerCase("it");
+    return queens.filter((item) => !current.has(item.id) && (!term || (item.name + " " + item.aliases.join(" ")).toLocaleLowerCase("it").includes(term))).slice(0, 8);
+  }, [queens, cast, search]);
 
   function changeFranchises(next: string[]) {
     setSelectedFranchises(next);
@@ -96,7 +101,8 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
     setSelectedSeasonIds(nextSeasonIds);
     setCast((current) => {
       const currentByKey = new Map(current.map((item) => [item.key, item]));
-      return buildCastForSeasons(nextSeasonIds).map((item) => currentByKey.get(item.key) ?? item);
+      const manual = current.filter((item) => item.manual);
+      return [...buildCastForSeasons(nextSeasonIds).map((item) => currentByKey.get(item.key) ?? item), ...manual];
     });
     updateGeneratedTitle(nextSeasonIds);
   }
@@ -105,9 +111,24 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
     setSelectedSeasonIds(next);
     setCast((current) => {
       const currentByKey = new Map(current.map((item) => [item.key, item]));
-      return buildCastForSeasons(next).map((item) => currentByKey.get(item.key) ?? item);
+      const manual = current.filter((item) => item.manual);
+      return [...buildCastForSeasons(next).map((item) => currentByKey.get(item.key) ?? item), ...manual];
     });
     updateGeneratedTitle(next);
+  }
+
+  function addManualQueen(queen: Queen) {
+    setCast((current) => [...current, {
+      key: "manual:" + queen.id,
+      queenId: queen.id,
+      seasonId: null,
+      name: queen.name,
+      imageUrl: queen.image_url ?? ("/api/drag-race/queen-image?id=" + encodeURIComponent(queen.id)),
+      seasonLabel: "Aggiunta manualmente",
+      franchiseName: "",
+      franchiseCode: "",
+      manual: true,
+    }]);
   }
 
   function moveCastItem(index: number, direction: -1 | 1) {
@@ -149,7 +170,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
           title: title.trim(),
           mode,
           seasonIds: selectedSeasonIds,
-          cast: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId })),
+          cast: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId, manual: Boolean(item.manual) })),
           visibility,
           access,
         }),
@@ -198,13 +219,14 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
 
         {step === 2 && <section className="rate-a-queen-step">
           <div className="rate-a-queen-step-heading"><span>02 — CAST</span><h3>Il cast di <em>Rate-A-Queen.</em></h3><p>Ogni partecipazione è distinta: una Queen presente in due stagioni compare due volte, con la stagione di riferimento.</p></div>
-          <div className="rate-a-queen-cast-toolbar"><strong>{cast.length} partecipazioni</strong><label><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cerca Queen da aggiungere…" /></label></div>
-          {availableToAdd.length > 0 && <div className="rate-a-queen-add-list">{availableToAdd.slice(0, 8).map((item) => <button type="button" key={item.key} onClick={() => setCast((current) => [...current, item])}><span>+</span><strong>{item.name}</strong><small>{item.seasonLabel}</small></button>)}</div>}
+          <div className="rate-a-queen-cast-toolbar"><strong>{cast.length} partecipazioni</strong><label><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cerca Queen da aggiungere dall’archivio…" /></label></div>
+          {availableToRestore.length > 0 && <div className="rate-a-queen-add-list"><small>Ripristina una partecipazione rimossa</small>{availableToRestore.map((item) => <button type="button" key={item.key} onClick={() => setCast((current) => [...current, item])}><span>+</span><strong>{item.name}</strong><small>{item.seasonLabel}</small></button>)}</div>}
+          {availableToAdd.length > 0 && <div className="rate-a-queen-add-list"><small>Aggiungi una Queen dall&apos;archivio</small>{availableToAdd.map((item) => <button type="button" key={item.id} onClick={() => addManualQueen(item)}><span>+</span><strong>{item.name}</strong></button>)}</div>}
           <div className="rate-a-queen-cast-list">
             {cast.map((item, index) => <article className="rate-a-queen-cast-item" key={item.key}>
               <span className="rate-a-queen-cast-position">{String(index + 1).padStart(2, "0")}</span>
               <img src={item.imageUrl} alt="" loading="lazy" />
-              <div><strong>{item.name}</strong><small>{item.franchiseName} · {item.seasonLabel.split(" · ").slice(-1)[0]}</small></div>
+              <div><strong>{item.name}</strong><small>{item.manual ? "Aggiunta manualmente" : item.franchiseName + " · " + item.seasonLabel.split(" · ").slice(-1)[0]}</small></div>
               <div className="rate-a-queen-cast-actions">
                 <button type="button" aria-label={"Sposta " + item.name + " in alto"} disabled={index === 0} onClick={() => moveCastItem(index, -1)}><ChevronUp size={16} /></button>
                 <button type="button" aria-label={"Sposta " + item.name + " in basso"} disabled={index === cast.length - 1} onClick={() => moveCastItem(index, 1)}><ChevronDown size={16} /></button>
