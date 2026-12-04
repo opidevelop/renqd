@@ -87,7 +87,7 @@ function seasonNumber(value:string):number|null{
   const normalized=normalize(value);
   const explicit=normalized.match(/(?:stagione|edizione|season)\s*(\d{1,2})\b|\b(\d{1,2})\s*(?:edizione|stagione|season)\b/);
   if(explicit) return Number(explicit[1]??explicit[2]);
-  for(const [word,number] of Object.entries(ORDINALS)) if(new RegExp("\b"+word+"\s+(?:edizione|stagione|season)\b|\b(?:edizione|stagione|season)\s+"+word+"\b").test(normalized)) return number;
+  for(const [word,number] of Object.entries(ORDINALS)) if(new RegExp("\\b"+word+"\\s+(?:edizione|stagione|season)\\b|\\b(?:edizione|stagione|season)\\s+"+word+"\\b").test(normalized)) return number;
   return null;
 }
 function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"],number:number){
