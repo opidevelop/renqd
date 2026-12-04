@@ -1268,3 +1268,12 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 1. Nella home `/drag-race`, Rumix è una card standard identica alle altre modalità. Su desktop le cinque card sono disposte in due righe: tre nella prima e due centrate nella seconda.
 2. Il banner della pagina Rumix utilizza integralmente il componente condiviso `FranchiseBanner`, come Lalaparuza e le altre pagine Drag Race: sfondo, testo, sottotitolo, segmenti colorati, posizione del testo e artwork Queen sono gestiti dal medesimo editor. Non deve esistere un editor separato «Modifica artwork del banner».
 3. Verses, VOTY e Rumixes sono tre card con lo stesso design delle modalità di Lalaparuza. Il clic apre/chiude il menu di configurazione corrispondente; al massimo un menu è aperto alla volta e inizialmente tutti i menu sono chiusi.
+
+
+### Chiarimento approvato il 4 dicembre 2026 — validazione e identità dei concorrenti Reality TV
+
+- L'appartenenza al cast è determinata dal contesto della fonte: sezioni roster e tabelle con una colonna esplicita per concorrente/partecipante/naufrago/housemate/castaway, non dalla presenza di una biografia su Wikipedia.
+- Il nome visualizzato preferisce il titolo canonico completo della pagina personale. I nomi d'arte e i nomi pubblici composti da una sola parola restano validi quando sono effettivamente il nominativo del partecipante nella fonte.
+- La deduplicazione usa, in ordine, l'identificativo Wikidata condiviso, la pagina canonica risolta tramite redirect e l'identificativo stabile della pagina. Due nomi vengono uniti soltanto quando la fonte ne dimostra l'identità comune.
+- Sono esclusi intestazioni e dati di gioco, stati, statistiche, righe descrittive, pagine non personali e stringhe che contengono elenchi di più nomi. Un elemento deve corrispondere a una singola pagina/persona collegata dal roster.
+- Wikipedia non è un requisito di ammissione al cast: resta soltanto un eventuale arricchimento fotografico. I partecipanti senza pagina biografica o senza fotografia verificabile non vengono esclusi.
