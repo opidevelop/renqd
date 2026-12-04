@@ -232,7 +232,10 @@ export async function searchFandomReality(query:string,page=1){
   const found=await Promise.all([...new Set(searchTerms)].map(term=>searchPages(wiki,term).catch(()=>[])));
   const titles=[...new Set(found.flat())];
   const exact=titles.filter(title=>normalize(title)===normalize(cleanQuery));
-  const showTitles=[...exact,...titles.filter(title=>!exact.includes(title))].slice((page-1)*20,page*20);
+  const wantsItaly=/\\s+it\\s*$/i.test(query);
+  const regional=titles.filter(title=>wantsItaly&&/\\b(?:italy|italia)\\b/i.test(title));
+  const ordered=[...exact,...regional.filter(title=>!exact.includes(title)),...titles.filter(title=>!exact.includes(title)&&!regional.includes(title))];
+  const showTitles=ordered.slice((page-1)*20,page*20);
   const entities=showTitles.map(title=>({id:"fandom-show-"+wiki.domain+"-"+normalize(title).replace(/\s+/g,"-"),title,subtitle:"Reality TV · Fandom",provider:"tmdb",payload:{mediaType:"reality-show",showTitle:title,fandomDomain:wiki.domain,fandomApiUrl:wiki.apiUrl}} as CatalogEntity));
   return {entities,hasMore:titles.length>page*20,nextOffset:page+1};
 }
