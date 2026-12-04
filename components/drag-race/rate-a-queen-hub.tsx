@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleDot, Crown, Layers3, LoaderCircle, Search, Swords, Timer, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, Check, ChevronDown, ChevronUp, CircleDot, Crown, Layers3, LoaderCircle, Scale, Search, Swords, Timer, Trash2, Zap } from "lucide-react";
 import { FranchiseBanner } from "@/components/franchise-banner";
 import { FranchisePicker } from "@/components/drag-race/franchise-picker";
 import { SeasonPicker } from "@/components/drag-race/season-picker";
@@ -35,6 +35,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
   const [selectedSeasonIds, setSelectedSeasonIds] = useState<string[]>([]);
   const [cast, setCast] = useState<CastEntry[]>([]);
   const [mode, setMode] = useState<Mode>("renq");
+  const [battleDepth, setBattleDepth] = useState<"quick" | "standard" | "deep">("standard");
   const [title, setTitle] = useState("");
   const [titleEdited, setTitleEdited] = useState(false);
   const [visibility, setVisibility] = useState<"live" | "reveal">("live");
@@ -73,6 +74,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
     }];
   }).sort((a, b) => a.name.localeCompare(b.name, "it", { sensitivity: "base" }) || a.seasonLabel.localeCompare(b.seasonLabel, "it", { sensitivity: "base" })), [participations, queenMap, seasonMap, franchiseMap, seasonLabel]);
   const baseCast = useMemo(() => buildCastForSeasons(selectedSeasonIds), [buildCastForSeasons, selectedSeasonIds]);
+  const battlePairCount = cast.length < 2 ? 0 : battleDepth === "quick" ? cast.length - 1 : battleDepth === "deep" ? cast.length * (cast.length - 1) / 2 : Math.min(cast.length * (cast.length - 1) / 2, cast.length * 2);
 
   function updateGeneratedTitle(ids: string[]) {
     if (titleEdited) return;
@@ -169,6 +171,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
         body: JSON.stringify({
           title: title.trim(),
           mode,
+          battleDepth,
           seasonIds: selectedSeasonIds,
           cast: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId, manual: Boolean(item.manual) })),
           visibility,
@@ -244,6 +247,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
               <span><Icon size={22} /></span><strong>{label}</strong><small>{description}</small>{mode === value && <i><Check size={14} /></i>}
             </button>)}
           </div>
+          {mode === "battle" && <section className="review-choice-section review-depth-section rate-a-queen-battle-depth"><div className="review-choice-heading"><h3>Profondità dei confronti</h3><p>Scegli quanto approfondire i confronti tra tutte le Queen del cast.</p></div><div className="review-choice-grid review-depth-grid"><button type="button" className={"review-choice-card " + (battleDepth === "quick" ? "is-active" : "")} onClick={() => setBattleDepth("quick")}><Zap size={23}/><strong>Rapida</strong><small>Meno confronti, risultato più veloce.</small></button><button type="button" className={"review-choice-card " + (battleDepth === "standard" ? "is-active" : "")} onClick={() => setBattleDepth("standard")}><Scale size={23}/><strong>Standard</strong><small>Un buon equilibrio tra tempo e precisione.</small></button><button type="button" className={"review-choice-card " + (battleDepth === "deep" ? "is-active" : "")} onClick={() => setBattleDepth("deep")}><Brain size={23}/><strong>Approfondita</strong><small>Più confronti per una classifica dettagliata.</small></button></div><div className="battle-depth-preview"><span>PREVIEW DELLA SFIDA</span><strong>{battlePairCount.toLocaleString("it-IT")} confronti previsti</strong><small>{cast.length} Queen · {battleDepth === "quick" ? "confronti essenziali" : battleDepth === "deep" ? "tutti contro tutti" : "confronti bilanciati"}</small><div className="battle-preview-track"><i style={{width: battleDepth === "quick" ? "34%" : battleDepth === "deep" ? "100%" : "66%"}}/></div></div></section>}
           <div className="rate-a-queen-final-settings">
             <label>Titolo del Renq<input maxLength={80} value={title} onChange={(event) => { setTitle(event.target.value); setTitleEdited(true); }} placeholder="Rate-A-Queen · …" /></label>
             <div className="rate-a-queen-setting-group"><strong>Visibilità</strong><div><button type="button" className={visibility === "live" ? "is-active" : ""} onClick={() => setVisibility("live")}>Live</button><button type="button" className={visibility === "reveal" ? "is-active" : ""} onClick={() => setVisibility("reveal")}>Reveal</button></div></div>

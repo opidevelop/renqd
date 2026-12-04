@@ -42,12 +42,12 @@ export async function GET(request: Request) {
     if (!season) return [];
     return [{ ...season, franchiseName: franchiseMap.get(season.franchise_id) ?? "Drag Race" }];
   });
-  const posters = ordered.slice(0, 6);
+  const posters = ordered.slice(0, 1);
   const cardMarkup = posters.map((season, index) => {
-    const x = 690 + index * 75;
-    const y = 90 + (index % 2) * 24;
-    const width = 190;
-    const height = 365;
+    const x = 760;
+    const y = 45;
+    const width = 350;
+    const height = 540;
     const rotation = (index - (posters.length - 1) / 2) * 4;
     const image = safeImage(season.poster_url);
     const clipId = "poster-" + index;
@@ -58,8 +58,8 @@ export async function GET(request: Request) {
       '<rect x="' + x + '" y="' + (y + height - 58) + '" width="' + width + '" height="58" fill="#130f19" opacity=".82"/>' +
       '<text x="' + (x + 12) + '" y="' + (y + height - 22) + '" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700">' + label.slice(0, 30) + '</text></g>';
   }).join("");
-  const more = ordered.length > 6 ? '<text x="1090" y="500" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="900">+' + (ordered.length - 6) + '</text>' : "";
-  const labels = ordered.slice(0, 3).map((season) => escapeXml(season.franchiseName + " · " + (season.name.split("·").map((part: string) => part.trim()).filter(Boolean).pop() ?? season.name))).join("  /  ");
+  const more = "";
+  const labels = ordered.slice(0, 1).map((season) => escapeXml(season.franchiseName + " · " + (season.name.split("·").map((part: string) => part.trim()).filter(Boolean).pop() ?? season.name))).join("");
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">' +
     '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#130f19"/><stop offset=".58" stop-color="#43213e"/><stop offset="1" stop-color="#a43d77"/></linearGradient><radialGradient id="glow"><stop stop-color="#ef9dc6" stop-opacity=".45"/><stop offset="1" stop-color="#ef9dc6" stop-opacity="0"/></radialGradient></defs>' +
     '<rect width="1200" height="630" fill="url(#bg)"/><circle cx="270" cy="320" r="370" fill="url(#glow)"/>' +
