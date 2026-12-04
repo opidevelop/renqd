@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { canonicalRealityTitle, extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
+import { canonicalRealityTitle, extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml, realityArtworkSeasonCandidates } from "../lib/catalog/reality-fandom.ts";
+import { isFandomRealityCatalogEntity } from "../lib/catalog/registry.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -12,6 +13,20 @@ import {
 
 assert.equal(canonicalRealityTitle("isola"), "L'Isola dei Famosi");
 assert.equal(canonicalRealityTitle("Isola dei Famosi"), "L'Isola dei Famosi");
+assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reality TV - all"), true);
+assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reality TV - season"), true);
+assert.equal(isFandomRealityCatalogEntity({ provider: "tmdb" }, "film", "Reality TV - all"), false);
+assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Film"), false);
+assert.deepEqual(
+  realityArtworkSeasonCandidates([
+    "Grande Fratello 19",
+    "Grande Fratello VIP 5",
+    "Grande Fratello VIP 8",
+    "Grande Fratello VIP 7",
+  ], "Grande Fratello VIP").map(item => item.title),
+  ["Grande Fratello VIP 8", "Grande Fratello VIP 7", "Grande Fratello VIP 5"],
+  "VIP artwork fallback must use the newest matching VIP edition, never the standard Grande Fratello season",
+);
 
 const show = "Grande Fratello VIP";
 assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 1","Grande Fratello VIP"),1);
