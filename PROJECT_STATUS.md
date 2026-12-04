@@ -3697,3 +3697,16 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiornati i test automatici per titoli di edizione numerici e nomi con diacritici. GitHub Actions Code quality #1589 sul commit `b5f2bc92056a2b66d901e5e7dc3175fe51ebb49d`: parser Reality TV, parser Drag Race Wikipedia, motore narrativo, TypeScript, ESLint e Production Build tutti SUCCESS.
 - I commit di correzione sono su `main`; nessuna modifica a database, migrazioni, RPC, RLS o permessi.
 - Il collaudo automatico non sostituisce la verifica end-to-end delle chiamate API Fandom reali e della UI autenticata. Il nuovo deployment Production deve essere eseguito e poi verificato sui tre casi indicati prima di dichiarare ripristinato il servizio.
+
+
+## 4 dicembre 2026 — Catalogo Reality TV generalizzato e fotografie
+
+- La ricerca Reality TV ora restituisce una sola entità per il programma cercato: le pagine delle singole edizioni non vengono mostrate come se fossero programmi distinti.
+- La risoluzione Fandom verifica che la community contenga il programma o pagine di edizione compatibili con il suo nome. Mantiene i mapping espliciti e prova anche la Community API Fandom per le altre franchise; la configurazione `FANDOM_REALITY_WIKIS` resta disponibile per community specifiche.
+- L'indice delle edizioni combina pagine stagionali, sezioni della pagina principale e categorie Fandom. Il filtro del nome dell'edizione è ancorato al titolo del programma, così «Grande Fratello» non assorbe le edizioni «Grande Fratello VIP».
+- «Per stagione» usa soltanto la pagina o la sezione dell'edizione selezionata. «Per reality» enumera tutte le edizioni reperite, aggrega i partecipanti e deduplica per pagina/persona, mantenendo le stagioni di partecipazione.
+- Il parser Fandom riutilizza il parser strutturale MediaWiki condiviso, che identifica la colonna del partecipante e non tratta le colonne adiacenti (ruolo, esito, altri programmi) come concorrenti.
+- Le fotografie sono recuperate prima dalle immagini della pagina Fandom e dai file associati il cui nome corrisponde alla persona. Prima di esporle vengono verificati formato, dimensioni e metadati di licenza; le immagini Fair Use, NC/ND o senza licenza verificabile non vengono mostrate. Wikipedia/Commons è fallback soltanto su una pagina biografica con titolo corrispondente e licenza riutilizzabile. In assenza di una foto verificabile resta il placeholder Renqd.
+- I payload dei concorrenti conservano fonte del cast, pagina, fonte della foto, file, licenza, URL licenza e attribuzione. Le risposte di ricerca e stagioni Reality TV non usano cache stale.
+- Nessuna migrazione o modifica al database, a RLS, RPC o permessi. Nessun deployment Production eseguito.
+- Verifiche automatiche e CI da eseguire sul commit risultante; il collaudo funzionale live autenticato resta separato.

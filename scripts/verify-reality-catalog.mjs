@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractFandomSeasonNumber, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
+import { extractFandomSeasonNumber, isReusableRealityImageLicense, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -223,3 +223,19 @@ assert.equal(fandomTraitors[0].title, "Giuseppe Giofrè", "display label should 
 assert.deepEqual(fandomTraitors[0].seasonNumbers, [2]);
 assert.equal(fandomTraitors[0].sourceUrl, "https://thetraitors.fandom.com/wiki/The_Traitors_Italia");
 
+
+
+// Franchise matching must keep sibling editions distinct and ignore broadcast years.
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 8","Grande Fratello VIP"),8);
+assert.equal(extractFandomSeasonNumber("Grande Fratello 19","Grande Fratello"),19);
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 8","Grande Fratello"),null);
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 2021-2022","Grande Fratello VIP"),null);
+assert.equal(extractFandomSeasonNumber("The Traitors (Italy) Season 1","The Traitors Italia"),1);
+
+// Reusable images require a clearly declared permissive license; fair use and NC/ND are rejected.
+assert.equal(isReusableRealityImageLicense("CC BY-SA 4.0"),true);
+assert.equal(isReusableRealityImageLicense("CC0 1.0"),true);
+assert.equal(isReusableRealityImageLicense("Public domain"),true);
+assert.equal(isReusableRealityImageLicense("Fair use"),false);
+assert.equal(isReusableRealityImageLicense("CC BY-NC-SA 4.0"),false);
+assert.equal(isReusableRealityImageLicense("All rights reserved"),false);

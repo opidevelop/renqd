@@ -83,14 +83,14 @@ export async function GET(request:NextRequest){
    const raw=params.get("payload");if(!raw||raw.length>2000)return Response.json({error:"Reality show payload is missing or invalid."},{status:400});
    const payload=JSON.parse(raw) as Record<string,unknown>;
    const entities=await loadFandomRealitySeasons(payload);
-   return Response.json({entities,hasMore:false,nextOffset:0},{headers:{"Cache-Control":"private, max-age=300, stale-while-revalidate=600"}});
+   return Response.json({entities,hasMore:false,nextOffset:0},{headers:{"Cache-Control":"private, no-store, max-age=0"}});
   }
   if(action==="search"){
    const query=safeText(params.get("query")??"");
    if(query.length<2)return Response.json({error:"La ricerca deve contenere almeno 2 caratteri."},{status:400});
    const page=Math.max(1,Math.min(500,Number(params.get("offset")??1)||1));
    const result=await searchEntities(query,contentType,page);
-   return Response.json(result,{headers:{"Cache-Control":"private, max-age=300, stale-while-revalidate=600"}});
+   return Response.json(result,{headers:{"Cache-Control":contentType==="Reality TV"?"private, no-store, max-age=0":"private, max-age=300, stale-while-revalidate=600"}});
   }
   if(action==="items"){
    const raw=params.get("payload");
