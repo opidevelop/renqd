@@ -1295,3 +1295,10 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Nella home `/drag-race`, il blocco testuale delle cinque card deve usare un allineamento coerente: eyebrow, titolo e descrizione centrati sullo stesso asse.
 - Le descrizioni non devono iniziare a sinistra mentre eyebrow e titolo sono centrati. L'icona e il CTA mantengono il proprio posizionamento nel layout della card.
 - La regola è circoscritta alle card della home Drag Race (`.drag-race-pop-card-copy`), senza alterare card o componenti di altre sezioni.
+
+
+### Decisione approvata il 4 dicembre 2026 — risoluzione Reality TV e immagini Wikimedia
+
+- Le community Fandom già mappate esplicitamente o curate nel codice sono fonti autorevoli per la relativa ricerca: la ricerca non deve scartarle perché un controllo preliminare su titoli/categorie non riconosce il layout della wiki. La verifica effettiva delle pagine avviene quando si caricano edizioni e cast; gli errori upstream devono essere esposti come errori, non trasformati in «nessun risultato».
+- Per immagini di reality ed edizioni si può usare anche l'immagine P18 di Wikidata, ma soltanto quando etichetta o alias dell'entità corrispondono esattamente al titolo richiesto. Il file Commons deve comunque superare tutti i controlli già previsti di formato, dimensioni e licenza riutilizzabile.
+- Fandom resta esclusa dal recupero fotografico. Nessuna immagine protetta da copyright o con licenza non verificata può essere usata come scorciatoia.
