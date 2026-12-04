@@ -19,7 +19,7 @@ const ORDINALS: Record<string, number> = {
   dodicesima:12, dodicesimo:12, twelfth:12,
 };
 const normalize = (value: string) => value.normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-function canonicalRealityTitle(value:string){
+export function canonicalRealityTitle(value:string){
   const key=normalize(value);
   if(["isola","l isola","isola famosi","l isola famosi","isola dei famosi","l isola dei famosi"].includes(key))return "L'Isola dei Famosi";
   return value.trim().replace(/\s+/g," ");
