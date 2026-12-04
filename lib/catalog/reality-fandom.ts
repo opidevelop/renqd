@@ -127,7 +127,7 @@ export function parseFandomContestantsFromHtml(html:string,showTitle:string,sour
     if(!pageTitle||!clean||excluded.test(normalize(pageTitle))||excluded.test(normalize(clean))) return;
     if(/^(file|category|special|template):/i.test(pageTitle)||/\d{1,4}%|\b20\d{2}\b|covid/i.test(clean)) return;
     if(!/^[\p{L}][\p{L}\p{M}'’ .-]{1,88}$/u.test(clean)) return;
-    people.push({title:pageTitle,sourcePageTitle:pageTitle,sourceUrl,seasonNumbers:number?[number]:[]});
+    people.push({title:clean,sourcePageTitle:pageTitle,sourceUrl,seasonNumbers:number?[number]:[]});
   };
   for(const table of html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)){
     const rows=[...(table[1]??"").matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
