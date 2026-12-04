@@ -150,14 +150,24 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
   }else if(page.text?.["*"]) htmls.push({html:page.text["*"]});
   return htmls.flatMap(entry=>parseFandomContestantsFromHtml(entry.html,showTitle,pageUrl,entry.number));
 }
-async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[]}>){
+async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string}>){
   for(const person of people){
     try{
       const data=await api<ImageResult>(wiki,{action:"query",titles:person.sourcePageTitle,prop:"pageimages",piprop:"thumbnail|original",pithumbsize:"500",format:"json"});
       const page=Object.values(data.query?.pages??{})[0];
-      const imageUrl=page?.thumbnail?.source??page?.original?.source;
-      if(imageUrl) (person as typeof person & {imageUrl?:string}).imageUrl=imageUrl;
-    }catch{/* Image absence is non-fatal. */}
+      let imageUrl=page?.thumbnail?.source??page?.original?.source;
+      if(!imageUrl){
+        const files=await api<{query?:{pages?:Record<string,{images?:Array<{title:string}>}>}}>(wiki,{action:"query",titles:person.sourcePageTitle,prop:"images",imlimit:"50",format:"json"});
+        const candidates=Object.values(files.query?.pages??{}).flatMap(item=>item.images??[]).filter(file=>/\\.(?:jpg|jpeg|png|webp)$/i.test(file.title));
+        const preferred=candidates.find(file=>normalize(file.title).includes(normalize(person.sourcePageTitle)))??candidates[0];
+        if(preferred){
+          const info=await api<{query?:{pages?:Record<string,{imageinfo?:Array<{url?:string;thumburl?:string}>}>}}>(wiki,{action:"query",titles:preferred.title,prop:"imageinfo",iiprop:"url",iiurlwidth:"500",format:"json"});
+          const file=Object.values(info.query?.pages??{})[0]?.imageinfo?.[0];
+          imageUrl=file?.thumburl??file?.url;
+        }
+      }
+      if(imageUrl) person.imageUrl=imageUrl;
+    }catch{/* Images are optional; the UI uses the Renqd placeholder when absent. */}
   }
 }
 function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string}):CatalogEntity{
@@ -203,7 +213,7 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
       try{for(const found of await searchPages(wiki,title)) if(seasonNumber(found)===season) pages.add(found);}catch{/* Keep known pages. */}
     }
   }else{
-    for(const item of await loadFandomRealitySeasons(payload)) pages.add(String(item.payload?.seasonPageTitle??showTitle));
+    for(const item of await loadFandomRealitySeasons(payload)) pages.add(String((item.payload as Record<string,unknown> | undefined)?.seasonPageTitle??showTitle));
     pages.add(showTitle);
   }
   const collected:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string}>=[];
