@@ -3674,3 +3674,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Test aggiunti in `scripts/verify-reality-catalog.mjs`, comando esistente `npm run reality:catalog:verify`. Non è stato possibile ottenere una run GitHub Actions per i commit applicativi più recenti e non è stata eseguita una build locale in questa sessione: TypeScript, ESLint e build Production restano da verificare.
 - La discovery globale Fandom dipende dalla risposta effettiva di `Wikis/ByString`; le community non risolte possono essere censite tramite `FANDOM_REALITY_WIKIS`. Il resolver va collaudato con più reality reali e i risultati del parser verificati sulle pagine specifiche.
 - Nessun deployment Production avviato. Nessuna modifica a database, migrazioni, RPC o RLS.
+
+
+### Verifica incrementale Fandom-first (4 dicembre 2026)
+
+- Corrette le espressioni regolari per riconoscere le edizioni ordinali soltanto quando accompagnate da «edizione/stagione/season», evitando che intestazioni come «second episode» vengano scambiate per la seconda stagione.
+- La provenienza dell'immagine è conservata separatamente da quella del cast; quando disponibile viene registrato il file Fandom esatto. Il fallback Wikipedia accetta soltanto la pagina biografica con titolo canonico corrispondente al nome Fandom.
+- Commit applicativo più recente al momento della verifica: `9a04502da46a3383e35b72221ee2754656df63d7`; aggiornamento documentale: `6e0d996173323721525a835533e7b33a6ee72c1e`.
+- Verifica GitHub Actions sul commit documentale: nessuna run restituita; combined status senza check. Non è quindi possibile attestare che il parser, TypeScript, ESLint o build siano superati. Il test aggiunto non è stato eseguito in un ambiente Node locale in questa sessione.
+- Restano da verificare su community reali la risposta del resolver `Wikis/ByString`, la copertura dei titoli delle edizioni, i diversi layout di roster e le licenze/metadati delle fotografie. La configurazione `FANDOM_REALITY_WIKIS` è disponibile come override quando una community non viene risolta automaticamente.
+- Nessun deployment Production avviato. Non chiedere all'utente di collaudare la nuova architettura come se fosse già validata: prima eseguire CI/build e una verifica controllata delle API Fandom.
