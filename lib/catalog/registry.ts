@@ -109,8 +109,22 @@ export async function loadRealitySeasons(entity:CatalogEntity){
  return result.entities;
 }
 
+export function isFandomRealityCatalogEntity(entity: Pick<CatalogEntity, "provider">, category: CatalogCategory, contentType: string) {
+  return category === "film" && entity.provider === "fandom" && ["Reality TV - season", "Reality TV - all"].includes(contentType);
+}
+
 export async function loadCatalogItems(entity: CatalogEntity, category: CatalogCategory, contentType: string, discographyMode: "albums" | "tracks" = "albums") {
   const effectiveType = contentType === "Discografie" && discographyMode === "tracks" ? "Discografia brani" : contentType;
+  if (isFandomRealityCatalogEntity(entity, category, effectiveType)) {
+    try {
+      const result = await requestCatalog<{ items: Omit<CatalogItem, "selected" | "source">[] }>(
+        "/api/catalog/film", "tmdb", "items", effectiveType, { payload: JSON.stringify(entity.payload ?? {}) },
+      );
+      return { status: "ready" as const, error: undefined, items: result.items };
+    } catch (error) {
+      return { status: "error" as const, error: error instanceof Error ? error.message : "Errore durante il recupero del cast.", items: [] as Omit<CatalogItem, "selected" | "source">[] };
+    }
+  }
   const provider = providers.find((candidate) => candidate.id === entity.provider && candidate.supports(category, effectiveType));
   if (!provider) return { status: "unavailable" as const, items: [] as Omit<CatalogItem, "selected" | "source">[] };
   try {
