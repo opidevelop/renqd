@@ -278,7 +278,7 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 .drag-race-pop-section-heading h2{margin:7px 0 0;color:#39253f;font-size:clamp(27px,3vw,36px);font-weight:950;letter-spacing:-1.6px}
 .drag-race-pop-section-heading h2 em{color:#a45bd2;font-style:normal}
 .drag-race-pop-section-heading p{margin:7px 0 0;color:#907d96;font-size:11px}
-.drag-race-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.drag-race-pop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .drag-race-pop-card{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:auto 1fr auto;align-items:stretch;gap:0 8px;min-height:218px;padding:18px 18px 16px;overflow:hidden;border:1px solid #ead7f0;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#fff8fd 65%,#f8f0ff 100%);box-shadow:0 9px 24px rgba(104,63,124,.055);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .drag-race-pop-card:hover{transform:translateY(-5px);border-color:#d5a6e4;box-shadow:0 18px 34px rgba(112,65,139,.14)}
 .drag-race-pop-card-top{position:relative;z-index:2;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
@@ -458,12 +458,12 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 /* Guess Them All: prevent the Queen artwork filters from casting oversized card-like shadows below the tile. */
 .drag-race-module-card-shell--guess-art > img.drag-race-pop-guess-queen.rq-banner-art-image{filter:none!important}
 
-.drag-race-pop-grid .drag-race-rumix-card{grid-column:1/-1;min-height:132px;display:flex;flex-direction:row;align-items:center;gap:24px;padding:22px 28px}
-.drag-race-rumix-card .drag-race-pop-card-art{position:relative;inset:auto;flex:0 0 86px;width:86px;height:86px}
-.drag-race-rumix-card .drag-race-pop-card-copy{flex:1;min-width:0}
-.drag-race-rumix-card .drag-race-pop-card-copy strong{font-size:clamp(22px,3vw,32px)}
-.drag-race-rumix-card .drag-race-module-status{position:relative;inset:auto;align-self:center;white-space:nowrap}
-@media(max-width:640px){.drag-race-pop-grid .drag-race-rumix-card{min-height:110px;padding:16px;gap:12px}.drag-race-rumix-card .drag-race-pop-card-art{flex-basis:58px;width:58px;height:58px}.drag-race-rumix-card .drag-race-module-status{font-size:0}.drag-race-rumix-card .drag-race-module-status svg{font-size:initial}}
+.drag-race-pop-grid .drag-race-rumix-card{grid-column:auto;min-height:218px;display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:auto 1fr auto;align-items:stretch;gap:0 8px;padding:18px 18px 16px}
+.drag-race-rumix-card .drag-race-pop-card-art{position:relative;inset:auto;grid-column:2;grid-row:2/4;flex:none;width:112px;height:112px}
+.drag-race-rumix-card .drag-race-pop-card-copy{grid-column:1;min-width:0}
+.drag-race-rumix-card .drag-race-pop-card-copy strong{font-size:18px}
+.drag-race-rumix-card .drag-race-module-status{position:relative;inset:auto;grid-column:1;grid-row:3;align-self:end;justify-self:start;white-space:nowrap}
+@media(max-width:900px){.drag-race-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:640px){.drag-race-pop-grid{grid-template-columns:1fr}.drag-race-pop-grid .drag-race-rumix-card{min-height:188px;padding:15px}.drag-race-rumix-card .drag-race-pop-card-art{width:88px;height:88px}.drag-race-rumix-card .drag-race-module-status{font-size:8px}.drag-race-rumix-card .drag-race-module-status svg{font-size:initial}}
 
 
 /* Rate-A-Queen — multi-season cast builder */
@@ -540,6 +540,5 @@ a.drag-race-module-card:hover{transform:translateY(-4px);border-color:#d99abd;bo
 .rate-a-queen-profile-card>strong{font-size:12px}
 .rate-a-queen-profile-card>small{font-size:10px;color:var(--text-secondary,#777);line-height:1.45}
 .rate-a-queen-profile-card>i{display:flex;align-items:center;gap:5px;font-size:10px;font-style:normal;font-weight:850;color:#d96b9d}
-.drag-race-pop-grid>.drag-race-module-card-shell:nth-child(6){grid-column:1/-1}
 @media(max-width:900px){.rate-a-queen-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rate-a-queen-final-settings{grid-template-columns:1fr 1fr}.rate-a-queen-final-settings>label{grid-column:1/-1}}
 @media(max-width:640px){.rate-a-queen-workspace{padding:16px 12px;border-radius:17px}.rate-a-queen-progress{gap:6px}.rate-a-queen-progress>div{padding:9px 7px;gap:6px}.rate-a-queen-progress>div strong{font-size:10px}.rate-a-queen-progress>div>span{width:24px;height:24px}.rate-a-queen-cast-toolbar{align-items:flex-start;flex-direction:column}.rate-a-queen-cast-toolbar label{width:100%}.rate-a-queen-cast-item{gap:7px}.rate-a-queen-cast-item>img{width:37px;height:44px}.rate-a-queen-cast-actions{gap:2px}.rate-a-queen-cast-actions button{width:27px;height:29px}.rate-a-queen-add-list button small{display:none}.rate-a-queen-mode-grid{grid-template-columns:1fr 1fr;gap:7px}.rate-a-queen-mode-card{padding:12px;min-height:135px}.rate-a-queen-mode-card strong{font-size:12px}.rate-a-queen-final-settings{grid-template-columns:1fr}.rate-a-queen-final-settings>label{grid-column:1}.rate-a-queen-actions{align-items:stretch}.rate-a-queen-primary,.rate-a-queen-secondary{padding:11px 10px;font-size:11px}}

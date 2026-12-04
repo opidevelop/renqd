@@ -129,6 +129,11 @@ export async function POST(request: Request) {
     });
 
     const mode = body.mode as keyof typeof modeMap;
+    const requestedBattleDepth = body.battleDepth;
+    if (mode === "battle" && requestedBattleDepth !== undefined && !["quick", "standard", "deep"].includes(String(requestedBattleDepth))) {
+      return NextResponse.json({ error: "Profondità Battle Renq non valida." }, { status: 400 });
+    }
+    const battleDepth = mode === "battle" ? String(requestedBattleDepth ?? "standard") : "standard";
     const visibility = body.visibility === "reveal" ? "REVEAL" : "LIVE";
     const accessLevel = body.access === "private" ? "private" : "public";
     const coverUrl = new URL("/api/drag-race/rate-a-queen/cover", request.url);
@@ -153,7 +158,7 @@ export async function POST(request: Request) {
       access: accessLevel,
       collaborators: 1,
       durationSeconds: mode === "speed" ? 60 : null,
-      battleDepth: "standard",
+      battleDepth,
       ...(mode === "grade" ? { gradeConfig } : {}),
       rateAQueen: {
         createdFrom: "drag-race-rate-a-queen",
