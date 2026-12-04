@@ -3639,3 +3639,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Ulteriore correzione: in modalità «Per stagione» è ammessa anche la pagina esatta del programma quando contiene sezioni dedicate alle singole edizioni; una pagina overview senza sezione corrispondente continua a restituire zero risultati.
 - Aggiunto un test per verificare che le sottosezioni di stagione vengano lette anche quando il titolo non contiene parole chiave predefinite.
 - I commit successivi hanno corretto il difetto individuato, ma al momento non è disponibile un'esecuzione CI conclusiva sul commit finale. TypeScript, ESLint e build Production non sono quindi ancora dichiarati superati. Nessun deployment Production avviato.
+
+
+## 4 dicembre 2026 — Nuova architettura fonti Reality TV approvata
+
+- L'utente ha confermato di avere autorizzazione scritta per l'accesso automatizzato alle community Fandom, estesa ai wiki pertinenti a tutti i reality TV e non limitata a Big Brother.
+- La decisione vincolante in `PROJECT_DECISIONS.md` è stata aggiornata: Fandom è la fonte primaria del cast; Wikipedia è usata per associare fotografie a identità verificate; Wikimedia Commons è un eventuale fallback soggetto a verifica; TMDB è escluso dall'intero flusso Reality TV ma resta disponibile per gli altri cataloghi.
+- L'architettura deve risolvere la community Fandom corretta per ciascun reality, supportare wiki differenti, conservare provenienza e deduplicare i partecipanti per identità stabile.
+- «Per stagione» usa esclusivamente il cast dell'edizione selezionata; «Per reality» aggrega tutte le edizioni disponibili nella community pertinente.
+- L'autorizzazione dichiarata dall'utente non sostituisce la verifica delle condizioni specifiche di ogni community, né concede automaticamente diritti di riutilizzo su immagini/media Fandom.
+- Stato implementazione: decisione documentale approvata; codice applicativo non ancora modificato. Nessun test, build o deployment relativo alla nuova architettura è stato eseguito.
