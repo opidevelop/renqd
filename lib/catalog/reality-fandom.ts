@@ -103,6 +103,8 @@ function seasonNumber(value:string,showTitle?:string):number|null{
   }
   return null;
 }
+export function extractFandomSeasonNumber(value:string,showTitle?:string){return seasonNumber(value,showTitle);}
+
 function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"],number:number){
   const list=sections??[];
   const indexes=list.filter(section=>seasonNumber(section.line)===number);
