@@ -35,6 +35,14 @@ function validDomain(value: unknown): string | null {
   catch { return null; }
 }
 async function resolveWiki(showTitle: string): Promise<FandomWiki | null> {
+  const normalizedInput=normalize(showTitle);
+  const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
+    {pattern:/grande fratello vip/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
+    {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
+    {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
+  ];
+  const curatedMatch=curated.find(entry=>entry.pattern.test(normalizedInput));
+  if(curatedMatch) return {domain:curatedMatch.domain,apiUrl:"https://"+curatedMatch.domain+"/api.php",title:curatedMatch.name,url:"https://"+curatedMatch.domain};
   const configured = process.env.FANDOM_REALITY_WIKIS;
   if(configured) {
     try {
@@ -83,11 +91,16 @@ async function searchPages(wiki:FandomWiki,query:string):Promise<string[]>{
   const result=await api<{query?:{search?:SearchResult[]}}>(wiki,{action:"query",list:"search",srsearch:query,srnamespace:"0",srlimit:"50",format:"json"});
   return (result.query?.search??[]).map(item=>item.title);
 }
-function seasonNumber(value:string):number|null{
+function seasonNumber(value:string,showTitle?:string):number|null{
   const normalized=normalize(value);
   const explicit=normalized.match(/(?:stagione|edizione|season)\s*(\d{1,2})\b|\b(\d{1,2})\s*(?:edizione|stagione|season)\b/);
   if(explicit) return Number(explicit[1]??explicit[2]);
   for(const [word,number] of Object.entries(ORDINALS)) if(new RegExp("\\b"+word+"\\s+(?:edizione|stagione|season)\\b|\\b(?:edizione|stagione|season)\\s+"+word+"\\b").test(normalized)) return number;
+  const base=showTitle?normalize(showTitle):"";
+  if(base&&normalized.startsWith(base+" ")){
+    const suffix=normalized.slice(base.length).trim();
+    if(/^\d{1,2}$/.test(suffix)) return Number(suffix);
+  }
   return null;
 }
 function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"],number:number){
@@ -148,7 +161,7 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
         const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:index,prop:"text",format:"json"});
         if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number});
       }
-    }else if(seasonNumber(page.title??pageTitle)===number&&page.text?.["*"]) htmls.push({html:page.text["*"],number});
+    }else if(seasonNumber(page.title??pageTitle,showTitle)===number&&page.text?.["*"]) htmls.push({html:page.text["*"],number});
   }else if(sections.some(section=>seasonNumber(section.line)!==null)){
     for(const section of sections){
       const numberForSection=seasonNumber(section.line);
@@ -222,7 +235,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   const titles=new Set<string>([showTitle]);
   for(const query of queries){try{for(const title of await searchPages(wiki,query))titles.add(title);}catch{/* Continue with other query forms. */}}
   const seasonMap=new Map<number,string>();
-  for(const title of titles){const number=seasonNumber(title);if(number)seasonMap.set(number,title);}
+  for(const title of titles){const number=seasonNumber(title,showTitle);if(number)seasonMap.set(number,title);}
   try{
     const parsed=await parsePage(wiki,showTitle);
     for(const section of parsed.parse?.sections??[]){
@@ -250,7 +263,7 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
   }
   const collected:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string}>=[];
   for(const page of pages){
-    const pageNumber=seasonNumber(page);
+    const pageNumber=seasonNumber(page,showTitle);
     const people=await pagePeople(wiki,page,showTitle,season!==undefined?season:pageNumber??undefined);
     collected.push(...people);
   }
