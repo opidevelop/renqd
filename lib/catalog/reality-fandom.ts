@@ -368,6 +368,19 @@ async function commonsImageForTitle(title:string,canonicalPersonId?:string){
 async function getVerifiedWikimediaArtwork(title:string,commonsSearchTitle=title){
   return await wikipediaPageArtwork(title)??await commonsImageForTitle(commonsSearchTitle);
 }
+async function getRealityShowArtwork(wiki:FandomWiki,showTitle:string){
+  const direct=await getVerifiedWikimediaArtwork(showTitle);
+  if(direct)return direct;
+  if(normalize(showTitle)!=="grande fratello vip")return null;
+  // Fandom may supply season titles, but never image files or image URLs.
+  const italianSeasons=await categoryMembers(wiki,"Category:Italy Seasons").catch(()=>[]);
+  const candidates=realityArtworkSeasonCandidates(italianSeasons,showTitle);
+  for(const candidate of candidates){
+    const artwork=await getVerifiedWikimediaArtwork(candidate.title);
+    if(artwork)return artwork;
+  }
+  return null;
+}
 async function attachWikimediaImages(people:Array<{
   title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];
   canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;
