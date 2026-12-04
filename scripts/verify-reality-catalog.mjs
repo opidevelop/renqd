@@ -24,7 +24,7 @@ assert.equal(isFandomRealityCatalogEntity({ provider: "tmdb" }, "film", "Reality
 assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Film"), false);
 assert.equal(isAllowedRealityImageProvider("wikipedia"), true);
 assert.equal(isAllowedRealityImageProvider("wikimedia-commons"), true);
-assert.equal(isAllowedRealityImageProvider("fandom"), false, "Fandom is a roster source, never an image source");
+assert.equal(isAllowedRealityImageProvider("fandom"), true, "Fandom is the explicit second-choice image source when Wikipedia has no page photo");
 assert.equal(realityWikipediaPageMatchesIdentity("Alessia Macari", "Alessia Macari"), true);
 assert.equal(realityWikipediaPageMatchesIdentity("Alessia Macari (attrice)", "Alessia Macari"), false, "title-only matching must not accept a similar biography");
 assert.equal(realityWikipediaPageMatchesIdentity("A different title", "Alessia Macari", "Q123", "Q123"), true, "a matching Wikidata QID is authoritative across title variants");
@@ -302,7 +302,7 @@ assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 8","Grande Fratello"
 assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 2021-2022","Grande Fratello VIP"),null);
 assert.equal(extractFandomSeasonNumber("The Traitors (Italy) Season 1","The Traitors Italia"),1);
 
-// Reusable images require a clearly declared permissive license; fair use and NC/ND are rejected.
+// License classification remains available for attribution/reporting, but no longer filters Wikipedia or Fandom page photos.
 assert.equal(isReusableRealityImageLicense("CC BY-SA 4.0"),true);
 assert.equal(isReusableRealityImageLicense("CC0 1.0"),true);
 assert.equal(isReusableRealityImageLicense("Public domain"),true);
