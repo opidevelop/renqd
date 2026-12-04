@@ -1,6 +1,7 @@
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {PlatformShell} from "@/components/platform-shell";
+import type {BannerArtSettings} from "@/components/banner-art-editor";
 import {PokemonDailyFrames} from "@/components/pokemon/daily-frames";
 import {getProfileMediaUrl} from "@/lib/supabase/profile-media";
 import "../(platform)/renq-data-lifecycle.css";
@@ -34,5 +35,7 @@ export default async function CollectionsLayout({children}:{children:React.React
  const mediaSettings=(publicProfile as {media_settings?:{avatar?:{x?:number;y?:number;zoom?:number}}}|null)?.media_settings?.avatar;
  const avatarPosition={x:Math.max(0,Math.min(100,Number(mediaSettings?.x??50))),y:Math.max(0,Math.min(100,Number(mediaSettings?.y??50)))};
  const avatarZoom=Math.max(100,Math.min(200,Number(mediaSettings?.zoom??100)));
- return <PlatformShell userId={user.id} avatarUrl={avatarUrl} avatarPosition={avatarPosition} avatarZoom={avatarZoom} displayName={publicProfile?.display_name??profile.username} username={profile.username} role={profile.role}><PokemonDailyFrames>{children}</PokemonDailyFrames></PlatformShell>;
+ const {data:bannerSettingsRow}=await supabase.from("site_visual_settings").select("value").eq("key","banner_art").maybeSingle();
+ const initialBannerSettings=(bannerSettingsRow?.value&&typeof bannerSettingsRow.value==="object"&&!Array.isArray(bannerSettingsRow.value)?bannerSettingsRow.value:{}) as BannerArtSettings;
+ return <PlatformShell userId={user.id} avatarUrl={avatarUrl} avatarPosition={avatarPosition} avatarZoom={avatarZoom} initialBannerSettings={initialBannerSettings} displayName={publicProfile?.display_name??profile.username} username={profile.username} role={profile.role}><PokemonDailyFrames>{children}</PokemonDailyFrames></PlatformShell>;
 }
