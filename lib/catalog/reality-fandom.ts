@@ -144,7 +144,7 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
       const indexes=sectionsForSeason(sections,numberForSection);
       for(const index of indexes){
         const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:index,prop:"text",format:"json"});
-        if(result.parse?.text?.["*"]) htmls.push(result.parse.text["*"]);
+        if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number:numberForSection});
       }
     }
   }else if(page.text?.["*"]) htmls.push({html:page.text["*"]});
