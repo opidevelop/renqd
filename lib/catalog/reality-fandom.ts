@@ -227,7 +227,7 @@ export async function searchFandomReality(query:string,page=1){
   const searchTerms=/\bisola dei famosi\b/i.test(cleanQuery)
     ? [cleanQuery,"L'Isola dei Famosi","Isola dei Famosi"]
     : /\bthe traitors\b/i.test(cleanQuery)
-      ? ["The Traitors (Italy)","The Traitors Italy","The Traitors",cleanQuery]
+      ? ["The Traitors Italia","The Traitors Italia Season 1","The Traitors (Italy)","The Traitors Italy","The Traitors",cleanQuery]
       : [cleanQuery,query];
   const found=await Promise.all([...new Set(searchTerms)].map(term=>searchPages(wiki,term).catch(()=>[])));
   const titles=[...new Set(found.flat())];
