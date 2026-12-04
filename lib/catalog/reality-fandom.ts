@@ -93,7 +93,7 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
 }
 async function hasRelevantShowPages(wiki:FandomWiki,showTitle:string){
   const results=await Promise.all([showTitle,showTitle+" season",showTitle+" contestants"].map(query=>searchPages(wiki,query).catch(()=>[])));
-  const categories=await searchPages(wiki,showTitle+" seasons","14").catch(()=>[]);
+  const categories:string[]=await searchPages(wiki,showTitle+" seasons","14").catch(()=>[]);
   if(/^grande fratello(?: vip)?$/i.test(normalize(showTitle)))categories.push("Category:Italy Seasons");
   const members=await Promise.all([...new Set(categories)].map(category=>categoryMembers(wiki,category).catch(()=>[])));
   return [...results.flat(),...members.flat()].some(title=>normalize(title)===normalize(showTitle)||seasonNumber(title,showTitle)!==null);
