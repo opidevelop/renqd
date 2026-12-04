@@ -3759,3 +3759,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions Code quality #1599 sul commit applicativo `2032d226129fe612f6cfb0df4ff3ca33f1aa72c1`: **SUCCESS** — Reality TV parser, Drag Race parser, Season Simulator narrative engine, TypeScript, ESLint e Production Build superati.
 - Nessun deployment Vercel Production è stato creato per il commit applicativo; non è stata eseguita alcuna operazione di deploy.
 - I test CI verificano parser, regole di matching, licenze immagini, tipi, lint e build. Il collaudo live contro più community Fandom e il controllo visivo delle foto nel flusso autenticato restano da eseguire prima di dichiarare completa la copertura dati reale.
+
+
+## 4 dicembre 2026 — Validazione roster, alias Isola e immagini Reality TV
+
+- Rafforzato il parser: le tabelle sono ammesse soltanto quando una colonna identifica esplicitamente il partecipante; non vengono più accettate celle di testo libero o righe che contengono più nomi. Le liste puntate richiedono un singolo collegamento a una singola persona.
+- Aggiunta la risoluzione delle pagine personali MediaWiki con redirect, page ID e Wikidata QID. Il cast viene deduplicato usando l'identità canonica; quando la stessa persona compare con una forma abbreviata e una completa, viene preferita la forma più completa. I nomi d'arte mononimi restano ammessi.
+- La ricerca abbreviata «isola» viene normalizzata a «L'Isola dei Famosi» e risolta sulla Survivor Wiki. L'indice stagioni legge anche i collegamenti della pagina principale e la categoria dedicata «L'Isola dei Famosi Seasons», oltre alle ricerche MediaWiki.
+- Aggiunto recupero delle immagini per la pagina del reality e per ogni edizione, oltre al fallback fotografico Wikimedia Commons per i concorrenti senza immagine Fandom/Wikipedia. Ogni immagine viene accettata soltanto se corrisponde al titolo/nome e presenta una licenza riutilizzabile verificabile; fonte, file, licenza e attribuzione sono conservati nei payload.
+- I provider Reality TV sono marcati come Fandom, senza introdurre dipendenze TMDB. Nessuna modifica a database, migrazioni, RPC, RLS o permessi.
+- Test automatici aggiunti per tabelle «Player Status», elenchi multipli di nomi, nomi d'arte mononimi e deduplicazione tramite identità Wikidata. TypeScript, ESLint, build, CI e verifica live delle community restano da eseguire sul commit risultante. Nessun deployment Production autorizzato in questa richiesta.
