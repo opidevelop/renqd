@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { canonicalRealityTitle, extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml, realityArtworkSeasonCandidates } from "../lib/catalog/reality-fandom.ts";
+import { canonicalRealityTitle, extractFandomSeasonNumber, isAllowedRealityImageProvider, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml, realityArtworkSeasonCandidates, realityWikipediaPageMatchesIdentity } from "../lib/catalog/reality-fandom.ts";
 import { isFandomRealityCatalogEntity } from "../lib/catalog/registry.ts";
 import {
   extractRealitySeasonNumber,
@@ -17,6 +17,13 @@ assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reali
 assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reality TV - season"), true);
 assert.equal(isFandomRealityCatalogEntity({ provider: "tmdb" }, "film", "Reality TV - all"), false);
 assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Film"), false);
+assert.equal(isAllowedRealityImageProvider("wikipedia"), true);
+assert.equal(isAllowedRealityImageProvider("wikimedia-commons"), true);
+assert.equal(isAllowedRealityImageProvider("fandom"), false, "Fandom is a roster source, never an image source");
+assert.equal(realityWikipediaPageMatchesIdentity("Alessia Macari", "Alessia Macari"), true);
+assert.equal(realityWikipediaPageMatchesIdentity("Alessia Macari (attrice)", "Alessia Macari"), false, "title-only matching must not accept a similar biography");
+assert.equal(realityWikipediaPageMatchesIdentity("A different title", "Alessia Macari", "Q123", "Q123"), true, "a matching Wikidata QID is authoritative across title variants");
+assert.equal(realityWikipediaPageMatchesIdentity("Alessia Macari", "Alessia Macari", "Q123", "Q999"), false, "a same-name page with a different QID must be rejected");
 assert.deepEqual(
   realityArtworkSeasonCandidates([
     "Grande Fratello 19",
@@ -296,4 +303,5 @@ assert.equal(isReusableRealityImageLicense("CC0 1.0"),true);
 assert.equal(isReusableRealityImageLicense("Public domain"),true);
 assert.equal(isReusableRealityImageLicense("Fair use"),false);
 assert.equal(isReusableRealityImageLicense("CC BY-NC-SA 4.0"),false);
+assert.equal(isReusableRealityImageLicense("CC BY-ND 4.0"),false);
 assert.equal(isReusableRealityImageLicense("All rights reserved"),false);
