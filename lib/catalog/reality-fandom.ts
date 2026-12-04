@@ -174,6 +174,7 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
         const candidates=Object.values(files.query?.pages??{}).flatMap(item=>item.images??[]).filter(file=>/\.(?:jpg|jpeg|png|webp)$/i.test(file.title));
         const preferred=candidates.find(file=>normalize(file.title).includes(normalize(person.sourcePageTitle)))??candidates[0];
         if(preferred){
+          imageFileTitle=preferred.title;
           const info=await api<{query?:{pages?:Record<string,{imageinfo?:Array<{url?:string;thumburl?:string}>}>}}>(wiki,{action:"query",titles:preferred.title,prop:"imageinfo",iiprop:"url",iiurlwidth:"500",format:"json"});
           const file=Object.values(info.query?.pages??{})[0]?.imageinfo?.[0];
           imageUrl=file?.thumburl??file?.url;
