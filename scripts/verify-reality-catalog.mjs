@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
+import { extractFandomSeasonNumber, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -11,6 +11,12 @@ import {
 } from "../lib/catalog/reality-sources.ts";
 
 const show = "Grande Fratello VIP";
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 1","Grande Fratello VIP"),1);
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 8","Grande Fratello VIP"),8);
+assert.equal(extractFandomSeasonNumber("L'Isola dei Famosi 19","L'Isola dei Famosi"),19);
+assert.equal(extractFandomSeasonNumber("The Traitors (Italy) Season 1","The Traitors (Italy)"),1);
+assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 2021-2022","Grande Fratello VIP"),null);
+
 assert.equal(sectionIsContestants("Naufraghi"), true);
 assert.equal(sectionIsContestants("Concorrenti"), true);
 assert.equal(sectionIsContestants("Opinionisti"), false);
