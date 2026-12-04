@@ -241,3 +241,48 @@
  border:0!important;
  content:none!important;
 }
+
+/* Renq builder: restore soft color surfaces for content-type cards. */
+.platform-content .builder-type-grid > .builder-type-option{
+  border:1px solid transparent!important;
+  box-shadow:0 7px 22px rgba(49,38,25,.045)!important;
+  transition:transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+1){
+  background:#fff1e5!important;
+  color:#80502d!important;
+  border-color:#f4dfca!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+2){
+  background:#edf4ff!important;
+  color:#385d85!important;
+  border-color:#dce8f8!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+3){
+  background:#edf6ef!important;
+  color:#426b52!important;
+  border-color:#dcecdf!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n){
+  background:#f4efff!important;
+  color:#65518c!important;
+  border-color:#e7def8!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+1) > svg:first-child{color:#b36a35!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+2) > svg:first-child{color:#527da9!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n+3) > svg:first-child{color:#5d8a69!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4n) > svg:first-child{color:#8069ad!important}
+.platform-content .builder-type-grid > .builder-type-option:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 12px 26px rgba(49,38,25,.08)!important;
+}
+.platform-content .builder-type-grid > .builder-type-option.is-selected{
+  border:2px solid #ff7900!important;
+  outline:none!important;
+  box-shadow:0 0 0 3px rgba(255,121,0,.12),0 9px 24px rgba(49,38,25,.07)!important;
+}
+.platform-content .builder-type-grid > .builder-type-option:focus-visible{
+  outline:3px solid rgba(255,121,0,.28)!important;
+  outline-offset:3px!important;
+}
+
