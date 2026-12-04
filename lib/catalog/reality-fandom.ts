@@ -358,7 +358,7 @@ async function commonsImageForTitle(title:string,canonicalPersonId?:string){
       const description=normalize(metadataText(info,"ImageDescription")+" "+metadataText(info,"ObjectName"));
       const exact=Boolean(normalizedTitle)&&(fileName===normalizedTitle||fileName.includes(normalizedTitle)||description.includes(normalizedTitle));
       // Without a Wikidata identity, partial token overlap is not sufficient.
-      if(qid?!/haswbstatement/i.test(search):!exact)return[];
+      if(!qid&&!exact)return[];
       const asset=imageAsset("wikimedia-commons",page.title,info,"https://commons.wikimedia.org");
       return asset?[{asset,score:(exact?100:0)+(fileName===normalizedTitle?50:0)}]:[];
     }).sort((a,b)=>b.score-a.score);
