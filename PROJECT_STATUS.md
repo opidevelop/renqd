@@ -3718,3 +3718,9 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Corretta la selezione delle sottosezioni roster e la scansione delle intestazioni che riportano il nome del programma insieme al numero dell'edizione; corretto anche il riconoscimento degli alias «Italia/Italy» e «L'Isola/Isola».
 - Il parser mantiene il titolo canonico della pagina come chiave di deduplicazione, ma usa l'etichetta del link come nome visibile, preservando accenti e formattazione della persona.
 - CI successiva da completare; nessun deployment Production.
+
+
+## 4 dicembre 2026 — Rifinitura matching Reality TV
+
+- Corretto il riconoscimento delle varianti di titolo regionali durante la risoluzione delle community Fandom; le regole di stagione restano ancorate al nome completo del reality per non mescolare spin-off omonimi.
+- Il parser condiviso conserva il testo visibile del link come nome della persona, mantenendo separato il titolo canonico della pagina usato per deduplicare.
