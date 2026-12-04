@@ -3684,3 +3684,16 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Verifica GitHub Actions sul commit documentale: nessuna run restituita; combined status senza check. Non è quindi possibile attestare che il parser, TypeScript, ESLint o build siano superati. Il test aggiunto non è stato eseguito in un ambiente Node locale in questa sessione.
 - Restano da verificare su community reali la risposta del resolver `Wikis/ByString`, la copertura dei titoli delle edizioni, i diversi layout di roster e le licenze/metadati delle fotografie. La configurazione `FANDOM_REALITY_WIKIS` è disponibile come override quando una community non viene risolta automaticamente.
 - Nessun deployment Production avviato. Non chiedere all'utente di collaudare la nuova architettura come se fosse già validata: prima eseguire CI/build e una verifica controllata delle API Fandom.
+
+
+## 4 dicembre 2026 — Correzioni catalogo Reality TV Fandom-first dopo il primo rilascio
+
+- Diagnosi dal collaudo: le pagine stagione Fandom del Grande Fratello VIP e de L'Isola dei Famosi usano titoli con numero finale (ad esempio `Grande Fratello VIP 1`, `L'Isola dei Famosi 19`), non necessariamente la parola «Season/Stagione/Edizione». Il parser precedente non riconosceva tali pagine come edizioni.
+- Community Fandom verificate e mappate esplicitamente per i casi italiani: `bigbrother.fandom.com` per Grande Fratello VIP, `survivor.fandom.com` per L'Isola dei Famosi e `thetraitors.fandom.com` per The Traitors Italia. Le mappature esplicite dell'ambiente `FANDOM_REALITY_WIKIS` mantengono priorità sulle associazioni predefinite.
+- La ricerca normalizza il suffisso regionale «IT» e, per The Traitors, prova il titolo reale `The Traitors Italia` e le relative pagine di stagione; i risultati italiani vengono prioritizzati quando la query termina in «IT».
+- Il parser delle edizioni riconosce i titoli stagionali con numero finale solo quando il titolo inizia con il nome del reality, evitando di interpretare gli anni di trasmissione come numeri di stagione.
+- Il parser Fandom conserva come nome visualizzato l'etichetta della pagina/link, mentre usa il titolo canonico della pagina come identità stabile.
+- Il builder non presenta più un errore del provider come se fosse semplicemente un cast vuoto: conserva il messaggio d'errore e distingue errore di caricamento da assenza effettiva di partecipanti.
+- Aggiornati i test automatici per titoli di edizione numerici e nomi con diacritici. GitHub Actions Code quality #1589 sul commit `b5f2bc92056a2b66d901e5e7dc3175fe51ebb49d`: parser Reality TV, parser Drag Race Wikipedia, motore narrativo, TypeScript, ESLint e Production Build tutti SUCCESS.
+- I commit di correzione sono su `main`; nessuna modifica a database, migrazioni, RPC, RLS o permessi.
+- Il collaudo automatico non sostituisce la verifica end-to-end delle chiamate API Fandom reali e della UI autenticata. Il nuovo deployment Production deve essere eseguito e poi verificato sui tre casi indicati prima di dichiarare ripristinato il servizio.
