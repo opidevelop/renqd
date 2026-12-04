@@ -3803,3 +3803,16 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Deployment Vercel Production: **READY**. ID `dpl_Db6tpvUefkivwXRR6AfdVBxcXwu7`, commit `c008031`, URL deployment `https://renqd-3tdc17z6s-opiteam.vercel.app`; alias Production assegnati: `https://renqd.app`, `https://www.renqd.app` e alias Vercel.
 - Post-deploy: scansione runtime error nell'ultima ora senza errori rilevati. Il controllo è limitato ai log disponibili e non sostituisce un controllo visivo autenticato della pagina.
 - Nessuna modifica a database, schema, migration, RPC, RLS o permessi.
+
+
+## 4 dicembre 2026 — Diagnosi e correzione Reality TV (ricerca e artwork)
+
+- Diagnosi: `resolveWiki` sottoponeva anche le community Fandom già curate (Grande Fratello, Grande Fratello VIP, Isola dei Famosi, The Traitors) a un controllo preliminare rigido su titoli e categorie. Se il layout/indice della community non corrispondeva a tale controllo, la ricerca restituiva `entities: []` senza segnalare che il resolver aveva scartato una community nota. Gli errori della discovery generica venivano inoltre silenziati.
+- Correzione su `main`: le mappature curate e quelle esplicite `FANDOM_REALITY_WIKIS` vengono ora utilizzate direttamente; la verifica di pagine/edizioni avviene nel caricamento successivo. Gli errori di discovery generica non vengono più convertiti in un falso «nessun risultato», ma risalgono come errore API.
+- Normalizzazione aggiunta per query italiane come «Grande Fratello VIP Italia», che ora viene ricondotta al titolo canonico della franchise.
+- Esteso il recupero artwork: oltre a pagina Wikipedia e ricerca Commons, il resolver interroga Wikidata per P18 e accetta il file soltanto se etichetta o alias corrispondono esattamente al programma/edizione. Il file viene comunque sottoposto ai controlli HTTPS, MIME, dimensioni e licenza riutilizzabile già esistenti.
+- Corretto il titolo usato per cercare l'immagine di una stagione quando Fandom la rappresenta come sezione della pagina principale: ora viene cercato il titolo specifico dell'edizione, non soltanto il titolo generale del reality.
+- Test di regressione aggiunti per normalizzazione titoli e corrispondenza esatta dell'entità Wikidata. Commit applicativi: `a12d69a`, `92dc991`, `26bed30`. Decisione aggiornata in `PROJECT_DECISIONS.md` (`b311b8f`).
+- CI sul commit applicativo `26bed303a8347b616930907baca8228d67204dd3`: TypeScript e parser Reality TV/Drag Race/Season Simulator superati; ESLint e build in corso al momento dell'aggiornamento. Da registrare l'esito finale prima del rilascio.
+- Nessun deployment Production avviato. Nessuna modifica a database, schema, migrazioni, RPC, RLS o permessi.
+- Da verificare dopo il rilascio: ricerca e indice edizioni dei tre casi di riferimento (Grande Fratello VIP, Isola dei Famosi, The Traitors Italia), copertina reality, artwork delle edizioni e disponibilità/licenza effettiva dei file Commons/Wikidata. La presenza di un placeholder resta corretta quando nessun file con licenza riutilizzabile supera i controlli.
