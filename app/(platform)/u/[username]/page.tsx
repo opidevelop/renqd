@@ -61,6 +61,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     return item;
   }));
   const visiblePokemonItems=pokemonItems.filter(Boolean) as NonNullable<typeof pokemonItems[number]>[];
+  const rateAQueenRankings=rankings.filter(item=>{const settings=(item.settings as Record<string,unknown>|null)??{};return settings.contentType==="Rate-A-Queen"&&Boolean(settings.savedAt);});
   const visibleCollections = await Promise.all((collections ?? []).map(async collection => ({
     ...collection,
     banner_display_url: await getProfileMediaUrl(supabase, collection.banner_url),
@@ -85,7 +86,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       </>}
       renqs={<PublicProfileRenqList items={rankings as Array<{id:string;title:string;public_slug:string|null;mode:string;settings:Record<string,unknown>|null}>} displayName={profile.display_name||profile.username}/>} 
       pokemon={<PokemonProfileArchive items={visiblePokemonItems as Array<{id:string;title:string;public_slug:string|null;mode:string;status:string;updated_at:string;settings:Record<string,unknown>|null}>} referenceNow={0} persistentHighestLevel={null} maestroAchievedAt={null} readOnly/>}
-      dragRace={<PublicProfileDragRace items={(dragRaceStats??[]) as Parameters<typeof PublicProfileDragRace>[0]["items"]}/>}
+      dragRace={<PublicProfileDragRace items={(dragRaceStats??[]) as Parameters<typeof PublicProfileDragRace>[0]["items"]} rateAQueenRankings={rateAQueenRankings as Parameters<typeof PublicProfileDragRace>[0]["rateAQueenRankings"]}/>}
     />
     <div className="profile-public-footer"><BadgeCheck size={15}/> Creato con Renqd</div>
   </main>;
