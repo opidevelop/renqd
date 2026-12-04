@@ -3,7 +3,7 @@ import type { CatalogEntity } from "@/lib/catalog/types";
 type FandomWiki = { domain: string; apiUrl: string; title: string; url: string };
 type SearchResult = { title: string; snippet?: string };
 type ParseResult = { parse?: { title?: string; text?: { "*": string }; sections?: Array<{ index: string; line: string; level?: number }> } };
-type ImagePage = { title?: string; thumbnail?: { source?: string }; original?: { source?: string } };
+type ImagePage = { title?: string; pageimage?: string; thumbnail?: { source?: string }; original?: { source?: string } };
 type ImageResult = { query?: { pages?: Record<string, ImagePage> } };
 
 const COMMUNITY_API = "https://community.fandom.com/api/v1/Wikis/ByString";
@@ -183,7 +183,7 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
   }
 }
 function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string}):CatalogEntity{
-  return {id:"fandom-"+normalize(showTitle).replace(/\s+/g,"-")+"-"+normalize(person.sourcePageTitle).replace(/\s+/g,"-"),title:person.title,subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(n=>"S"+n).join(", "):showTitle,imageUrl:person.imageUrl,provider:"tmdb",payload:{mediaType:"reality-contestant",showTitle,fandomDomain:wiki.domain,sourceProvider:"fandom",sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}};
+  return {id:"fandom-"+normalize(showTitle).replace(/\s+/g,"-")+"-"+normalize(person.sourcePageTitle).replace(/\s+/g,"-"),title:person.title,subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(n=>"S"+n).join(", "):showTitle,imageUrl:person.imageUrl,provider:"tmdb",payload:{mediaType:"reality-contestant",showTitle,fandomDomain:wiki.domain,sourceProvider:"fandom",sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,imageSourceProvider:person.imageUrl?"fandom":undefined,imageSourceUrl:person.imageUrl?wiki.url+"/wiki/File:"+encodeURIComponent(person.sourcePageTitle.replace(/ /g,"_")):undefined,seasonNumbers:person.seasonNumbers}};
 }
 export async function searchFandomReality(query:string,page=1){
   const wiki=await resolveWiki(query);
