@@ -1302,3 +1302,14 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Le community Fandom già mappate esplicitamente o curate nel codice sono fonti autorevoli per la relativa ricerca: la ricerca non deve scartarle perché un controllo preliminare su titoli/categorie non riconosce il layout della wiki. La verifica effettiva delle pagine avviene quando si caricano edizioni e cast; gli errori upstream devono essere esposti come errori, non trasformati in «nessun risultato».
 - Per immagini di reality ed edizioni si può usare anche l'immagine P18 di Wikidata, ma soltanto quando etichetta o alias dell'entità corrispondono esattamente al titolo richiesto. Il file Commons deve comunque superare tutti i controlli già previsti di formato, dimensioni e licenza riutilizzabile.
 - Fandom resta esclusa dal recupero fotografico. Nessuna immagine protetta da copyright o con licenza non verificata può essere usata come scorciatoia.
+
+
+### Decisione approvata il 4 dicembre 2026 — gerarchia definitiva delle fotografie Reality TV
+
+Questa decisione sostituisce le precedenti regole che escludevano Fandom dalle immagini e che filtravano le foto di pagina in base alla licenza:
+
+1. Per reality, edizioni/stagioni e concorrenti si usa prima l'immagine principale effettivamente presente nella pagina Wikipedia corrispondente. Non applicare `pilicense=free` né scartare la foto perché la licenza non è classificata come Creative Commons.
+2. Se la pagina Wikipedia non esiste o non contiene un'immagine, usare la foto principale della pagina Fandom corrispondente.
+3. Se anche Fandom non offre una foto, mostrare il placeholder Renqd.
+4. Non sostituire la foto della pagina con una ricerca generica di file non collegati alla pagina della persona o del programma.
+5. La gerarchia è identica per reality, stagioni/edizioni e concorrenti. Conservare comunque la provenienza e i metadati disponibili per trasparenza e attribuzione.
