@@ -115,7 +115,7 @@ export async function loadCatalogItems(entity: CatalogEntity, category: CatalogC
   if (!provider) return { status: "unavailable" as const, items: [] as Omit<CatalogItem, "selected" | "source">[] };
   try {
     return { status: "ready" as const, items: await provider.getItems(entity, category, effectiveType) };
-  } catch {
-    return { status: "error" as const, items: [] as Omit<CatalogItem, "selected" | "source">[] };
+  } catch (error) {
+    return { status: "error" as const, error: error instanceof Error ? error.message : "Errore durante il recupero del catalogo.", items: [] as Omit<CatalogItem, "selected" | "source">[] };
   }
 }
