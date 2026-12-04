@@ -10,10 +10,6 @@ type TmdbShow = { id:number; name:string; original_name?:string; first_air_date?
 type TmdbPerson = { id:number; name:string; known_for_department?:string; profile_path?:TmdbImage; known_for?:Array<{title?:string;name?:string}> };
 type TmdbCollection = { id:number; name:string; poster_path?:TmdbImage; parts?:TmdbMovie[] };
 type TmdbCredits = { cast?:Array<TmdbMovie & {character?:string}>; crew?:Array<TmdbMovie & {job?:string;department?:string}> };
-type TmdbSeason = {id:number;name:string;overview?:string;poster_path?:TmdbImage;season_number:number;air_date?:string;episode_count?:number};
-type TmdbShowDetails = {id:number;name:string;poster_path?:TmdbImage;seasons?:TmdbSeason[]};
-type TmdbCastPerson = {id:number;name:string;profile_path?:TmdbImage;known_for_department?:string};
-function normalizePersonName(value:string){return value.normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 const API="https://api.themoviedb.org/3";
 const IMAGE="https://image.tmdb.org/t/p/w500";
 const LANGUAGE="it-IT";
@@ -34,7 +30,6 @@ function showEntity(show:TmdbShow):CatalogEntity{return{id:String(show.id),title
 function personEntity(person:TmdbPerson,contentType:string):CatalogEntity{return{id:String(person.id),title:person.name,subtitle:[person.known_for_department,person.known_for?.slice(0,2).map(item=>item.title??item.name).filter(Boolean).join(", ")].filter(Boolean).join(" · ")||contentType,imageUrl:image(person.profile_path),provider:"tmdb",payload:{tmdbId:person.id,personName:person.name}};}
 function collectionEntity(collection:TmdbCollection):CatalogEntity{return{id:String(collection.id),title:collection.name,subtitle:"Saga cinematografica",imageUrl:image(collection.poster_path??collection.parts?.[0]?.poster_path),provider:"tmdb",payload:{tmdbId:collection.id}};}
 function movieItem(movie:TmdbMovie):Omit<CatalogItem,"selected"|"source">{return{id:String(movie.id),title:movie.title,subtitle:year(movie.release_date)||"Film",imageUrl:image(movie.poster_path),payload:{tmdbId:movie.id,mediaType:"movie"}};}
-function showItem(show:TmdbShow):Omit<CatalogItem,"selected"|"source">{return{id:String(show.id),title:show.name,subtitle:year(show.first_air_date)||"Serie TV",imageUrl:image(show.poster_path),payload:{tmdbId:show.id,mediaType:"tv"}};}
 async function searchMovies(query:string,page:number){const data=await tmdb<{results:TmdbMovie[];total_pages:number}>("/search/movie",{query,page:String(page),include_adult:"false",region:"IT"});return{entities:(data.results??[]).map(movieEntity),hasMore:page<data.total_pages,nextOffset:page+1};}
 async function searchShows(query:string,page:number){const data=await tmdb<{results:TmdbShow[];total_pages:number}>("/search/tv",{query,page:String(page),include_adult:"false"});return{entities:(data.results??[]).map(showEntity),hasMore:page<data.total_pages,nextOffset:page+1};}
 async function searchPeople(query:string,contentType:string,page:number){const data=await tmdb<{results:TmdbPerson[];total_pages:number}>("/search/person",{query,page:String(page),include_adult:"false"});return{entities:(data.results??[]).map(person=>personEntity(person,contentType)),hasMore:page<data.total_pages,nextOffset:page+1};}
