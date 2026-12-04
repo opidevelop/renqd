@@ -31,14 +31,14 @@ type Props = {
 
 const modules = [
   {
-    title: "Season Simulator",
-    eyebrow: "CREA IL TUO SHOW",
-    desc: "Crea il cast, assegna le challenge e vivi una stagione tutta tua.",
-    tags: ["CREA", "SIMULA"],
-    icon: Users,
-    href: "/drag-race/season-simulator",
+    title: "Rate-A-Queen",
+    eyebrow: "CELEBRA OGNI QUEEN",
+    desc: "Unisci i cast delle tue stagioni preferite e crea la tua classifica.",
+    tags: ["CAST", "CLASSIFICA"],
+    icon: Crown,
+    href: "/drag-race/rate-a-queen",
     status: "Gioca",
-    tone: "rose",
+    tone: "violet",
   },
   {
     title: "Track Record",
@@ -51,7 +51,7 @@ const modules = [
     tone: "violet",
   },
   {
-    title: "Guess Them All",
+    title: "Name ’Em All",
     eyebrow: "METTI ALLA PROVA LA MEMORIA",
     desc: "Riconosci le Queen dei franchise selezionati e completa la sfida.",
     tags: ["QUIZ", "QUEEN"],
@@ -59,6 +59,16 @@ const modules = [
     href: "/drag-race/guess-them-all",
     status: "Gioca",
     tone: "lilac",
+  },
+  {
+    title: "Season Simulator",
+    eyebrow: "CREA IL TUO SHOW",
+    desc: "Crea il cast, assegna le challenge e vivi una stagione tutta tua.",
+    tags: ["CREA", "SIMULA"],
+    icon: Users,
+    href: "/drag-race/season-simulator",
+    status: "Gioca",
+    tone: "rose",
   },
   {
     title: "Lalaparuza",
@@ -79,16 +89,6 @@ const modules = [
     href: "/drag-race/rumix",
     status: "Gioca",
     tone: "plum",
-  },
-  {
-    title: "Rate-A-Queen",
-    eyebrow: "CELEBRA OGNI QUEEN",
-    desc: "Unisci i cast delle tue stagioni preferite e crea la tua classifica.",
-    tags: ["CAST", "CLASSIFICA"],
-    icon: Crown,
-    href: "/drag-race/rate-a-queen",
-    status: "Gioca",
-    tone: "violet",
   },
 ] as const;
 

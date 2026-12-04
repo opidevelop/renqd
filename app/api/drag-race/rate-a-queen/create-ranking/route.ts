@@ -135,7 +135,14 @@ export async function POST(request: Request) {
     }
     const battleDepth = mode === "battle" ? String(requestedBattleDepth ?? "standard") : "standard";
     const visibility = body.visibility === "reveal" ? "REVEAL" : "LIVE";
-    const accessLevel = body.access === "private" ? "private" : "public";
+    const participation = body.participation === "collaborative" || body.participation === "competitive" ? body.participation : "solo";
+    const collaborators = Number(body.collaborators ?? 2);
+    const sessionDurationMinutes = Number(body.sessionDurationMinutes ?? 60);
+    const isMultiplayer = participation !== "solo";
+    if (isMultiplayer && (!Number.isInteger(collaborators) || collaborators < 2 || collaborators > 8 || !Number.isInteger(sessionDurationMinutes) || sessionDurationMinutes < 1 || sessionDurationMinutes > 1440)) {
+      return NextResponse.json({ error: "Impostazioni multiplayer non valide." }, { status: 400 });
+    }
+    const accessLevel = isMultiplayer ? "private" : body.access === "private" ? "private" : "public";
     const coverUrl = new URL("/api/drag-race/rate-a-queen/cover", request.url);
     coverUrl.searchParams.set("seasonIds", seasonIds.join(","));
     const gradeConfig = {
@@ -156,7 +163,7 @@ export async function POST(request: Request) {
       defaultCoverImageUrl: coverUrl.toString(),
       coverTitle: title,
       access: accessLevel,
-      collaborators: 1,
+      collaborators: isMultiplayer ? collaborators : 1,
       durationSeconds: mode === "speed" ? 60 : null,
       battleDepth,
       ...(mode === "grade" ? { gradeConfig } : {}),
@@ -173,17 +180,24 @@ export async function POST(request: Request) {
       public_slug: slugBase + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 6),
       title,
       mode: modeMap[mode],
-      participation_mode: "SOLO",
-      visibility,
+      participation_mode: isMultiplayer ? "COLLAB" : "SOLO",
+      visibility: isMultiplayer ? "REVEAL" : visibility,
       allow_ties: false,
       category: "CUSTOM",
       contentType: "Rate-A-Queen",
       settings,
       items,
     };
-    const { data: created, error } = await supabase.rpc("renqd_create_ranking_with_items", { p_payload: payload });
+    const { data: created, error } = isMultiplayer
+      ? await supabase.rpc("renqd_create_multiplayer_ranking", {
+          p_payload: payload,
+          p_session_mode: participation === "competitive" ? "COMPETITIVE" : "COLLABORATIVE",
+          p_duration_minutes: sessionDurationMinutes,
+          p_max_participants: collaborators,
+        })
+      : await supabase.rpc("renqd_create_ranking_with_items", { p_payload: payload });
     if (error || !created) return NextResponse.json({ error: error?.message ?? "Impossibile creare il Renq." }, { status: 500 });
-    return NextResponse.json({ id: created.id, slug: created.slug, itemCount: items.length });
+    return NextResponse.json({ id: created.id, slug: created.slug, sessionId: created.sessionId ?? null, sessionMode: created.sessionMode ?? null, itemCount: items.length });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Impossibile creare il Renq." }, { status: 500 });
   }

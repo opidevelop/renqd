@@ -36,6 +36,9 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
   const [cast, setCast] = useState<CastEntry[]>([]);
   const [mode, setMode] = useState<Mode>("renq");
   const [battleDepth, setBattleDepth] = useState<"quick" | "standard" | "deep">("standard");
+  const [participation, setParticipation] = useState<"solo" | "collaborative" | "competitive">("solo");
+  const [collaborators, setCollaborators] = useState(2);
+  const [sessionDurationMinutes, setSessionDurationMinutes] = useState(60);
   const [title, setTitle] = useState("");
   const [titleEdited, setTitleEdited] = useState(false);
   const [visibility, setVisibility] = useState<"live" | "reveal">("live");
@@ -176,11 +179,14 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
           cast: cast.map((item) => ({ queenId: item.queenId, seasonId: item.seasonId, manual: Boolean(item.manual) })),
           visibility,
           access,
+          participation,
+          collaborators,
+          sessionDurationMinutes,
         }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Non è stato possibile creare il Renq.");
-      router.push("/renq/" + (result.slug || result.id));
+      router.push(participation === "solo" ? "/renq/" + (result.slug || result.id) : "/multiplayer/" + result.id);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Creazione non riuscita.");
       setBusy(false);
@@ -248,10 +254,25 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
             </button>)}
           </div>
           {mode === "battle" && <section className="review-choice-section review-depth-section rate-a-queen-battle-depth"><div className="review-choice-heading"><h3>Profondità dei confronti</h3><p>Scegli quanto approfondire i confronti tra tutte le Queen del cast.</p></div><div className="review-choice-grid review-depth-grid"><button type="button" className={"review-choice-card " + (battleDepth === "quick" ? "is-active" : "")} onClick={() => setBattleDepth("quick")}><Zap size={23}/><strong>Rapida</strong><small>Meno confronti, risultato più veloce.</small></button><button type="button" className={"review-choice-card " + (battleDepth === "standard" ? "is-active" : "")} onClick={() => setBattleDepth("standard")}><Scale size={23}/><strong>Standard</strong><small>Un buon equilibrio tra tempo e precisione.</small></button><button type="button" className={"review-choice-card " + (battleDepth === "deep" ? "is-active" : "")} onClick={() => setBattleDepth("deep")}><Brain size={23}/><strong>Approfondita</strong><small>Più confronti per una classifica dettagliata.</small></button></div><div className="battle-depth-preview"><span>PREVIEW DELLA SFIDA</span><strong>{battlePairCount.toLocaleString("it-IT")} confronti previsti</strong><small>{cast.length} Queen · {battleDepth === "quick" ? "confronti essenziali" : battleDepth === "deep" ? "tutti contro tutti" : "confronti bilanciati"}</small><div className="battle-preview-track"><i style={{width: battleDepth === "quick" ? "34%" : battleDepth === "deep" ? "100%" : "66%"}}/></div></div></section>}
+          <section className="review-choice-section rate-a-queen-participation-section">
+            <div className="review-choice-heading"><h3>Come vuoi partecipare?</h3><p>Puoi creare la classifica da solo oppure invitare altre persone nella stessa sessione.</p></div>
+            <div className="review-choice-grid">
+              <button type="button" className={"review-choice-card " + (participation === "solo" ? "is-active" : "")} onClick={() => setParticipation("solo")}><Crown size={23}/><strong>Solo</strong><small>La classifica è tua e puoi scegliere tra Live e Reveal.</small></button>
+              <button type="button" className={"review-choice-card " + (participation === "collaborative" ? "is-active" : "")} onClick={() => { setParticipation("collaborative"); setVisibility("reveal"); setAccess("private"); }}><Layers3 size={23}/><strong>Collaborativa</strong><small>Tutti lavorano sullo stesso cast e sulla stessa classifica condivisa.</small></button>
+              <button type="button" className={"review-choice-card " + (participation === "competitive" ? "is-active" : "")} onClick={() => { setParticipation("competitive"); setVisibility("reveal"); setAccess("private"); }}><Swords size={23}/><strong>Competitiva</strong><small>Ognuno crea la propria classifica; il risultato viene svelato insieme.</small></button>
+            </div>
+            {participation !== "solo" && <>
+              <label className="collaborator-count">Numero massimo di partecipanti, incluso te <select value={collaborators} onChange={(event) => setCollaborators(Number(event.target.value))}>{[2,3,4,5,6,7,8].map((count) => <option key={count} value={count}>{count}</option>)}</select></label>
+              <label className="multiplayer-duration-field">Durata della sessione (minuti)<input type="number" min="1" max="1440" step="1" value={sessionDurationMinutes} onChange={(event) => setSessionDurationMinutes(Math.min(1440, Math.max(1, Number(event.target.value) || 1)))}/><small>Alla scadenza potrai decidere se svelare i risultati o prorogare la sessione.</small></label>
+              <p className="rate-a-queen-muted">Il cast selezionato sarà identico per tutti e non potrà essere modificato dai partecipanti.</p>
+            </>}
+          </section>
           <div className="rate-a-queen-final-settings">
             <label>Titolo del Renq<input maxLength={80} value={title} onChange={(event) => { setTitle(event.target.value); setTitleEdited(true); }} placeholder="Rate-A-Queen · …" /></label>
-            <div className="rate-a-queen-setting-group"><strong>Visibilità</strong><div><button type="button" className={visibility === "live" ? "is-active" : ""} onClick={() => setVisibility("live")}>Live</button><button type="button" className={visibility === "reveal" ? "is-active" : ""} onClick={() => setVisibility("reveal")}>Reveal</button></div></div>
-            <div className="rate-a-queen-setting-group"><strong>Accesso</strong><div><button type="button" className={access === "public" ? "is-active" : ""} onClick={() => setAccess("public")}>Pubblico</button><button type="button" className={access === "private" ? "is-active" : ""} onClick={() => setAccess("private")}>Privato</button></div></div>
+            {participation === "solo" && <>
+              <div className="rate-a-queen-setting-group"><strong>Visibilità</strong><div><button type="button" className={visibility === "live" ? "is-active" : ""} onClick={() => setVisibility("live")}>Live</button><button type="button" className={visibility === "reveal" ? "is-active" : ""} onClick={() => setVisibility("reveal")}>Reveal</button></div></div>
+              <div className="rate-a-queen-setting-group"><strong>Accesso</strong><div><button type="button" className={access === "public" ? "is-active" : ""} onClick={() => setAccess("public")}>Pubblico</button><button type="button" className={access === "private" ? "is-active" : ""} onClick={() => setAccess("private")}>Privato</button></div></div>
+            </>}
           </div>
           <div className="rate-a-queen-final-summary"><span><Crown size={16} /> {cast.length} Queen · {selectedSeasonIds.length} stagioni</span><small>{selectedSeasonRows.map(seasonLabel).join(" · ")}</small></div>
           <div className="rate-a-queen-actions"><button type="button" className="rate-a-queen-secondary" onClick={() => setStep(2)}><ArrowLeft size={16} /> Modifica cast</button><button type="button" className="rate-a-queen-primary" disabled={busy || !title.trim() || cast.length === 0} onClick={() => void createRenq()}>{busy ? <><LoaderCircle size={16} className="rate-a-queen-spin" /> Creazione…</> : <>Crea il Renq <ArrowRight size={16} /></>}</button></div>
