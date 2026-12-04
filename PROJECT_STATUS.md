@@ -3723,7 +3723,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 ## 4 dicembre 2026 — Rifinitura matching Reality TV
 
 - Corretto il riconoscimento delle varianti di titolo regionali durante la risoluzione delle community Fandom; le regole di stagione restano ancorate al nome completo del reality per non mescolare spin-off omonimi.
-- Il parser condiviso conserva il testo visibile del link come nome della persona, mantenendo separato il titolo canonico della pagina usato per deduplicare.
+- Il parser conserva il titolo canonico della pagina come identità; usa l'etichetta visibile del link per la resa soltanto quando rappresenta lo stesso nome normalizzato, così mantiene gli accenti senza sostituire nomi completi con soprannomi abbreviati.
 
 
 ## 4 dicembre 2026 — Test parser
@@ -3735,3 +3735,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 ## 4 dicembre 2026 — Filtro delle righe statistiche
 
 - Il parser condiviso ora scarta celle con cifre/percentuali e termini di intestazione come «Notizia», «Percentuale», «Outcome» e «Ranking», così non entrano nel cast voci di tabella che non sono persone.
+
+
+## 4 dicembre 2026 — Etichette dei nomi
+
+- Il nome visualizzato ora preserva gli accenti dell'etichetta quando coincide semanticamente con il titolo canonico (es. «Giofrè»/«Giofre»), ma mantiene il nome completo quando la pagina usa un'etichetta abbreviata (es. «Jessica» per «Jessica Hailé Selassié»).
