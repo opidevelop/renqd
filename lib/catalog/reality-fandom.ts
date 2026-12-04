@@ -93,7 +93,10 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
 }
 async function hasRelevantShowPages(wiki:FandomWiki,showTitle:string){
   const results=await Promise.all([showTitle,showTitle+" season",showTitle+" contestants"].map(query=>searchPages(wiki,query).catch(()=>[])));
-  return results.flat().some(title=>normalize(title)===normalize(showTitle)||seasonNumber(title,showTitle)!==null);
+  const categories=await searchPages(wiki,showTitle+" seasons","14").catch(()=>[]);
+  if(/^grande fratello(?: vip)?$/i.test(normalize(showTitle)))categories.push("Category:Italy Seasons");
+  const members=await Promise.all([...new Set(categories)].map(category=>categoryMembers(wiki,category).catch(()=>[])));
+  return [...results.flat(),...members.flat()].some(title=>normalize(title)===normalize(showTitle)||seasonNumber(title,showTitle)!==null);
 }
 async function api<T>(wiki:FandomWiki,params:Record<string,string>):Promise<T>{
   const url=new URL(wiki.apiUrl); for(const [key,value] of Object.entries(params)) url.searchParams.set(key,value);
@@ -106,7 +109,7 @@ async function searchPages(wiki:FandomWiki,query:string,namespace="0"):Promise<s
 async function categoryMembers(wiki:FandomWiki,category:string){
   const titles:string[]=[];let continuation="";
   for(let page=0;page<6;page++){
-    const params:Record<string,string>={action:"query",list:"categorymembers",cmtitle:category,cmtype:"page",cmlimit:"500"};
+    const params:Record<string,string>={action:"query",list:"categorymembers",cmtitle:category,cmtype:"page",cmlimit:"500",format:"json"};
     if(continuation)params.cmcontinue=continuation;
     const result=await api<{query?:{categorymembers?:Array<{title:string}>};continue?:{cmcontinue?:string}}>(wiki,params);
     titles.push(...(result.query?.categorymembers??[]).map(item=>item.title));
@@ -114,6 +117,13 @@ async function categoryMembers(wiki:FandomWiki,category:string){
     if(!continuation)break;
   }
   return titles;
+}
+async function mapWithConcurrency<T,R>(items:T[],limit:number,worker:(item:T)=>Promise<R>):Promise<R[]>{
+  const results=new Array<R>(items.length);let cursor=0;
+  const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
+    while(true){const index=cursor++;if(index>=items.length)return;results[index]=await worker(items[index]);}
+  });
+  await Promise.all(workers);return results;
 }
 function seasonNumber(value:string,showTitle?:string):number|null{
   const normalized=normalize(value);
@@ -352,12 +362,12 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
       pages.push({number:Number(data.seasonNumber),title:String(data.seasonPageTitle??"")});
     }
   }
-  const collected:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}>=[];
-  for(const page of pages){
-    if(!page.title)continue;
-    try{collected.push(...await pagePeople(wiki,page.title,showTitle,page.number));}
-    catch{/* One unavailable edition must not block other seasons. */}
-  }
+  const collectedGroups=await mapWithConcurrency(pages,4,async page=>{
+    if(!page.title)return [];
+    try{return await pagePeople(wiki,page.title,showTitle,page.number);}
+    catch{return [];}
+  });
+  const collected=collectedGroups.flat();
   const merged=new Map<string,typeof collected[number]>();
   for(const person of collected){
     const key=normalize(person.sourcePageTitle),previous=merged.get(key);

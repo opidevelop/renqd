@@ -3716,7 +3716,7 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - La prima esecuzione CI (#1591) ha rilevato che il test Node richiede l'estensione esplicita `.ts` per l'import del parser condiviso. Corretto l'import.
 - Corretta la selezione delle sottosezioni roster e la scansione delle intestazioni che riportano il nome del programma insieme al numero dell'edizione; corretto anche il riconoscimento degli alias «Italia/Italy» e «L'Isola/Isola».
-- Il parser mantiene il titolo canonico della pagina come chiave di deduplicazione, ma usa l'etichetta del link come nome visibile, preservando accenti e formattazione della persona.
+- Il parser mantiene il titolo canonico della pagina come identità; usa l'etichetta visibile soltanto quando rappresenta lo stesso nome normalizzato, così conserva gli accenti senza sostituire nomi completi con soprannomi abbreviati.
 - CI successiva da completare; nessun deployment Production.
 
 
@@ -3740,3 +3740,10 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 ## 4 dicembre 2026 — Etichette dei nomi
 
 - Il nome visualizzato ora preserva gli accenti dell'etichetta quando coincide semanticamente con il titolo canonico (es. «Giofrè»/«Giofre»), ma mantiene il nome completo quando la pagina usa un'etichetta abbreviata (es. «Jessica» per «Jessica Hailé Selassié»).
+
+
+## 4 dicembre 2026 — Indice e caricamento edizioni
+
+- La verifica della community controlla anche le categorie stagionali, così un programma presente nell'indice delle edizioni ma non in una pagina principale può essere comunque riconosciuto.
+- Le richieste per le edizioni vengono limitate a quattro in parallelo per ridurre i tempi di caricamento senza inviare un'ondata incontrollata di richieste alla community.
+- La lettura delle categorie usa esplicitamente il formato JSON dell'API MediaWiki.
