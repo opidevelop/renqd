@@ -22,6 +22,7 @@ const normalize = (value: string) => value.normalize("NFKD").replace(/\p{Diacrit
 export function canonicalRealityTitle(value:string){
   const key=normalize(value);
   if(["isola","l isola","isola famosi","l isola famosi","isola dei famosi","l isola dei famosi"].includes(key))return "L'Isola dei Famosi";
+  if(/^grande fratello(?: vip)?(?: italia)?$/.test(key))return key.includes("vip")?"Grande Fratello VIP":"Grande Fratello";
   return value.trim().replace(/\s+/g," ");
 }
 
@@ -50,23 +51,22 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
       const map=JSON.parse(configured) as Record<string,string>;
       const entry=Object.entries(map).find(([name])=>normalize(name)===normalize(showTitle));
       const domain=entry?validDomain(entry[1]):null;
-      if(domain){
-        const wiki={domain,apiUrl:"https://"+domain+"/api.php",title:showTitle,url:"https://"+domain};
-        if(await hasRelevantShowPages(wiki,showTitle))return wiki;
-      }
-    }catch{/* Invalid mapping or unavailable wiki: try discovery. */}
+      if(domain)return{domain,apiUrl:"https://"+domain+"/api.php",title:showTitle,url:"https://"+domain};
+    }catch{/* Invalid mapping: continue with curated and community discovery. */}
   }
   const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
-    {pattern:/^grande fratello(?: vip)?$/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
+    {pattern:/^grande fratello(?: vip)?(?: italia)?$/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
     {pattern:/^(?:l )?isola(?: dei famosi)?$/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
   ];
   const direct=curated.find(item=>item.pattern.test(normalize(showTitle)));
   if(direct){
-    const wiki={domain:direct.domain,apiUrl:"https://"+direct.domain+"/api.php",title:direct.name,url:"https://"+direct.domain};
-    if(await hasRelevantShowPages(wiki,showTitle).catch(()=>false))return wiki;
+    // Curated mappings are authoritative. Do not make a successful search depend on
+    // a second, brittle title/category probe before the user can select the show.
+    return{domain:direct.domain,apiUrl:"https://"+direct.domain+"/api.php",title:direct.name,url:"https://"+direct.domain};
   }
+  let discoveryFailure:unknown=null;
   const aliases=new Set([showTitle]);
   const withoutCountry=showTitle.replace(/\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\b/ig," ").replace(/\s+/g," ").trim();
   if(withoutCountry&&normalize(withoutCountry)!==normalize(showTitle))aliases.add(withoutCountry);
@@ -94,20 +94,22 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
         const previous=candidates.get(domain);
         if(!previous||score>previous.score)candidates.set(domain,{wiki,score});
       }
-    }catch{/* Try alternate franchise aliases. */}
+    }catch(error){discoveryFailure=error;/* Try alternate franchise aliases. */}
   }
   for(const candidate of [...candidates.values()].sort((a,b)=>b.score-a.score)){
     if(candidate.score<25)continue;
-    if(await hasRelevantShowPages(candidate.wiki,showTitle).catch(()=>false))return candidate.wiki;
+    try{if(await hasRelevantShowPages(candidate.wiki,showTitle))return candidate.wiki;}
+    catch(error){discoveryFailure=error;}
   }
+  if(discoveryFailure)throw new Error("FANDOM_DISCOVERY_UNAVAILABLE: "+(discoveryFailure instanceof Error?discoveryFailure.message:"Community API request failed"));
   return null;
 }
 async function hasRelevantShowPages(wiki:FandomWiki,showTitle:string){
-  const results=await Promise.all([showTitle,showTitle+" season",showTitle+" contestants"].map(query=>searchPages(wiki,query).catch(()=>[])));
-  const categories:string[]=await searchPages(wiki,showTitle+" seasons","14").catch(()=>[]);
+  const results=await Promise.all([showTitle,showTitle+" season",showTitle+" contestants"].map(query=>searchPages(wiki,query)));
+  const categories:string[]=await searchPages(wiki,showTitle+" seasons","14");
   if(/^grande fratello(?: vip)?$/i.test(normalize(showTitle)))categories.push("Category:Italy Seasons");
   if(["isola dei famosi","l isola dei famosi"].includes(normalize(showTitle)))categories.push("Category:L'Isola dei Famosi Seasons");
-  const members=await Promise.all([...new Set(categories)].map(category=>categoryMembers(wiki,category).catch(()=>[])));
+  const members=await Promise.all([...new Set(categories)].map(category=>categoryMembers(wiki,category)));
   return [...results.flat(),...members.flat()].some(title=>normalize(title)===normalize(showTitle)||seasonNumber(title,showTitle)!==null);
 }
 async function api<T>(wiki:FandomWiki,params:Record<string,string>):Promise<T>{
