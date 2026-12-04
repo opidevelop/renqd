@@ -579,11 +579,24 @@
 }
 
 
-/* Drag Race hub: five matching cards, arranged 3 + 2 on desktop. */
-@media(min-width:1051px){
-  .drag-race-pop-hub .drag-race-pop-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-  .drag-race-pop-hub .drag-race-pop-grid>.drag-race-module-card-shell{grid-column:span 2}
-  .drag-race-pop-hub .drag-race-pop-grid>.drag-race-module-card-shell:nth-child(4){grid-column:2/span 2}
-  .drag-race-pop-hub .drag-race-pop-grid>.drag-race-module-card-shell:nth-child(5){grid-column:4/span 2}
+/* Drag Race hub: six cards in a balanced responsive grid. */
+.drag-race-pop-hub .drag-race-pop-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row;
+  justify-content:stretch;
+  justify-items:stretch;
+  align-content:start;
+  gap:16px!important;
 }
-@media(max-width:1050px){.drag-race-pop-hub .drag-race-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.drag-race-pop-hub .drag-race-pop-grid>.drag-race-module-card-shell{
+  grid-column:auto!important;
+  width:100%;
+  min-width:0;
+}
+@media(max-width:1050px){
+  .drag-race-pop-hub .drag-race-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+  .drag-race-pop-hub .drag-race-pop-grid{grid-template-columns:1fr!important}
+}
