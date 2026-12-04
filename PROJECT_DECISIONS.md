@@ -1288,3 +1288,10 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - Restano obbligatori HTTPS, formato e dimensioni minime, licenza riutilizzabile esplicita e conservazione di fonte, file, licenza, URL licenza e attribuzione. Fair use, licenze non commerciali, ND, sconosciute o non verificabili sono escluse.
 - Se non esiste una corrispondenza affidabile e riutilizzabile, non mostrare alcuna fotografia e mantenere il placeholder Renqd. Non sostituire mai una persona con un omonimo o un'immagine genericamente simile.
 - Questa decisione sostituisce le precedenti indicazioni del 4 dicembre che autorizzavano Fandom come prima fonte fotografica e limitavano Wikipedia/Commons a fallback facoltativi. La provenienza del cast resta Fandom e non cambia.
+
+
+## 4 dicembre 2026 — Allineamento tipografico delle card Drag Race
+
+- Nella home `/drag-race`, il blocco testuale delle cinque card deve usare un allineamento coerente: eyebrow, titolo e descrizione centrati sullo stesso asse.
+- Le descrizioni non devono iniziare a sinistra mentre eyebrow e titolo sono centrati. L'icona e il CTA mantengono il proprio posizionamento nel layout della card.
+- La regola è circoscritta alle card della home Drag Race (`.drag-race-pop-card-copy`), senza alterare card o componenti di altre sezioni.
