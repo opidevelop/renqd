@@ -3659,3 +3659,18 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Stato codice: il modulo attuale `lib/catalog/reality-sources.ts` usa ancora il dominio fisso `bigbrother.fandom.com`, mentre la route catalogo mantiene la ricerca e l'indice stagioni TMDB. La nuova architettura non è quindi ancora implementata nel codice applicativo.
 - Prossimo intervento necessario: introdurre un resolver esplicito delle community Fandom (dominio/API URL per reality), migrare ricerca programma, elenco edizioni e cast a Fandom, recuperare immagini Fandom con metadati/provenienza e mantenere Wikipedia/Commons solo come fallback; rimuovere TMDB esclusivamente dal flusso Reality TV senza alterare gli altri cataloghi.
 - Non sono stati eseguiti test, build o deployment per questa nuova implementazione; nessun rilascio Production avviato.
+
+
+## 4 dicembre 2026 — Implementazione iniziale Fandom-first Reality TV
+
+- Aggiunto `lib/catalog/reality-fandom.ts`: discovery della community tramite Fandom Community API v1 `Wikis/ByString`, con supporto opzionale alla mappatura esplicita `FANDOM_REALITY_WIKIS` (JSON nome-reality → dominio). La risoluzione prova anche alias internazionali comuni (Grande Fratello/Big Brother, Isola dei Famosi/Survivor, The Traitors).
+- La ricerca dei programmi Reality TV è stata instradata a Fandom; le altre categorie continuano a usare TMDB.
+- L'azione `seasons` ricava le edizioni da pagine e sezioni Fandom; `Reality TV - season` e `Reality TV - all` recuperano i cast dalla community selezionata. L'aggregazione deduplica i partecipanti per titolo canonico della pagina e conserva i numeri di stagione.
+- Il parser Fandom supporta roster in tabelle e liste, estrae link personali e filtra alcuni ruoli/intestazioni, date, percentuali e riferimenti COVID. Aggiunti test di regressione per The Traitors (ruoli Traditore/Leale e righe rumorose).
+- Le immagini vengono cercate prima con PageImages Fandom e, se mancanti, tra i file collegati alla pagina; Wikipedia è un fallback fotografico soltanto quando il titolo biografico corrisponde esattamente. I metadati degli elementi conservano la provenienza del cast e della fotografia quando disponibile. Commons non è ancora integrato.
+- La route continua a richiedere la sessione autenticata e account APPROVED. Il parametro provider legacy `tmdb` resta per compatibilità con il client esistente, ma la ricerca, l'indice edizioni, il cast e le immagini Reality TV non chiamano TMDB. TMDB resta attivo per Film, Serie TV, Saghe, Registi, Attori e Creatori.
+- Rimossi dalla route i vecchi loader del cast Reality TV basati su TMDB.
+- Commit applicativi su `main`: `db9a985`, `6482000`, `8aebe29`, `7d0877d`, `38b81ad`, `7bc04e0`, `4af69e8`, `d7172b8`, `823c02b`, `40c5aaf`, `11f95e8`, `b166297`, `33f84d3` (oltre ai test `a7f6a96) e pulizie successive.
+- Test aggiunti in `scripts/verify-reality-catalog.mjs`, comando esistente `npm run reality:catalog:verify`. Non è stato possibile ottenere una run GitHub Actions per i commit applicativi più recenti e non è stata eseguita una build locale in questa sessione: TypeScript, ESLint e build Production restano da verificare.
+- La discovery globale Fandom dipende dalla risposta effettiva di `Wikis/ByString`; le community non risolte possono essere censite tramite `FANDOM_REALITY_WIKIS`. Il resolver va collaudato con più reality reali e i risultati del parser verificati sulle pagine specifiche.
+- Nessun deployment Production avviato. Nessuna modifica a database, migrazioni, RPC o RLS.
