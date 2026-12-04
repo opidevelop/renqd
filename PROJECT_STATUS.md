@@ -3770,3 +3770,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - I provider Reality TV sono marcati come Fandom, senza introdurre dipendenze TMDB. Nessuna modifica a database, migrazioni, RPC, RLS o permessi.
 - Test automatici aggiunti per tabelle «Player Status», elenchi multipli di nomi, nomi d'arte mononimi, deduplicazione tramite identità Wikidata e alias di ricerca «isola». GitHub Actions Code quality #1608 sul commit applicativo `87d9e7c6519e0433645f04ff40466aa05f6501b1`: **SUCCESS** — parser Reality TV, parser Drag Race, motore Season Simulator, TypeScript, ESLint e Production Build superati.
 - Il collaudo end-to-end delle chiamate Fandom/Commons e la verifica visiva nell'interfaccia autenticata restano da eseguire. Nessun deployment Production eseguito o autorizzato in questa richiesta.
+
+
+## 4 dicembre 2026 — Correzione catalogo Reality TV dopo collaudo Production
+
+- Diagnosi: le entità Reality TV restituite da Fandom hanno `provider: "fandom"`, ma il registro cataloghi cercava il cast soltanto tramite il provider `tmdb`. Per questo sia «Per reality» sia «Per stagione» mostravano erroneamente il messaggio di catalogo non ancora disponibile.
+- Corretto `lib/catalog/registry.ts`: le selezioni Fandom Reality TV vengono ora instradate all'endpoint autenticato già esistente per il caricamento del cast, mantenendo invariati gli altri provider e cataloghi.
+- Corretto il recupero della copertina per Grande Fratello VIP: se la pagina generale non offre un'immagine riutilizzabile, il resolver prova le pagine delle edizioni VIP in ordine dalla più recente, escludendo le edizioni del Grande Fratello ordinario. Restano obbligatori i controlli su formato, dimensioni e licenza riutilizzabile; nessuna immagine non verificata viene forzata.
+- Aggiunti test di regressione per l'instradamento del provider Fandom nelle due modalità e per la selezione delle sole edizioni VIP come fallback fotografico.
+- Commit applicativi su `main`: `ce283d0`, `c44d4fb`, `96bd025`. GitHub Actions Code quality #1612 sul commit `96bd0255e4f89ca1b2a9b7fe45ded5ff546a1797` avviata; esito da registrare dopo il completamento.
+- Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Nessun deployment Production avviato da questo intervento. Il collaudo live autenticato resta necessario dopo un eventuale rilascio.
