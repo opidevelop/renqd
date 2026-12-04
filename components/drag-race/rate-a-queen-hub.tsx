@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleDot, Crown, Layers3, LoaderCircle, Search, Swords, Timer, Trash2 } from "lucide-react";
@@ -55,8 +55,8 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
     return (franchise?.name ?? "Drag Race") + " · " + suffix;
   }, [franchiseMap]);
 
-  const baseCast = useMemo(() => participations.flatMap((participation) => {
-    if (!selectedSeasonIds.includes(participation.season_id)) return [];
+  const buildCastForSeasons = useCallback((seasonIds: string[]) => participations.flatMap((participation) => {
+    if (!seasonIds.includes(participation.season_id)) return [];
     const queen = queenMap.get(participation.queen_id);
     const season = seasonMap.get(participation.season_id);
     if (!queen || !season) return [];
@@ -71,20 +71,14 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
       franchiseName: franchise?.name ?? "Drag Race",
       franchiseCode: season.franchise_code,
     }];
-  }).sort((a, b) => a.name.localeCompare(b.name, "it", { sensitivity: "base" }) || a.seasonLabel.localeCompare(b.seasonLabel, "it", { sensitivity: "base" })), [participations, selectedSeasonIds, queenMap, seasonMap, franchiseMap, seasonLabel]);
+  }).sort((a, b) => a.name.localeCompare(b.name, "it", { sensitivity: "base" }) || a.seasonLabel.localeCompare(b.seasonLabel, "it", { sensitivity: "base" })), [participations, queenMap, seasonMap, franchiseMap, seasonLabel]);
+  const baseCast = useMemo(() => buildCastForSeasons(selectedSeasonIds), [buildCastForSeasons, selectedSeasonIds]);
 
-  useEffect(() => {
-    setCast((current) => {
-      const currentByKey = new Map(current.map((item) => [item.key, item]));
-      return baseCast.map((item) => currentByKey.get(item.key) ?? item);
-    });
-  }, [baseCast]);
-
-  useEffect(() => {
-    if (titleEdited || selectedSeasonRows.length === 0) return;
-    const generated = "Rate-A-Queen · " + selectedSeasonRows.map(seasonLabel).join(" + ");
-    setTitle(generated.slice(0, 80));
-  }, [selectedSeasonRows, titleEdited, seasonLabel]);
+  function updateGeneratedTitle(ids: string[]) {
+    if (titleEdited) return;
+    const labels = ids.map((id) => seasonMap.get(id)).filter((item): item is Season => Boolean(item)).map(seasonLabel);
+    if (labels.length) setTitle(("Rate-A-Queen · " + labels.join(" + ")).slice(0, 80));
+  }
 
   const availableToAdd = useMemo(() => {
     const current = new Set(cast.map((item) => item.key));
@@ -95,10 +89,25 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
   function changeFranchises(next: string[]) {
     setSelectedFranchises(next);
     const allowed = new Set(next);
-    setSelectedSeasonIds((current) => current.filter((id) => {
+    const nextSeasonIds = selectedSeasonIds.filter((id) => {
       const season = seasonMap.get(id);
       return Boolean(season && allowed.has(season.franchise_code));
-    }));
+    });
+    setSelectedSeasonIds(nextSeasonIds);
+    setCast((current) => {
+      const currentByKey = new Map(current.map((item) => [item.key, item]));
+      return buildCastForSeasons(nextSeasonIds).map((item) => currentByKey.get(item.key) ?? item);
+    });
+    updateGeneratedTitle(nextSeasonIds);
+  }
+
+  function changeSeasons(next: string[]) {
+    setSelectedSeasonIds(next);
+    setCast((current) => {
+      const currentByKey = new Map(current.map((item) => [item.key, item]));
+      return buildCastForSeasons(next).map((item) => currentByKey.get(item.key) ?? item);
+    });
+    updateGeneratedTitle(next);
   }
 
   function moveCastItem(index: number, direction: -1 | 1) {
@@ -181,7 +190,7 @@ export function RateAQueenHub({ franchises, seasons, queens, participations }: {
           <div className="rate-a-queen-step-heading"><span>01 — STAGIONI</span><h3>Scegli il tuo <em>cast.</em></h3><p>Puoi combinare franchise e stagioni differenti, anche di paesi diversi.</p></div>
           <div className="rate-a-queen-picker-block"><h4>1. Franchise</h4><FranchisePicker franchises={franchises} selected={selectedFranchises} onChange={changeFranchises} mode="multiple" /></div>
           <div className="rate-a-queen-picker-block"><h4>2. Stagioni</h4>
-            {selectedFranchises.length ? <SeasonPicker seasons={visibleSeasons} franchises={selectedFranchiseRows} selected={selectedSeasonIds} onChange={setSelectedSeasonIds} mode="multiple" /> : <p className="rate-a-queen-muted">Seleziona prima uno o più franchise per visualizzare le stagioni disponibili.</p>}
+            {selectedFranchises.length ? <SeasonPicker seasons={visibleSeasons} franchises={selectedFranchiseRows} selected={selectedSeasonIds} onChange={changeSeasons} mode="multiple" /> : <p className="rate-a-queen-muted">Seleziona prima uno o più franchise per visualizzare le stagioni disponibili.</p>}
           </div>
           <div className="rate-a-queen-selection-summary"><strong>{selectedSeasonIds.length} stagioni selezionate</strong><span>{selectedSeasonRows.map(seasonLabel).join(" · ")}</span></div>
           <div className="rate-a-queen-actions"><button type="button" className="rate-a-queen-primary" onClick={nextStep}>Continua <ArrowRight size={16} /></button></div>
