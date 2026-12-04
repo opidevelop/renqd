@@ -171,8 +171,9 @@ function rowPerson(
     const cell = row.cells[index];
     if (!cell || !cell.text) continue;
     const links = extractCellLinks(cell.html);
-    if (links.length !== 1) continue;
-    const person = contestantFromLink(links[0], showTitle, source, sourceUrl, seasonNumber);
+    const uniqueLinks = [...new Map(links.map((link) => [normalizeRealityText(link.title), link])).values()];
+    if (uniqueLinks.length !== 1) continue;
+    const person = contestantFromLink(uniqueLinks[0], showTitle, source, sourceUrl, seasonNumber);
     if (person) return person;
   }
   return null;
