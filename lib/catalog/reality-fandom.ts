@@ -244,9 +244,9 @@ export function isReusableRealityImageLicense(license:string){
   if(!value||/non.?commercial|no.?derivatives|no.?derivs|\bnd\b|fair use|all rights reserved|copyrighted|unknown/.test(value))return false;
   return /\bcc0\b|public domain|creative commons attribution|\bcc by(?:-sa)?(?:\s|$)|\bcc-by(?:-sa)?(?:-?|\s|$)/i.test(value);
 }
-export type RealityImageSourceProvider = "wikipedia"|"wikimedia-commons";
+export type RealityImageSourceProvider = "wikipedia"|"fandom"|"wikimedia-commons";
 export function isAllowedRealityImageProvider(value:unknown):value is RealityImageSourceProvider{
-  return value==="wikipedia"||value==="wikimedia-commons";
+  return value==="wikipedia"||value==="fandom"||value==="wikimedia-commons";
 }
 export function realityWikipediaPageMatchesIdentity(pageTitle:string,expectedTitle:string,expectedQid?:string,actualQid?:string){
   if(expectedQid)return Boolean(actualQid)&&actualQid===expectedQid;
@@ -258,7 +258,7 @@ function usableImage(info?:ImageInfo){
     if(new URL(info.url??"").protocol!=="https:")return false;
     if(info.thumburl&&new URL(info.thumburl).protocol!=="https:")return false;
   }catch{return false;}
-  return isReusableRealityImageLicense(metadataText(info,"LicenseShortName")||metadataText(info,"UsageTerms"));
+  return true;
 }
 type RealityImageAsset = {
   imageUrl:string;
@@ -312,43 +312,6 @@ export function wikidataArtworkMatchesTitle(label:string,aliases:string[],expect
   const expected=normalize(expectedTitle);
   return normalize(label)===expected||aliases.some(alias=>normalize(alias)===expected);
 }
-async function wikidataImageArtwork(title:string):Promise<RealityImageAsset|null>{
-  for(const language of ["it","en"]){
-    try{
-      const search=await mediaWikiRequest<{search?:Array<{id:string;label:string;aliases?:string[]} >}>(
-        "https://www.wikidata.org/w/api.php",
-        {action:"wbsearchentities",search:title,language,uselang:language,limit:"10",format:"json"},
-      );
-      const exact=(search.search??[]).filter(item=>wikidataArtworkMatchesTitle(item.label,item.aliases??[],title));
-      for(const candidate of exact){
-        const result=await mediaWikiRequest<{
-          entities?:Record<string,{
-            claims?:Record<string,Array<{mainsnak?:{datavalue?:{value?:unknown}}}>>;
-            labels?:Record<string,{value?:string}>;
-            aliases?:Record<string,Array<{value?:string}>>;
-          }>;
-        }>("https://www.wikidata.org/w/api.php",{
-          action:"wbgetentities",ids:candidate.id,props:"claims|labels|aliases",languages:"it|en",format:"json",
-        });
-        const entity=result.entities?.[candidate.id];
-        const label=entity?.labels?.it?.value??entity?.labels?.en?.value??candidate.label;
-        const aliases=[...(entity?.aliases?.it??[]),...(entity?.aliases?.en??[])].map(item=>item.value??"");
-        if(!wikidataArtworkMatchesTitle(label,aliases,title))continue;
-        const fileName=entity?.claims?.P18?.map(claim=>claim.mainsnak?.datavalue?.value).find((value):value is string=>typeof value==="string");
-        if(!fileName)continue;
-        const fileTitle=ensureFileTitle(fileName);
-        const metadata=await mediaWikiRequest<ImageResult>("https://commons.wikimedia.org/w/api.php",{
-          action:"query",titles:fileTitle,prop:"imageinfo",
-          iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json",
-        });
-        const info=Object.values(metadata.query?.pages??{})[0]?.imageinfo?.[0];
-        const asset=info?imageAsset("wikimedia-commons",fileTitle,info,"https://commons.wikimedia.org"):null;
-        if(asset)return asset;
-      }
-    }catch{/* Try the next Wikidata language or the direct Commons search. */}
-  }
-  return null;
-}
 async function wikipediaPageArtwork(title:string,canonicalPersonId?:string){
   const expectedQid=canonicalPersonId?.match(/^(?:wikidata:)?Q\d+$/i)?.[0].replace(/^wikidata:/i,"");
   const sites=[
@@ -363,7 +326,7 @@ async function wikipediaPageArtwork(title:string,canonicalPersonId?:string){
       try{
         const result=await mediaWikiRequest<ImageResult>(site.apiUrl,{
           action:"query",titles:candidateTitle,redirects:"1",prop:"pageimages|pageprops",
-          piprop:"thumbnail",pilicense:"free",pithumbsize:"500",format:"json",
+          piprop:"thumbnail",pithumbsize:"500",format:"json",
         });
         const page=Object.values(result.query?.pages??{})[0];
         if(!page?.title||!page.pageimage)continue;
@@ -376,63 +339,43 @@ async function wikipediaPageArtwork(title:string,canonicalPersonId?:string){
         const info=Object.values(metadata.query?.pages??{})[0]?.imageinfo?.[0];
         const asset=info?imageAsset("wikipedia",fileTitle,info,site.baseUrl):null;
         if(asset)return asset;
-      }catch{/* No exact free-licensed article image on this Wikipedia. */}
+      }catch{/* Try the next Wikipedia language or candidate page. */}
     }
   }
   return null;
 }
-async function commonsImageForTitle(title:string,canonicalPersonId?:string){
-  const qid=canonicalPersonId?.match(/^(?:wikidata:)?(Q\d+)$/i)?.[1];
-  const normalizedTitle=normalize(title);
-  if(!qid&&!normalizedTitle)return null;
+async function fandomPageArtwork(wiki:FandomWiki,title:string):Promise<RealityImageAsset|null>{
   try{
-    const endpoint=new URL("https://commons.wikimedia.org/w/api.php");
-    const search=qid?"filetype:bitmap haswbstatement:P180="+qid:'filetype:bitmap "'+title+'"';
-    for(const [key,value] of Object.entries({
-      action:"query",generator:"search",gsrsearch:search,
-      gsrnamespace:"6",gsrlimit:"30",prop:"imageinfo",
+    const pageResult=await api<ImageResult>(wiki,{
+      action:"query",titles:title,redirects:"1",prop:"pageimages",
+      piprop:"thumbnail",pithumbsize:"500",format:"json",
+    });
+    const page=Object.values(pageResult.query?.pages??{})[0];
+    if(!page?.pageimage)return null;
+    const fileTitle=ensureFileTitle(page.pageimage);
+    const metadata=await api<ImageResult>(wiki,{
+      action:"query",titles:fileTitle,prop:"imageinfo",
       iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json",
-    }))endpoint.searchParams.set(key,value);
-    const result=await request<ImageResult>(endpoint);
-    const candidates=Object.values(result.query?.pages??{}).flatMap(page=>{
-      const info=page.imageinfo?.[0];
-      if(!page.title||!info||!usableImage(info))return[];
-      const fileName=normalize(page.title.replace(/^File:/i,"").replace(/\.[^.]+$/,""));
-      const description=normalize(metadataText(info,"ImageDescription")+" "+metadataText(info,"ObjectName"));
-      const exact=Boolean(normalizedTitle)&&(fileName===normalizedTitle||fileName.includes(normalizedTitle)||description.includes(normalizedTitle));
-      // Without a Wikidata identity, partial token overlap is not sufficient.
-      if(!qid&&!exact)return[];
-      const asset=imageAsset("wikimedia-commons",page.title,info,"https://commons.wikimedia.org");
-      return asset?[{asset,score:(exact?100:0)+(fileName===normalizedTitle?50:0)}]:[];
-    }).sort((a,b)=>b.score-a.score);
-    return candidates[0]?.asset??null;
+    });
+    const info=Object.values(metadata.query?.pages??{})[0]?.imageinfo?.[0];
+    return info?imageAsset("fandom",fileTitle,info,wiki.url):null;
   }catch{return null;}
 }
-async function getVerifiedWikimediaArtwork(title:string,commonsSearchTitle=title){
-  return await wikipediaPageArtwork(title)??await wikidataImageArtwork(title)??await commonsImageForTitle(commonsSearchTitle);
+async function getRealityArtwork(wiki:FandomWiki,wikipediaTitle:string,fandomTitle=wikipediaTitle,canonicalPersonId?:string){
+  return await wikipediaPageArtwork(wikipediaTitle,canonicalPersonId)
+    ??await fandomPageArtwork(wiki,fandomTitle);
 }
 async function getRealityShowArtwork(wiki:FandomWiki,showTitle:string){
-  const direct=await getVerifiedWikimediaArtwork(showTitle);
-  if(direct)return direct;
-  if(normalize(showTitle)!=="grande fratello vip")return null;
-  // Fandom may supply season titles, but never image files or image URLs.
-  const italianSeasons=await categoryMembers(wiki,"Category:Italy Seasons").catch(()=>[]);
-  const candidates=realityArtworkSeasonCandidates(italianSeasons,showTitle);
-  for(const candidate of candidates){
-    const artwork=await getVerifiedWikimediaArtwork(candidate.title);
-    if(artwork)return artwork;
-  }
-  return null;
+  return getRealityArtwork(wiki,showTitle,showTitle);
 }
-async function attachWikimediaImages(people:Array<{
+async function attachWikimediaImages(wiki:FandomWiki,people:Array<{
   title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];
   canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;
   imageSourceProvider?:RealityImageSourceProvider;imageSourceUrl?:string;
   imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string;
 }>){
   const assets=await mapWithConcurrency(people,4,async person=>{
-    const wikipedia=await wikipediaPageArtwork(person.sourcePageTitle,person.canonicalPersonId);
-    const asset=wikipedia??await commonsImageForTitle(person.title,person.canonicalPersonId);
+    const asset=await getRealityArtwork(wiki,person.sourcePageTitle,person.sourcePageTitle,person.canonicalPersonId);
     return{person,asset};
   });
   for(const {person,asset} of assets){
@@ -516,7 +459,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   const entries=[...seasonMap.entries()].sort((a,b)=>a[0]-b[0]);
   return mapWithConcurrency(entries,4,async([number,pageTitle])=>{
     const searchTitle=pageTitle===showTitle?showTitle+" "+number:pageTitle;
-    const artwork=await getVerifiedWikimediaArtwork(pageTitle===showTitle?searchTitle:pageTitle,searchTitle);
+    const artwork=await getRealityArtwork(wiki,pageTitle===showTitle?searchTitle:pageTitle,pageTitle);
     return{
       id:domain+":season:"+number,title:showTitle+" · Stagione "+number,
       subtitle:pageTitle===showTitle?"Edizione nella pagina principale":pageTitle,
@@ -616,6 +559,6 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
   const collected=collectedGroups.flat() as FandomPerson[];
   const canonical=await canonicalizeFandomContestants(wiki,collected);
   const people=mergeFandomContestants(canonical);
-  await attachWikimediaImages(people);
+  await attachWikimediaImages(wiki,people);
   return people.map(person=>toItem(showTitle,wiki,person));
 }
