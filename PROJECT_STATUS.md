@@ -3730,3 +3730,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - Ripristinata la preferenza del titolo canonico della pagina rispetto al testo abbreviato del link: mantiene nomi completi e identità stabili (ad esempio i link che mostrano soltanto il nome proprio).
 - Corretto il pattern per gli alias regionali nel resolver Fandom.
+
+
+## 4 dicembre 2026 — Filtro delle righe statistiche
+
+- Il parser condiviso ora scarta celle con cifre/percentuali e termini di intestazione come «Notizia», «Percentuale», «Outcome» e «Ranking», così non entrano nel cast voci di tabella che non sono persone.
