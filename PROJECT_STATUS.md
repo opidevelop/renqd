@@ -3822,3 +3822,14 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 
 - GitHub Actions Code quality #1627 sul commit applicativo `26bed303a8347b616930907baca8228d67204dd3`: **SUCCESS** — parser Reality TV, parser Drag Race, motore Season Simulator, TypeScript, ESLint e Production Build superati.
 - La run #1629 è stata avviata sul successivo commit documentale; contiene gli stessi sorgenti applicativi già verificati con esito positivo in #1627.
+
+
+## 4 dicembre 2026 — Gerarchia immagini Reality TV: Wikipedia → Fandom → placeholder
+
+- Recepita la richiesta dell'utente: la foto principale della pagina Wikipedia è la prima scelta per reality, stagioni/edizioni e concorrenti. La richiesta MediaWiki non applica più il filtro `pilicense=free`; il controllo di licenza non viene usato per scartare l'immagine della pagina.
+- Se la pagina Wikipedia non esiste, non contiene `pageimage` o non supera il controllo di identità della persona (quando disponibile QID), il resolver interroga la pagina Fandom corrispondente e usa la sua immagine principale. Se non esiste nemmeno quella, l'elemento resta senza `imageUrl` e la UI mostra il placeholder Renqd.
+- La gerarchia è la stessa per copertina reality, copertina stagione e foto concorrente. Non si effettuano più ricerche generiche su Wikimedia Commons/Wikidata per sostituire le foto presenti sulle pagine.
+- L'immagine viene comunque controllata per protocollo HTTPS, MIME immagine supportato e dimensioni minime; la provenienza e i metadati di licenza/attribuzione disponibili vengono mantenuti nel payload.
+- Aggiornato `isAllowedRealityImageProvider` e il test di regressione per ammettere Fandom come fonte fotografica secondaria. File applicativo: `lib/catalog/reality-fandom.ts`; test: `scripts/verify-reality-catalog.mjs`. Commit applicativo/test: `82fd4ab`, `b8decc2`. Decisione aggiornata in `PROJECT_DECISIONS.md` (`6b10edd`).
+- CI Code quality #1632 sul commit `b8decc2039d1e7f9b33e3fffee4f529ef3c258ec`: in corso al momento dell'aggiornamento. Da confermare l'esito finale.
+- Nessun deployment Production avviato; nessuna modifica a database, schema, migrazioni, RPC, RLS o permessi.
