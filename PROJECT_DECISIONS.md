@@ -1277,3 +1277,14 @@ Questa decisione sostituisce le regole del precedente rilascio del 2 dicembre re
 - La deduplicazione usa, in ordine, l'identificativo Wikidata condiviso, la pagina canonica risolta tramite redirect e l'identificativo stabile della pagina. Due nomi vengono uniti soltanto quando la fonte ne dimostra l'identità comune.
 - Sono esclusi intestazioni e dati di gioco, stati, statistiche, righe descrittive, pagine non personali e stringhe che contengono elenchi di più nomi. Un elemento deve corrispondere a una singola pagina/persona collegata dal roster.
 - Wikipedia non è un requisito di ammissione al cast: resta soltanto un eventuale arricchimento fotografico. I partecipanti senza pagina biografica o senza fotografia verificabile non vengono esclusi.
+
+
+## 4 dicembre 2026 — Revisione delle fonti fotografiche Reality TV (decisione sostitutiva)
+
+- **Fandom è utilizzato esclusivamente per individuare reality, edizioni, cast e identità dei partecipanti. Non deve essere interrogato per recuperare fotografie o file immagine**: niente PageImages, file collegati alle pagine, imageinfo o URL immagine provenienti da Fandom.
+- Le sole fonti ammesse per le fotografie di programmi, stagioni e concorrenti sono Wikipedia e Wikimedia Commons. Wikipedia va interrogata richiedendo immagini con licenza libera; Wikimedia Commons è il fallback quando non è disponibile un'immagine Wikipedia idonea.
+- L'associazione tra concorrente e fotografia deve basarsi sull'identità verificata: preferire il QID Wikidata già risolto dalla pagina personale Fandom e verificare che corrisponda alla pagina Wikipedia; senza QID è ammesso soltanto il titolo personale esatto, non una semplice somiglianza tra parole o nomi.
+- Su Commons, quando disponibile, usare il QID per restringere i risultati alla persona rappresentata; senza QID accettare soltanto risultati la cui descrizione o nome file contenga il titolo completo esatto. Non usare corrispondenze basate soltanto su token parziali.
+- Restano obbligatori HTTPS, formato e dimensioni minime, licenza riutilizzabile esplicita e conservazione di fonte, file, licenza, URL licenza e attribuzione. Fair use, licenze non commerciali, ND, sconosciute o non verificabili sono escluse.
+- Se non esiste una corrispondenza affidabile e riutilizzabile, non mostrare alcuna fotografia e mantenere il placeholder Renqd. Non sostituire mai una persona con un omonimo o un'immagine genericamente simile.
+- Questa decisione sostituisce le precedenti indicazioni del 4 dicembre che autorizzavano Fandom come prima fonte fotografica e limitavano Wikipedia/Commons a fallback facoltativi. La provenienza del cast resta Fandom e non cambia.
