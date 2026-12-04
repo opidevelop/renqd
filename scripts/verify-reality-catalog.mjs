@@ -304,4 +304,5 @@ assert.equal(isReusableRealityImageLicense("Public domain"),true);
 assert.equal(isReusableRealityImageLicense("Fair use"),false);
 assert.equal(isReusableRealityImageLicense("CC BY-NC-SA 4.0"),false);
 assert.equal(isReusableRealityImageLicense("CC BY-ND 4.0"),false);
+assert.equal(isReusableRealityImageLicense("Creative Commons Attribution-NonCommercial 4.0"),false);
 assert.equal(isReusableRealityImageLicense("All rights reserved"),false);
