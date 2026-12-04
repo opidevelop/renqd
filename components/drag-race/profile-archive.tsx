@@ -5,20 +5,22 @@ import {useRouter} from "next/navigation";
 import {useConfirmDialog} from "@/components/confirm-dialog";
 import {toPng} from "html-to-image";
 import {DragRacePreferencesPanel} from "@/components/drag-race/lalaparuza-preferences";
+import {RateAQueenProfileList} from "@/components/drag-race/rate-a-queen-profile-list";
 import {ArrowUpRight,Award,CheckCircle2,Clock3,Crown,Flame,Share2,Sparkles,Trophy,Trash2} from "lucide-react";
 type StatsRow={mode:string;franchise_code:string|null;games_started:number;games_completed:number;games_interrupted:number;queen_guessed_total:number;best_result:number|null;best_time_seconds:number|null;least_errors:number|null;least_hints:number|null;last_played_at:string|null};
 type SessionRow={id:string;mode:string;status:string;config:Record<string,unknown>|null;state:Record<string,unknown>|null;summary:Record<string,unknown>|null;created_at:string;completed_at:string|null};
 type ResultRow={id:string;session_id:string|null;mode:string;score:number;wins:number;losses:number;errors:number;hints:number;duration_seconds:number;accuracy:number|null;summary:Record<string,unknown>|null;completed_at:string};
 type SavedSeason={id:string;title:string;created_at:string;statistics:Record<string,unknown>|null};
 type QueenHistory={name:string;appearances:Array<{seasonName:string;franchiseName:string;franchiseFlag:string;placement:number|null}>};
-type Props={username:string;stats:StatsRow[];sessions:SessionRow[];results:ResultRow[];savedSeasons:SavedSeason[];queenCatalog:Record<string,QueenHistory>};
+type RateAQueenItem={id:string;title:string;public_slug:string|null;mode:string;settings:Record<string,unknown>|null};
+type Props={username:string;stats:StatsRow[];sessions:SessionRow[];results:ResultRow[];savedSeasons:SavedSeason[];queenCatalog:Record<string,QueenHistory>;rateAQueenRankings:RateAQueenItem[]};
 type HistoryItem={id:string;sessionId:string|null;mode:string;title:string;status:"COMPLETED"|"INTERRUPTED"|"ACTIVE";date:string;score:number;wins:number;losses:number;errors:number;hints:number;duration:number;accuracy:number|null;summary:Record<string,unknown>;state:Record<string,unknown>;savedSeasonId:string|null};
 const MODE_LABELS:Record<string,string>={GUESS_THE_LIPSYNC:"Guess the Lipsync",LIPSYNC_FOR_YOUR_LIFE:"Lipsync for Your Life",SLAYOFF:"Slayoff",GUESS_THEM_ALL:"Guess Them All",SEASON_SIMULATOR:"Season Simulator"};
 const modeLabel=(mode:string)=>MODE_LABELS[mode]??mode.replaceAll("_"," ").toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==="object"?value as Record<string,unknown>:{};
 const number=(value:unknown)=>typeof value==="number"&&Number.isFinite(value)?value:0;
 function formatDuration(seconds:number){const min=Math.floor(seconds/60);const sec=seconds%60;return min+"m "+String(sec).padStart(2,"0")+"s";}
-export function DragRaceProfileArchive({username,stats,sessions,results,savedSeasons,queenCatalog}:Props){
+export function DragRaceProfileArchive({username,stats,sessions,results,savedSeasons,queenCatalog,rateAQueenRankings}:Props){
  const [notice,setNotice]=useState("");const [sharing,setSharing]=useState<string|null>(null);const [deleting,setDeleting]=useState<string|null>(null);const [shareItem,setShareItem]=useState<HistoryItem|null>(null);const shareRef=useRef<HTMLDivElement>(null);const router=useRouter();const {confirm,dialog}=useConfirmDialog();
  const resultBySession=useMemo(()=>new Map(results.filter(r=>r.session_id).map(r=>[r.session_id!,r])),[results]);
  const sessionIds=useMemo(()=>new Set(sessions.map(s=>s.id)),[sessions]);
@@ -61,6 +63,7 @@ export function DragRaceProfileArchive({username,stats,sessions,results,savedSea
   <header className="dra-profile-heading"><div><span>IL TUO PERCORSO</span><h2>Drag Race</h2><p>Statistiche personali, obiettivi e cronologia delle tue partite.</p></div><Link href="/drag-race"><ArrowUpRight size={15}/> Apri Drag Race</Link></header>
   <DragRacePreferencesPanel/>
   <div className="dra-profile-history-tools"><span>La cancellazione della cronologia aggiorna anche statistiche e classifiche.</span><button type="button" disabled={deleting!==null} onClick={()=>void removeHistory()}><Trash2 size={13}/>{deleting==="ALL"?"Eliminazione…":"Elimina tutta la cronologia"}</button></div>
+  <RateAQueenProfileList items={rateAQueenRankings}/>
   <div className="dra-profile-stats"><div><strong>{totalGames}</strong><span>PARTITE / SESSIONI</span></div><div><strong>{completed}</strong><span>COMPLETATE</span></div><div><strong>{totalWins}</strong><span>VITTORIE</span></div><div><strong>{totalGuessed}</strong><span>QUEEN INDOVINATE</span></div><div><strong>{savedSeasons.length}</strong><span>STAGIONI SALVATE</span></div></div>
   <section className="dra-profile-subsection dra-lalaparuza-summary"><div className="dra-profile-subhead"><span>LALAPARUZA</span><strong>Riepilogo generale</strong></div><div className="dra-profile-stats"><div><strong>{lalaparuzaStarted}</strong><span>SESSIONI AVVIATE</span></div><div><strong>{lalaparuzaCompleted}</strong><span>COMPLETATE</span></div><div><strong>{lalaparuzaWins}</strong><span>VITTORIE</span></div></div></section>
   {badges.length>0&&<section className="dra-profile-badges"><div className="dra-profile-subhead"><span>OBIETTIVI</span><strong>I tuoi badge</strong></div><div>{badges.map(({name,desc,icon:Icon})=><article key={name}><Icon size={17}/><strong>{name}</strong><small>{desc}</small></article>)}</div></section>}

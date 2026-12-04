@@ -19,8 +19,8 @@ export default async function MyRenqsPage() {
       id: ranking.id, public_slug: ranking.public_slug, title: ranking.title, mode: ranking.mode,
       elapsedSeconds: ranking.mode === "SPEED_RENQ" && ranking.started_at && ranking.completed_at ? Math.max(0, Math.round((new Date(ranking.completed_at).getTime() - new Date(ranking.started_at).getTime()) / 1000)) : null,
       created_at: ranking.created_at, rows,
-      category: String(settings.category ?? "custom"),
-      coverImage: signed?.signedUrl ?? (typeof settings.coverImageUrl === "string" ? settings.coverImageUrl : rows.find(row=>row.image_url)?.image_url ?? null),
+      category: String(settings.category ?? "custom"), contentType: String(settings.contentType ?? ""),
+      coverImage: signed?.signedUrl ?? (typeof settings.coverImageUrl === "string" ? settings.coverImageUrl : typeof settings.defaultCoverImageUrl === "string" ? settings.defaultCoverImageUrl : rows.find(row=>row.image_url)?.image_url ?? null),
       coverImagePath: coverPath,
       coverPosition: settings.coverPosition && typeof settings.coverPosition === "object" ? settings.coverPosition as {x:number;y:number} : {x:50,y:50}
     };

@@ -26,11 +26,12 @@ export default async function ProfilePage() {
     supabase.from("pokemon_name_em_all_preferences").select("default_visibility,notify_likes,notify_comments,highest_level,maestro_achieved_at").eq("user_id",user.id).maybeSingle(),
     supabase.rpc("renqd_list_blocked_users"),
   ]);
-  const [{data:dragRaceStats},{data:dragRaceSessions},{data:dragRaceResults},{data:dragRaceSavedSeasons}] = await Promise.all([
+  const [{data:dragRaceStats},{data:dragRaceSessions},{data:dragRaceResults},{data:dragRaceSavedSeasons},{data:rateAQueenRows}] = await Promise.all([
     supabase.from("drag_race_user_stats").select("*").eq("user_id",user.id).order("last_played_at",{ascending:false}),
     supabase.from("drag_race_sessions").select("id,mode,status,config,state,summary,created_at,completed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100),
     supabase.from("drag_race_results").select("id,session_id,mode,score,wins,losses,errors,hints,duration_seconds,accuracy,summary,completed_at").eq("user_id",user.id).order("completed_at",{ascending:false}).limit(100),
     supabase.from("drag_race_saved_seasons").select("id,title,created_at,statistics").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(100),
+    supabase.from("rankings").select("id,title,public_slug,mode,settings,status,completed_at").eq("user_id",user.id).eq("status","COMPLETED").is("deleted_at",null).order("completed_at",{ascending:false}).limit(500),
   ]);
   const historyQueenIds=[...new Set((dragRaceSessions??[]).flatMap((session:{state:unknown})=>{const state=session.state&&typeof session.state==="object"?session.state as Record<string,unknown>:{};return Array.isArray(state.queue)?state.queue.filter((id):id is string=>typeof id==="string"):[]}))];
   const [{data:historyQueens},{data:historySeasons},{data:historyFranchises}]=await Promise.all([
@@ -52,11 +53,12 @@ export default async function ProfilePage() {
     <PokemonNameEmAllPreferences defaultVisibility={(pokemonPreferences?.default_visibility??"PUBLIC") as "PUBLIC"|"PRIVATE"}
       notifyLikes={pokemonPreferences?.notify_likes??true} notifyComments={pokemonPreferences?.notify_comments??true} blockedUsers={blockedUsers}/>
   </>;
+  const rateAQueenRankings=(rateAQueenRows??[]).filter(item=>{const settings=(item.settings as Record<string,unknown>|null)??{};return settings.contentType==="Rate-A-Queen"&&Boolean(settings.savedAt);});
   const dragRaceSection = <DragRaceProfileArchive username={profile.username}
     stats={(dragRaceStats??[]) as Parameters<typeof DragRaceProfileArchive>[0]["stats"]}
     sessions={(dragRaceSessions??[]) as Parameters<typeof DragRaceProfileArchive>[0]["sessions"]}
     results={(dragRaceResults??[]) as Parameters<typeof DragRaceProfileArchive>[0]["results"]}
-    savedSeasons={(dragRaceSavedSeasons??[]) as Parameters<typeof DragRaceProfileArchive>[0]["savedSeasons"]} queenCatalog={queenHistoryCatalog}/>;
+    savedSeasons={(dragRaceSavedSeasons??[]) as Parameters<typeof DragRaceProfileArchive>[0]["savedSeasons"]} queenCatalog={queenHistoryCatalog} rateAQueenRankings={rateAQueenRankings as Parameters<typeof DragRaceProfileArchive>[0]["rateAQueenRankings"]}/>;
   const profileForUi = {
     ...profile,
     avatar_display_url: await getProfileMediaUrl(supabase, profile.avatar_url),

@@ -79,6 +79,16 @@ const modules = [
     status: "Gioca",
     tone: "plum",
   },
+  {
+    title: "Rate-A-Queen",
+    eyebrow: "CELEBRA OGNI QUEEN",
+    desc: "Unisci i cast delle tue stagioni preferite e crea la tua classifica.",
+    tags: ["CAST", "CLASSIFICA"],
+    icon: Crown,
+    href: "/drag-race/rate-a-queen",
+    status: "Gioca",
+    tone: "violet",
+  },
 ] as const;
 
 export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFranchises }: Props) {
@@ -272,7 +282,7 @@ export function DragRaceHub({ canManageCatalog, isOwner, latestImport, catalogFr
         <div className="drag-race-section-heading drag-race-pop-section-heading">
           <span className="drag-race-kicker">SCEGLI LA TUA ESPERIENZA</span>
           <h2>Choose your <em>stage.</em></h2>
-          <p>Cinque modi per entrare nella storia di Drag Race.</p>
+          <p>Sei modi per entrare nella storia di Drag Race.</p>
         </div>
         <div className="drag-race-module-grid drag-race-pop-grid">
           {modules.map(({ title, eyebrow, desc, icon: Icon, href, status, tone }) => (
