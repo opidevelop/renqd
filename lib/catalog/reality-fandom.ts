@@ -158,6 +158,14 @@ function seasonNumber(value:string,showTitle?:string):number|null{
 }
 export function extractFandomSeasonNumber(value:string,showTitle?:string){return seasonNumber(value,showTitle);}
 
+export function realityArtworkSeasonCandidates(titles: string[], showTitle: string, limit = 4) {
+  return titles
+    .map(title => ({ title, number: seasonNumber(title, showTitle) }))
+    .filter((entry): entry is { title: string; number: number } => entry.number !== null)
+    .sort((a, b) => b.number - a.number)
+    .slice(0, Math.max(0, limit));
+}
+
 function isRosterSection(line:string){
   return /\b(contestants?|participants?|housemates?|castaways|cast|concorrenti?|partecipanti?|naufraghi?|naufraghe|queens?|survivors?)\b/i.test(line);
 }
@@ -309,6 +317,19 @@ async function getVerifiedPageArtwork(wiki:FandomWiki,pageTitle:string,commonsSe
   return await fandomPageArtwork(wiki,pageTitle)??await commonsImageForTitle(commonsSearchTitle);
 }
 
+async function getRealityShowArtwork(wiki:FandomWiki,showTitle:string){
+  const direct=await getVerifiedPageArtwork(wiki,showTitle,showTitle);
+  if(direct)return direct;
+  if(normalize(showTitle)!=="grande fratello vip")return null;
+  const italianSeasons=await categoryMembers(wiki,"Category:Italy Seasons").catch(()=>[]);
+  const candidates=realityArtworkSeasonCandidates(italianSeasons,showTitle);
+  for(const candidate of candidates){
+    const artwork=await fandomPageArtwork(wiki,candidate.title);
+    if(artwork)return artwork;
+  }
+  return await commonsImageForTitle(showTitle);
+}
+
 async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}>){
   const pageFiles=new Map<string,string>(),fallbackFiles=new Map<string,string>();
   for(let index=0;index<people.length;index+=50){
@@ -418,7 +439,7 @@ export async function searchFandomReality(query:string,page=1){
   if(showTitle.length<2)return{entities:[],hasMore:false,nextOffset:2};
   const wiki=await resolveWiki(showTitle);
   if(!wiki)return{entities:[],hasMore:false,nextOffset:2};
-  const artwork=await getVerifiedPageArtwork(wiki,showTitle,showTitle);
+  const artwork=await getRealityShowArtwork(wiki,showTitle);
   return{
     entities:[{
       id:"fandom-show-"+wiki.domain+"-"+normalize(showTitle).replace(/\s+/g,"-"),
