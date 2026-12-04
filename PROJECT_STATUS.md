@@ -3793,3 +3793,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - GitHub Actions Code quality #1620 sul commit applicativo `9d691958e4dd03288c29ab0163f89ed85692eabd`: **SUCCESS** — Reality TV parser, Drag Race Wikipedia parser, Season Simulator narrative engine, TypeScript, ESLint e Production Build superati.
 - Commit applicativi principali di questo intervento: `250ce65` (prima migrazione delle fonti fotografiche), `529bc80` (guardia Commons), `0e3c417` (resolver artwork programmi) e `9d69195` (test aggiuntivo licenze). Decisione documentale: `0a37980`.
 - Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Nessun deployment Production avviato. Non è stato eseguito un collaudo end-to-end autenticato né una verifica live visiva delle immagini; CI/build superate non sostituiscono tali controlli.
+
+
+## 4 dicembre 2026 — Allineamento card Drag Race e rilascio Production
+
+- Corretto il disallineamento tipografico delle cinque card della home `/drag-race`: eyebrow, titolo e descrizione ora condividono l'allineamento centrato. Icone, CTA, dimensioni e disposizione delle card restano invariati. La regola è circoscritta a `.drag-race-pop-card-copy` e caricata tramite `ui-regression-fixes.css`.
+- Decisione UX registrata in `PROJECT_DECISIONS.md`. Commit CSS: `c008031add11f9da5cb04127ada0b9216d6a0f8d`; commit documentale: `01813ee`.
+- GitHub Actions Code quality #1622 sul commit CSS: **SUCCESS** — parser Reality TV, parser Drag Race, motore Season Simulator, TypeScript, ESLint e Production Build superati.
+- Deployment Vercel Production: **READY**. ID `dpl_Db6tpvUefkivwXRR6AfdVBxcXwu7`, commit `c008031`, URL deployment `https://renqd-3tdc17z6s-opiteam.vercel.app`; alias Production assegnati: `https://renqd.app`, `https://www.renqd.app` e alias Vercel.
+- Post-deploy: scansione runtime error nell'ultima ora senza errori rilevati. Il controllo è limitato ai log disponibili e non sostituisce un controllo visivo autenticato della pagina.
+- Nessuna modifica a database, schema, migration, RPC, RLS o permessi.
