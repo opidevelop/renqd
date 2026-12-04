@@ -3780,3 +3780,16 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiunti test di regressione per l'instradamento del provider Fandom nelle due modalità e per la selezione delle sole edizioni VIP come fallback fotografico.
 - Commit applicativi su `main`: `ce283d0`, `c44d4fb`, `96bd025`. GitHub Actions Code quality #1612 sul commit `96bd0255e4f89ca1b2a9b7fe45ded5ff546a1797`: **SUCCESS** — parser Reality TV, parser Drag Race, motore Season Simulator, TypeScript, ESLint e Production Build superati. Aggiornamento documentale: `7111f22`.
 - Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Nessun deployment Production avviato da questo intervento. Il collaudo live autenticato resta necessario dopo un eventuale rilascio.
+
+
+## 4 dicembre 2026 — Passaggio delle immagini Reality TV a Wikipedia e Wikimedia Commons
+
+- Decisione utente: Fandom resta fonte esclusiva per discovery del reality, indice delle edizioni, cast e identità dei partecipanti; è escluso da qualsiasi recupero fotografico. La nuova regola sostitutiva è registrata in `PROJECT_DECISIONS.md`.
+- In `lib/catalog/reality-fandom.ts` rimosso il recupero immagini Fandom tramite PageImages, file collegati alle pagine e imageinfo. Le fotografie di programmi, edizioni e concorrenti sono ora cercate prima su Wikipedia con `pilicense=free`, poi su Wikimedia Commons.
+- Per i concorrenti, il collegamento Wikipedia usa il QID Wikidata già ricavato dalla pagina personale Fandom quando disponibile e verifica che il QID della pagina coincida. In assenza di QID è richiesto il titolo canonico esatto. Su Commons il QID restringe la ricerca alla persona rappresentata; senza QID è richiesta la corrispondenza del titolo completo nella descrizione o nel nome file, senza matching per token parziali.
+- Restano obbligatori HTTPS, MIME immagine ammesso, dimensioni minime, licenza riutilizzabile esplicita e conservazione di fonte, file, licenza, URL licenza e attribuzione. Fair use, NC, ND e licenze non verificabili sono rifiutate; se non esiste un'immagine affidabile resta il placeholder Renqd.
+- Il fallback della copertina Grande Fratello VIP può ancora usare l'indice stagioni Fandom per individuare i titoli delle edizioni, ma ogni immagine è recuperata esclusivamente da Wikipedia/Commons.
+- Test di regressione aggiunti per provider fotografici ammessi, corrispondenza esatta del titolo, verifica QID e rifiuto delle licenze NC/ND.
+- GitHub Actions Code quality #1620 sul commit applicativo `9d691958e4dd03288c29ab0163f89ed85692eabd`: **SUCCESS** — Reality TV parser, Drag Race Wikipedia parser, Season Simulator narrative engine, TypeScript, ESLint e Production Build superati.
+- Commit applicativi principali di questo intervento: `250ce65` (prima migrazione delle fonti fotografiche), `529bc80` (guardia Commons), `0e3c417` (resolver artwork programmi) e `9d69195` (test aggiuntivo licenze). Decisione documentale: `0a37980`.
+- Nessuna modifica a database, migrazioni, RPC, RLS o permessi. Nessun deployment Production avviato. Non è stato eseguito un collaudo end-to-end autenticato né una verifica live visiva delle immagini; CI/build superate non sostituiscono tali controlli.
