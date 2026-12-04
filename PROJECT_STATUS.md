@@ -3649,3 +3649,13 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - «Per stagione» usa esclusivamente il cast dell'edizione selezionata; «Per reality» aggrega tutte le edizioni disponibili nella community pertinente.
 - L'autorizzazione dichiarata dall'utente non sostituisce la verifica delle condizioni specifiche di ogni community, né concede automaticamente diritti di riutilizzo su immagini/media Fandom.
 - Stato implementazione: decisione documentale approvata; codice applicativo non ancora modificato. Nessun test, build o deployment relativo alla nuova architettura è stato eseguito.
+
+
+## 4 dicembre 2026 — Chiarimento immagini Reality TV
+
+- Su conferma esplicita dell'utente, Fandom è la prima fonte sia per il cast sia per le fotografie dei concorrenti. Per le immagini si devono interrogare prima PageImages e i file associati alla pagina/persona nella community Fandom.
+- Wikipedia e Wikimedia Commons sono soltanto fallback fotografici facoltativi, mai passaggi obbligatori. Il placeholder Renqd resta il fallback finale.
+- La decisione in `PROJECT_DECISIONS.md` è stata aggiornata nel commit `87072ce08acbf1cb0424bbaaa22340a180fee69d`.
+- Stato codice: il modulo attuale `lib/catalog/reality-sources.ts` usa ancora il dominio fisso `bigbrother.fandom.com`, mentre la route catalogo mantiene la ricerca e l'indice stagioni TMDB. La nuova architettura non è quindi ancora implementata nel codice applicativo.
+- Prossimo intervento necessario: introdurre un resolver esplicito delle community Fandom (dominio/API URL per reality), migrare ricerca programma, elenco edizioni e cast a Fandom, recuperare immagini Fandom con metadati/provenienza e mantenere Wikipedia/Commons solo come fallback; rimuovere TMDB esclusivamente dal flusso Reality TV senza alterare gli altri cataloghi.
+- Non sono stati eseguiti test, build o deployment per questa nuova implementazione; nessun rilascio Production avviato.
