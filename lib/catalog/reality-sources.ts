@@ -9,6 +9,7 @@ export type RealityContestant = {
   sourcePageTitle: string;
   seasonNumbers: number[];
   imageUrl?: string;
+  canonicalPersonId?: string;
 };
 
 type WikiSearchResponse = {
@@ -48,7 +49,7 @@ const SEASON_ORDINALS: Record<string, number> = {
   dodicesima: 12, dodicesimo: 12, twelfth: 12,
 };
 
-const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrente|concorrenti|partecipante|partecipanti|naufrago|naufraghi|contestant|contestants|housemate|housemates|queen|queens|cast)$/i;
+const NAME_HEADER = /^(nome(?: e cognome)?|nome del concorrente|nome del partecipante|concorrente|concorrenti|partecipante|partecipanti|naufrago|naufraga|naufraghi|naufraghe|castaway|castaways|contestant|contestants|housemate|housemates|player|players|queen|queens|survivor|name)$/i;
 const NON_PERSON_PAGE = /^(file|immagine|category|categoria|template|special|help|wikipedia|portale|list of|elenco di|lista di|contestants appearing|list of contestants appearing)/i;
 const NON_CONTESTANT_LINK = /(?:other reality series|reality series\/|list of contestants appearing|elenco concorrenti di altri)/i;
 
@@ -113,8 +114,9 @@ function isPlausibleContestantName(value: string) {
   const text = value.replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, " ").trim();
   const normalized = normalizeRealityText(text);
   if (!normalized || normalized.length < 2 || normalized.length > 90 || /^\d+(?:[.,]\d+)?$/.test(normalized) || /[0-9%]/.test(text)) return false;
+  if (/[,;&|]/.test(text) || /\b(?:and|e)\b/i.test(normalized)) return false;
   if (NON_PERSON_PAGE.test(text) || NON_CONTESTANT_LINK.test(normalized)) return false;
-  if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|traditor[ei]|leal[ei]|faithfuls?|traitors?|stato|profession[ei]|conduttor[ei]|presentator[ei]|opinionist[ei]|notizia|news|percentuale|percent|percentage|outcome|esito|status|rank|ranking)$/i.test(normalized)) return false;
+  if (/^(concorrenti?|partecipanti?|cast|nome|ruolo|posizione|classifica|eliminat[oi]|vincitor[ei]|finalist[ei]|ospit[ei]|giuria|giudici|traditor[ei]|leal[ei]|faithfuls?|traitors?|stato|profession[ei]|conduttor[ei]|presentator[ei]|opinionist[ei]|notizia|news|percentuale|percent|percentage|outcome|esito|status|player status|player|players|rank|ranking|team|teams|gruppo|squadra)$/i.test(normalized)) return false;
   if (/^(conduttor|presentator|opinionist|inviat|giudic|speaker|voice|voce narrante|host)\b/i.test(normalized)) return false;
   return true;
 }
@@ -141,6 +143,7 @@ function contestantFromLink(
 ): RealityContestant | null {
   const title = link.title.replace(/_/g, " ").trim();
   const label = link.label.replace(/\[[^\]]*\]/g, "").trim();
+  if (/[,;&|]/.test(label) || /\b(?:and|e)\b/i.test(normalizeRealityText(label))) return null;
   const name = isPlausibleContestantName(label) && normalizeRealityText(label) === normalizeRealityText(title) ? label : title;
   if (!isPlausibleContestantName(name) || !isPlausibleContestantName(title)) return null;
   const key = normalizeRealityText(title);
@@ -156,23 +159,21 @@ function contestantFromLink(
   };
 }
 
-function rowPerson(row: ParsedRow, showTitle: string, source: WikiSource, sourceUrl: string, seasonNumber?: number) {
-  // The participant is usually in one of the first two populated cells
-  // (after optional rank/image cells). Later columns commonly link to other shows.
-  const populated = row.cells.filter((cell) => cell.text.length > 0).slice(0, 2);
-  for (const cell of populated) {
+function rowPerson(
+  row: ParsedRow,
+  showTitle: string,
+  source: WikiSource,
+  sourceUrl: string,
+  seasonNumber: number | undefined,
+  nameColumnIndex: number,
+) {
+  for (const index of [nameColumnIndex, nameColumnIndex + 1]) {
+    const cell = row.cells[index];
+    if (!cell || !cell.text) continue;
     const links = extractCellLinks(cell.html);
-    for (const link of links) {
-      const person = contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber);
-      if (person) return person;
-    }
-    // Some tables render the linked person elsewhere in the row (e.g. an
-    // image/flag cell); accept a plain-name cell before looking at later columns.
-    if (isPlausibleContestantName(cell.text)) {
-      const title = cell.text.trim();
-      const person = contestantFromLink({ title, label: title }, showTitle, source, sourceUrl, seasonNumber);
-      if (person) return person;
-    }
+    if (links.length !== 1) continue;
+    const person = contestantFromLink(links[0], showTitle, source, sourceUrl, seasonNumber);
+    if (person) return person;
   }
   return null;
 }
@@ -188,24 +189,28 @@ export function parseRealityContestantsFromHtml(
   const tables = [...html.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)];
   for (const table of tables) {
     const rows = parseRows(table[2] ?? "");
-    const candidates = rows
-      .filter((row) => !row.cells.every((cell) => cell.tag === "th"))
-      .map((row) => rowPerson(row, showTitle, source, sourceUrl, seasonNumber))
-      .filter((person): person is RealityContestant => person !== null);
-    const explicitRoster = rows.some((row) => row.cells.some((cell) =>
-      /concorrent|partecipant|naufrag|housemate|contestant|cast|queen/i.test(cell.text),
+    const headerIndex = rows.findIndex((row) => row.cells.some((cell) =>
+      cell.tag === "th" || NAME_HEADER.test(cell.text.trim()),
     ));
-    if (candidates.length >= 2 || (candidates.length === 1 && explicitRoster)) found.push(...candidates);
+    if (headerIndex < 0) continue;
+    const nameColumnIndex = rows[headerIndex].cells.findIndex((cell) =>
+      NAME_HEADER.test(cell.text.trim()),
+    );
+    if (nameColumnIndex < 0) continue;
+    const candidates = rows.slice(headerIndex + 1)
+      .filter((row) => !row.cells.every((cell) => cell.tag === "th"))
+      .map((row) => rowPerson(row, showTitle, source, sourceUrl, seasonNumber, nameColumnIndex))
+      .filter((person): person is RealityContestant => person !== null);
+    if (candidates.length > 0) found.push(...candidates);
   }
 
-  // Also support repeated bullet/numbered list entries when a page has no roster table.
   for (const listMatch of html.matchAll(/<(?:ul|ol)\b[^>]*>([\s\S]*?)<\/(?:ul|ol)>/gi)) {
     const entries = [...(listMatch[1] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)];
     const candidates: RealityContestant[] = [];
     for (const entry of entries) {
       const links = extractCellLinks(entry[1] ?? "");
-      const person = links.map((link) => contestantFromLink(link, showTitle, source, sourceUrl, seasonNumber))
-        .find((item): item is RealityContestant => item !== null);
+      if (links.length !== 1) continue;
+      const person = contestantFromLink(links[0], showTitle, source, sourceUrl, seasonNumber);
       if (person) candidates.push(person);
     }
     if (candidates.length >= 2) found.push(...candidates);
@@ -213,7 +218,7 @@ export function parseRealityContestantsFromHtml(
 
   const unique = new Map<string, RealityContestant>();
   for (const person of found) {
-    const key = normalizeRealityText(person.sourcePageTitle);
+    const key = person.canonicalPersonId ?? normalizeRealityText(person.sourcePageTitle);
     if (!unique.has(key)) unique.set(key, person);
   }
   return [...unique.values()];
@@ -307,7 +312,7 @@ export function isRelevantPageTitle(title: string, showTitle: string, seasonNumb
 function deduplicateContestants(items: RealityContestant[]) {
   const unique = new Map<string, RealityContestant>();
   for (const item of items) {
-    const key = normalizeRealityText(item.sourcePageTitle);
+    const key = item.canonicalPersonId ?? normalizeRealityText(item.sourcePageTitle);
     const existing = unique.get(key);
     if (!existing) {
       unique.set(key, { ...item, seasonNumbers: [...new Set(item.seasonNumbers)] });
