@@ -162,7 +162,7 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
   }else if(page.text?.["*"]) htmls.push({html:page.text["*"]});
   return htmls.flatMap(entry=>parseFandomContestantsFromHtml(entry.html,showTitle,pageUrl,entry.number));
 }
-async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string}>){
+async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia";imageSourceUrl?:string}>){
   for(const person of people){
     try{
       const data=await api<ImageResult>(wiki,{action:"query",titles:person.sourcePageTitle,prop:"pageimages",piprop:"thumbnail|original",pithumbsize:"500",format:"json"});
@@ -180,13 +180,30 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
           imageUrl=file?.thumburl??file?.url;
         }
       }
-      if(imageUrl) person.imageUrl=imageUrl;
-      if(imageFileTitle) person.imageFileTitle=imageFileTitle;
-    }catch{/* Images are optional; the UI uses the Renqd placeholder when absent. */}
+      if(imageUrl) {
+        person.imageUrl=imageUrl;
+        person.imageSourceProvider="fandom";
+        person.imageFileTitle=imageFileTitle;
+        person.imageSourceUrl=imageFileTitle?wiki.url+"/wiki/File:"+encodeURIComponent(imageFileTitle.replace(/^File:/i,"").replace(/ /g,"_")):person.sourceUrl;
+      }
+    }catch{/* Images are optional; try the exact Wikipedia biography below. */}
+    if(!person.imageUrl){
+      try{
+        const fallbackUrl=new URL("https://it.wikipedia.org/w/api.php");
+        for(const [key,value] of Object.entries({action:"query",titles:person.sourcePageTitle,prop:"pageimages",piprop:"thumbnail",pithumbsize:"500",format:"json"})) fallbackUrl.searchParams.set(key,value);
+        const fallback=await request<{query?:{pages?:Record<string,{title?:string;thumbnail?:{source?:string}}>}}>(fallbackUrl);
+        const page=Object.values(fallback.query?.pages??{})[0];
+        if(page?.title&&normalize(page.title)===normalize(person.sourcePageTitle)&&page.thumbnail?.source){
+          person.imageUrl=page.thumbnail.source;
+          person.imageSourceProvider="wikipedia";
+          person.imageSourceUrl="https://it.wikipedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"));
+        }
+      }catch{/* Leave the Renqd placeholder when no exact portrait exists. */}
+    }
   }
 }
-function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string}):CatalogEntity{
-  return {id:"fandom-"+normalize(showTitle).replace(/\s+/g,"-")+"-"+normalize(person.sourcePageTitle).replace(/\s+/g,"-"),title:person.title,subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(n=>"S"+n).join(", "):showTitle,imageUrl:person.imageUrl,provider:"tmdb",payload:{mediaType:"reality-contestant",showTitle,fandomDomain:wiki.domain,sourceProvider:"fandom",sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,imageSourceProvider:person.imageUrl?"fandom":undefined,imageSourceUrl:person.imageFileTitle?wiki.url+"/wiki/File:"+encodeURIComponent(person.imageFileTitle.replace(/^File:/i,"").replace(/ /g,"_")):undefined,seasonNumbers:person.seasonNumbers}};
+function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia";imageSourceUrl?:string}):CatalogEntity{
+  return {id:"fandom-"+normalize(showTitle).replace(/\s+/g,"-")+"-"+normalize(person.sourcePageTitle).replace(/\s+/g,"-"),title:person.title,subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(n=>"S"+n).join(", "):showTitle,imageUrl:person.imageUrl,provider:"tmdb",payload:{mediaType:"reality-contestant",showTitle,fandomDomain:wiki.domain,sourceProvider:"fandom",sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,imageSourceProvider:person.imageSourceProvider,imageSourceUrl:person.imageSourceUrl,seasonNumbers:person.seasonNumbers}};
 }
 export async function searchFandomReality(query:string,page=1){
   const wiki=await resolveWiki(query);
