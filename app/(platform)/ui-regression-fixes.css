@@ -19,3 +19,15 @@
 .pokemon-nae-victory-confetti{position:absolute;inset:0;pointer-events:none}.pokemon-nae-victory-confetti i{position:absolute;top:-18px;width:7px;height:13px;border-radius:2px;background:#f1d59d;opacity:0;animation:nae-victory-confetti 1.7s ease-out forwards}.pokemon-nae-victory-confetti i:nth-child(3n){background:#9dc6e9}.pokemon-nae-victory-confetti i:nth-child(3n + 1){background:#f2a6a6}.pokemon-nae-victory-confetti i:nth-child(4n){width:5px;height:5px;border-radius:50%}
 @keyframes nae-victory-in{from{opacity:0}to{opacity:1}}@keyframes nae-victory-card-in{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes nae-victory-pulse{0%,100%{transform:scale(1);box-shadow:0 0 26px rgba(244,204,129,.14)}50%{transform:scale(1.07);box-shadow:0 0 46px rgba(244,204,129,.28)}}@keyframes nae-victory-confetti{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(110vh) rotate(520deg)}}
 @media(prefers-reduced-motion:reduce){.pokemon-nae-victory-overlay,.pokemon-nae-victory-card,.pokemon-nae-victory-icon,.pokemon-nae-victory-confetti i{animation:none!important}.pokemon-nae-victory-overlay{opacity:1}}
+
+
+/* Drag Race hub cards: keep every text line on the same centered axis. */
+.drag-race-pop-card-copy {
+  width: 100%;
+  justify-items: center;
+  text-align: center;
+}
+.drag-race-pop-card-copy > small {
+  width: 100%;
+  text-align: center;
+}
