@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
+import { canonicalRealityTitle, extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -9,6 +9,9 @@ import {
   seasonPageTitleCandidates,
   sectionIsContestants,
 } from "../lib/catalog/reality-sources.ts";
+
+assert.equal(canonicalRealityTitle("isola"), "L'Isola dei Famosi");
+assert.equal(canonicalRealityTitle("Isola dei Famosi"), "L'Isola dei Famosi");
 
 const show = "Grande Fratello VIP";
 assert.equal(extractFandomSeasonNumber("Grande Fratello VIP 1","Grande Fratello VIP"),1);
