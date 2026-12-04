@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractFandomSeasonNumber, isReusableRealityImageLicense, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
+import { extractFandomSeasonNumber, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -143,6 +143,46 @@ assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (sesta edizione)", 
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP 2021-2022", show), null);
 assert.equal(extractRealitySeasonNumber("Grande Fratello VIP (settima edizione)", show), 7);
 
+const statusOnlyHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Player Status</th><th>Progress</th></tr>",
+  '<tr><td><a href="/wiki/Eliminated">Eliminated</a></td><td>Week 4</td></tr>',
+  "</table>",
+].join("");
+assert.deepEqual(
+  parseFandomContestantsFromHtml(statusOnlyHtml, "Test Reality", "https://test.fandom.com/wiki/Test_Reality"),
+  [],
+  "status/statistics tables must not be interpreted as contestant rosters",
+);
+const multiNameHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Player Status</th><th>Contestants</th></tr>",
+  '<tr><td>Player Status:</td><td><a href="/wiki/Luciano_Micol_Onestini_Oriana_Sarah_Tavassi">Luciano, Micol, Onestini, Oriana, Sarah, &amp; Tavassi</a></td></tr>',
+  "</table>",
+].join("");
+assert.deepEqual(
+  parseFandomContestantsFromHtml(multiNameHtml, "Test Reality", "https://test.fandom.com/wiki/Test_Reality"),
+  [],
+  "a comma-separated list of people is not one contestant",
+);
+const mononymHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Contestant</th><th>Status</th></tr>",
+  '<tr><td><a href="/wiki/Arisa">Arisa</a></td><td>Winner</td></tr>',
+  "</table>",
+].join("");
+assert.deepEqual(
+  parseFandomContestantsFromHtml(mononymHtml, "Test Reality", "https://test.fandom.com/wiki/Test_Reality").map(person => person.title),
+  ["Arisa"],
+  "a stage name or one-word public name remains a valid contestant",
+);
+const mergedVarsi = mergeFandomContestants([
+  { title: "Varsi", sourcePageTitle: "Varsi", sourceUrl: "https://test.fandom.com/wiki/Varsi", seasonNumbers: [1], canonicalPersonId: "wikidata:Q123" },
+  { title: "Alessandro Varsi", sourcePageTitle: "Alessandro Varsi", sourceUrl: "https://test.fandom.com/wiki/Alessandro_Varsi", seasonNumbers: [2], canonicalPersonId: "wikidata:Q123" },
+]);
+assert.equal(mergedVarsi.length, 1, "same Wikidata identity must be merged across name variants");
+assert.equal(mergedVarsi[0].title, "Alessandro Varsi", "the fuller canonical name is preferred");
+assert.deepEqual(mergedVarsi[0].seasonNumbers, [1, 2], "season participation is preserved after merging");
 console.log("Reality TV catalog parser: all checks passed.");
 
 const isolaHtml = [
