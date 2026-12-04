@@ -92,7 +92,7 @@ function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"
   }
   return [...selected];
 }
-function extractPeople(html:string,showTitle:string,sourceUrl:string,number?:number){
+export function parseFandomContestantsFromHtml(html:string,showTitle:string,sourceUrl:string,number?:number){
   const people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[]}>=[];
   const excluded=/^(ruolo|traditore|traditrice|leale|leali|faithful|traitor|stato|esito|posizione|classifica|percentuale|covid|eliminato|vincitore|concorrenti|partecipanti|cast|nome|profession|host|conduttore|conduttrice)$/i;
   const add=(href:string,label:string)=>{
@@ -128,15 +128,15 @@ async function parsePage(wiki:FandomWiki,title:string):Promise<ParseResult>{
 async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,number?:number){
   const parsed=await parsePage(wiki,pageTitle); const page=parsed.parse; if(!page)return [];
   const pageUrl=wiki.url+"/wiki/"+encodeURIComponent((page.title??pageTitle).replace(/ /g,"_"));
-  const sections=page.sections??[]; const htmls:string[]=[];
+  const sections=page.sections??[]; const htmls:Array<{html:string;number?:number}>=[];
   if(number!==undefined){
     const selected=sectionsForSeason(sections,number);
     if(selected.length){
       for(const index of selected){
         const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:index,prop:"text",format:"json"});
-        if(result.parse?.text?.["*"]) htmls.push(result.parse.text["*"]);
+        if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number});
       }
-    }else if(seasonNumber(page.title??pageTitle)===number&&page.text?.["*"]) htmls.push(page.text["*"]);
+    }else if(seasonNumber(page.title??pageTitle)===number&&page.text?.["*"]) htmls.push({html:page.text["*"],number});
   }else if(sections.some(section=>seasonNumber(section.line)!==null)){
     for(const section of sections){
       const numberForSection=seasonNumber(section.line);
@@ -147,8 +147,8 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
         if(result.parse?.text?.["*"]) htmls.push(result.parse.text["*"]);
       }
     }
-  }else if(page.text?.["*"]) htmls.push(page.text["*"]);
-  return htmls.flatMap(html=>extractPeople(html,showTitle,pageUrl,number??undefined));
+  }else if(page.text?.["*"]) htmls.push({html:page.text["*"]});
+  return htmls.flatMap(entry=>parseFandomContestantsFromHtml(entry.html,showTitle,pageUrl,entry.number));
 }
 async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[]}>){
   for(const person of people){
