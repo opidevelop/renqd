@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountAccess } from "@/lib/supabase/authorization";
 import type { CatalogEntity, CatalogItem } from "@/lib/catalog/types";
-import { loadRealityContestants } from "@/lib/catalog/reality-sources";
+import { searchFandomReality, loadFandomRealitySeasons, loadFandomRealityCast } from "@/lib/catalog/reality-fandom";
 
 type TmdbImage = string | null | undefined;
 type TmdbMovie = { id:number; title:string; original_title?:string; release_date?:string; poster_path?:TmdbImage; overview?:string };
@@ -41,7 +41,7 @@ async function searchPeople(query:string,contentType:string,page:number){const d
 async function searchCollections(query:string,page:number){const data=await tmdb<{results:TmdbCollection[];total_pages:number}>("/search/collection",{query,page:String(page)});return{entities:(data.results??[]).map(collectionEntity),hasMore:page<data.total_pages,nextOffset:page+1};}
 async function searchEntities(query:string,contentType:string,page:number){
  if(contentType==="Film")return searchMovies(query,page);
- if(contentType==="Reality TV")return searchShows(query,page);
+ if(contentType==="Reality TV")return searchFandomReality(query,page);
  if(contentType==="Serie TV")return searchShows(query,page);
  if(contentType==="Saghe cinematografiche")return searchCollections(query,page);
  if(["Registi","Attori","Creatori"].includes(contentType))return searchPeople(query,contentType,page);
@@ -84,6 +84,11 @@ async function loadAllRealityCast(showId:number,showTitle:string){
  return [...merged.values()].map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
 }
 async function loadItems(payload:Record<string,unknown>,contentType:string){
+ if(contentType==="Reality TV - season"){
+  const seasonNumber=Number(payload.seasonNumber);if(!Number.isSafeInteger(seasonNumber)||seasonNumber<1)throw new Error("Invalid reality season number");
+  return loadFandomRealityCast(payload,seasonNumber);
+ }
+ if(contentType==="Reality TV - all")return loadFandomRealityCast(payload);
  const id=Number(payload.tmdbId);
  if(!Number.isSafeInteger(id)||id<=0)throw new Error("Invalid TMDB identifier");
  if(contentType==="Saghe cinematografiche"){
@@ -96,11 +101,6 @@ async function loadItems(payload:Record<string,unknown>,contentType:string){
   const unique=new Map<number,TmdbMovie>();for(const movie of movies)unique.set(movie.id,movie);
   return[...unique.values()].sort((a,b)=>(a.release_date??"").localeCompare(b.release_date??"")).map(movieItem);
  }
- if(contentType==="Reality TV - season"){
-  const seasonNumber=Number(payload.seasonNumber);if(!Number.isSafeInteger(seasonNumber)||seasonNumber<1)throw new Error("Invalid reality season number");
-  return loadRealitySeasonCast(id,seasonNumber,String(payload.showTitle??"Reality TV"));
- }
- if(contentType==="Reality TV - all")return loadAllRealityCast(id,String(payload.showTitle??"Reality TV"));
  if(contentType==="Creatori"){
   const credits=await tmdb<TmdbCredits>("/person/"+id+"/tv_credits");
   const shows=(credits.crew??[]).filter(item=>["Creator","Co-Creator","Series Creator"].includes(item.job??""));
@@ -122,9 +122,8 @@ export async function GET(request:NextRequest){
  try{
   if(action==="seasons"&&contentType==="Reality TV"){
    const raw=params.get("payload");if(!raw||raw.length>2000)return Response.json({error:"Reality show payload is missing or invalid."},{status:400});
-   const payload=JSON.parse(raw) as Record<string,unknown>;const id=Number(payload.tmdbId);if(!Number.isSafeInteger(id)||id<=0)return Response.json({error:"Invalid TMDB identifier"},{status:400});
-   const details=await tmdb<TmdbShowDetails>(`/tv/${id}`);
-   const entities=(details.seasons??[]).filter(season=>season.season_number>0).sort((a,b)=>a.season_number-b.season_number).map(season=>({id:`${id}:season:${season.season_number}`,title:`${details.name} ${season.season_number}`,subtitle:[year(season.air_date),season.episode_count?`${season.episode_count} episodi`:""].filter(Boolean).join(" · ")||season.name,imageUrl:image(season.poster_path??details.poster_path),provider:"tmdb",payload:{tmdbId:id,seasonNumber:season.season_number,showTitle:details.name,seasonName:season.name}} as CatalogEntity));
+   const payload=JSON.parse(raw) as Record<string,unknown>;
+   const entities=await loadFandomRealitySeasons(payload);
    return Response.json({entities,hasMore:false,nextOffset:0},{headers:{"Cache-Control":"private, max-age=300, stale-while-revalidate=600"}});
   }
   if(action==="search"){
