@@ -47,19 +47,31 @@ async function resolveWiki(showTitle: string): Promise<FandomWiki | null> {
       }
     } catch { /* Invalid optional configuration is ignored; discovery continues. */ }
   }
-  const url=new URL(COMMUNITY_API);
-  url.searchParams.set("query",showTitle);
-  url.searchParams.set("limit","20");
-  const data=await request<{items?: Array<Record<string,unknown>>; wikis?: Array<Record<string,unknown>>}>(url);
-  const items=data.items??data.wikis??[];
-  const wanted=normalize(showTitle);
-  const candidates=items.map(item=>{
-    const domain=validDomain(item.domain??item.url??item.wiki_url);
-    const name=String(item.name??item.title??item.site_name??"");
-    const normalized=normalize(name);
-    const score=(normalized===wanted?100:0)+(normalized.includes(wanted)||wanted.includes(normalized)?40:0)+(String(item.description??"").toLowerCase().includes("reality")?5:0);
-    return {domain,name,score};
-  }).filter((item):item is {domain:string;name:string;score:number}=>!!item.domain&&item.score>=40).sort((a,b)=>b.score-a.score);
+  const normalized=normalize(showTitle);
+  const aliases:string[]=[showTitle];
+  const withoutCountry=showTitle.replace(/\\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\\b/ig," ").replace(/\\s+/g," ").trim();
+  if(withoutCountry&&normalize(withoutCountry)!==normalized) aliases.push(withoutCountry);
+  if(/grande fratello/i.test(showTitle)) aliases.push("Big Brother");
+  if(/isola dei famosi/i.test(showTitle)) aliases.push("Survivor");
+  if(/the traitors/i.test(showTitle)) aliases.push("The Traitors");
+  const candidates:Array<{domain:string;name:string;score:number}>=[];
+  for(const query of [...new Set(aliases)]){
+    try{
+      const url=new URL(COMMUNITY_API);url.searchParams.set("query",query);url.searchParams.set("limit","20");
+      const data=await request<{items?:Array<Record<string,unknown>>;wikis?:Array<Record<string,unknown>>}>(url);
+      for(const item of data.items??data.wikis??[]){
+        const domain=validDomain(item.domain??item.url??item.wiki_url);
+        const name=String(item.name??item.title??item.site_name??"");
+        if(!domain||!name) continue;
+        const wikiName=normalize(name);
+        const tokens=normalize(query).split(" ").filter(word=>word.length>2);
+        const overlap=tokens.filter(word=>wikiName.includes(word)).length;
+        const score=(wikiName===normalize(query)?100:0)+(wikiName.includes(normalize(query))||normalize(query).includes(wikiName)?40:0)+(tokens.length?Math.round(60*overlap/tokens.length):0);
+        if(score>=35) candidates.push({domain,name,score});
+      }
+    }catch{/* Try alternate show-name forms and configured mappings. */}
+  }
+  candidates.sort((a,b)=>b.score-a.score);
   const winner=candidates[0];
   return winner?{domain:winner.domain,apiUrl:"https://"+winner.domain+"/api.php",title:winner.name,url:"https://"+winner.domain}:null;
 }
