@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { parseFandomContestantsFromHtml } from "../lib/catalog/reality-fandom.ts";
 import {
   extractRealitySeasonNumber,
   getSeasonContentSections,
@@ -190,3 +191,28 @@ const listRoster = parseRealityContestantsFromHtml(
   2,
 );
 assert.deepEqual(listRoster.map((person) => person.sourcePageTitle), ["Ada Lovelace", "Grace Hopper"]);
+
+const fandomRosterHtml = [
+  '<table class="wikitable">',
+  "<tr><th>Ruolo</th><th>Nome</th><th>Esito</th></tr>",
+  '<tr><td>Traditore</td><td><a href="/wiki/Giuseppe_Giofre">Giuseppe Giofrè</a></td><td>Vincitore</td></tr>',
+  '<tr><td>Leale</td><td><a href="/wiki/Giancarlo_Commare">Giancarlo Commare</a></td><td>Finalista</td></tr>',
+  '<tr><td>Leale</td><td><a href="/wiki/Tess_Masazza">Tess Masazza</a></td><td>Finalista</td></tr>',
+  '<tr><td>Notizia</td><td>COVID 19</td><td>2026</td></tr>',
+  '<tr><td>Percentuale</td><td>Valeria 17%</td><td>2026</td></tr>',
+  "</table>",
+].join("");
+const fandomTraitors = parseFandomContestantsFromHtml(
+  fandomRosterHtml,
+  "The Traitors Italia",
+  "https://thetraitors.fandom.com/wiki/The_Traitors_Italia",
+  2,
+);
+assert.deepEqual(fandomTraitors.map(person => person.sourcePageTitle), [
+  "Giuseppe Giofrè",
+  "Giancarlo Commare",
+  "Tess Masazza",
+]);
+assert.deepEqual(fandomTraitors[0].seasonNumbers, [2]);
+assert.equal(fandomTraitors[0].sourceUrl, "https://thetraitors.fandom.com/wiki/The_Traitors_Italia");
+
