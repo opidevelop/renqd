@@ -215,10 +215,11 @@ const fandomTraitors = parseFandomContestantsFromHtml(
   2,
 );
 assert.deepEqual(fandomTraitors.map(person => person.sourcePageTitle), [
-  "Giuseppe Giofrè",
+  "Giuseppe Giofre",
   "Giancarlo Commare",
   "Tess Masazza",
 ]);
+assert.equal(fandomTraitors[0].title, "Giuseppe Giofrè", "display label should preserve the source's diacritic");
 assert.deepEqual(fandomTraitors[0].seasonNumbers, [2]);
 assert.equal(fandomTraitors[0].sourceUrl, "https://thetraitors.fandom.com/wiki/The_Traitors_Italia");
 
