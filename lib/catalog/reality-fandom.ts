@@ -195,6 +195,7 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
   }else if(page.text?.["*"]) htmls.push({html:page.text["*"]});
   return htmls.flatMap(entry=>parseFandomContestantsFromHtml(entry.html,showTitle,pageUrl,entry.number));
 }
+function ensureFileTitle(title:string){return /^File:/i.test(title)?title:"File:"+title;}
 function metadataText(info:ImageInfo,key:string){
   return textOf(info.extmetadata?.[key]?.value??"");
 }
@@ -214,7 +215,7 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
     const batch=people.slice(index,index+50),titles=batch.map(person=>person.sourcePageTitle).join("|");
     try{
       const result=await api<ImageResult>(wiki,{action:"query",titles,prop:"pageimages",piprop:"thumbnail",pithumbsize:"500",format:"json"});
-      for(const page of Object.values(result.query?.pages??{}))if(page.title&&page.pageimage)pageFiles.set(normalize(page.title),page.pageimage);
+      for(const page of Object.values(result.query?.pages??{}))if(page.title&&page.pageimage)pageFiles.set(normalize(page.title),ensureFileTitle(page.pageimage));
     }catch{/* PageImages is optional. */}
     try{
       const result=await api<ImageResult>(wiki,{action:"query",titles,prop:"images",imlimit:"50",format:"json"});
@@ -224,7 +225,7 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
         if(!person)continue;
         const tokens=normalize(person.sourcePageTitle).split(" ").filter(token=>token.length>2);
         const candidate=(page.images??[]).find(file=>/\.(?:jpg|jpeg|png|webp)$/i.test(file.title)&&tokens.length>0&&tokens.every(token=>normalize(file.title).includes(token)));
-        if(candidate)fallbackFiles.set(normalize(person.sourcePageTitle),candidate.title);
+        if(candidate)fallbackFiles.set(normalize(person.sourcePageTitle),ensureFileTitle(candidate.title));
       }
     }catch{/* Only files clearly named for this person may be considered. */}
   }
@@ -262,17 +263,17 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
     try{
       const result=await request<{query?:{pages?:Record<string,{title?:string;pageimage?:string}>}}>(endpoint);
       const candidates=Object.values(result.query?.pages??{}).filter(page=>page.title&&page.pageimage);
-      const fileTitles=candidates.map(page=>page.pageimage!);if(!fileTitles.length)continue;
+      const fileTitles=candidates.map(page=>ensureFileTitle(page.pageimage!));if(!fileTitles.length)continue;
       const infoUrl=new URL("https://it.wikipedia.org/w/api.php");
       for(const [key,value] of Object.entries({action:"query",titles:fileTitles.join("|"),prop:"imageinfo",iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json"}))infoUrl.searchParams.set(key,value);
       const imageResult=await request<ImageResult>(infoUrl),byFile=new Map<string,ImageInfo>();
       for(const page of Object.values(imageResult.query?.pages??{})){const info=page.imageinfo?.[0];if(page.title&&info)byFile.set(normalize(page.title),info);}
       for(const page of candidates){
-        const person=batch.find(item=>normalize(item.sourcePageTitle)===normalize(page.title!)),info=byFile.get(normalize(page.pageimage!));
+        const person=batch.find(item=>normalize(item.sourcePageTitle)===normalize(page.title!)),info=byFile.get(normalize(ensureFileTitle(page.pageimage!)));
         if(!person||!usableImage(info))continue;
         person.imageUrl=info!.thumburl??info!.url;
         person.imageSourceProvider=info!.descriptionurl?.includes("commons.wikimedia.org")?"wikimedia-commons":"wikipedia";
-        person.imageFileTitle=page.pageimage;
+        person.imageFileTitle=ensureFileTitle(page.pageimage!);
         person.imageSourceUrl=info!.descriptionurl??("https://it.wikipedia.org/wiki/File:"+encodeURIComponent(page.pageimage!.replace(/^File:/i,"").replace(/ /g,"_")));
         person.imageLicense=metadataText(info!,"LicenseShortName")||metadataText(info!,"UsageTerms");
         person.imageLicenseUrl=metadataText(info!,"LicenseUrl");

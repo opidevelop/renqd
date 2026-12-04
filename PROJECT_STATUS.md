@@ -3747,3 +3747,8 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - La verifica della community controlla anche le categorie stagionali, così un programma presente nell'indice delle edizioni ma non in una pagina principale può essere comunque riconosciuto.
 - Le richieste per le edizioni vengono limitate a quattro in parallelo per ridurre i tempi di caricamento senza inviare un'ondata incontrollata di richieste alla community.
 - La lettura delle categorie usa esplicitamente il formato JSON dell'API MediaWiki.
+
+
+## 4 dicembre 2026 — Normalizzazione file immagine
+
+- Normalizzato il namespace `File:` restituito dal PageImages API prima di chiedere i metadati dei file, sia su Fandom sia nel fallback Wikimedia. Evita che le foto esistenti vengano scartate perché il titolo del file arriva senza namespace.
