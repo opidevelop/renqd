@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       const imageUrl = safeImage(participation.image_url ?? queen.image_url, "/api/drag-race/queen-image?id=" + encodeURIComponent(queen.id));
       return {
         title: queen.name,
-        subtitle: franchiseName + " · " + season.name,
+        subtitle: franchiseName + " · " + (season.name.split("·").map((part) => part.trim()).filter(Boolean).pop() ?? season.name),
         imageUrl,
         previewUrl: null,
         source: "manual",

@@ -51,7 +51,7 @@ export async function GET(request: Request) {
     const rotation = (index - (posters.length - 1) / 2) * 4;
     const image = safeImage(season.poster_url);
     const clipId = "poster-" + index;
-    const label = escapeXml(season.franchiseName + " · " + season.name);
+    const label = escapeXml(season.franchiseName + " · " + (season.name.split("·").map((part) => part.trim()).filter(Boolean).pop() ?? season.name));
     return '<clipPath id="' + clipId + '"><rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" rx="16"/></clipPath>' +
       '<g transform="rotate(' + rotation + " " + (x + width / 2) + " " + (y + height / 2) + ')">' +
       (image ? '<image href="' + escapeXml(image) + '" x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + clipId + ')"/>' : '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" rx="16" fill="#6c315e"/>') +
@@ -59,7 +59,7 @@ export async function GET(request: Request) {
       '<text x="' + (x + 12) + '" y="' + (y + height - 22) + '" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700">' + label.slice(0, 30) + '</text></g>';
   }).join("");
   const more = ordered.length > 6 ? '<text x="1090" y="500" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="900">+' + (ordered.length - 6) + '</text>' : "";
-  const labels = ordered.slice(0, 3).map((season) => escapeXml(season.franchiseName + " · " + season.name)).join("  /  ");
+  const labels = ordered.slice(0, 3).map((season) => escapeXml(season.franchiseName + " · " + (season.name.split("·").map((part) => part.trim()).filter(Boolean).pop() ?? season.name))).join("  /  ");
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">' +
     '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#130f19"/><stop offset=".58" stop-color="#43213e"/><stop offset="1" stop-color="#a43d77"/></linearGradient><radialGradient id="glow"><stop stop-color="#ef9dc6" stop-opacity=".45"/><stop offset="1" stop-color="#ef9dc6" stop-opacity="0"/></radialGradient></defs>' +
     '<rect width="1200" height="630" fill="url(#bg)"/><circle cx="270" cy="320" r="370" fill="url(#glow)"/>' +
