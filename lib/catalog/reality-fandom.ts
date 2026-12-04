@@ -221,8 +221,15 @@ function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePage
 export async function searchFandomReality(query:string,page=1){
   const wiki=await resolveWiki(query);
   if(!wiki) return {entities:[],hasMore:false,nextOffset:page+1};
-  const titles=await searchPages(wiki,query);
-  const exact=titles.filter(title=>normalize(title)===normalize(query));
+  const cleanQuery=query.replace(/\s+(?:it|gb|us|uk|au|ca|nz|ie|nl|de|fr|es|br|pt|pl|se|no|dk|fi|be|gr|tr|ua)\s*$/i,"").trim();
+  const searchTerms=/\bisola dei famosi\b/i.test(cleanQuery)
+    ? [cleanQuery,"L'Isola dei Famosi","Isola dei Famosi"]
+    : /\bthe traitors\b/i.test(cleanQuery)
+      ? ["The Traitors (Italy)","The Traitors Italy","The Traitors",cleanQuery]
+      : [cleanQuery,query];
+  const found=await Promise.all([...new Set(searchTerms)].map(term=>searchPages(wiki,term).catch(()=>[])));
+  const titles=[...new Set(found.flat())];
+  const exact=titles.filter(title=>normalize(title)===normalize(cleanQuery));
   const showTitles=[...exact,...titles.filter(title=>!exact.includes(title))].slice((page-1)*20,page*20);
   const entities=showTitles.map(title=>({id:"fandom-show-"+wiki.domain+"-"+normalize(title).replace(/\s+/g,"-"),title,subtitle:"Reality TV · Fandom",provider:"tmdb",payload:{mediaType:"reality-show",showTitle:title,fandomDomain:wiki.domain,fandomApiUrl:wiki.apiUrl}} as CatalogEntity));
   return {entities,hasMore:titles.length>page*20,nextOffset:page+1};
