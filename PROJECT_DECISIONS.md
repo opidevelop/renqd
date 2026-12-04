@@ -387,16 +387,20 @@ La decisione non modifica le specifiche funzionali già approvate per multiplaye
 - Il pannello continua a mantenere il comportamento di apertura, trascinamento e ridimensionamento già esistente; la modifica riguarda il punto di montaggio DOM.
 
 
-## Decisione approvata il 19 novembre 2026 — fonti Reality TV e attribuzioni
+## Decisione aggiornata il 4 dicembre 2026 — fonti Reality TV e attribuzioni
 
-- Per il catalogo Reality TV, **Wikipedia è la fonte primaria** per i concorrenti di tutte le edizioni, italiane e internazionali.
-- **Fandom Wiki è la fonte alternativa** quando Wikipedia non contiene informazioni sufficienti o non copre il reality/edizione. L'ordine di consultazione è Wikipedia → Fandom → fallback TMDB già esistente.
-- TMDB resta utilizzato per ricerca dei programmi, stagioni, locandine e immagini; non è la fonte primaria per i concorrenti.
-- I dati importati dai wiki devono conservare nei metadati dell'elemento il provider e l'URL della pagina sorgente, così da mantenere la provenienza verificabile.
-- Creare una pagina dedicata alle attribuzioni, raggiungibile all'URL `/attributions`. La pagina descrive fonti, licenze/condizioni e attribuzioni.
-- L'accesso alla pagina resta soggetto al modello chiuso di Renqd: autenticazione e account approvato.
-- L'unico collegamento visibile alla pagina è una piccola icona informativa ⓘ collocata nel footer della Home `/home`, dopo tutti i contenuti. Non aggiungere collegamenti alle attribuzioni nel footer globale o nelle altre pagine.
-- Le attribuzioni devono rispettare la licenza della specifica pagina/community Fandom e le condizioni TMDB; non presumere che immagini o media Fandom siano riutilizzabili.
+Questa decisione sostituisce per Reality TV l'ordine delle fonti approvato il 19 novembre 2026.
+
+- **Fandom è la fonte primaria del cast** per tutti i reality TV, italiani e internazionali, e per tutte le edizioni disponibili nelle community Fandom pertinenti. L'autorizzazione scritta all'accesso automatizzato è stata confermata dall'utente il 4 dicembre 2026 e riguarda anche le altre community Fandom, non soltanto Big Brother.
+- La ricerca deve individuare il wiki/community Fandom pertinente al reality richiesto; non fissare l'intera categoria a un singolo dominio. Conservare per ogni partecipante provider, dominio, URL della pagina e identificativo canonico della persona.
+- **Wikipedia è usata per associare le fotografie** alle persone già individuate da Fandom. La corrispondenza deve essere verificabile tramite identità/pagina biografica; non usare risultati omonimi o fotografie non attribuibili con sufficiente certezza. Wikimedia Commons può essere usato come ulteriore fonte d'immagine solo con corrispondenza affidabile e attribuzione/licenza documentate.
+- Se non è possibile verificare una fotografia, lasciare l'immagine assente e usare il fallback grafico Renqd. Non usare immagini caricate dagli utenti Fandom come scorciatoia e non usare TMDB per recuperare cast o foto dei concorrenti.
+- **TMDB è escluso dall'intero flusso Reality TV**: ricerca del programma, indice delle stagioni, cast, crediti, locandine e immagini. Resta invariato per Film, Serie TV, Registi, Attori, Creatori e gli altri cataloghi per cui è previsto.
+- **Per stagione** deve mostrare esclusivamente i partecipanti dell'edizione Fandom selezionata. **Per reality** deve raccogliere tutte le edizioni disponibili nel wiki pertinente, aggregare i partecipanti e deduplicarli per identità stabile, conservando le stagioni di partecipazione.
+- Il recupero deve supportare community Fandom differenti, risolvere la community in base al reality e mantenere una configurazione esplicita/estensibile dei wiki autorizzati; non presumere che tutte le community condividano lo stesso schema di pagine.
+- I dati importati devono conservare nei metadati provider e URL della pagina sorgente. La pagina `/attributions` resta il riferimento per fonti, licenze/condizioni e attribuzioni; deve descrivere distintamente i dati Fandom e le immagini Wikipedia/Commons.
+- L'accesso a `/attributions` resta soggetto al modello chiuso di Renqd: autenticazione e account approvato. L'unico collegamento visibile resta la piccola icona informativa ⓘ nel footer della Home `/home`.
+- Rispettare l'ambito, le condizioni, le attribuzioni, i limiti di richiesta e le altre clausole dell'autorizzazione scritta e delle policy/licenze applicabili a ciascuna community. L'autorizzazione dichiarata dall'utente non rende automaticamente riutilizzabili le immagini o i contenuti multimediali Fandom.
 
 
 ### Chiarimento approvato il 19 novembre 2026 — Reality TV per stagione
