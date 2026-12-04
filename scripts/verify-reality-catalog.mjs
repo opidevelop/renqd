@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { canonicalRealityTitle, extractFandomSeasonNumber, isAllowedRealityImageProvider, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml, realityArtworkSeasonCandidates, realityWikipediaPageMatchesIdentity } from "../lib/catalog/reality-fandom.ts";
+import { canonicalRealityTitle, extractFandomSeasonNumber, isAllowedRealityImageProvider, isReusableRealityImageLicense, mergeFandomContestants, parseFandomContestantsFromHtml, realityArtworkSeasonCandidates, realityWikipediaPageMatchesIdentity, wikidataArtworkMatchesTitle } from "../lib/catalog/reality-fandom.ts";
 import { isFandomRealityCatalogEntity } from "../lib/catalog/registry.ts";
 import {
   extractRealitySeasonNumber,
@@ -13,6 +13,11 @@ import {
 
 assert.equal(canonicalRealityTitle("isola"), "L'Isola dei Famosi");
 assert.equal(canonicalRealityTitle("Isola dei Famosi"), "L'Isola dei Famosi");
+assert.equal(canonicalRealityTitle("Grande Fratello VIP Italia"), "Grande Fratello VIP");
+assert.equal(canonicalRealityTitle("Grande Fratello Italia"), "Grande Fratello");
+assert.equal(wikidataArtworkMatchesTitle("Grande Fratello VIP", [], "Grande Fratello VIP"), true);
+assert.equal(wikidataArtworkMatchesTitle("Big Brother", ["Grande Fratello VIP"], "Grande Fratello VIP"), true);
+assert.equal(wikidataArtworkMatchesTitle("Grande Fratello", [], "Grande Fratello VIP"), false, "Wikidata artwork must match the exact show or an exact alias");
 assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reality TV - all"), true);
 assert.equal(isFandomRealityCatalogEntity({ provider: "fandom" }, "film", "Reality TV - season"), true);
 assert.equal(isFandomRealityCatalogEntity({ provider: "tmdb" }, "film", "Reality TV - all"), false);
