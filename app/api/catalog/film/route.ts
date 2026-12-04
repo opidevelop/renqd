@@ -47,42 +47,6 @@ async function searchEntities(query:string,contentType:string,page:number){
  if(["Registi","Attori","Creatori"].includes(contentType))return searchPeople(query,contentType,page);
  throw new Error("Unsupported film and TV catalog type");
 }
-async function loadRealitySeasonCast(showId:number,seasonNumber:number,showTitle:string){
- const wikiItems=await loadRealityContestants(showTitle,seasonNumber);
- // Temporary diagnostic mode: Wikipedia alone supplies contestant names and images.
- return wikiItems.map(person=>({id:person.id,title:person.title,subtitle:showTitle+" · Stagione "+seasonNumber,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:[seasonNumber]}}));
-}
-async function loadAllRealityCast(showId:number,showTitle:string){
- // TMDB supplies only the season index. Every known season is queried
- // independently on Wikipedia so the all-reality roster cannot silently miss
- // seasons just because an overview page was incomplete.
- let details:TmdbShowDetails|undefined;
- try{details=await tmdb<TmdbShowDetails>("/tv/"+showId);}catch{/* Fall back to the Wikipedia overview if TMDB is unavailable. */}
- const seasons=(details?.seasons??[]).filter(season=>season.season_number>0).sort((a,b)=>a.season_number-b.season_number);
- const collected:Array<Awaited<ReturnType<typeof loadRealityContestants>>[number]>=[];
- if(seasons.length){
-  for(let offset=0;offset<seasons.length;offset+=4){
-   const batch=await Promise.all(seasons.slice(offset,offset+4).map(async season=>{
-    try{return await loadRealityContestants(showTitle,season.season_number);}catch{return [];}
-   }));
-   for(const seasonItems of batch)collected.push(...seasonItems);
-  }
- }else{
-  collected.push(...await loadRealityContestants(showTitle));
- }
- const merged=new Map<string,(typeof collected)[number]>();
- for(const person of collected){
-  const key=normalizePersonName(person.sourcePageTitle||person.title);
-  if(!key)continue;
-  const existing=merged.get(key);
-  if(existing){
-   existing.seasonNumbers=[...new Set([...existing.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
-   if(!existing.imageUrl&&person.imageUrl)existing.imageUrl=person.imageUrl;
-  }else merged.set(key,{...person,seasonNumbers:[...person.seasonNumbers]});
- }
- const resolvedShowTitle=details?.name||showTitle;
- return [...merged.values()].map(person=>({id:person.id,title:person.title,subtitle:person.seasonNumbers.length?resolvedShowTitle+" · "+person.seasonNumbers.map(number=>"S"+number).join(", "):resolvedShowTitle,imageUrl:person.imageUrl,payload:{tmdbId:showId,mediaType:"reality-contestant",sourceProvider:person.sourceProvider,sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers}}));
-}
 async function loadItems(payload:Record<string,unknown>,contentType:string){
  if(contentType==="Reality TV - season"){
   const seasonNumber=Number(payload.seasonNumber);if(!Number.isSafeInteger(seasonNumber)||seasonNumber<1)throw new Error("Invalid reality season number");
