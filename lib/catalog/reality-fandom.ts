@@ -19,6 +19,12 @@ const ORDINALS: Record<string, number> = {
   dodicesima:12, dodicesimo:12, twelfth:12,
 };
 const normalize = (value: string) => value.normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function canonicalRealityTitle(value:string){
+  const key=normalize(value);
+  if(["isola","l isola","isola famosi","l isola famosi","isola dei famosi","l isola dei famosi"].includes(key))return "L'Isola dei Famosi";
+  return value.trim().replace(/\s+/g," ");
+}
+
 const titleFromHref = (href: string) => {
   try {
     const url = new URL(href, "https://example.fandom.com");
@@ -52,6 +58,7 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
   }
   const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
     {pattern:/^grande fratello(?: vip)?$/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
+    {pattern:/^(?:l )?isola(?: dei famosi)?$/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
   ];
@@ -63,7 +70,11 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
   const aliases=new Set([showTitle]);
   const withoutCountry=showTitle.replace(/\b(italia|italian|uk|usa|us|brasil|brasile|francia|france|espana|spagna)\b/ig," ").replace(/\s+/g," ").trim();
   if(withoutCountry&&normalize(withoutCountry)!==normalize(showTitle))aliases.add(withoutCountry);
-  if(/isola dei famosi/i.test(showTitle))aliases.add("Survivor");
+  if(/^(?:l )?isola(?: dei famosi)?$/i.test(normalize(showTitle))||/isola dei famosi/i.test(showTitle)){
+    aliases.add("L'Isola dei Famosi");
+    aliases.add("Isola dei Famosi");
+    aliases.add("Survivor");
+  }
   if(/grande fratello/i.test(showTitle))aliases.add("Big Brother");
   if(/the traitors/i.test(showTitle))aliases.add("The Traitors");
   const candidates=new Map<string,{wiki:FandomWiki;score:number}>();
@@ -95,6 +106,7 @@ async function hasRelevantShowPages(wiki:FandomWiki,showTitle:string){
   const results=await Promise.all([showTitle,showTitle+" season",showTitle+" contestants"].map(query=>searchPages(wiki,query).catch(()=>[])));
   const categories:string[]=await searchPages(wiki,showTitle+" seasons","14").catch(()=>[]);
   if(/^grande fratello(?: vip)?$/i.test(normalize(showTitle)))categories.push("Category:Italy Seasons");
+  if(["isola dei famosi","l isola dei famosi"].includes(normalize(showTitle)))categories.push("Category:L'Isola dei Famosi Seasons");
   const members=await Promise.all([...new Set(categories)].map(category=>categoryMembers(wiki,category).catch(()=>[])));
   return [...results.flat(),...members.flat()].some(title=>normalize(title)===normalize(showTitle)||seasonNumber(title,showTitle)!==null);
 }
@@ -146,19 +158,27 @@ function seasonNumber(value:string,showTitle?:string):number|null{
 }
 export function extractFandomSeasonNumber(value:string,showTitle?:string){return seasonNumber(value,showTitle);}
 
+function isRosterSection(line:string){
+  return /\b(contestants?|participants?|housemates?|castaways|cast|concorrenti?|partecipanti?|naufraghi?|naufraghe|queens?|survivors?)\b/i.test(line);
+}
+function sectionChildren(sections:NonNullable<ParseResult["parse"]>["sections"],sectionIndex:string){
+  const list=sections??[],position=list.findIndex(section=>section.index===sectionIndex);
+  if(position<0)return [];
+  const parent=list[position],children:Array<{index:string;line:string;level?:number}>=[];
+  for(const child of list.slice(position+1)){
+    if(typeof parent.level==="number"&&typeof child.level==="number"&&child.level<=parent.level)break;
+    children.push(child);
+  }
+  return children.length?children:[parent];
+}
 function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"],number:number,showTitle?:string){
   const list=sections??[];
   const indexes=list.filter(section=>seasonNumber(section.line,showTitle)===number||seasonNumber(section.line)===number);
   const selected=new Set<string>();
   for(const item of indexes){
-    const position=list.findIndex(section=>section.index===item.index);
-    const children:Array<{index:string;line:string;level?:number}>=[];
-    for(const child of list.slice(position+1)){
-      if(typeof item.level==="number"&&typeof child.level==="number"&&child.level<=item.level)break;
-      children.push(child);
-    }
-    const roster=children.filter(child=>/\b(contestants?|participants?|housemates?|cast|concorrenti?|partecipanti?|naufraghi?|castaways|queens?)\b/i.test(child.line));
-    for(const target of roster.length?roster:[item])selected.add(target.index);
+    const children=sectionChildren(list,item.index);
+    const roster=children.filter(child=>isRosterSection(child.line));
+    for(const target of roster.length?roster:children)selected.add(target.index);
   }
   return [...selected];
 }
@@ -181,7 +201,17 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
         const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:index,prop:"text",format:"json"});
         if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number});
       }
-    }else if(seasonNumber(page.title??pageTitle,showTitle)===number&&page.text?.["*"]) htmls.push({html:page.text["*"],number});
+    }else if(seasonNumber(page.title??pageTitle,showTitle)===number){
+      const rosterSections=sections.filter(section=>isRosterSection(section.line));
+      if(rosterSections.length){
+        for(const section of rosterSections){
+          for(const target of sectionChildren(sections,section.index)){
+            const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:target.index,prop:"text",format:"json"});
+            if(result.parse?.text?.["*"])htmls.push({html:result.parse.text["*"],number});
+          }
+        }
+      }else if(page.text?.["*"])htmls.push({html:page.text["*"],number});
+    }
   }else if(sections.some(section=>seasonNumber(section.line,showTitle)!==null||seasonNumber(section.line)!==null)){
     for(const section of sections){
       const numberForSection=seasonNumber(section.line,showTitle)??seasonNumber(section.line);
@@ -209,7 +239,77 @@ function usableImage(info?:ImageInfo){
   try{if(new URL(info.url??"").protocol!=="https:")return false;}catch{return false;}
   return isReusableRealityImageLicense(metadataText(info,"LicenseShortName")||metadataText(info,"UsageTerms"));
 }
-async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}>){
+type RealityImageAsset = {
+  imageUrl:string;
+  imageFileTitle:string;
+  imageSourceProvider:"fandom"|"wikipedia"|"wikimedia-commons";
+  imageSourceUrl:string;
+  imageLicense:string;
+  imageLicenseUrl:string;
+  imageAttribution:string;
+};
+function imageAsset(provider:"fandom"|"wikipedia"|"wikimedia-commons",fileTitle:string,info:ImageInfo,sourceBase?:string):RealityImageAsset|null{
+  if(!usableImage(info))return null;
+  const filePath="/wiki/File:"+encodeURIComponent(fileTitle.replace(/^File:/i,"").replace(/ /g,"_"));
+  return{
+    imageUrl:info.thumburl??info.url??"",
+    imageFileTitle:fileTitle,
+    imageSourceProvider:provider,
+    imageSourceUrl:info.descriptionurl??(provider==="fandom"&&sourceBase?sourceBase+filePath:"https://commons.wikimedia.org"+filePath),
+    imageLicense:metadataText(info,"LicenseShortName")||metadataText(info,"UsageTerms"),
+    imageLicenseUrl:metadataText(info,"LicenseUrl"),
+    imageAttribution:metadataText(info,"Artist")||metadataText(info,"Credit")||metadataText(info,"Attribution"),
+  };
+}
+function imagePayload(asset:RealityImageAsset|null|undefined){
+  if(!asset)return{};
+  return{
+    imageSourceProvider:asset.imageSourceProvider,imageSourceUrl:asset.imageSourceUrl,
+    imageFileTitle:asset.imageFileTitle,imageLicense:asset.imageLicense,
+    imageLicenseUrl:asset.imageLicenseUrl,imageAttribution:asset.imageAttribution,
+  };
+}
+async function fandomPageArtwork(wiki:FandomWiki,pageTitle:string){
+  try{
+    const result=await api<ImageResult>(wiki,{action:"query",titles:pageTitle,redirects:"1",prop:"pageimages",piprop:"thumbnail",pithumbsize:"500",format:"json"});
+    const page=Object.values(result.query?.pages??{})[0];
+    if(!page?.pageimage)return null;
+    const fileTitle=ensureFileTitle(page.pageimage);
+    const metadata=await api<ImageResult>(wiki,{action:"query",titles:fileTitle,prop:"imageinfo",iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json"});
+    const info=Object.values(metadata.query?.pages??{})[0]?.imageinfo?.[0];
+    return info?imageAsset("fandom",fileTitle,info,wiki.url):null;
+  }catch{return null;}
+}
+async function commonsImageForTitle(title:string){
+  const tokens=normalize(title).split(" ").filter(token=>token.length>2||/^\d+$/.test(token)).filter(token=>!["the","dei","della","dello","delle","del"].includes(token));
+  if(!tokens.length)return null;
+  try{
+    const endpoint=new URL("https://commons.wikimedia.org/w/api.php");
+    for(const [key,value] of Object.entries({
+      action:"query",generator:"search",gsrsearch:'filetype:bitmap "'+title+'"',
+      gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",
+      iiprop:"url|extmetadata|size|mime",iiurlwidth:"500",format:"json",
+    }))endpoint.searchParams.set(key,value);
+    const result=await request<ImageResult>(endpoint);
+    const candidates=Object.values(result.query?.pages??{}).flatMap(page=>{
+      const info=page.imageinfo?.[0];
+      if(!page.title||!info||!usableImage(info))return[];
+      const fileName=normalize(page.title.replace(/^File:/i,"").replace(/\.[^.]+$/,""));
+      const description=normalize(metadataText(info,"ImageDescription")+" "+metadataText(info,"ObjectName"));
+      const exact=fileName.includes(normalize(title))||description.includes(normalize(title));
+      const allTokens=tokens.every(token=>fileName.includes(token)||description.includes(token));
+      if(!exact&&!allTokens)return[];
+      const asset=imageAsset("wikimedia-commons",page.title,info);
+      return asset?[{asset,score:exact?100:tokens.length*10}]:[];
+    }).sort((a,b)=>b.score-a.score);
+    return candidates[0]?.asset??null;
+  }catch{return null;}
+}
+async function getVerifiedPageArtwork(wiki:FandomWiki,pageTitle:string,commonsSearchTitle=pageTitle){
+  return await fandomPageArtwork(wiki,pageTitle)??await commonsImageForTitle(commonsSearchTitle);
+}
+
+async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}>){
   const pageFiles=new Map<string,string>(),fallbackFiles=new Map<string,string>();
   for(let index=0;index<people.length;index+=50){
     const batch=people.slice(index,index+50),titles=batch.map(person=>person.sourcePageTitle).join("|");
@@ -224,7 +324,11 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
         const person=batch.find(item=>normalize(item.sourcePageTitle)===normalize(page.title!));
         if(!person)continue;
         const tokens=normalize(person.sourcePageTitle).split(" ").filter(token=>token.length>2);
-        const candidate=(page.images??[]).find(file=>/\.(?:jpg|jpeg|png|webp)$/i.test(file.title)&&tokens.length>0&&tokens.every(token=>normalize(file.title).includes(token)));
+        const candidate=(page.images??[]).find(file=>{
+          if(!/\.(?:jpg|jpeg|png|webp)$/i.test(file.title))return false;
+          const fileName=normalize(file.title.replace(/^File:/i,"").replace(/\.[^.]+$/,""));
+          return fileName.includes(normalize(person.sourcePageTitle))||(tokens.length>1&&tokens.every(token=>fileName.includes(token)));
+        });
         if(candidate)fallbackFiles.set(normalize(person.sourcePageTitle),ensureFileTitle(candidate.title));
       }
     }catch{/* Only files clearly named for this person may be considered. */}
@@ -281,16 +385,27 @@ async function attachFandomImages(wiki:FandomWiki,people:Array<{title:string;sou
       }
     }catch{/* Exact Wikipedia biography plus reusable license required. */}
   }
+  const stillUnresolved=people.filter(person=>!person.imageUrl);
+  const commonsAssets=await mapWithConcurrency(stillUnresolved,4,async person=>({
+    person,asset:await commonsImageForTitle(person.title),
+  }));
+  for(const {person,asset} of commonsAssets){
+    if(!asset)continue;
+    person.imageUrl=asset.imageUrl;person.imageSourceProvider=asset.imageSourceProvider;
+    person.imageFileTitle=asset.imageFileTitle;person.imageSourceUrl=asset.imageSourceUrl;
+    person.imageLicense=asset.imageLicense;person.imageLicenseUrl=asset.imageLicenseUrl;
+    person.imageAttribution=asset.imageAttribution;
+  }
 }
-function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}):CatalogEntity{
+function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string}):CatalogEntity{
   return{
-    id:"fandom-"+wiki.domain+"-"+normalize(person.sourcePageTitle).replace(/\s+/g,"-"),
+    id:"fandom-"+wiki.domain+"-"+normalize(person.canonicalPersonId??person.sourcePageTitle).replace(/\s+/g,"-"),
     title:person.title,
     subtitle:person.seasonNumbers.length?showTitle+" · "+person.seasonNumbers.map(n=>"S"+n).join(", "):showTitle,
-    imageUrl:person.imageUrl,provider:"tmdb",
+    imageUrl:person.imageUrl,provider:"fandom",
     payload:{
       mediaType:"reality-contestant",showTitle,fandomDomain:wiki.domain,sourceProvider:"fandom",
-      sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,seasonNumbers:person.seasonNumbers,
+      sourceUrl:person.sourceUrl,sourcePageTitle:person.sourcePageTitle,canonicalPersonId:person.canonicalPersonId,seasonNumbers:person.seasonNumbers,
       imageSourceProvider:person.imageSourceProvider,imageSourceUrl:person.imageSourceUrl,
       imageFileTitle:person.imageFileTitle,imageLicense:person.imageLicense,
       imageLicenseUrl:person.imageLicenseUrl,imageAttribution:person.imageAttribution,
@@ -299,15 +414,17 @@ function toItem(showTitle:string,wiki:FandomWiki,person:{title:string;sourcePage
 }
 export async function searchFandomReality(query:string,page=1){
   if(page>1)return{entities:[],hasMore:false,nextOffset:page+1};
-  const showTitle=query.trim().replace(/\s+/g," ");
+  const showTitle=canonicalRealityTitle(query);
   if(showTitle.length<2)return{entities:[],hasMore:false,nextOffset:2};
   const wiki=await resolveWiki(showTitle);
   if(!wiki)return{entities:[],hasMore:false,nextOffset:2};
+  const artwork=await getVerifiedPageArtwork(wiki,showTitle,showTitle);
   return{
     entities:[{
       id:"fandom-show-"+wiki.domain+"-"+normalize(showTitle).replace(/\s+/g,"-"),
-      title:showTitle,subtitle:"Reality TV · "+wiki.title,provider:"tmdb",
-      payload:{mediaType:"reality-show",showTitle,fandomDomain:wiki.domain,fandomApiUrl:wiki.apiUrl},
+      title:showTitle,subtitle:"Reality TV · "+wiki.title,provider:"fandom",
+      imageUrl:artwork?.imageUrl,
+      payload:{mediaType:"reality-show",showTitle,fandomDomain:wiki.domain,fandomApiUrl:wiki.apiUrl,...imagePayload(artwork)},
     } as CatalogEntity],
     hasMore:false,nextOffset:2,
   };
@@ -327,6 +444,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   const categoryResults=await Promise.all(categoryQueries.map(query=>searchPages(wiki,query,"14").catch(()=>[])));
   const categories=new Set(categoryResults.flat());
   if(/^grande fratello(?: vip)?$/i.test(normalize(showTitle)))categories.add("Category:Italy Seasons");
+  if(["isola dei famosi","l isola dei famosi"].includes(normalize(showTitle)))categories.add("Category:L'Isola dei Famosi Seasons");
   const members=await Promise.all([...categories].map(category=>categoryMembers(wiki,category).catch(()=>[])));
   for(const title of members.flat()){
     const number=seasonNumber(title,showTitle);
@@ -334,16 +452,94 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   }
   try{
     const parsed=await parsePage(wiki,showTitle);
+    const mainTitle=parsed.parse?.title??showTitle;
+    const anchors=parsed.parse?.text?.["*"]?.matchAll(/<a\b[^>]*href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>/gi)??[];
+    for(const link of anchors){
+      const linkedTitle=titleFromHref(link[1]??link[2]??link[3]??"");
+      const number=seasonNumber(linkedTitle,showTitle);
+      if(number&&!seasonMap.has(number))seasonMap.set(number,linkedTitle);
+    }
     for(const section of parsed.parse?.sections??[]){
       const number=seasonNumber(section.line,showTitle)??seasonNumber(section.line);
-      if(number&&!seasonMap.has(number))seasonMap.set(number,parsed.parse?.title??showTitle);
+      if(number&&!seasonMap.has(number))seasonMap.set(number,mainTitle);
     }
   }catch{/* Some franchises are indexed only by season/category pages. */}
-  return [...seasonMap.entries()].sort((a,b)=>a[0]-b[0]).map(([number,pageTitle])=>({
-    id:domain+":season:"+number,title:showTitle+" · Stagione "+number,
-    subtitle:pageTitle===showTitle?"Edizione nella pagina principale":pageTitle,provider:"tmdb",
-    payload:{mediaType:"reality-season",showTitle,fandomDomain:domain,seasonNumber:number,seasonPageTitle:pageTitle},
-  } as CatalogEntity));
+  const entries=[...seasonMap.entries()].sort((a,b)=>a[0]-b[0]);
+  return mapWithConcurrency(entries,4,async([number,pageTitle])=>{
+    const searchTitle=pageTitle===showTitle?showTitle+" "+number:pageTitle;
+    const artwork=await getVerifiedPageArtwork(wiki,pageTitle,searchTitle);
+    return{
+      id:domain+":season:"+number,title:showTitle+" · Stagione "+number,
+      subtitle:pageTitle===showTitle?"Edizione nella pagina principale":pageTitle,
+      provider:"fandom",imageUrl:artwork?.imageUrl,
+      payload:{mediaType:"reality-season",showTitle,fandomDomain:domain,seasonNumber:number,seasonPageTitle:pageTitle,...imagePayload(artwork)},
+    } as CatalogEntity;
+  });
+}
+type FandomPerson = {
+  title:string;sourcePageTitle:string;sourceUrl:string;seasonNumbers:number[];
+  canonicalPersonId?:string;imageUrl?:string;imageFileTitle?:string;
+  imageSourceProvider?:"fandom"|"wikipedia"|"wikimedia-commons";
+  imageSourceUrl?:string;imageLicense?:string;imageLicenseUrl?:string;imageAttribution?:string;
+};
+async function canonicalizeFandomContestants(wiki:FandomWiki,people:FandomPerson[]){
+  for(let index=0;index<people.length;index+=50){
+    const batch=people.slice(index,index+50);
+    try{
+      const result=await api<{
+        query?:{
+          pages?:Record<string,{pageid?:number;title?:string;pageprops?:{wikibase_item?:string}}>;
+          redirects?:Array<{from:string;to:string}>;
+          normalized?:Array<{from:string;to:string}>;
+        };
+      }>(wiki,{
+        action:"query",titles:batch.map(person=>person.sourcePageTitle).join("|"),
+        redirects:"1",prop:"info|pageprops",format:"json",
+      });
+      const aliases=new Map<string,string>();
+      for(const item of [...(result.query?.normalized??[]),...(result.query?.redirects??[])])aliases.set(normalize(item.from),item.to);
+      const pages=Object.values(result.query?.pages??{});
+      for(const person of batch){
+        let resolved=person.sourcePageTitle;
+        for(let hop=0;hop<5;hop++){
+          const next=aliases.get(normalize(resolved));
+          if(!next||normalize(next)===normalize(resolved))break;
+          resolved=next;
+        }
+        const page=pages.find(item=>normalize(item.title??"")===normalize(resolved))
+          ??pages.find(item=>normalize(item.title??"")===normalize(person.sourcePageTitle));
+        if(!page?.title)continue;
+        const oldTitle=person.title;
+        person.sourcePageTitle=page.title;
+        person.sourceUrl=wiki.url+"/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"));
+        if(normalize(oldTitle)!==normalize(page.title)||oldTitle.split(/\s+/).length<page.title.split(/\s+/).length)person.title=page.title;
+        person.canonicalPersonId=page.pageprops?.wikibase_item
+          ?"wikidata:"+page.pageprops.wikibase_item
+          :page.pageid?"pageid:"+page.pageid:"page:"+normalize(page.title);
+      }
+    }catch{/* Preserve the source page identity if canonical metadata is unavailable. */}
+  }
+  return people;
+}
+export function mergeFandomContestants(people:FandomPerson[]){
+  const merged=new Map<string,FandomPerson>();
+  const score=(value:string)=>value.trim().split(/\s+/).filter(Boolean).length*100+value.length;
+  for(const person of people){
+    const key=person.canonicalPersonId??normalize(person.sourcePageTitle);
+    const previous=merged.get(key);
+    if(!previous){merged.set(key,{...person,seasonNumbers:[...new Set(person.seasonNumbers)]});continue;}
+    previous.seasonNumbers=[...new Set([...previous.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
+    if(score(person.title)>score(previous.title)){
+      previous.title=person.title;previous.sourcePageTitle=person.sourcePageTitle;previous.sourceUrl=person.sourceUrl;
+    }
+    if(!previous.imageUrl&&person.imageUrl){
+      previous.imageUrl=person.imageUrl;previous.imageFileTitle=person.imageFileTitle;
+      previous.imageSourceProvider=person.imageSourceProvider;previous.imageSourceUrl=person.imageSourceUrl;
+      previous.imageLicense=person.imageLicense;previous.imageLicenseUrl=person.imageLicenseUrl;
+      previous.imageAttribution=person.imageAttribution;
+    }
+  }
+  return [...merged.values()];
 }
 export async function loadFandomRealityCast(payload:Record<string,unknown>,season?:number){
   const domain=validDomain(payload.fandomDomain),showTitle=String(payload.showTitle??"").trim();
@@ -368,14 +564,9 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
     try{return await pagePeople(wiki,page.title,showTitle,page.number);}
     catch{return [];}
   });
-  const collected=collectedGroups.flat();
-  const merged=new Map<string,typeof collected[number]>();
-  for(const person of collected){
-    const key=normalize(person.sourcePageTitle),previous=merged.get(key);
-    if(previous)previous.seasonNumbers=[...new Set([...previous.seasonNumbers,...person.seasonNumbers])].sort((a,b)=>a-b);
-    else merged.set(key,{...person});
-  }
-  const people=[...merged.values()];
+  const collected=collectedGroups.flat() as FandomPerson[];
+  const canonical=await canonicalizeFandomContestants(wiki,collected);
+  const people=mergeFandomContestants(canonical);
   await attachFandomImages(wiki,people);
   return people.map(person=>toItem(showTitle,wiki,person));
 }
