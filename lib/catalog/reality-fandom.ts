@@ -1,5 +1,5 @@
 import type { CatalogEntity } from "@/lib/catalog/types";
-import { parseRealityContestantsFromHtml } from "./reality-sources";
+import { parseRealityContestantsFromHtml } from "./reality-sources.ts";
 
 type FandomWiki = { domain: string; apiUrl: string; title: string; url: string };
 type SearchResult = { title: string; snippet?: string };
@@ -147,7 +147,7 @@ function sectionsForSeason(sections:NonNullable<ParseResult["parse"]>["sections"
       if(typeof item.level==="number"&&typeof child.level==="number"&&child.level<=item.level)break;
       children.push(child);
     }
-    const roster=children.filter(child=>/\\b(contestants?|participants?|housemates?|cast|concorrenti?|partecipanti?|naufraghi?|castaways|queens?)\\b/i.test(child.line));
+    const roster=children.filter(child=>/\b(contestants?|participants?|housemates?|cast|concorrenti?|partecipanti?|naufraghi?|castaways|queens?)\b/i.test(child.line));
     for(const target of roster.length?roster:[item])selected.add(target.index);
   }
   return [...selected];
@@ -172,11 +172,11 @@ async function pagePeople(wiki:FandomWiki,pageTitle:string,showTitle:string,numb
         if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number});
       }
     }else if(seasonNumber(page.title??pageTitle,showTitle)===number&&page.text?.["*"]) htmls.push({html:page.text["*"],number});
-  }else if(sections.some(section=>seasonNumber(section.line)!==null)){
+  }else if(sections.some(section=>seasonNumber(section.line,showTitle)!==null||seasonNumber(section.line)!==null)){
     for(const section of sections){
       const numberForSection=seasonNumber(section.line,showTitle)??seasonNumber(section.line);
       if(numberForSection===null) continue;
-      const indexes=sectionsForSeason(sections,numberForSection);
+      const indexes=sectionsForSeason(sections,numberForSection,showTitle);
       for(const index of indexes){
         const result=await api<ParseResult>(wiki,{action:"parse",page:page.title??pageTitle,section:index,prop:"text",format:"json"});
         if(result.parse?.text?.["*"]) htmls.push({html:result.parse.text["*"],number:numberForSection});

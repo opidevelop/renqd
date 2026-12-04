@@ -141,7 +141,7 @@ function contestantFromLink(
 ): RealityContestant | null {
   const title = link.title.replace(/_/g, " ").trim();
   const label = link.label.replace(/\[[^\]]*\]/g, "").trim();
-  const name = isPlausibleContestantName(title) ? title : label;
+  const name = isPlausibleContestantName(label) ? label : title;
   if (!isPlausibleContestantName(name) || !isPlausibleContestantName(title)) return null;
   const key = normalizeRealityText(title);
   if (!key) return null;

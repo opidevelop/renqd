@@ -3710,3 +3710,11 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - I payload dei concorrenti conservano fonte del cast, pagina, fonte della foto, file, licenza, URL licenza e attribuzione. Le risposte di ricerca e stagioni Reality TV non usano cache stale.
 - Nessuna migrazione o modifica al database, a RLS, RPC o permessi. Nessun deployment Production eseguito.
 - Verifiche automatiche e CI da eseguire sul commit risultante; il collaudo funzionale live autenticato resta separato.
+
+
+## 4 dicembre 2026 — Verifica CI e correzione import/parser
+
+- La prima esecuzione CI (#1591) ha rilevato che il test Node richiede l'estensione esplicita `.ts` per l'import del parser condiviso. Corretto l'import.
+- Corretta la selezione delle sottosezioni roster e la scansione delle intestazioni che riportano il nome del programma insieme al numero dell'edizione; corretto anche il riconoscimento degli alias «Italia/Italy» e «L'Isola/Isola».
+- Il parser mantiene il titolo canonico della pagina come chiave di deduplicazione, ma usa l'etichetta del link come nome visibile, preservando accenti e formattazione della persona.
+- CI successiva da completare; nessun deployment Production.
