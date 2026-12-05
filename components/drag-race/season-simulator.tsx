@@ -200,7 +200,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const noElimination=(number===1&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"))||doublePremiere||usesNoEliminationEpisode(config.seasonFormat)||slayOffEpisode||porkchopPremiereGroup||judgingFormat==="NO_BOTTOM";
   const bottomIds=noElimination?[]:saveType?bottomThree:config.premiereFormat==="UK3"&&number===1?bottomThree:ranked.bottomIds;
   const twoWinnerEpisode=slayOffEpisode||porkchopPremiereGroup||((number===1)&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"||config.premiereFormat==="UK3"))||config.seasonFormat==="THAILAND"||config.seasonFormat==="LIPSYNC_FOR_YOUR_LEGACY"||config.seasonFormat==="ALL_WINNERS"||doublePremiere;
-  const challengeWinnerIds=config.seasonFormat==="TEAMS"?ranked.winnerIds:getChallengeWinnerCandidateIds(ranked,twoWinnerEpisode?2:3);
+  const challengeWinnerIds=teamChallenge?ranked.winnerIds:getChallengeWinnerCandidateIds(ranked,twoWinnerEpisode?2:3);
   const placements:Record<string,Placement>={},episodeComments:Record<string,string>={};
   for(const q of live){
    placements[q.id]=config.seasonFormat==="THAILAND"?(challengeWinnerIds.includes(q.id)?q.id===challengeWinnerId?"WIN":"HIGH":"SAFE"):noElimination?(ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":"SAFE"):ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":slayOffEpisode?"SAFE":q.id===ranked.lowId?"LOW":ranked.bottomIds.includes(q.id)?judgingFormat==="BTM6"&&ranked.bottomIds.indexOf(q.id)>=2?"SAFE":"BTM2":"SAFE";
