@@ -283,9 +283,8 @@ export function shouldUseTeamChallenge(episodeNumber: number, activeCount: numbe
 export function applyRelationshipInfluence<T extends PerformanceScore>(
   scores: T[],
   relationships: Array<{ a: string; b: string; type: string; strength: number }>,
-  winnerIds: string[] = [],
+  _winnerIds: string[] = [],
 ): T[] {
-  const winnerSet = new Set(winnerIds);
   const influence = new Map<string, number>();
   for (const relation of relationships) {
     const strength = Math.max(0, Math.min(100, relation.strength));
@@ -297,7 +296,7 @@ export function applyRelationshipInfluence<T extends PerformanceScore>(
   return scores.map(score => ({
     ...score,
     // Lower combined scores rank higher. Positive relationship affinity therefore reduces the score.
-    combinedScore: score.combinedScore - (influence.get(score.queenId) ?? 0) + (winnerSet.has(score.queenId) ? 0 : 0),
+    combinedScore: score.combinedScore - (influence.get(score.queenId) ?? 0),
   })).sort((a, b) => a.combinedScore - b.combinedScore);
 }
 
