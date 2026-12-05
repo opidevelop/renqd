@@ -140,8 +140,9 @@ Le prove sono state annullate con rollback: nessun Renq reale è stato eliminato
 Disallineamento migrazioni da risolvere prima di dichiarare la fase chiusa:
 - database live: 220 record in `supabase_migrations.schema_migrations`;
 - repository: 217 file SQL in `supabase/migrations`;
-- 9 record live non hanno un filename esattamente corrispondente; 8 hanno un file sorgente con versione/timestamp differente, mentre `renqd_drag_race_archive_admin_import` non ha al momento un file sorgente recuperabile nel repository;
-- restano quindi 6 file con versioni locali che il database non riconosce esattamente, da riconciliare con i record live senza riapplicare migrazioni già eseguite e senza inventare il contenuto della migrazione mancante.
+- 6 file con timestamp/versione locale differente sono stati rinominati per corrispondere ai record già applicati: tre migrazioni Pokémon e tre migrazioni Drag Race. Il repository non contiene più file migration che risultino non applicati secondo il confronto esatto versione/nome;
+- restano 3 record live senza filename esatto: `renqd_drag_race_archive_admin_import`, il cui sorgente non è recuperabile nel repository, e due record duplicati per `drag_race_resolve_legacy_crosswalk` / `drag_race_legacy_crosswalk_audit_type`, già rappresentati da migrazioni con versione successiva e contenuto sorgente presente;
+- non è stato creato un placeholder vuoto né inventato il contenuto della migrazione mancante. La riconciliazione storica resta aperta finché non viene recuperato il sorgente originale o verificata formalmente la sua sostituzione.
 
 Da completare:
 - riconciliazione verificata delle versioni e del sorgente migrazione mancante;
