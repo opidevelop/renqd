@@ -96,28 +96,59 @@ Audit, moderazione e segnalazioni Renq — 18 novembre 2026:
 
 ### Fase 3 — Database e conservazione dei dati
 
-**Stato:** 34 migrazioni allineate tra repository e database; test dei flussi da completare.
+**Stato al 5 dicembre 2026:** lifecycle dei dati implementato e sottoposto a verifiche SQL transazionali con rollback; restano da riconciliare i file/versioni delle migrazioni e da eseguire il collaudo UI autenticato e la verifica effettiva dei file Storage.
 
-Risultano implementati:
-- soft delete dei Renq;
-- cestino e ripristino;
-- cancellazione definitiva separata;
-- revisioni con snapshot JSONB;
-- RPC per operazioni transazionali;
-- gestione del lifecycle dei dati;
-- migrazione `renqd_phase3_data_lifecycle`;
-- migrazione per il riavvio transazionale.
+Funzionalità già implementate:
+- soft delete dei Renq, con distinzione tra cestino dell'autore e moderazione tramite `deleted_by`;
+- cestino, ripristino singolo e ripristino collettivo;
+- cancellazione definitiva singola e svuotamento collettivo;
+- revisioni append-only con snapshot JSONB;
+- RPC transazionali per creazione, completamento, modifica pubblicata e riavvio;
+- conservazione di elementi, ordinamento e storico durante il soft delete;
+- pulizia dei custom item non riutilizzabili rimasti orfani dopo la cancellazione definitiva.
 
-**Disallineamento riconciliato il 18 novembre 2026:** il database aveva già applicato le migrazioni 20261117181748_renqd_battle_choice_undo e 20261117182046_renqd_speed_duration_up_to_180_minutes, ma i file mancavano dal repository. I due file sono stati ricostruiti dalle definizioni effettive delle funzioni e dai vincoli presenti nel database live, quindi aggiunti a main senza riapplicarli. Il repository contiene ora 34 file di migrazione, corrispondenti alle 34 migrazioni registrate nel database.
+Interventi del 5 dicembre 2026:
+- aggiunte le RPC `renqd_restore_all_rankings`, `renqd_permanently_delete_all_rankings` e `renqd_soft_delete_all_drafts`;
+- `Ripristina tutto`, `Svuota cestino` e `Elimina tutte le bozze` usano ora operazioni DB atomiche invece di una sequenza di richieste per singolo Renq;
+- lo svuotamento restituisce i percorsi delle copertine non più referenziate; l'API rimuove i file dal bucket privato e segnala eventuali errori di pulizia senza annullare la cancellazione DB;
+- la prima prova SQL ha individuato un vincolo PostgreSQL: `FOR UPDATE` non è consentito con funzioni aggregate. La funzione di svuotamento è stata corretta usando un `DELETE ... RETURNING` aggregato, poi verificata in transazione con rollback.
 
-Da verificare:
-- ripristino singolo e collettivo;
-- posizione originale dopo il ripristino;
-- eliminazione definitiva singola e svuotamento;
-- snapshot delle revisioni prima di ogni modifica;
-- atomicità delle operazioni;
-- permessi e ownership delle RPC;
-- corrispondenza tra schema, funzioni, migrazioni e codice.
+Migrazioni aggiunte e applicate al progetto Supabase live:
+- `20261205123400_renqd_atomic_bulk_data_lifecycle`;
+- `20261205123447_fix_renqd_atomic_bulk_permanent_delete`.
+I corrispondenti file SQL sono presenti in `supabase/migrations` su `main`.
+
+Audit live del database:
+- 99 tabelle nello schema `public`; RLS abilitato su tutte e 99, nessuna tabella pubblica senza RLS;
+- bucket `renq-covers` privato, limite 8 MiB e MIME consentiti JPEG/PNG/WebP;
+- le FK dei dati collegati ai ranking usano `ON DELETE CASCADE`; l'audit di moderazione usa `ON DELETE SET NULL`, preservando la traccia senza trattenere il contenuto eliminato;
+- 30 ranking nel cestino al momento della verifica; nessuna incoerenza tra `deleted_at` e `deleted_by`, nessun record contemporaneamente nascosto e cestinato;
+- 275 revisioni, nessuna coppia duplicata ranking/versione, nessun ranking con `current_version` superiore all'ultima revisione, nessun elemento o revisione orfani;
+- 29 ranking completati senza righe in `ranking_items` appartengono alle modalità Pokémon con risultato conservato nelle rispettive tabelle specializzate; non sono stati trattati come anomalie.
+
+Test SQL eseguiti su account approvati, con `SET ROLE authenticated` e transazione finale `ROLLBACK`:
+- creazione di una revisione: incremento versione e snapshot JSONB con ranking ed elementi;
+- soft delete e ripristino singolo: metadati ripristinati e ordine/contenuto degli elementi invariati;
+- protezione ownership: un utente non può cestinare il ranking di un altro;
+- protezione cancellazione definitiva: un ranking fuori dal cestino non è eliminabile;
+- cancellazione definitiva singola: ranking, elementi e revisioni collegati vengono eliminati tramite cascade;
+- ripristino collettivo: tutti i 14 Renq cestinati dall'account di prova sono stati ripristinati nella transazione di test;
+- svuotamento collettivo: 14 record e relativi percorsi copertina sono stati elaborati nella transazione di test, senza toccare il cestino di altri utenti;
+- le tre nuove RPC sono eseguibili da `authenticated` e non da `anon`.
+Le prove sono state annullate con rollback: nessun Renq reale è stato eliminato o ripristinato durante i test. La prova della RPC di cestinamento collettivo delle bozze non ha trovato bozze attive per l'account di test; il caso con una bozza effettiva resta da collaudare.
+
+Disallineamento migrazioni da risolvere prima di dichiarare la fase chiusa:
+- database live: 220 record in `supabase_migrations.schema_migrations`;
+- repository: 217 file SQL in `supabase/migrations`;
+- 9 record live non hanno un filename esattamente corrispondente; 8 hanno un file sorgente con versione/timestamp differente, mentre `renqd_drag_race_archive_admin_import` non ha al momento un file sorgente recuperabile nel repository;
+- restano quindi 6 file con versioni locali che il database non riconosce esattamente, da riconciliare con i record live senza riapplicare migrazioni già eseguite e senza inventare il contenuto della migrazione mancante.
+
+Da completare:
+- riconciliazione verificata delle versioni e del sorgente migrazione mancante;
+- test UI autenticato di ripristino singolo/collettivo e svuotamento;
+- verifica effettiva della rimozione dei file Storage e del messaggio di errore quando il cleanup fallisce;
+- test di `renqd_soft_delete_all_drafts` con almeno una bozza reale in una sessione controllata;
+- collaudo end-to-end delle revisioni sulle modifiche del Renq pubblicato e del riavvio Battle/Speed.
 
 ### Fase 4 — Esperienza Renq e motore dei ranking
 
