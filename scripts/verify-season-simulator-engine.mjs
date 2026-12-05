@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { SOURCE_QUEEN_STATS } from '../lib/drag-race/source-queen-stats.ts';
 import {
-  CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, chooseChallenge, assignRandomChocolateQueen,
+  CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, chooseChallenge, resolveJudgingFormat, shouldUseTeamChallenge, applyRelationshipInfluence, chooseReturningQueen, rankFinalists, assignRandomChocolateQueen,
   combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
   rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, resolveDoubleOutcome, resolveQueenSkills,
   resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
@@ -45,6 +45,26 @@ assert.notEqual(recentAware.kind, 'ACTING');
 assert.notEqual(recentAware.kind, 'DESIGN');
 const fallbackRecent = chooseChallenge({}, () => 0, CHALLENGE_DEFINITIONS.map((item) => item.kind));
 assert.ok(CHALLENGE_DEFINITIONS.some((item) => item.kind === fallbackRecent.kind), 'scheduler must retain a fallback when all challenges are recent');
+
+assert.equal(resolveJudgingFormat(() => 0), 'NO_WINNER');
+assert.equal(resolveJudgingFormat(() => 0.1), 'NO_BOTTOM');
+assert.equal(resolveJudgingFormat(() => 0.25), 'BTM3');
+assert.equal(resolveJudgingFormat(() => 0.35), 'BTM6');
+assert.equal(resolveJudgingFormat(() => 0.45), 'DOUBLE_WIN');
+assert.equal(shouldUseTeamChallenge(1, 12, () => 0), false);
+assert.equal(shouldUseTeamChallenge(2, 12, () => 0), true);
+assert.equal(shouldUseTeamChallenge(2, 5, () => 0), false);
+const relationAdjusted = applyRelationshipInfluence([
+  { queenId: 'ally', challengeScore: 10, runwayScore: 0, combinedScore: 10 },
+  { queenId: 'rival', challengeScore: 10, runwayScore: 0, combinedScore: 10 },
+], [{ a: 'ally', b: 'other', type: 'Amiche', strength: 100 }, { a: 'rival', b: 'other', type: 'Nemiche', strength: 100 }]);
+assert.equal(relationAdjusted[0].queenId, 'ally');
+assert.equal(chooseReturningQueen(['a', 'b'], [{ challengeWinnerId: 'a', placements: { b: 'BTM2' } }], [], () => 0), 'a');
+const finalistOrder = rankFinalists(['a', 'b'], [
+  { challengeWinnerId: 'a', placements: { a: 'WIN', b: 'BTM2' } },
+  { challengeWinnerId: 'b', placements: { a: 'SAFE', b: 'WIN' } },
+], { WIN: 5, SAFE: 2, BTM2: 0 });
+assert.deepEqual(finalistOrder, ['a', 'b']);
 
 const talentShow = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'TALENT_SHOW');
 assert.ok(talentShow);
