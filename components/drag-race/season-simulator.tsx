@@ -197,7 +197,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const challengeWinnerIds=config.seasonFormat==="TEAMS"?ranked.winnerIds:getChallengeWinnerCandidateIds(ranked,twoWinnerEpisode?2:3);
   const placements:Record<string,Placement>={},episodeComments:Record<string,string>={};
   for(const q of live){
-   placements[q.id]=noElimination?(ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":"SAFE"):ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":slayOffEpisode?"SAFE":q.id===ranked.lowId?"LOW":ranked.bottomIds.includes(q.id)?"BTM2":"SAFE";
+   placements[q.id]=config.seasonFormat==="THAILAND"?(challengeWinnerIds.includes(q.id)?q.id===challengeWinnerId?"WIN":"HIGH":"SAFE"):noElimination?(ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":"SAFE"):ranked.winnerIds.includes(q.id)?"WIN":ranked.highIds.includes(q.id)?"HIGH":slayOffEpisode?"SAFE":q.id===ranked.lowId?"LOW":ranked.bottomIds.includes(q.id)?"BTM2":"SAFE";
    episodeComments[q.id]=pick(comments)??comments[0];
   }
 
