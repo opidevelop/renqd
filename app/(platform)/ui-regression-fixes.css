@@ -1,5 +1,5 @@
-/* Renq builder: the step/review wrappers are layout containers, not white cards. */
-.platform-content :is(.builder-step,.builder-review,.review-card){
+/* Keep nested review-card surfaces transparent, but preserve the visible Renq step card surface. */
+.platform-content :is(.review-card){
   background:transparent!important;
   background-color:transparent!important;
   box-shadow:none!important;
