@@ -120,7 +120,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
    const rankedTeams=finalTeams.map(team=>({team,score:team.reduce((sum,id)=>{const values=rows.map(ep=>ep.placements[id]).filter((placement):placement is Placement=>Boolean(placement)&&Object.prototype.hasOwnProperty.call(scoreMap,placement));return sum+values.reduce((total,placement)=>total+(scoreMap[placement]??0),0);},0)/Math.max(1,team.length)})).sort((a,b)=>b.score-a.score);
    return rankedTeams.flatMap(row=>row.team);
   }
-  return rankFinalists(ids,rows,scoreMap,starScores);
+  return rankFinalists(ids,rows,scoreMap,starScores,format);
  }
 
  function toggleQueen(id:string){setSelectedIds(old=>{if(old.includes(id))return old.filter(x=>x!==id);if(old.length>=desired)return old;return[...old,id];});}
