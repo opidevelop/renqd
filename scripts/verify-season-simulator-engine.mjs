@@ -39,6 +39,13 @@ assert.equal(combineChallengeAndRunway(20, 10, 5, false), 15);
 
 const cast = Array.from({ length: 12 }, (_, i) => queen(`q${i}`, `Jujubee ${i}`, { ...DEFAULT_QUEEN_SKILLS, acting: i }));
 
+const challengeHistory = { ACTING: 1, DESIGN: 1 };
+const recentAware = chooseChallenge(challengeHistory, () => 0, ['ACTING', 'DESIGN']);
+assert.notEqual(recentAware.kind, 'ACTING');
+assert.notEqual(recentAware.kind, 'DESIGN');
+const fallbackRecent = chooseChallenge({}, () => 0, CHALLENGE_DEFINITIONS.map((item) => item.kind));
+assert.ok(CHALLENGE_DEFINITIONS.some((item) => item.kind === fallbackRecent.kind), 'scheduler must retain a fallback when all challenges are recent');
+
 const talentShow = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'TALENT_SHOW');
 assert.ok(talentShow);
 assert.deepEqual(talentShow.skills, ['acting', 'comedy', 'dance', 'design', 'improv', 'lipsync']);
