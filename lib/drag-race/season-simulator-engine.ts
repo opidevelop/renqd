@@ -162,11 +162,20 @@ export function createSeededRandom(seed: number): () => number {
   };
 }
 
-export function chooseChallenge(history: Partial<Record<ChallengeKind, number>> = {}, rng: () => number = Math.random): ChallengeDefinition {
+export function chooseChallenge(
+  history: Partial<Record<ChallengeKind, number>> = {},
+  rng: () => number = Math.random,
+  recentChallenges: ChallengeKind[] = [],
+): ChallengeDefinition {
   const available = CHALLENGE_DEFINITIONS.filter((challenge) => (history[challenge.kind] ?? 0) < (challenge.maxPerSeason ?? 3));
   const pool = available.length ? available : CHALLENGE_DEFINITIONS;
-  const regular = pool.filter((challenge) => !challenge.special);
-  const weighted = [...regular, ...regular, ...pool.filter((challenge) => challenge.special)];
+  const recent = new Set(recentChallenges.filter(Boolean));
+  // Prefer a fresh challenge when the season still has eligible alternatives.
+  // Recency is a soft constraint: it never empties the scheduler's candidate pool.
+  const fresh = pool.filter((challenge) => !recent.has(challenge.kind));
+  const scheduled = fresh.length ? fresh : pool;
+  const regular = scheduled.filter((challenge) => !challenge.special);
+  const weighted = [...regular, ...regular, ...scheduled.filter((challenge) => challenge.special)];
   return weighted[randomInt(0, weighted.length - 1, rng)] ?? CHALLENGE_DEFINITIONS[0];
 }
 
