@@ -276,6 +276,10 @@ export function resolveJudgingFormat(rng: () => number = Math.random): JudgingFo
   return "STANDARD";
 }
 
+export function shouldUseTeamChallenge(episodeNumber: number, activeCount: number, rng: () => number = Math.random): boolean {
+  return episodeNumber > 1 && activeCount >= 6 && randomInt(0, 99, rng) < 18;
+}
+
 export function applyRelationshipInfluence<T extends PerformanceScore>(
   scores: T[],
   relationships: Array<{ a: string; b: string; type: string; strength: number }>,
