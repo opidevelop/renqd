@@ -33,6 +33,7 @@ const strong = { ...DEFAULT_QUEEN_SKILLS, acting: 14 };
 assert.ok(scoreChallengePerformance(acting, strong, rng) < scoreChallengePerformance(acting, weak, rng));
 assert.ok(scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 15 }, rng) < scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 1 }, rng));
 assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 20, unfavoritism: 20, riggory: true }, rng), 4);
+assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 5, unfavoritism: 2, riggory: false }, rng), 7);
 assert.equal(combineChallengeAndRunway(20, 10, 5, true), 10);
 assert.equal(combineChallengeAndRunway(20, 10, 5, false), 15);
 
