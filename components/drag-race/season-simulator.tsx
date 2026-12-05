@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FranchiseBanner } from "@/components/franchise-banner";
 import {createClient} from "@/lib/supabase/client";
 import {FranchisePicker} from "@/components/drag-race/franchise-picker";
-import { CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, MINI_CHALLENGES, chooseChallenge, getFinaleTarget, getGoldenBeaverEpisodeLimit, getImmunityEpisodeLimit, rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, assignRandomChocolateQueen, resolveQueenSkills, resolveRandomFinale, resolveRandomReturningFormat, resolveDoubleOutcome, scoreLipsyncPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, type QueenMomentum, validateSeasonConfig, type ChallengeKind, type FinaleFormat, type QueenSkills, type SeasonSimulatorConfig, SKILL_KEYS } from "@/lib/drag-race/season-simulator-engine";
+import { CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, MINI_CHALLENGES, chooseChallenge, getFinaleTarget, getGoldenBeaverEpisodeLimit, getImmunityEpisodeLimit, rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, assignRandomChocolateQueen, resolveQueenSkills, resolveRandomFinale, resolveRandomReturningFormat, resolveDoubleOutcome, scoreLipsyncPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, usesNoEliminationEpisode, type QueenMomentum, validateSeasonConfig, type ChallengeKind, type FinaleFormat, type QueenSkills, type SeasonSimulatorConfig, SKILL_KEYS } from "@/lib/drag-race/season-simulator-engine";
 
 import { buildEpisodeNarrative as buildContextualEpisodeNarrative, type EpisodeNarrativeSections } from "@/lib/drag-race/season-simulator-narrative";
 import {sortTrackRecordQueens,type TrackRecordPlacementScore} from "@/lib/drag-race/track-record";
@@ -190,7 +190,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const bottomThree=[...new Set([...ranked.bottomIds,...(ranked.lowId?[ranked.lowId]:[])])];
   const saveType=config.goldenBeaver&&number<=getGoldenBeaverEpisodeLimit(cast.length)?"GOLDEN_BEAVER":config.immunity&&number<=getImmunityEpisodeLimit(cast.length)?"IMMUNITY":null;
   const doublePremiere=["DOUBLE","DOUBLE_NO_ELIMINATION","DOUBLE_TALENT_SHOW","DOUBLE_GIRL_GROUPS","RATE_A_QUEEN"].includes(config.premiereFormat)&&premiereGroupTwo.length>0&&number<=2;
-  const noElimination=(number===1&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"))||doublePremiere||config.seasonFormat==="THAILAND"||config.seasonFormat==="ALL_WINNERS"||slayOffEpisode||porkchopPremiereGroup;
+  const noElimination=(number===1&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"))||doublePremiere||usesNoEliminationEpisode(config.seasonFormat)||slayOffEpisode||porkchopPremiereGroup;
   const bottomIds=noElimination?[]:saveType?bottomThree:config.premiereFormat==="UK3"&&number===1?bottomThree:ranked.bottomIds;
   const twoWinnerEpisode=slayOffEpisode||porkchopPremiereGroup||((number===1)&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"||config.premiereFormat==="UK3"))||config.seasonFormat==="THAILAND"||config.seasonFormat==="LIPSYNC_FOR_YOUR_LEGACY"||config.seasonFormat==="ALL_WINNERS"||doublePremiere;
   const challengeWinnerIds=config.seasonFormat==="TEAMS"?ranked.winnerIds:getChallengeWinnerCandidateIds(ranked,twoWinnerEpisode?2:3);
@@ -432,7 +432,7 @@ function createTrackRecord(){
   if(!pendingPorkchop||porkchopPairs.some((pair,index)=>!porkchopSelections[index]||!pair.includes(porkchopSelections[index])))return;
   const winners=porkchopPairs.map((_,index)=>porkchopSelections[index]);const losers=porkchopPairs.flat().filter(id=>!winners.includes(id));
   setPendingPorkchop(false);setActiveIds(winners);setPremiereGroupTwo(losers);setPremiereSurvivors([]);setEpisodeNumber(1);setCurrentEpisode(null);setEpisodeStep(0);
-  if(sessionId){const state={stage:"EPISODES",config,cast,lateQueenId,episodes,activeIds:winners,premiereGroupTwo:losers,premiereSurvivors:[],eliminatedIds,relationships,episodeNumber:1,pendingPorkchop:false,porkchopPairs,porkchopSelections};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Il torneo Porkchop è stato registrato, ma il salvataggio temporaneo non è riuscito.");}
+  if(sessionId){const state={stage:"EPISODES",config,cast,lateQueenId,episodes,activeIds:winners,premiereGroupTwo:losers,premiereSurvivors:[],eliminatedIds,relationships,queenMomentum,episodeNumber:1,pendingPorkchop:false,porkchopPairs,porkchopSelections};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Il torneo Porkchop è stato registrato, ma il salvataggio temporaneo non è riuscito.");}
  }
  async function confirmReunionWinner(id:string){if(!eliminatedIds.includes(id))return;setReunionWinnerId(id);setReunionDone(true);await saveSeason(true,id);}
  async function confirmReturningQueen(id:string){
@@ -441,7 +441,7 @@ function createTrackRecord(){
   const isLala=pendingReturnReason==="LALAPARUZA_SMACKDOWN";
   setActiveIds(nextActive);setEliminatedIds(nextEliminated);setPendingReturning(false);setReturningQueenChoice("");if(isLala)setLalaparuzaDone(true);else setReturningUsed(true);setPendingReturnReason(null);
   setNotice(`${queenMap.get(id)?.name??"La Queen"} rientra ufficialmente nella competizione.`);
-  if(sessionId){const state={stage:"EPISODES",config,cast,episodes,activeIds:nextActive,eliminatedIds:nextEliminated,relationships,currentEpisode:null,episodeNumber,resolvedFinaleFormat,resolvedReturningFormat,starScores,fameScores,pendingPlatinumPlunger,platinumPlungerHolders,platinumPlungerUsedIds,pendingReturning:false,pendingReturnReason:null,pendingFameGames,fameGamesDone,lalaparuzaDone:isLala?true:lalaparuzaDone,chocolateUsed,premiereGroupTwo,premiereSurvivors,returningUsed:isLala?returningUsed:true};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Rientro registrato, ma il salvataggio temporaneo non è riuscito.");}
+  if(sessionId){const state={stage:"EPISODES",config,cast,episodes,activeIds:nextActive,eliminatedIds:nextEliminated,relationships,queenMomentum,currentEpisode:null,episodeNumber,resolvedFinaleFormat,resolvedReturningFormat,starScores,fameScores,pendingPlatinumPlunger,platinumPlungerHolders,platinumPlungerUsedIds,pendingReturning:false,pendingReturnReason:null,pendingFameGames,fameGamesDone,lalaparuzaDone:isLala?true:lalaparuzaDone,chocolateUsed,premiereGroupTwo,premiereSurvivors,returningUsed:isLala?returningUsed:true};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Rientro registrato, ma il salvataggio temporaneo non è riuscito.");}
  }
  async function choosePlatinumPlungerTarget(targetId:string){
   const holderId=platinumPlungerHolders[0];
@@ -456,7 +456,7 @@ function createTrackRecord(){
  async function confirmFameGamesWinner(id:string){
   if(!pendingFameGames||!eliminatedIds.includes(id))return;
   setFameGamesWinnerId(id);setPendingFameGames(false);setFameGamesDone(true);setStage("finale");setNotice(`${queenMap.get(id)?.name??"La Queen"} vince i Fame Games.`);
-  if(sessionId){const state={stage:"FINALE",config,cast,episodes,activeIds,eliminatedIds,relationships,currentEpisode:null,episodeNumber,finalists,resolvedFinaleFormat,resolvedReturningFormat,starScores,fameScores,pendingFameGames:false,fameGamesDone:true,fameGamesWinnerId:id,chocolateUsed,premiereGroupTwo,premiereSurvivors,returningUsed};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Fame Games registrati, ma il salvataggio temporaneo non è riuscito.");}
+  if(sessionId){const state={stage:"FINALE",config,cast,episodes,activeIds,eliminatedIds,relationships,queenMomentum,currentEpisode:null,episodeNumber,finalists,resolvedFinaleFormat,resolvedReturningFormat,starScores,fameScores,pendingFameGames:false,fameGamesDone:true,fameGamesWinnerId:id,chocolateUsed,premiereGroupTwo,premiereSurvivors,returningUsed};const {error}=await db.rpc("drag_race_update_session",{p_session_id:sessionId,p_state:state,p_status:"ACTIVE",p_summary:null});if(error)setNotice("Fame Games registrati, ma il salvataggio temporaneo non è riuscito.");}
  }
 
  async function abandonSeason(){
