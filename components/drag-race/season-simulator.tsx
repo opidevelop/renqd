@@ -30,7 +30,8 @@ type SimEpisode={
 };
 type SimulatorFormConfig=SeasonSimulatorConfig&{queenCount:string;customCount:string;chocolateQueenId:string};
 type SavedSummary={id:string;title:string;created_at:string;statistics:Record<string,unknown>};
-type Props={userId:string;franchises:Franchise[];seasons:SeasonOption[];queens:Queen[];savedSeasons:SavedSummary[];scoringRules:TrackRecordPlacementScore[]};
+type ActiveSessionSummary={id:string;created_at:string;config:Record<string,unknown>;state:Record<string,unknown>};
+type Props={userId:string;franchises:Franchise[];seasons:SeasonOption[];queens:Queen[];savedSeasons:SavedSummary[];activeSessions:ActiveSessionSummary[];scoringRules:TrackRecordPlacementScore[]};
 const CHALLENGES=["Design challenge","Ball","Snatch Game","Acting challenge","Comedy challenge","Roast","Rusical","Girl groups","Improv","Branding challenge","Makeover","Sewing challenge","Advert challenge","Talent show","Interview"];
 const MINI=["Reading challenge","Photo shoot","Mini ball","Dance challenge","Improv rapido","Quiz backstage","Runway sprint"];
 const RELATIONS=["Amiche","Alleate","Rivali","Nemiche","Ex","Mentor e protetta","Crush","Familiari","In competizione"];
@@ -38,7 +39,7 @@ const shuffle=<T,>(items:T[])=>{const out=[...items];for(let i=out.length-1;i>0;
 const pick=<T,>(items:T[])=>items.length?items[Math.floor(Math.random()*items.length)]:undefined;
 const comments=["Una performance precisa, carismatica e memorabile.","Il look racconta una storia, ma l'esecuzione può crescere.","Hai centrato il brief con personalità.","C'è un'idea forte, serve più controllo sul risultato.","La tua presenza scenica ha dominato la stanza.","Un risultato altalenante: alcuni momenti brillano, altri meno."];
 const blankConfig:SimulatorFormConfig={queenCount:"12",customCount:"12",premiereFormat:"NORMAL",returningFormat:"NONE",seasonFormat:"REGULAR",finaleFormat:"TOP3",disableDouble:false,challengeRiggory:false,lipsyncRiggory:false,immunity:false,goldenBeaver:false,fameGames:false,lalaparuzaSmackdown:false,slayOff:false,reunionSmackdown:false,chocolateBar:false,chocolateMode:"RANDOM",chocolateQueenId:"",solidBackground:false};
-export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedSeasons,scoringRules}:Props){
+export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedSeasons,activeSessions,scoringRules}:Props){
  const db=useMemo(()=>createClient(),[]);
  const [stage,setStage]=useState<"setup"|"cast"|"episodes"|"finale"|"reunion"|"saved">("setup");const [episodeStep,setEpisodeStep]=useState(0);const [lipsyncStarted,setLipsyncStarted]=useState(false);const [lipsyncReady,setLipsyncReady]=useState(false);const [lipsyncRandomizing,setLipsyncRandomizing]=useState(false);const episodeAudioRef=useRef<HTMLAudioElement|null>(null);const finaleAudioRef=useRef<HTMLAudioElement|null>(null);const lipsyncTimerRef=useRef<number|null>(null);const finaleTimerRef=useRef<number|null>(null);
  const [config,setConfig]=useState<SimulatorFormConfig>({...blankConfig});
@@ -250,7 +251,40 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   if(error){setNotice("Impossibile avviare la stagione: "+error.message);setBusy(false);return;}
   setConfig(old=>({...old,chocolateQueenId}));setCast(chosen);setRelationships(initialRelationships);setQueenMomentum({});setActiveIds(initialActiveIds);setPremiereGroupTwo(groupTwo.map(q=>q.id));setPremiereSurvivors([]);setEliminatedIds([]);setEpisodes([]);setEpisodeNumber(1);setSessionId(String(data));setUsedSongIds([]);setFinaleSong(null);setFinaleLipsyncStarted(false);setFinaleLipsyncReady(false);setFinaleRound("FINAL");setFinalePairings([]);setFinalePairIndex(0);setFinaleSemifinalWinners([]);setWinnerId("");setRunnerUpId("");setThirdId("");setLegacyEliminationId("");setReturningUsed(false);setPendingReturning(false);setPendingReturnReason(null);setPendingFameGames(false);setPendingPorkchop(porkchopMode);setPorkchopPairs(porkchopPairList);setPorkchopSelections({});setFameGamesDone(false);setFameGamesWinnerId("");setLalaparuzaDone(false);setSlayOffDone(false);setReunionDone(false);setReunionWinnerId("");setReturningQueenChoice("");setJuryVotes({});setJuryTopTwo([]);setResolvedFinaleFormat(finaleResolved);setResolvedReturningFormat(returningResolved);setStarScores({});setPendingPlatinumPlunger(false);setPlatinumPlungerHolders([]);setPlatinumPlungerUsedIds([]);setChocolateUsed(false);setFameScores({});setStage("episodes");setCurrentEpisode(null);setEpisodeStep(0);setBottomSaveMode("NONE");setEliminationChoiceMode("NONE");setTopWinnerManualPick(false);setBusy(false);
  }
- async function prepareEpisode(){
+ async function resumeSession(session:ActiveSessionSummary){
+  const state=session.state??{};
+  const snapshot=(state.config??session.config??{}) as Partial<SimulatorFormConfig>&{franchises?:string[];castMode?:"RANDOM"|"CUSTOM"|"BY_SEASON"};
+  const restoredCast=Array.isArray(state.cast)?state.cast as Queen[]:[];
+  const restoredEpisodes=Array.isArray(state.episodes)?state.episodes as SimEpisode[]:[];
+  const restoredConfig:SimulatorFormConfig={...blankConfig,...snapshot,queenCount:String(snapshot.queenCount??restoredCast.length??12),customCount:String(snapshot.customCount??12),chocolateQueenId:String(snapshot.chocolateQueenId??"")};
+  setConfig(restoredConfig);
+  setSelectedFranchises(Array.isArray(snapshot.franchises)?snapshot.franchises:franchises.map(item=>item.code));
+  setCastMode(snapshot.castMode??"CUSTOM");
+  setCast(restoredCast);setCastSlots(restoredCast);setSelectedIds(restoredCast.map(queen=>queen.id));
+  setCustomQueens(restoredCast.filter(queen=>queen.custom));
+  setRelationships(Array.isArray(state.relationships)?state.relationships as Relationship[]:[]);
+  setQueenMomentum((state.queenMomentum??{}) as Record<string,QueenMomentum>);
+  setActiveIds(Array.isArray(state.activeIds)?state.activeIds as string[]:[]);
+  setEliminatedIds(Array.isArray(state.eliminatedIds)?state.eliminatedIds as string[]:[]);
+  setEpisodes(restoredEpisodes);setEpisodeNumber(Number(state.episodeNumber??restoredEpisodes.length+1));
+  setCurrentEpisode((state.currentEpisode??null) as SimEpisode|null);setEpisodeStep(Number(state.episodeStep??0));
+  setSessionId(session.id);setLateQueenId(String(state.lateQueenId??""));
+  setResolvedFinaleFormat((state.resolvedFinaleFormat??snapshot.resolvedFinaleFormat??null) as Exclude<FinaleFormat,"RANDOM">|null);
+  setResolvedReturningFormat((state.resolvedReturningFormat??snapshot.resolvedReturningFormat??null) as SeasonSimulatorConfig["returningFormat"]|null);
+  setStarScores((state.starScores??{}) as Record<string,number>);setFameScores((state.fameScores??{}) as Record<string,number>);
+  setPendingPlatinumPlunger(Boolean(state.pendingPlatinumPlunger));setPlatinumPlungerHolders((state.platinumPlungerHolders??[]) as string[]);setPlatinumPlungerUsedIds((state.platinumPlungerUsedIds??[]) as string[]);
+  setChocolateUsed(Boolean(state.chocolateUsed));setPremiereGroupTwo((state.premiereGroupTwo??[]) as string[]);setPremiereSurvivors((state.premiereSurvivors??[]) as string[]);
+  setReturningUsed(Boolean(state.returningUsed));setPendingReturning(Boolean(state.pendingReturning));setPendingReturnReason((state.pendingReturnReason??null) as "RETURN_FORMAT"|"LALAPARUZA_SMACKDOWN"|null);
+  setPendingFameGames(Boolean(state.pendingFameGames));setPendingPorkchop(Boolean(state.pendingPorkchop));setPorkchopPairs((state.porkchopPairs??[]) as string[][]);setPorkchopSelections((state.porkchopSelections??{}) as Record<number,string>);
+  setFameGamesDone(Boolean(state.fameGamesDone));setFameGamesWinnerId(String(state.fameGamesWinnerId??""));setLalaparuzaDone(Boolean(state.lalaparuzaDone));setSlayOffDone(Boolean(state.slayOffDone));
+  setReunionDone(Boolean(state.reunionDone));setReunionWinnerId(String(state.reunionWinnerId??""));setJuryVotes((state.juryVotes??{}) as Record<string,number>);setJuryTopTwo((state.juryTopTwo??[]) as string[]);
+  setFinalists((state.finalists??[]) as string[]);setFinaleRound((state.finaleRound??"FINAL") as "SEMIFINALS"|"FINAL");setFinalePairings((state.finalePairings??[]) as string[][]);setFinalePairIndex(Number(state.finalePairIndex??0));setFinaleSemifinalWinners((state.finaleSemifinalWinners??[]) as string[]);
+  setWinnerId(String(state.winnerId??""));setRunnerUpId(String(state.runnerUpId??""));setThirdId(String(state.thirdId??""));
+  setFinaleSong((state.finaleSong??null) as Song|null);setUsedSongIds(restoredEpisodes.flatMap(episode=>episode.songId?[episode.songId]:[]));
+  setFinaleLipsyncStarted(false);setFinaleLipsyncReady(false);setFinaleManualPick(false);setLipsyncStarted(false);setLipsyncReady(false);setBottomSaveMode("NONE");setEliminationChoiceMode("NONE");setTopWinnerManualPick(false);
+  setStage(state.stage==="FINALE"?"finale":"episodes");setNotice("Sessione ripristinata: puoi continuare dal punto in cui eri arrivata.");
+ }
+ function prepareEpisode(){
    if(!activeIds.length){setNotice("Non ci sono Queen in gara.");return;}
    setBusy(true);setNotice("");setEpisodeStep(0);setLipsyncStarted(false);setLipsyncReady(false);setBottomSaveMode("NONE");setEliminationChoiceMode("NONE");
    const episode=generateEpisode(episodeNumber,activeIds);
@@ -512,6 +546,7 @@ function createTrackRecord(){
  return <main className="ss-page drag-race-pop-season-sim">
   <Link className="drag-back" href="/drag-race"><ArrowLeft size={16}/> Drag Race</Link>
   <FranchiseBanner bannerId="drag-race-season-simulator" theme="drag" background="/images/banners/drag-race/dragrace_4.webp" title={<>Make <em>herstory.</em></>} description="Crea il cast, costruisci le relazioni e guida ogni episodio fino alla corona." characters={[{src:"/images/banners/drag-race/queens/maitetxu.webp"},{src:"/images/banners/drag-race/queens/flesh.webp"}]} />
+  {activeSessions.length>0&&stage==="setup"&&<section className="ss-saved-strip"><div><strong>Sessioni in corso</strong><small>Riprendi una stagione non completata</small></div><div className="ss-saved-session-list">{activeSessions.map(session=><button type="button" key={session.id} onClick={()=>resumeSession(session)}><strong>{Array.isArray(session.state.cast)?session.state.cast.length:0} Queen · {Array.isArray(session.state.episodes)?session.state.episodes.length:0} episodi</strong><small>{new Date(session.created_at).toLocaleString("it-IT")}</small><span>Riprendi</span></button>)}</div></section>}
   {savedSeasons.length>0&&stage==="setup"&&<section className="ss-saved-strip"><div><strong>Le tue stagioni</strong><small>Archivio personale · sola lettura</small></div><Link href="/drag-race/season-simulator/saved">Vedi archivio <ArrowRight size={15}/></Link></section>}
   {stage==="setup"&&<section className="ss-panel ss-setup-panel">
    <div className="ss-step-label">01 · SEASON CONFIGURATION</div>
