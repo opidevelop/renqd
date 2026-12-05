@@ -316,15 +316,15 @@ export function chooseReturningQueen(
       if (episode.placements?.[id] === "BTM2" || episode.placements?.[id] === "LOW") bottoms.set(id, (bottoms.get(id) ?? 0) + 1);
     }
   }
-  const score = (id: string) => {
+  const scoreById = new Map(eliminatedIds.map(id => {
     const allies = relationships.reduce((sum, rel) => {
       if (rel.a !== id && rel.b !== id) return sum;
       const positive = ["Amiche", "Alleate", "Mentor e protetta", "Familiari", "Crush"].includes(rel.type);
       return sum + (positive ? rel.strength : -rel.strength) / 100;
     }, 0);
-    return (wins.get(id) ?? 0) * 4 - (bottoms.get(id) ?? 0) * 1.5 + allies + rng() * 0.75;
-  };
-  return [...eliminatedIds].sort((a, b) => score(b) - score(a))[0] ?? null;
+    return [id, (wins.get(id) ?? 0) * 4 - (bottoms.get(id) ?? 0) * 1.5 + allies + rng() * 0.75] as const;
+  }));
+  return [...eliminatedIds].sort((a, b) => (scoreById.get(b) ?? 0) - (scoreById.get(a) ?? 0))[0] ?? null;
 }
 
 export function rankFinalists(
