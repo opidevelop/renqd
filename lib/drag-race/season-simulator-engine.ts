@@ -324,6 +324,10 @@ export function scoreFameGamesRunway(queen: SimulatorQueen, rng: () => number = 
   return scoreRunwayPerformance(skills, rng);
 }
 
+export function usesNoEliminationEpisode(format: SeasonFormat): boolean {
+  return format === "THAILAND" || format === "ALL_WINNERS";
+}
+
 export function getFinaleTarget(format: FinaleFormat): number {
   switch (format) {
     case "TOP5": return 5;
