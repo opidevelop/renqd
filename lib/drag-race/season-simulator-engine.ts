@@ -132,7 +132,8 @@ export const CHALLENGE_DEFINITIONS: ChallengeDefinition[] = [
   { kind: "SNATCH_GAME", label: "Snatch Game", min: 25, max: 45, skills: ["improv", "comedy"], special: true, maxPerSeason: 2 },
   { kind: "SNATCH_GAME_OF_LOVE", label: "Snatch Game of Love", min: 25, max: 45, skills: ["improv", "comedy"], special: true, maxPerSeason: 1 },
   { kind: "STAND_UP", label: "Stand Up", min: 15, max: 35, skills: ["comedy"], maxPerSeason: 2 },
-  { kind: "TALENT_SHOW", label: "Talent Show", min: 15, max: 35, skills: [], special: true, maxPerSeason: 1 },
+  { kind: "LIPSYNC_SMACKDOWN", label: "Lip-Sync Smackdown", min: 0, max: 15, skills: ["lipsync"], special: true, noSeparateRunway: true, maxPerSeason: 1 },
+  { kind: "TALENT_SHOW", label: "Talent Show", min: 40, max: 70, skills: ["acting", "comedy", "dance", "design", "improv", "lipsync"], special: true, noSeparateRunway: true, maxPerSeason: 1 },
   { kind: "THE_BITCHELOR", label: "The Bitchelor", min: 25, max: 45, skills: ["improv", "acting"], special: true, maxPerSeason: 1 },
   { kind: "THE_BOSSY_ROSSY_SHOW", label: "The Bossy Rossy Show", min: 25, max: 45, skills: ["improv", "acting"], special: true, maxPerSeason: 1 },
 ];
@@ -174,14 +175,30 @@ export function scoreChallengePerformance(
   skills: QueenSkills,
   rng: () => number = Math.random,
 ): number {
-  const skillTotal = challenge.kind === "TALENT_SHOW"
-    ? randomInt(1, 35, rng)
-    : challenge.skills.reduce((sum, skill) => sum + skills[skill], 0);
+  const skillTotal = challenge.skills.reduce((sum, skill) => sum + skills[skill], 0);
   return randomInt(challenge.min, challenge.max, rng) - skillTotal;
 }
 
 export function scoreRunwayPerformance(skills: QueenSkills, rng: () => number = Math.random): number {
   return randomInt(12, 35, rng) - skills.runway;
+}
+
+export type QueenMomentum = { favoritism: number; unfavoritism: number };
+
+export function updateQueenMomentum(
+  current: QueenMomentum = { favoritism: 0, unfavoritism: 0 },
+  placement: string | null | undefined,
+): QueenMomentum {
+  switch (placement) {
+    case "WIN":
+      return { favoritism: current.favoritism + 5, unfavoritism: current.unfavoritism };
+    case "HIGH":
+      return { favoritism: current.favoritism + 1, unfavoritism: current.unfavoritism };
+    case "LOW":
+      return { favoritism: current.favoritism, unfavoritism: current.unfavoritism + 1 };
+    default:
+      return current;
+  }
 }
 
 export function scoreLipsyncPerformance(
@@ -305,6 +322,10 @@ export function rankLipsyncShowdown(queens: SimulatorQueen[], rng: () => number 
 export function scoreFameGamesRunway(queen: SimulatorQueen, rng: () => number = Math.random): number {
   const skills = resolveQueenSkills(queen.name, queen.skills, queen.aliases).skills;
   return scoreRunwayPerformance(skills, rng);
+}
+
+export function usesNoEliminationEpisode(format: SeasonFormat): boolean {
+  return format === "THAILAND" || format === "ALL_WINNERS";
 }
 
 export function getFinaleTarget(format: FinaleFormat): number {

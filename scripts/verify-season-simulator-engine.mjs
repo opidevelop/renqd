@@ -5,7 +5,7 @@ import {
   combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
   rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, resolveDoubleOutcome, resolveQueenSkills,
   resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
-  scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, validateSeasonConfig,
+  scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, usesNoEliminationEpisode, validateSeasonConfig,
 } from '../lib/drag-race/season-simulator-engine.ts';
 
 const rng = () => 0.5;
@@ -33,10 +33,31 @@ const strong = { ...DEFAULT_QUEEN_SKILLS, acting: 14 };
 assert.ok(scoreChallengePerformance(acting, strong, rng) < scoreChallengePerformance(acting, weak, rng));
 assert.ok(scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 15 }, rng) < scoreRunwayPerformance({ ...DEFAULT_QUEEN_SKILLS, runway: 1 }, rng));
 assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 20, unfavoritism: 20, riggory: true }, rng), 4);
+assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 5, unfavoritism: 2, riggory: false }, rng), 7);
 assert.equal(combineChallengeAndRunway(20, 10, 5, true), 10);
 assert.equal(combineChallengeAndRunway(20, 10, 5, false), 15);
 
 const cast = Array.from({ length: 12 }, (_, i) => queen(`q${i}`, `Jujubee ${i}`, { ...DEFAULT_QUEEN_SKILLS, acting: i }));
+
+const talentShow = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'TALENT_SHOW');
+assert.ok(talentShow);
+assert.deepEqual(talentShow.skills, ['acting', 'comedy', 'dance', 'design', 'improv', 'lipsync']);
+const talentStrong = { ...DEFAULT_QUEEN_SKILLS, acting: 15, comedy: 15, dance: 15, design: 15, improv: 15, lipsync: 15 };
+const talentWeak = { ...DEFAULT_QUEEN_SKILLS, acting: 1, comedy: 1, dance: 1, design: 1, improv: 1, lipsync: 1 };
+assert.ok(scoreChallengePerformance(talentShow, talentStrong, rng) < scoreChallengePerformance(talentShow, talentWeak, rng), 'Talent Show must reward all six source skills');
+
+const lipsyncSmackdown = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'LIPSYNC_SMACKDOWN');
+assert.ok(lipsyncSmackdown, 'Slay Off must have a dedicated challenge definition');
+assert.equal(lipsyncSmackdown.label, 'Lip-Sync Smackdown');
+assert.equal(rankLipsyncShowdown(cast.slice(0, 4), rng).challenge.kind, 'LIPSYNC_SMACKDOWN');
+assert.equal(usesNoEliminationEpisode('THAILAND'), true);
+assert.equal(usesNoEliminationEpisode('ALL_WINNERS'), true);
+assert.equal(usesNoEliminationEpisode('REGULAR'), false);
+
+assert.deepEqual(updateQueenMomentum({ favoritism: 0, unfavoritism: 0 }, 'WIN'), { favoritism: 5, unfavoritism: 0 });
+assert.deepEqual(updateQueenMomentum({ favoritism: 5, unfavoritism: 0 }, 'HIGH'), { favoritism: 6, unfavoritism: 0 });
+assert.deepEqual(updateQueenMomentum({ favoritism: 6, unfavoritism: 0 }, 'LOW'), { favoritism: 6, unfavoritism: 1 });
+assert.deepEqual(updateQueenMomentum({ favoritism: 6, unfavoritism: 1 }, 'SAFE'), { favoritism: 6, unfavoritism: 1 });
 const ranked = rankEpisodePerformances(cast, acting, { rng, challengeRiggory: true });
 assert.equal(ranked.scores.length, 12);
 assert.equal(ranked.winnerIds.length, 1);
