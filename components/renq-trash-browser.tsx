@@ -44,27 +44,22 @@ export function RenqTrashBrowser({ initialItems }: { initialItems: TrashItem[] }
     if (busyId || busyAll || !items.length) return;
     if (actionName === "permanently-delete-renq" && !(await confirm({title:"Svuotare il cestino?",description:"Tutti i Renq presenti nel cestino e i relativi dati verranno eliminati definitivamente. Questa operazione non può essere annullata.",confirmLabel:"Svuota cestino",tone:"danger"}))) return;
     setBusyAll(true); setError(""); setMessage("");
-    const completed = new Set<string>();
-    const failures: string[] = [];
-    const warnings: string[] = [];
-    for (const item of items) {
-      try {
-        const warning = await runAction(item, actionName);
-        if (warning) warnings.push(item.title + ": " + warning);
-        completed.add(item.id);
-      } catch (cause) {
-        failures.push(item.title + ": " + (cause instanceof Error ? cause.message : "operazione non riuscita"));
-      }
+    try {
+      const bulkActionName = actionName === "restore-renq" ? "restore-all-renqs" : "empty-trash";
+      const response = await fetch("/api/rankings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: bulkActionName })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Operazione non riuscita.");
+      setItems([]);
+      setMessage(result.warning ?? (actionName === "restore-renq" ? "Tutti i Renq sono stati ripristinati." : "Cestino svuotato."));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Operazione non riuscita.");
+    } finally {
+      setBusyAll(false);
     }
-    setItems(current => current.filter(item => !completed.has(item.id)));
-    if (failures.length) {
-      setError("Operazione completata solo in parte. " + failures.slice(0, 3).join(" · ") + (failures.length > 3 ? " · e altri " + (failures.length - 3) : ""));
-    } else if (warnings.length) {
-      setMessage(warnings.slice(0, 2).join(" · ") + (warnings.length > 2 ? " · e altri " + (warnings.length - 2) : ""));
-    } else {
-      setMessage(actionName === "restore-renq" ? "Tutti i Renq sono stati ripristinati." : "Cestino svuotato.");
-    }
-    setBusyAll(false);
   }
 
   return <main className="my-renqs-page renq-trash-page">
