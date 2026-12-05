@@ -12,7 +12,9 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
-  const isRecovery = Boolean(tokenHash && url.searchParams.get("next") === "/reset-password");
+  // Supabase's SSR/PKCE recovery flow returns a "code" to the redirect URL.
+  // The server-generated next path distinguishes it from email confirmation.
+  const isRecovery = url.searchParams.get("next") === "/reset-password";
   const next = isRecovery ? "/reset-password" : "/home";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -56,7 +58,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=callback", request.url));
   }
 
-  if (code) {
+  // Recovery must reach the password form even when profile approval is pending.
+  // Normal email-confirmation callbacks continue to enforce the approval gate.
+  if (code && !isRecovery) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.redirect(new URL("/login?error=profile", request.url));
 
