@@ -284,7 +284,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   setFinaleLipsyncStarted(false);setFinaleLipsyncReady(false);setFinaleManualPick(false);setLipsyncStarted(false);setLipsyncReady(false);setBottomSaveMode("NONE");setEliminationChoiceMode("NONE");setTopWinnerManualPick(false);
   setStage(state.stage==="FINALE"?"finale":"episodes");setNotice("Sessione ripristinata: puoi continuare dal punto in cui eri arrivata.");
  }
- function prepareEpisode(){
+ async function prepareEpisode(){
    if(!activeIds.length){setNotice("Non ci sono Queen in gara.");return;}
    setBusy(true);setNotice("");setEpisodeStep(0);setLipsyncStarted(false);setLipsyncReady(false);setBottomSaveMode("NONE");setEliminationChoiceMode("NONE");
    const episode=generateEpisode(episodeNumber,activeIds);
