@@ -301,7 +301,7 @@ export function applyRelationshipInfluence<T extends PerformanceScore>(
 
 export function chooseReturningQueen(
   eliminatedIds: string[],
-  episodes: Array<{ placements?: Record<string, string>; challengeWinnerId?: string; lipsyncWinnerId?: string }>,
+  episodes: Array<{ placements?: Record<string, string>; challengeWinnerId?: string; lipsyncWinnerId?: string | null }>,
   relationships: Array<{ a: string; b: string; type: string; strength: number }>,
   rng: () => number = Math.random,
 ): string | null {
@@ -333,7 +333,7 @@ export function rankFinalists(
   format = "STANDARD",
 ): string[] {
   const metrics = ids.map(id => {
-    const placements = episodes.map(ep => ep.placements?.[id]).filter((p): p is string => Boolean(p) && Object.prototype.hasOwnProperty.call(placementScores, p));
+    const placements = episodes.map(ep => ep.placements?.[id]).filter((p): p is string => typeof p === "string" && Object.prototype.hasOwnProperty.call(placementScores, p));
     const total = placements.reduce((sum, p) => sum + placementScores[p], 0);
     const wins = episodes.filter(ep => ep.challengeWinnerId === id || ep.placements?.[id] === "WIN").length;
     const high = episodes.filter(ep => ep.placements?.[id] === "HIGH").length;
