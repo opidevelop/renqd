@@ -335,7 +335,7 @@ export function rankFinalists(
   const metrics = ids.map(id => {
     const placements = episodes.map(ep => ep.placements?.[id]).filter((p): p is string => Boolean(p) && Object.prototype.hasOwnProperty.call(placementScores, p));
     const total = placements.reduce((sum, p) => sum + placementScores[p], 0);
-    const wins = episodes.filter(ep => ep.challengeWinnerId === id || ep.challengeWinnerIds?.includes(id)).length;
+    const wins = episodes.filter(ep => ep.challengeWinnerId === id || ep.placements?.[id] === "WIN").length;
     const high = episodes.filter(ep => ep.placements?.[id] === "HIGH").length;
     const bottom = episodes.filter(ep => ep.placements?.[id] === "BTM2" || ep.placements?.[id] === "LOW").length;
     return { id, average: placements.length ? total / placements.length : 0, wins, high, bottom, stars: stars[id] ?? 0 };
