@@ -180,3 +180,21 @@ Asset rights note: the visual reference repository had no LICENSE file. See publ
 - Added a blocking Platinum Plunger card and persisted its one-use-per-queen state.
 - Local checks passed: engine regression script, TypeScript, `git diff --check`, and full Next.js production build.
 - Remaining caveat: the live MyRainboww repository source for its latest features is not accessible; full parity for undocumented live-only twists cannot be asserted without the updated source archive or further black-box test cases.
+
+
+## Implementation checkpoint — 2026-12-05 (Renqd corrections)
+
+Applied on `main`:
+- Rate-A-Queen cover endpoint now redirects to the original poster URL of the first selected season; it no longer composes a branded SVG or overlays text.
+- Reveal cover headline explicitly uses white text so it remains legible over the dark cover scene.
+- Builder catalog and selected-item regions disable browser scroll anchoring, preventing dynamic list-height changes from moving the viewport during selection toggles.
+- Season Simulator stage step cards now retain an opaque dark surface while keeping the flat, gradient-free stage treatment and white text.
+- Manual challenge-winner candidates are derived only from the actual WIN/HIGH placement IDs; a four-Queen cast can no longer accidentally include a BOTTOM Queen.
+- No-elimination episodes now store only WIN/HIGH/SAFE placements, consistent with the empty bottom list and NO_ELIMINATION outcome.
+- Teams ranking now treats a two-team episode as winner vs. losing team, with no overlapping HIGH team. Three-team and four-team placement logic is kept distinct.
+- Added engine regression assertions for four-Queen winner eligibility and two-/three-team placement disjointness.
+
+Verification boundary:
+- These changes were prepared against the current `main` source. The repository connector does not provide a local checkout or a shell in which to run Next.js, TypeScript, ESLint, or browser tests. The GitHub Actions checks must therefore be inspected after the commit.
+- Full MyRainboww parity is not claimed. The audit above already identifies remaining format-specific gaps; the source runtime hash recorded there is from 2026-12-02 and must be refreshed before treating it as the definitive current source.
+- Teams elimination/lipsync behavior, exact Rate-A-Queen and UK3 round/scoring rules, Lipsync Assassin branches, All Winners star/Platinum Plunger rules, return-format trigger thresholds, finale tie-breaks, and browser-level save/restore still require dedicated source-backed verification.

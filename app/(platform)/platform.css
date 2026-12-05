@@ -1377,3 +1377,10 @@
 .rumix-lyrics-toggle{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#d96b8f;padding:2px 0;font-size:10px;font-weight:800;cursor:pointer}
 .rumix-lyrics-content{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid #d96b8f;padding:7px 10px;background:#faf4f7;border-radius:0 8px 8px 0;color:#3b3037;font-size:11px;line-height:1.55}
 .renq-reveal .rumix-lyrics-content,.saved-renq-reveal-page .rumix-lyrics-content{background:#24212a;color:#fff;border-left-color:#f0a2c2}
+
+
+/* Reveal cover: keep the opening headline readable over dark cover imagery. */
+.renq-reveal-slide.is-cover .renq-reveal-intro-copy h1{color:#fff}
+
+/* Dynamic catalog selection changes list height; do not let browser scroll anchoring move the page. */
+.builder-experience,.catalog-search-panel,.catalog-results,.artist-selected-list,.review-items-card,.review-item-list{overflow-anchor:none}

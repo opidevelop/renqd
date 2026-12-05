@@ -238,6 +238,36 @@ export function rankEpisodePerformances(
   return { challenge, scores, winnerIds, highIds, lowId, bottomIds, safeIds };
 }
 
+export function getChallengeWinnerCandidateIds(
+  ranked: Pick<RankedEpisode, "scores" | "winnerIds" | "highIds">,
+  limit = 3,
+): string[] {
+  const eligible = new Set([...ranked.winnerIds, ...ranked.highIds]);
+  return ranked.scores
+    .filter((score) => eligible.has(score.queenId))
+    .slice(0, Math.max(0, Math.floor(limit)))
+    .map((score) => score.queenId);
+}
+
+export function rankTeamGroups(teamGroups: string[][], scores: PerformanceScore[]) {
+  const scoreByQueen = new Map(scores.map((score) => [score.queenId, score.combinedScore]));
+  const rankedTeams = teamGroups
+    .map((ids) => ({
+      ids,
+      score: ids.reduce((sum, id) => sum + (scoreByQueen.get(id) ?? 0), 0) / Math.max(1, ids.length),
+    }))
+    .sort((a, b) => a.score - b.score);
+
+  return {
+    rankedTeams,
+    winnerIds: rankedTeams[0]?.ids ?? [],
+    // With only two teams there is no separate HIGH team: the runner-up is the losing team.
+    highIds: rankedTeams.length >= 3 ? rankedTeams[1]?.ids ?? [] : [],
+    bottomIds: rankedTeams.length >= 2 ? rankedTeams[rankedTeams.length - 1]?.ids ?? [] : [],
+    safeIds: rankedTeams.length >= 4 ? rankedTeams.slice(2, -1).flatMap((team) => team.ids) : [],
+  };
+}
+
 export function scoreAssassinBattle(
   challengeQueen: { skills: QueenSkills; favoritism?: number; unfavoritism?: number },
   assassin: { skills: QueenSkills; favoritism?: number; unfavoritism?: number },

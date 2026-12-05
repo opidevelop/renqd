@@ -3,7 +3,7 @@ import { SOURCE_QUEEN_STATS } from '../lib/drag-race/source-queen-stats.ts';
 import {
   CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, assignRandomChocolateQueen,
   combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
-  rankEpisodePerformances, rankLipsyncShowdown, resolveDoubleOutcome, resolveQueenSkills,
+  rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, resolveDoubleOutcome, resolveQueenSkills,
   resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
   scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, validateSeasonConfig,
 } from '../lib/drag-race/season-simulator-engine.ts';
@@ -56,6 +56,27 @@ for (const count of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
   const showdownBottom = new Set([...showdownResult.bottomIds, ...(showdownResult.lowId ? [showdownResult.lowId] : [])]);
   assert.equal([...showdownTop].some((id) => showdownBottom.has(id)), false, `Slay Off TOP/BOTTOM overlap with cast size ${count}`);
 }
+
+// Manual winner candidates must come only from the actual WIN/HIGH placement IDs.
+const fourQueens = cast.slice(0, 4);
+const fourQueenRanking = rankEpisodePerformances(fourQueens, acting, { rng, challengeRiggory: true });
+const fourQueenCandidates = getChallengeWinnerCandidateIds(fourQueenRanking, 3);
+assert.equal(fourQueenCandidates.length, 2);
+assert.deepEqual(new Set(fourQueenCandidates), new Set([...fourQueenRanking.winnerIds, ...fourQueenRanking.highIds]));
+assert.equal(fourQueenCandidates.some((id) => fourQueenRanking.bottomIds.includes(id) || id === fourQueenRanking.lowId), false);
+
+// A two-team episode has a winner and a losing team, not the same team marked HIGH and BOTTOM.
+const teamScores = ["a", "b", "c", "d", "e", "f"].map((queenId, index) => ({
+  queenId, challengeScore: index, runwayScore: 0, combinedScore: index,
+}));
+const twoTeamRanking = rankTeamGroups([["a", "b", "c"], ["d", "e", "f"]], teamScores);
+assert.deepEqual(twoTeamRanking.highIds, []);
+assert.deepEqual(twoTeamRanking.winnerIds, ["a", "b", "c"]);
+assert.deepEqual(twoTeamRanking.bottomIds, ["d", "e", "f"]);
+assert.equal(twoTeamRanking.winnerIds.some((id) => twoTeamRanking.bottomIds.includes(id)), false);
+const threeTeamRanking = rankTeamGroups([["a", "b"], ["c", "d"], ["e", "f"]], teamScores);
+assert.deepEqual(threeTeamRanking.highIds, ["c", "d"]);
+assert.deepEqual(threeTeamRanking.bottomIds, ["e", "f"]);
 
 const regular = { premiereFormat: 'NORMAL', returningFormat: 'NONE', seasonFormat: 'REGULAR', finaleFormat: 'TOP3', disableDouble: false, challengeRiggory: false, lipsyncRiggory: false, immunity: false, goldenBeaver: false, fameGames: false, lalaparuzaSmackdown: false, slayOff: false, reunionSmackdown: false, chocolateBar: false, chocolateMode: 'RANDOM', solidBackground: false };
 assert.deepEqual(validateSeasonConfig(regular, 12), []);
