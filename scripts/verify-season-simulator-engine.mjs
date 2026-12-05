@@ -5,7 +5,7 @@ import {
   combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
   rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, resolveDoubleOutcome, resolveQueenSkills,
   resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
-  scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, validateSeasonConfig,
+  scoreRunwayPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, usesNoEliminationEpisode, validateSeasonConfig,
 } from '../lib/drag-race/season-simulator-engine.ts';
 
 const rng = () => 0.5;
@@ -49,6 +49,9 @@ const lipsyncSmackdown = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'LIP
 assert.ok(lipsyncSmackdown, 'Slay Off must have a dedicated challenge definition');
 assert.equal(lipsyncSmackdown.label, 'Lip-Sync Smackdown');
 assert.equal(rankLipsyncShowdown(cast.slice(0, 4), rng).challenge.kind, 'LIPSYNC_SMACKDOWN');
+assert.equal(usesNoEliminationEpisode('THAILAND'), true);
+assert.equal(usesNoEliminationEpisode('ALL_WINNERS'), true);
+assert.equal(usesNoEliminationEpisode('REGULAR'), false);
 
 assert.deepEqual(updateQueenMomentum({ favoritism: 0, unfavoritism: 0 }, 'WIN'), { favoritism: 5, unfavoritism: 0 });
 assert.deepEqual(updateQueenMomentum({ favoritism: 5, unfavoritism: 0 }, 'HIGH'), { favoritism: 6, unfavoritism: 0 });
