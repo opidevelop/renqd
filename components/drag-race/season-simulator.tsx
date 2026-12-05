@@ -253,7 +253,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
  }
  async function resumeSession(session:ActiveSessionSummary){
   const state=session.state??{};
-  const snapshot=(state.config??session.config??{}) as Partial<SimulatorFormConfig>&{franchises?:string[];castMode?:"RANDOM"|"CUSTOM"|"BY_SEASON"};
+  const snapshot=(state.config??session.config??{}) as Partial<SimulatorFormConfig>&{franchises?:string[];castMode?:"RANDOM"|"CUSTOM"|"BY_SEASON";sourceSeasonId?:string|null;resolvedFinaleFormat?:Exclude<FinaleFormat,"RANDOM">|null;resolvedReturningFormat?:SeasonSimulatorConfig["returningFormat"]|null};
   const restoredCast=Array.isArray(state.cast)?state.cast as Queen[]:[];
   const restoredEpisodes=Array.isArray(state.episodes)?state.episodes as SimEpisode[]:[];
   const restoredConfig:SimulatorFormConfig={...blankConfig,...snapshot,queenCount:String(snapshot.queenCount??restoredCast.length??12),customCount:String(snapshot.customCount??12),chocolateQueenId:String(snapshot.chocolateQueenId??"")};
