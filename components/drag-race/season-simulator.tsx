@@ -174,7 +174,14 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const scheduledChallenge=chooseChallenge(history,Math.random,recentChallenges);
   const challenge=slayOffEpisode?CHALLENGE_DEFINITIONS.find(item=>item.kind==="LIPSYNC_SMACKDOWN")??scheduledChallenge:forcedKind?CHALLENGE_DEFINITIONS.find(item=>item.kind===forcedKind)??scheduledChallenge:scheduledChallenge;
   let ranked=slayOffEpisode?rankLipsyncShowdown(live):rankEpisodePerformances(live,challenge,{challengeRiggory:config.challengeRiggory});
-  if(!slayOffEpisode)ranked={...ranked,scores:applyRelationshipInfluence(ranked.scores,relationships)};
+  if(!slayOffEpisode){
+   const adjusted=applyRelationshipInfluence(ranked.scores,relationships);
+   const topCount=ranked.winnerIds.length+ranked.highIds.length;
+   const bottomCount=ranked.bottomIds.length+(ranked.lowId?1:0);
+   const top=adjusted.slice(0,topCount);
+   const bottom=bottomCount?adjusted.slice(-bottomCount).reverse():[];
+   ranked={...ranked,scores:adjusted,winnerIds:top.slice(0,ranked.winnerIds.length).map(row=>row.queenId),highIds:top.slice(ranked.winnerIds.length).map(row=>row.queenId),bottomIds:bottom.slice(0,ranked.bottomIds.length).map(row=>row.queenId),lowId:ranked.lowId?bottom[ranked.bottomIds.length]?.queenId??null:null,safeIds:adjusted.filter(row=>!top.some(item=>item.queenId===row.queenId)&&!bottom.some(item=>item.queenId===row.queenId)).map(row=>row.queenId)};
+  }
   const judgingFormat=slayOffEpisode?"STANDARD":resolveJudgingFormat();
   if(judgingFormat==="BTM3"||judgingFormat==="BTM6"){
    const bottomCount=Math.min(judgingFormat==="BTM3"?3:6,Math.max(0,live.length-1));
