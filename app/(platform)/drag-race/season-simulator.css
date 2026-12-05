@@ -572,3 +572,7 @@
 .ss-narrative-challenge{padding:12px 14px;border-radius:13px;background:#f5eef8}
 .ss-narrative-challenge strong{color:#8f579b;font-size:9px;letter-spacing:.12em}
 .ss-narrative-challenge p,.ss-narrative-mini{margin:5px 0 0;color:#806c88;font-size:10px;line-height:1.7}
+
+/* Keep the Lipsync Assassin result readable on its light card. */
+.ss-assassin-result strong,
+.ss-assassin-result p{color:#242322!important}
