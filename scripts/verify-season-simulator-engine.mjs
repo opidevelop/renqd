@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { SOURCE_QUEEN_STATS } from '../lib/drag-race/source-queen-stats.ts';
 import {
-  CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, assignRandomChocolateQueen,
+  CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, chooseChallenge, assignRandomChocolateQueen,
   combineChallengeAndRunway, createSeededRandom, getFinaleTarget,
   rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, resolveDoubleOutcome, resolveQueenSkills,
   resolveRandomFinale, scoreChallengePerformance, scoreLipsyncPerformance,
