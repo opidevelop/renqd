@@ -11,13 +11,26 @@ export async function POST(request:Request){
  const supabase=await createClient();const {user,status}=await getAccountAccess(supabase);if(!user)return jsonError("Sessione scaduta. Accedi di nuovo.",401);if(status!=="APPROVED")return jsonError("Account non ancora abilitato.",403);
  const body=await request.json().catch(()=>null);if(!body)return jsonError("Richiesta non valida.");
  if(body.action==="delete-all-drafts"){
-  const {data:drafts,error:lookupError}=await supabase.from("rankings").select("id").eq("user_id",user.id).eq("status","DRAFT").is("deleted_at",null);
-  if(lookupError)return jsonError(lookupError.message,500);
-  for(const draft of drafts??[]){
-   const {error}=await supabase.rpc("renqd_soft_delete_ranking",{p_ranking_id:draft.id});
-   if(error)return jsonError(error.message,500);
+  const {data:deletedCount,error}=await supabase.rpc("renqd_soft_delete_all_drafts");
+  if(error)return jsonError(error.message,error.code==="42501"?403:500);
+  return NextResponse.json({ok:true,deletedCount:Number(deletedCount??0)});
+ }
+ if(body.action==="restore-all-renqs"){
+  const {data:restoredCount,error}=await supabase.rpc("renqd_restore_all_rankings");
+  if(error)return jsonError(error.message,error.code==="42501"?403:500);
+  return NextResponse.json({ok:true,restoredCount:Number(restoredCount??0)});
+ }
+ if(body.action==="empty-trash"){
+  const {data,error}=await supabase.rpc("renqd_permanently_delete_all_rankings");
+  if(error)return jsonError(error.message,error.code==="42501"?403:500);
+  const result=(data??{}) as {deletedCount?:unknown;coverPaths?:unknown};
+  const coverPaths=Array.isArray(result.coverPaths)?result.coverPaths.filter((path):path is string=>typeof path==="string"&&path.length>0):[];
+  let warning:string|null=null;
+  if(coverPaths.length){
+   const {error:storageError}=await supabase.storage.from("renq-covers").remove(coverPaths);
+   if(storageError)warning="Cestino svuotato, ma alcune copertine non sono state rimosse. La pulizia dei file resta da completare.";
   }
-  return NextResponse.json({ok:true,deletedCount:drafts?.length??0});
+  return NextResponse.json({ok:true,deletedCount:Number(result.deletedCount??0),warning});
  }
  if(body.action==="update-title"){
   const {rankingId,title}=body as {rankingId:string;title:string};
