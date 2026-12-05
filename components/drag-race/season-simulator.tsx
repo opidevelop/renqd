@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FranchiseBanner } from "@/components/franchise-banner";
 import {createClient} from "@/lib/supabase/client";
 import {FranchisePicker} from "@/components/drag-race/franchise-picker";
-import { CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, MINI_CHALLENGES, chooseChallenge, getFinaleTarget, getGoldenBeaverEpisodeLimit, getImmunityEpisodeLimit, rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, assignRandomChocolateQueen, resolveQueenSkills, resolveRandomFinale, resolveRandomReturningFormat, resolveDoubleOutcome, scoreLipsyncPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, usesNoEliminationEpisode, type QueenMomentum, validateSeasonConfig, type ChallengeKind, type FinaleFormat, type QueenSkills, type SeasonSimulatorConfig, SKILL_KEYS } from "@/lib/drag-race/season-simulator-engine";
+import { CHALLENGE_DEFINITIONS, DEFAULT_QUEEN_SKILLS, MINI_CHALLENGES, chooseChallenge, resolveJudgingFormat, shouldUseTeamChallenge, applyRelationshipInfluence, chooseReturningQueen, rankFinalists, getFinaleTarget, getGoldenBeaverEpisodeLimit, getImmunityEpisodeLimit, rankEpisodePerformances, rankLipsyncShowdown, getChallengeWinnerCandidateIds, rankTeamGroups, assignRandomChocolateQueen, resolveQueenSkills, resolveRandomFinale, resolveRandomReturningFormat, resolveDoubleOutcome, scoreLipsyncPerformance, scoreAssassinBattle, scoreFameGamesRunway, shouldTriggerReturningFormat, updateQueenMomentum, usesNoEliminationEpisode, type QueenMomentum, validateSeasonConfig, type ChallengeKind, type FinaleFormat, type QueenSkills, type SeasonSimulatorConfig, SKILL_KEYS } from "@/lib/drag-race/season-simulator-engine";
 
 import { buildEpisodeNarrative as buildContextualEpisodeNarrative, type EpisodeNarrativeSections } from "@/lib/drag-race/season-simulator-narrative";
 import {sortTrackRecordQueens,type TrackRecordPlacementScore} from "@/lib/drag-race/track-record";
@@ -114,19 +114,13 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
  const currentCast=cast.length?cast:castMode==="BY_SEASON"?seasonCast:[...queens.filter(q=>selectedIds.includes(q.id)),...customQueens.filter(q=>selectedIds.includes(q.id))];
  const setSetting=(key:keyof SimulatorFormConfig,value:string|boolean)=>setConfig(old=>({...old,[key]:value} as SimulatorFormConfig));
  function rankQueensForFinale(ids:string[],rows:SimEpisode[],format:string){
-  const scoreMap=new Map(scoringRules.map(rule=>[rule.placement_key,Number(rule.score)]));
+  const scoreMap=Object.fromEntries(scoringRules.map(rule=>[rule.placement_key,Number(rule.score)]));
   const finalTeams=rows[rows.length-1]?.teamGroups?.filter(team=>team.some(id=>ids.includes(id))).map(team=>team.filter(id=>ids.includes(id)))??[];
   if(config.seasonFormat==="TEAMS"&&finalTeams.length){
-   const rankedTeams=finalTeams.map(team=>({team,score:team.reduce((sum,id)=>{const values=rows.map(ep=>ep.placements[id]).filter((placement):placement is Placement=>Boolean(placement)&&scoreMap.has(placement));return sum+values.reduce((total,placement)=>total+(scoreMap.get(placement)??0),0);},0)/Math.max(1,team.length)})).sort((a,b)=>b.score-a.score);
+   const rankedTeams=finalTeams.map(team=>({team,score:team.reduce((sum,id)=>{const values=rows.map(ep=>ep.placements[id]).filter((placement):placement is Placement=>Boolean(placement)&&Object.prototype.hasOwnProperty.call(scoreMap,placement));return sum+values.reduce((total,placement)=>total+(scoreMap[placement]??0),0);},0)/Math.max(1,team.length)})).sort((a,b)=>b.score-a.score);
    return rankedTeams.flatMap(row=>row.team);
   }
-  return ids.map(id=>{
-   const values=rows.map(ep=>ep.placements[id]).filter((placement):placement is Placement=>Boolean(placement)&&scoreMap.has(placement)).map(placement=>scoreMap.get(placement)??0);
-   const ppe=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0;
-   const wins=rows.filter(ep=>ep.challengeWinnerId===id||ep.challengeWinnerIds?.includes(id)).length;
-   const stars=starScores[id]??0;
-   return{id,ppe,wins,stars};
-  }).sort((a,b)=>format==="JURY"?(b.ppe-a.ppe)||(b.wins-a.wins):config.seasonFormat==="ALL_WINNERS"?(b.stars-a.stars)||(b.wins-a.wins):(b.wins-a.wins)||(b.ppe-a.ppe)).map(row=>row.id);
+  return rankFinalists(ids,rows,scoreMap,starScores);
  }
 
  function toggleQueen(id:string){setSelectedIds(old=>{if(old.includes(id))return old.filter(x=>x!==id);if(old.length>=desired)return old;return[...old,id];});}
@@ -180,8 +174,18 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const scheduledChallenge=chooseChallenge(history,Math.random,recentChallenges);
   const challenge=slayOffEpisode?CHALLENGE_DEFINITIONS.find(item=>item.kind==="LIPSYNC_SMACKDOWN")??scheduledChallenge:forcedKind?CHALLENGE_DEFINITIONS.find(item=>item.kind===forcedKind)??scheduledChallenge:scheduledChallenge;
   let ranked=slayOffEpisode?rankLipsyncShowdown(live):rankEpisodePerformances(live,challenge,{challengeRiggory:config.challengeRiggory});
+  if(!slayOffEpisode)ranked={...ranked,scores:applyRelationshipInfluence(ranked.scores,relationships)};
+  const judgingFormat=slayOffEpisode?"STANDARD":resolveJudgingFormat();
+  if(judgingFormat==="BTM3"||judgingFormat==="BTM6"){
+   const bottomCount=Math.min(judgingFormat==="BTM3"?3:6,Math.max(0,live.length-1));
+   const bottom=ranked.scores.slice(-bottomCount).reverse();
+   ranked={...ranked,bottomIds:judgingFormat==="BTM6"?bottom.map(row=>row.queenId):bottom.slice(0,2).map(row=>row.queenId),lowId:judgingFormat==="BTM6"?null:bottom[2]?.queenId??null,safeIds:ranked.scores.slice(0,-bottomCount).filter(row=>!ranked.winnerIds.includes(row.queenId)&&!ranked.highIds.includes(row.queenId)).map(row=>row.queenId)};
+  }
+  if(judgingFormat==="DOUBLE_WIN"&&ranked.scores.length>=4)ranked={...ranked,winnerIds:ranked.scores.slice(0,2).map(row=>row.queenId),highIds:ranked.scores.slice(2,3).map(row=>row.queenId)};
+  if(judgingFormat==="NO_WINNER")ranked={...ranked,winnerIds:[],highIds:ranked.scores.slice(0,Math.min(3,ranked.scores.length-2)).map(row=>row.queenId)};
   let teamGroups:string[][]=[];
-  if(config.seasonFormat==="TEAMS"){
+  const teamChallenge=config.seasonFormat==="TEAMS"||(!slayOffEpisode&&shouldUseTeamChallenge(number,live.length));
+  if(teamChallenge){
    const shuffledIds=shuffle(live.map(queen=>queen.id));const teamCount=live.length>=9?3:2;teamGroups=Array.from({length:teamCount},()=>[] as string[]);shuffledIds.forEach((id,index)=>teamGroups[index%teamCount].push(id));
    const rankedTeams=rankTeamGroups(teamGroups,ranked.scores);
    ranked={...ranked,winnerIds:rankedTeams.winnerIds,highIds:rankedTeams.highIds,lowId:null,bottomIds:rankedTeams.bottomIds,safeIds:rankedTeams.safeIds};
@@ -193,7 +197,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const bottomThree=[...new Set([...ranked.bottomIds,...(ranked.lowId?[ranked.lowId]:[])])];
   const saveType=config.goldenBeaver&&number<=getGoldenBeaverEpisodeLimit(cast.length)?"GOLDEN_BEAVER":config.immunity&&number<=getImmunityEpisodeLimit(cast.length)?"IMMUNITY":null;
   const doublePremiere=["DOUBLE","DOUBLE_NO_ELIMINATION","DOUBLE_TALENT_SHOW","DOUBLE_GIRL_GROUPS","RATE_A_QUEEN"].includes(config.premiereFormat)&&premiereGroupTwo.length>0&&number<=2;
-  const noElimination=(number===1&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"))||doublePremiere||usesNoEliminationEpisode(config.seasonFormat)||slayOffEpisode||porkchopPremiereGroup;
+  const noElimination=(number===1&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"))||doublePremiere||usesNoEliminationEpisode(config.seasonFormat)||slayOffEpisode||porkchopPremiereGroup||judgingFormat==="NO_BOTTOM";
   const bottomIds=noElimination?[]:saveType?bottomThree:config.premiereFormat==="UK3"&&number===1?bottomThree:ranked.bottomIds;
   const twoWinnerEpisode=slayOffEpisode||porkchopPremiereGroup||((number===1)&&(config.premiereFormat==="NO_ELIMINATION"||config.premiereFormat==="SLAYERS"||config.premiereFormat==="UK3"))||config.seasonFormat==="THAILAND"||config.seasonFormat==="LIPSYNC_FOR_YOUR_LEGACY"||config.seasonFormat==="ALL_WINNERS"||doublePremiere;
   const challengeWinnerIds=config.seasonFormat==="TEAMS"?ranked.winnerIds:getChallengeWinnerCandidateIds(ranked,twoWinnerEpisode?2:3);
@@ -218,7 +222,7 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const challengeScores=Object.fromEntries(ranked.scores.map(score=>[score.queenId,score.challengeScore]));
   const runwayScores=Object.fromEntries(ranked.scores.map(score=>[score.queenId,score.runwayScore]));
   const starsAwarded=config.seasonFormat==="ALL_WINNERS"?ranked.scores.slice(0,2).map(score=>score.queenId):[];
-  return {number,title:`Episodio ${number} · ${challenge.label}`,challenge:challenge.label,challengeKind:challenge.kind,miniChallenge:mini,miniChallengeWinnerId,miniReward,narrative:narrativeSections.fullText,narrativeSections,judgeFormat:config.seasonFormat,eliminatedId,placements,comments:episodeComments,challengeWinnerId,challengeWinnerIds,bottomIds,savedQueenId:null,songId:null,song:null,lipsyncWinnerId,lipsyncWinnerIds:lipsyncWinnerId?[lipsyncWinnerId]:[],immuneId:saveType==="IMMUNITY"?challengeWinnerId:null,goldenBeaverSaveId:null,outcome,eliminatedIds:[],untucked:true,completed:false,challengeScores,runwayScores,lipsyncScores,saveAvailable:Boolean(saveType&&bottomThree.length===3),saveType,specialEvent,starsAwarded,premiereGroup:doublePremiere||porkchopPremiereGroup?(premiereSurvivors.length?"Premiere 2 · secondo gruppo":"Premiere 1 · primo gruppo"):null,teamGroups,assassinId:assassin?.id??null};
+  return {number,title:`Episodio ${number} · ${challenge.label}`,challenge:challenge.label,challengeKind:challenge.kind,miniChallenge:mini,miniChallengeWinnerId,miniReward,narrative:narrativeSections.fullText,narrativeSections,judgeFormat:config.seasonFormat+" · "+judgingFormat,eliminatedId,placements,comments:episodeComments,challengeWinnerId,challengeWinnerIds,bottomIds,savedQueenId:null,songId:null,song:null,lipsyncWinnerId,lipsyncWinnerIds:lipsyncWinnerId?[lipsyncWinnerId]:[],immuneId:saveType==="IMMUNITY"?challengeWinnerId:null,goldenBeaverSaveId:null,outcome,eliminatedIds:[],untucked:true,completed:false,challengeScores,runwayScores,lipsyncScores,saveAvailable:Boolean(saveType&&bottomThree.length===3),saveType,specialEvent,starsAwarded,premiereGroup:doublePremiere||porkchopPremiereGroup?(premiereSurvivors.length?"Premiere 2 · secondo gruppo":"Premiere 1 · primo gruppo"):null,teamGroups,assassinId:assassin?.id??null};
  }
  function updateRelationshipEvents(ep:SimEpisode,eliminated:string[]){return relationships.map(rel=>{const bothBottom=ep.bottomIds.includes(rel.a)&&ep.bottomIds.includes(rel.b);const winnerInPair=ep.challengeWinnerId===rel.a||ep.challengeWinnerId===rel.b;const eliminationInPair=eliminated.includes(rel.a)||eliminated.includes(rel.b);const delta=bothBottom?-12:winnerInPair?8:eliminationInPair?5:0;const a=queenMap.get(rel.a)?.name??"Una Queen";const b=queenMap.get(rel.b)?.name??"un'altra Queen";const event=bothBottom?a+" e "+b+" finiscono entrambe in difficoltà: la tensione tra loro aumenta.":winnerInPair?a+" o "+b+" conquista la vittoria; l'altra deve decidere se festeggiare o rosicare.":eliminationInPair?a+" e "+b+" affrontano un'uscita che cambia gli equilibri del loro rapporto.":null;return{...rel,strength:Math.max(0,Math.min(100,rel.strength+delta)),history:event?[...rel.history,"Episodio "+ep.number+": "+event]:rel.history};});}
  async function persistActive(nextEpisodes:SimEpisode[],nextActive:string[],nextEliminated:string[],nextRelationships:Relationship[],overrides:Record<string,unknown>={}){
@@ -414,7 +418,7 @@ function chooseLegacyElimination(id:string){if(!["LIPSYNC_FOR_YOUR_LEGACY","LIPS
   const returnTriggered=shouldTriggerReturningFormat({format:returnFormat,activeCount:newActive.length,eliminatedCount:newEliminated.length,totalCast:cast.length,episodeNumber,finaleFormat:finaleForReturn,alreadyReturned:returningUsed});
   if(returnTriggered&&newEliminated.length){
    if(returnFormat==="RANDOM"){
-    const returned=pick(newEliminated);
+    const returned=chooseReturningQueen(newEliminated,newEpisodes,newRelationships);
     if(returned){const returnedActive=[...newActive,returned];const returnedEliminated=newEliminated.filter(id=>id!==returned);setActiveIds(returnedActive);setEliminatedIds(returnedEliminated);setReturningUsed(true);setEpisodeNumber(episodeNumber+1);setCurrentEpisode(null);await persistActive(newEpisodes,returnedActive,returnedEliminated,newRelationships,{returningUsed:true,fameScores:newFameScores,queenMomentum:newQueenMomentum,starScores:newStars,chocolateUsed:nextChocolateUsed,episodeNumber:episodeNumber+1,slayOffDone:slayOffDone||currentEpisode.specialEvent==="SLAY_OFF",lalaparuzaDone:lalaparuzaDone});return;}
    }else{
     setActiveIds(newActive);setEliminatedIds(newEliminated);setEpisodeNumber(episodeNumber+1);setCurrentEpisode(null);setPendingReturning(true);setReturningQueenChoice("");await persistActive(newEpisodes,newActive,newEliminated,newRelationships,{pendingReturning:true,fameScores:newFameScores,queenMomentum:newQueenMomentum,starScores:newStars,chocolateUsed:nextChocolateUsed,episodeNumber:episodeNumber+1,slayOffDone:slayOffDone||currentEpisode.specialEvent==="SLAY_OFF",lalaparuzaDone:lalaparuzaDone});return;
