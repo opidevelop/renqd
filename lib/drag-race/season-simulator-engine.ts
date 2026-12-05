@@ -264,6 +264,82 @@ export function rankEpisodePerformances(
   return { challenge, scores, winnerIds, highIds, lowId, bottomIds, safeIds };
 }
 
+export type JudgingFormat = "STANDARD" | "NO_WINNER" | "NO_BOTTOM" | "BTM3" | "BTM6" | "DOUBLE_WIN";
+
+export function resolveJudgingFormat(rng: () => number = Math.random): JudgingFormat {
+  const roll = randomInt(0, 99, rng);
+  if (roll < 8) return "NO_WINNER";
+  if (roll < 18) return "NO_BOTTOM";
+  if (roll < 32) return "BTM3";
+  if (roll < 38) return "BTM6";
+  if (roll < 48) return "DOUBLE_WIN";
+  return "STANDARD";
+}
+
+export function applyRelationshipInfluence<T extends PerformanceScore>(
+  scores: T[],
+  relationships: Array<{ a: string; b: string; type: string; strength: number }>,
+  winnerIds: string[] = [],
+): T[] {
+  const winnerSet = new Set(winnerIds);
+  const influence = new Map<string, number>();
+  for (const relation of relationships) {
+    const strength = Math.max(0, Math.min(100, relation.strength));
+    const affinity = relation.type === "Amiche" || relation.type === "Alleate" || relation.type === "Mentor e protetta" || relation.type === "Familiari" || relation.type === "Crush" ? 1 : -1;
+    const magnitude = Math.round((strength / 100) * 3);
+    influence.set(relation.a, (influence.get(relation.a) ?? 0) + affinity * magnitude);
+    influence.set(relation.b, (influence.get(relation.b) ?? 0) + affinity * magnitude);
+  }
+  return scores.map(score => ({
+    ...score,
+    // Lower combined scores rank higher. Positive relationship affinity therefore reduces the score.
+    combinedScore: score.combinedScore - (influence.get(score.queenId) ?? 0) + (winnerSet.has(score.queenId) ? 0 : 0),
+  })).sort((a, b) => a.combinedScore - b.combinedScore);
+}
+
+export function chooseReturningQueen(
+  eliminatedIds: string[],
+  episodes: Array<{ placements?: Record<string, string>; challengeWinnerId?: string; lipsyncWinnerId?: string }>,
+  relationships: Array<{ a: string; b: string; type: string; strength: number }>,
+  rng: () => number = Math.random,
+): string | null {
+  if (!eliminatedIds.length) return null;
+  const wins = new Map<string, number>();
+  const bottoms = new Map<string, number>();
+  for (const episode of episodes) {
+    for (const id of eliminatedIds) {
+      if (episode.challengeWinnerId === id || episode.lipsyncWinnerId === id) wins.set(id, (wins.get(id) ?? 0) + 1);
+      if (episode.placements?.[id] === "BTM2" || episode.placements?.[id] === "LOW") bottoms.set(id, (bottoms.get(id) ?? 0) + 1);
+    }
+  }
+  const score = (id: string) => {
+    const allies = relationships.reduce((sum, rel) => {
+      if (rel.a !== id && rel.b !== id) return sum;
+      const positive = ["Amiche", "Alleate", "Mentor e protetta", "Familiari", "Crush"].includes(rel.type);
+      return sum + (positive ? rel.strength : -rel.strength) / 100;
+    }, 0);
+    return (wins.get(id) ?? 0) * 4 - (bottoms.get(id) ?? 0) * 1.5 + allies + rng() * 0.75;
+  };
+  return [...eliminatedIds].sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+export function rankFinalists(
+  ids: string[],
+  episodes: Array<{ placements?: Record<string, string>; challengeWinnerId?: string; challengeWinnerIds?: string[] }>,
+  placementScores: Record<string, number>,
+  stars: Record<string, number> = {},
+): string[] {
+  const metrics = ids.map(id => {
+    const placements = episodes.map(ep => ep.placements?.[id]).filter((p): p is string => Boolean(p) && Object.prototype.hasOwnProperty.call(placementScores, p));
+    const total = placements.reduce((sum, p) => sum + placementScores[p], 0);
+    const wins = episodes.filter(ep => ep.challengeWinnerId === id || ep.challengeWinnerIds?.includes(id)).length;
+    const high = episodes.filter(ep => ep.placements?.[id] === "HIGH").length;
+    const bottom = episodes.filter(ep => ep.placements?.[id] === "BTM2" || ep.placements?.[id] === "LOW").length;
+    return { id, average: placements.length ? total / placements.length : 0, wins, high, bottom, stars: stars[id] ?? 0 };
+  });
+  return metrics.sort((a,b) => b.stars-a.stars || b.wins-a.wins || b.average-a.average || b.high-a.high || a.bottom-b.bottom || ids.indexOf(a.id)-ids.indexOf(b.id)).map(row=>row.id);
+}
+
 export function getChallengeWinnerCandidateIds(
   ranked: Pick<RankedEpisode, "scores" | "winnerIds" | "highIds">,
   limit = 3,
