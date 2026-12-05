@@ -28,6 +28,8 @@ jobs:
         run: npm run reality:catalog:verify
       - name: Drag Race Wikipedia parser
         run: npm run drag-race:wikipedia-parser:verify
+      - name: Season Simulator engine
+        run: npm run drag-race:season-simulator:verify
       - name: Season Simulator narrative engine
         run: npm run drag-race:season-simulator:narrative:verify
       - name: TypeScript check

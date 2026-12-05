@@ -11,6 +11,7 @@
     "pokemon:catalog:verify": "node scripts/verify-pokemon-catalog.mjs",
     "pokemon:implementation:verify": "node scripts/verify-pokemon-implementation.mjs",
     "drag-race:wikipedia-parser:verify": "node scripts/verify-drag-race-wikipedia-parser.mjs",
+    "drag-race:season-simulator:verify": "node --experimental-strip-types scripts/verify-season-simulator-engine.mjs",
     "drag-race:season-simulator:narrative:verify": "node --experimental-strip-types scripts/verify-season-simulator-narrative.mjs",
     "reality:catalog:verify": "node --experimental-strip-types scripts/verify-reality-catalog.mjs"
   },
