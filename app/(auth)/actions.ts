@@ -1,17 +1,48 @@
 "use server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+
 async function requestOrigin() {
  const h=await headers(); const host=h.get("x-forwarded-host")??h.get("host");
- const isPreview=Boolean(host&&/^renqd-[a-z0-9-]+-opiteam\\.vercel\\.app$/.test(host));
+ const isPreview=Boolean(host&&/^renqd-[a-z0-9-]+-opiteam\.vercel\.app$/.test(host));
  const allowed=host==="renqd.app"||host==="renqd.vercel.app"||host==="localhost:3000"||isPreview;
  const safeHost=allowed&&host?host:"renqd.app"; return (safeHost==="localhost:3000"?"http":"https")+"://"+safeHost;
 }
 function validPassword(p:string){return p.length>=8&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9]/.test(p);}
+
+async function resolveLoginEmail(identifier: string): Promise<string | null> {
+ if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) return identifier;
+
+ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if (!url || !secretKey) {
+  console.error("[Renqd] Username login unavailable: missing server-side Supabase credentials.");
+  return null;
+ }
+
+ const admin = createSupabaseClient(url, secretKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+ });
+ const { data, error } = await admin
+  .from("profiles")
+  .select("email")
+  .eq("username", identifier)
+  .maybeSingle();
+
+ if (error) {
+  console.error("[Renqd] Username lookup failed:", { code: error.code, message: error.message });
+  return null;
+ }
+ return data?.email ?? null;
+}
+
 export async function signIn(formData:FormData){
- const email=String(formData.get("email")??"").trim().toLowerCase(),password=String(formData.get("password")??""),captchaToken=String(formData.get("captchaToken")??"");
- if(!email||!password)redirect("/login?error=missing"); if(!captchaToken)redirect("/login?error=captcha");
+ const identifier=String(formData.get("identifier")??"").trim().toLowerCase(),password=String(formData.get("password")??""),captchaToken=String(formData.get("captchaToken")??"");
+ if(!identifier||!password)redirect("/login?error=missing"); if(!captchaToken)redirect("/login?error=captcha");
+ const email=await resolveLoginEmail(identifier);
+ if(!email)redirect("/login?error=credentials");
  const supabase=await createClient(); const {error}=await supabase.auth.signInWithPassword({email,password,options:{captchaToken}});
  if(error){if(error.code==="captcha_failed")redirect("/login?error=captcha");redirect("/login?error=credentials");}
  const {data:{user}}=await supabase.auth.getUser();

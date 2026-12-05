@@ -8,8 +8,8 @@ import "./../auth.css";
 
 const messages: Record<string,string> = {
   captcha:"Completa la verifica di sicurezza e riprova.",
-  missing:"Inserisci email e password.",
-  credentials:"Email o password non corretti.",
+  missing:"Inserisci email o username e password.",
+  credentials:"Credenziali non corrette.",
   callback:"Il link non è valido o è scaduto. Richiedine uno nuovo.",
   profile:"Non è stato possibile caricare il profilo. Contatta l'assistenza."
 };
@@ -49,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     </> : <>
       {error && <div className="auth-alert auth-error">{messages[error] ?? "Si è verificato un errore. Riprova."}</div>}
       <form className="auth-form" action={signIn}>
-        <div className="auth-field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" required /></div>
+        <div className="auth-field"><label htmlFor="identifier">Email o username</label><input id="identifier" name="identifier" type="text" autoComplete="username" required /></div>
         <div className="auth-field"><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required /></div>
         <TurnstileField />
         <AuthSubmitButton />
