@@ -283,7 +283,6 @@ export function shouldUseTeamChallenge(episodeNumber: number, activeCount: numbe
 export function applyRelationshipInfluence<T extends PerformanceScore>(
   scores: T[],
   relationships: Array<{ a: string; b: string; type: string; strength: number }>,
-  _winnerIds: string[] = [],
 ): T[] {
   const influence = new Map<string, number>();
   for (const relation of relationships) {
