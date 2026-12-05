@@ -176,7 +176,9 @@ export function DragRaceSeasonSimulator({userId,franchises,seasons,queens,savedS
   const forcedKind:ChallengeKind|undefined=number<=2&&config.premiereFormat==="DOUBLE_TALENT_SHOW"?"TALENT_SHOW":number<=2&&config.premiereFormat==="DOUBLE_GIRL_GROUPS"?"GIRL_GROUP":undefined;
   const slayOffEpisode=config.slayOff&&!slayOffDone&&active.length===8;
   const porkchopPremiereGroup=config.premiereFormat==="PORKCHOP"&&premiereGroupTwo.length>0&&number<=2;
-  const challenge=slayOffEpisode?CHALLENGE_DEFINITIONS.find(item=>item.kind==="LIPSYNC_SMACKDOWN")??chooseChallenge(history):forcedKind?CHALLENGE_DEFINITIONS.find(item=>item.kind===forcedKind)??chooseChallenge(history):chooseChallenge(history);
+  const recentChallenges=episodes.slice(-2).map(ep=>ep.challengeKind).filter((kind):kind is ChallengeKind=>Boolean(kind));
+  const scheduledChallenge=chooseChallenge(history,Math.random,recentChallenges);
+  const challenge=slayOffEpisode?CHALLENGE_DEFINITIONS.find(item=>item.kind==="LIPSYNC_SMACKDOWN")??scheduledChallenge:forcedKind?CHALLENGE_DEFINITIONS.find(item=>item.kind===forcedKind)??scheduledChallenge:scheduledChallenge;
   let ranked=slayOffEpisode?rankLipsyncShowdown(live):rankEpisodePerformances(live,challenge,{challengeRiggory:config.challengeRiggory});
   let teamGroups:string[][]=[];
   if(config.seasonFormat==="TEAMS"){
