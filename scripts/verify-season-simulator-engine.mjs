@@ -36,6 +36,8 @@ assert.equal(scoreLipsyncPerformance(DEFAULT_QUEEN_SKILLS, { favoritism: 20, unf
 assert.equal(combineChallengeAndRunway(20, 10, 5, true), 10);
 assert.equal(combineChallengeAndRunway(20, 10, 5, false), 15);
 
+const cast = Array.from({ length: 12 }, (_, i) => queen(`q${i}`, `Jujubee ${i}`, { ...DEFAULT_QUEEN_SKILLS, acting: i }));
+
 const talentShow = CHALLENGE_DEFINITIONS.find((item) => item.kind === 'TALENT_SHOW');
 assert.ok(talentShow);
 assert.deepEqual(talentShow.skills, ['acting', 'comedy', 'dance', 'design', 'improv', 'lipsync']);
@@ -52,8 +54,6 @@ assert.deepEqual(updateQueenMomentum({ favoritism: 0, unfavoritism: 0 }, 'WIN'),
 assert.deepEqual(updateQueenMomentum({ favoritism: 5, unfavoritism: 0 }, 'HIGH'), { favoritism: 6, unfavoritism: 0 });
 assert.deepEqual(updateQueenMomentum({ favoritism: 6, unfavoritism: 0 }, 'LOW'), { favoritism: 6, unfavoritism: 1 });
 assert.deepEqual(updateQueenMomentum({ favoritism: 6, unfavoritism: 1 }, 'SAFE'), { favoritism: 6, unfavoritism: 1 });
-
-const cast = Array.from({ length: 12 }, (_, i) => queen(`q${i}`, `Jujubee ${i}`, { ...DEFAULT_QUEEN_SKILLS, acting: i }));
 const ranked = rankEpisodePerformances(cast, acting, { rng, challengeRiggory: true });
 assert.equal(ranked.scores.length, 12);
 assert.equal(ranked.winnerIds.length, 1);
