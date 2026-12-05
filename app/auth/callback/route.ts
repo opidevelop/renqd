@@ -12,7 +12,12 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
-  const isRecovery = Boolean(tokenHash && url.searchParams.get("next") === "/reset-password");
+
+  // resetPasswordForEmail sends the user back to this callback with
+  // next=/reset-password. In the PKCE flow Supabase returns a "code",
+  // not necessarily a token_hash, so identify recovery from the exact
+  // server-generated destination rather than requiring token_hash.
+  const isRecovery = url.searchParams.get("next") === "/reset-password";
   const next = isRecovery ? "/reset-password" : "/home";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -56,7 +61,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=callback", request.url));
   }
 
-  if (code) {
+  // A recovery link is allowed to reach the password form regardless of
+  // profile approval status. Normal email-confirmation callbacks still
+  // enforce the closed-platform approval gate.
+  if (code && !isRecovery) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.redirect(new URL("/login?error=profile", request.url));
 
