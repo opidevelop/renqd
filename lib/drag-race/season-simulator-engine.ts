@@ -330,6 +330,7 @@ export function rankFinalists(
   episodes: Array<{ placements?: Record<string, string>; challengeWinnerId?: string; challengeWinnerIds?: string[] }>,
   placementScores: Record<string, number>,
   stars: Record<string, number> = {},
+  format = "STANDARD",
 ): string[] {
   const metrics = ids.map(id => {
     const placements = episodes.map(ep => ep.placements?.[id]).filter((p): p is string => Boolean(p) && Object.prototype.hasOwnProperty.call(placementScores, p));
@@ -339,7 +340,7 @@ export function rankFinalists(
     const bottom = episodes.filter(ep => ep.placements?.[id] === "BTM2" || ep.placements?.[id] === "LOW").length;
     return { id, average: placements.length ? total / placements.length : 0, wins, high, bottom, stars: stars[id] ?? 0 };
   });
-  return metrics.sort((a,b) => b.stars-a.stars || b.wins-a.wins || b.average-a.average || b.high-a.high || a.bottom-b.bottom || ids.indexOf(a.id)-ids.indexOf(b.id)).map(row=>row.id);
+  return metrics.sort((a,b) => format === "JURY" ? b.average-a.average || b.wins-a.wins || b.high-a.high || a.bottom-b.bottom || ids.indexOf(a.id)-ids.indexOf(b.id) : b.stars-a.stars || b.wins-a.wins || b.average-a.average || b.high-a.high || a.bottom-b.bottom || ids.indexOf(a.id)-ids.indexOf(b.id)).map(row=>row.id);
 }
 
 export function getChallengeWinnerCandidateIds(
