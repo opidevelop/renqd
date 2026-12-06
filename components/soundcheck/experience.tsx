@@ -264,13 +264,14 @@ export function SoundcheckExperience({
   };
 
   const inviteUser = async (targetUsername: string) => {
-    if (!sessionId) return;
+    if (!sessionId || !targetUsername.trim()) return;
+    const normalizedUsername = targetUsername.trim().replace(/^@/, "");
     setBusy(true); setError("");
     try {
-      const result = await requestApi("POST", { action: "invite", sessionId, username: targetUsername }) as { username: string };
-      setSentInvites(current => [...new Set([...current, result.username])]);
+      await requestApi("POST", { action: "invite", sessionId, username: normalizedUsername });
+      setSentInvites(current => [...new Set([...current, normalizedUsername])]);
       setInviteQuery(""); setInviteSuggestions([]);
-      setMessage("Invito inviato a @" + result.username + ".");
+      setMessage("Invito inviato a @" + normalizedUsername + ".");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Non è stato possibile inviare l'invito."); }
     finally { setBusy(false); }
   };
@@ -409,16 +410,18 @@ export function SoundcheckExperience({
       </>}
       {view === "LOBBY" && gameState && <>
         <section className="sc-subpage-heading"><button type="button" className="sc-back" onClick={()=>void exitGame()}><X size={14}/> Esci dalla lobby</button><span className="sc-kicker">MULTIPLAYER · IN ATTESA</span><h1>La squadra è pronta?</h1><p>{gameState.session.mode==="TOP_FAN"?"Top Fan":"Guess the Song"} · {gameTypeLabel(gameState.session.gameType)} · {gameState.session.totalQuestions} domande</p></section>
-        <section className="sc-lobby-page"><div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">PARTECIPANTI</span><h3>{gameState.participants.length} <small>/ 8 player</small></h3></div><span className="sc-live"><i/> IN ATTESA</span></div><div className="sc-participants">{gameState.participants.map(player=><div className="sc-player" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId===currentUserId&&<small>Tu</small>}{player.userId===gameState.session.ownerId&&<Crown size={14}/>}</div>)}</div>
-          {gameState.session.ownerId===currentUserId&&<div className="sc-invite-panel">
+        <section className="sc-lobby-page"><div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">PARTECIPANTI</span><h3>{gameState.participants.length} <small>/ 8 player</small></h3></div><span className="sc-live"><i/> IN ATTESA</span></div>          {gameState.session.ownerId===currentUserId&&<div className="sc-invite-panel">
             <div className="sc-invite-panel-heading"><span><Users size={16}/></span><div><strong>Invita i tuoi amici</strong><small>Cerca un account Renqd tramite username.</small></div></div>
             <label className="sc-field"><span>USERNAME</span><div className="sc-search"><span className="sc-at">@</span><input value={inviteQuery} onChange={event=>{const value=event.target.value;setInviteQuery(value);setInviteSuggestions([]);if(value.trim().replace(/^@/,"").length<2){setInviteSearchBusy(false);}else setInviteSearchBusy(true);}} placeholder="Cerca un utente..." autoComplete="off" spellCheck={false}/>{inviteSearchBusy&&<LoaderCircle size={14} className="sc-spin"/>}</div></label>
+            {inviteQuery.trim().replace(/^@/,"").length>=2&&<button type="button" className="sc-invite-direct" disabled={busy||sentInvites.includes(inviteQuery.trim().replace(/^@/,""))} onClick={()=>void inviteUser(inviteQuery.trim().replace(/^@/,""))}><Plus size={14}/><span>Invita direttamente <strong>@{inviteQuery.trim().replace(/^@/,"")}</strong></span><ArrowRight size={14}/></button>}
             {inviteSuggestions.length>0&&<div className="sc-invite-results">{inviteSuggestions.map(user=><button type="button" key={user.user_id} disabled={busy||sentInvites.includes(user.username)} onClick={()=>void inviteUser(user.username)}>
               <span className="sc-invite-result-avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.display_name.slice(0,1).toUpperCase()}</span><span><strong>{user.display_name}</strong><small>@{user.username}</small></span><b>{sentInvites.includes(user.username)?"Inviato":<><Plus size={14}/> Invita</>}</b>
             </button>)}</div>}
             {inviteQuery.trim().length>=2&&!inviteSearchBusy&&inviteSuggestions.length===0&&<p className="sc-invite-empty">Nessun utente trovato con questo username.</p>}
             {sentInvites.length>0&&<div className="sc-sent-invites"><span>INVITI INVIATI</span>{sentInvites.map(name=><small key={name}><Check size={11}/> @{name}</small>)}</div>}
           </div>}
+          <div className="sc-participants">{gameState.participants.map(player=><div className="sc-player" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId===currentUserId&&<small>Tu</small>}{player.userId===gameState.session.ownerId&&<Crown size={14}/>}</div>)}</div>
+
           <p className="sc-footnote">Lobby privata tra account approvati Renqd. Servono almeno due giocatori per iniziare.</p>{gameState.session.ownerId===currentUserId?<button type="button" className="sc-primary sc-full" disabled={busy||gameState.participants.length<2} onClick={()=>void startLobby()}><Play size={15} fill="currentColor"/> Avvia la partita <ArrowRight size={15}/></button>:<div className="sc-wait"><LoaderCircle size={16} className="sc-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}</div></section>
       </>}
       {view === "GAME" && gameState && <>
