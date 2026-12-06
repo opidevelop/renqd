@@ -388,11 +388,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-weight:780 !important;
 }
 .platform-content :is([class*="hero"],[class*="banner"]) p { line-height:1.7; }
-.platform-content :is([class*="card"],[class*="panel"],[class*="surface"]):not(.home-feature-card):not([class*="art"]):not([class*="artwork"]) {
+/* Apply card chrome to actual surfaces, never to nested card/panel sub-elements. */
+.platform-content :is([class*="card"],[class*="panel"],[class*="surface"]):not(.home-feature-card):not([class*="art"]):not([class*="artwork"]):not([class*="-copy"]):not([class*="-head"]):not([class*="-top"]):not([class*="-meta"]):not([class*="-icon"]):not([class*="-actions"]):not([class*="-link"]):not([class*="-row"]):not([class*="-list"]):not([class*="-grid"]):not([class*="-content"]):not([class*="-body"]):not([class*="-footer"]):not([class*="-header"]):not([class*="-heading"]) {
   border-color:rgba(31,43,59,.085);
   box-shadow:var(--shadow-soft);
 }
-.platform-content :is([class*="card"],[class*="panel"]):not(.home-feature-card):hover {
+.platform-content :is([class*="card"],[class*="panel"]):not(.home-feature-card):not([class*="-copy"]):not([class*="-head"]):not([class*="-top"]):not([class*="-meta"]):not([class*="-icon"]):not([class*="-actions"]):not([class*="-link"]):not([class*="-row"]):not([class*="-list"]):not([class*="-grid"]):not([class*="-content"]):not([class*="-body"]):not([class*="-footer"]):not([class*="-header"]):not([class*="-heading"]):hover {
   border-color:rgba(31,43,59,.13);
 }
 .platform-content table { border-collapse:separate; border-spacing:0; }
