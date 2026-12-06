@@ -235,6 +235,7 @@ export function SoundcheckExperience({
   };
 
   const createGame = async () => {
+    setSentInvites([]); setInviteQuery(""); setInviteSuggestions([]);
     setBusy(true); setError(""); setMessage("");
     try {
       const result = await requestApi("POST", { action: "create", mode, gameType, config }) as { sessionId: string; status: string };
@@ -258,6 +259,7 @@ export function SoundcheckExperience({
   };
 
   const joinLobby = async (id: string) => {
+    setSentInvites([]); setInviteQuery(""); setInviteSuggestions([]);
     setBusy(true); setError("");
     try {
       await requestApi("POST", { action: "join", sessionId: id });
@@ -340,6 +342,7 @@ export function SoundcheckExperience({
     catch { /* Leaving the game should not trap the player in the screen. */ }
     if (audioRef.current) audioRef.current.pause();
     setSessionId(""); setGameState(null); setReveal(null); setView("HUB");
+    setSentInvites([]); setInviteQuery(""); setInviteSuggestions([]);
     await loadLobbies();
     setBusy(false);
   };
