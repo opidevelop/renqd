@@ -36,7 +36,7 @@ const DEFAULT_CONFIG: Record<string, unknown> = {
   categories: ["Italian Hits", "International Hits"], genres: [], languages: ["Italiano", "Inglese"],
   artist: "", playlist: "", customCategory: "", artists: [], difficulty: "Medium",
   questionCount: 10, timerEnabled: true, timerSeconds: 20, previewStart: "BEGINNING",
-  wrongPenalty: true, skipPenalty: true, speedBonus: true, comboMultipliers: true,
+  wrongPenalty: true, skipPenalty: true, speedBonus: true, comboMultipliers: true, includeFeaturing: true,
 };
 
 async function requestApi(method: "GET" | "POST", params: Record<string, unknown>) {
@@ -363,6 +363,7 @@ export function SoundcheckExperience({
               {artistSearchBusy && <p className="soundcheck-note"><LoaderCircle size={13} className="soundcheck-spin"/> Ricerca nel catalogo...</p>}
               {artistSuggestions.length>0 && <div className="soundcheck-artist-suggestions">{artistSuggestions.map(artist=><button type="button" key={artist.id} onClick={()=>{setField("artists",[...new Set([...selectedArtists,artist.name])]);setArtistQuery("");setArtistSuggestions([]);}}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={15}/></button>)}</div>}
               {selectedArtists.length>0 && <div className="soundcheck-selected-artists">{selectedArtists.map(artist=><button type="button" key={artist} onClick={()=>setField("artists",selectedArtists.filter(item=>item!==artist))}>{artist}<X size={13}/></button>)}</div>}
+              <label className="soundcheck-toggle"><span><strong>Includi featuring e collaborazioni</strong><small>Considera anche i brani in cui l’artista compare come ospite o co-interprete.</small></span><input type="checkbox" checked={config.includeFeaturing !== false} onChange={event => setField("includeFeaturing", event.target.checked)}/></label>
               <p className="soundcheck-note">Le domande vengono distribuite in modo equo tra gli artisti. Le versioni originali, live, remix e alternative vengono considerate brani distinti quando il catalogo le identifica separatamente.</p>
               <div className="soundcheck-fan-discovery"><Sparkles size={18}/><span><strong>Discografia disponibile</strong><small>La selezione usa il catalogo iTunes e MusicBrainz già integrato in Renqd.</small></span></div>
             </div>}
