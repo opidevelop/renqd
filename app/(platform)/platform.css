@@ -1546,3 +1546,24 @@
   .platform-frame[data-theme=dark] .platform-mobile-nav .mobile-nav-link.mobile-create-link{background:#dcebdd!important;color:#183d27!important}
   .platform-frame[data-theme=dark] .platform-mobile-nav .mobile-nav-link.mobile-create-link>span:last-child{color:#183d27!important}
 }
+
+
+/* Soundcheck — home banner refresh: placed after Pokémon and Drag Race */
+.home-soundcheck-banner{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);min-height:252px;margin:30px 0 0;border:1px solid #e4ebe5;border-radius:26px;background:linear-gradient(112deg,#f8fbf8 0%,#edf5ef 100%);box-shadow:0 12px 34px #233a2a08;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.home-soundcheck-banner:hover{transform:translateY(-5px);border-color:#cbded0;box-shadow:0 22px 50px #233a2a14}
+.home-soundcheck-copy{padding:34px 42px}
+.home-soundcheck-copy>strong{font-size:clamp(38px,4.6vw,54px);letter-spacing:-3.3px}
+.home-soundcheck-cta{margin-top:22px;gap:11px}
+.home-soundcheck-art{min-height:252px;background:radial-gradient(ellipse at 50% 48%,#e0eee4 0%,#f0f7f1 52%,#f8fbf8 82%)}
+.home-soundcheck-disc{width:158px;height:158px;animation:sc-home-disc-turn 16s linear infinite}
+.home-soundcheck-disc:before{inset:10px}.home-soundcheck-disc:after{inset:28px}
+.home-soundcheck-wave{bottom:19%;height:64px}
+.home-soundcheck-wave i{transform-origin:center;animation:sc-home-wave 1.15s ease-in-out infinite alternate}
+.home-soundcheck-wave i:nth-child(3n){animation-delay:-.4s}.home-soundcheck-wave i:nth-child(3n + 1){animation-delay:-.8s}
+.home-soundcheck-art-label{letter-spacing:1.8px}
+.home-soundcheck-corner{transition:transform .25s,background .25s}
+.home-soundcheck-banner:hover .home-soundcheck-corner{transform:rotate(45deg);background:#fff}
+@keyframes sc-home-disc-turn{to{transform:rotate(360deg)}}
+@keyframes sc-home-wave{from{transform:scaleY(.5);opacity:.45}to{transform:scaleY(1.08);opacity:1}}
+@media(max-width:680px){.home-soundcheck-banner{grid-template-columns:1fr;min-height:0;margin-top:22px;border-radius:21px}.home-soundcheck-copy{padding:27px 25px 20px}.home-soundcheck-art{min-height:172px}.home-soundcheck-disc{width:116px;height:116px}.home-soundcheck-wave{bottom:15%;height:45px}.home-soundcheck-copy>strong{font-size:39px}}
+@media(prefers-reduced-motion:reduce){.home-soundcheck-disc,.home-soundcheck-wave i{animation:none!important}.home-soundcheck-banner,.home-soundcheck-corner{transition:none!important}}
