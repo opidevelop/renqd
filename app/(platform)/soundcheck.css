@@ -206,3 +206,21 @@
 @media(max-width:900px){.sc-setup-layout{grid-template-columns:minmax(0,1fr) 290px}}
 @media(max-width:700px){.sc-mode-grid{grid-template-columns:1fr}.sc-mode-card{min-height:340px;padding:17px}.sc-mode-card-art{min-height:150px}.sc-feature{grid-template-columns:1fr}.sc-feature-art{min-height:190px}.sc-feature-copy{padding:28px}.sc-setup-layout{grid-template-columns:1fr}.sc-subpage-heading{padding:20px}.sc-config,.sc-setup-aside>.sc-panel{padding:19px}}
 @media(prefers-reduced-motion:reduce){.sc-art-cover,.sc-equalizer i,.sc-mode-orbit,.sc-mode-vinyl,.sc-mode-card-wave i,.sc-fan-glow,.sc-fan-disc,.sc-fan-star{animation:none!important}.sc-mode-card,.sc-mode-card-link svg{transition:none!important}}
+
+
+/* Fix: remove inherited white bands inside Soundcheck mode cards */
+.soundcheck-page .sc-mode-card,
+.sc-mode-card{
+  background:linear-gradient(155deg,#ffffff 0%,#fbfcfa 100%);
+}
+.sc-mode-card > .sc-mode-card-top,
+.sc-mode-card > .sc-mode-card-copy,
+.sc-mode-card-copy > strong,
+.sc-mode-card-copy > small,
+.sc-mode-card-copy > .sc-mode-card-link{
+  background:transparent!important;
+}
+.sc-mode-card > .sc-mode-card-top,
+.sc-mode-card > .sc-mode-card-copy{
+  width:100%;
+}
