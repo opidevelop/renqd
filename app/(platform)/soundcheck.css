@@ -181,14 +181,14 @@
 .sc-scoring-list{display:flex;flex-direction:column}
 .sc-scoring-list label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #f0eee9}
 .sc-scoring-footnote{margin:10px 0 0;color:var(--sc-muted);font-size:9px;line-height:1.5}
-.sc-start-card{background:#282724;color:#fff;border:0;box-shadow:0 14px 28px rgba(38,35,29,.12)}
-.sc-start-card .sc-overline{color:#d3cfc5}
+.sc-start-card{background:#fff8f4;color:var(--sc-ink);border:1px solid #f0dfd6;box-shadow:0 8px 22px rgba(44,39,30,.035)}
+.sc-start-card .sc-overline{color:#9a8175}
 .sc-start-card .sc-field{margin:14px 0}
-.sc-start-card .sc-field>span{color:#c8c2b6}
-.sc-start-card .sc-field input{border-color:#514e47;background:#383630;color:#fff}
+.sc-start-card .sc-field>span{color:#8e7c72}
+.sc-start-card .sc-field input{border-color:#e9e5dd;background:#fff;color:var(--sc-ink)}
 .sc-start-card .sc-field input::placeholder{color:#aaa49a}
 .sc-start-card .sc-button{width:100%;margin-top:9px}
-.sc-start-card .sc-button-outline{background:transparent;border-color:#656158;color:#fff}
+.sc-start-card .sc-button-outline{background:#fff;border-color:#e9e5dd;color:var(--sc-ink)}
 .sc-start-card .sc-start-button{background:var(--sc-orange);color:#fff;border:0}
 .sc-waiting-screen{max-width:850px;margin:38px auto 80px}
 .sc-waiting-hero{text-align:center;padding:36px 0 24px}
