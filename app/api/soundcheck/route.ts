@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountAccess } from "@/lib/supabase/authorization";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
