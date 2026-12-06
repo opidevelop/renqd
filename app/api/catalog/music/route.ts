@@ -15,7 +15,7 @@ type MusicEntity = {
 };
 
 type MusicItem = { id: string; title: string; subtitle?: string; artistName?: string; imageUrl?: string; previewUrl?: string; appleMusicUrl?: string; spotifyUrl?: string };
-type MusicBrainzTrack = { id?: string; position?: number; title?: string; recording?: { id?: string; title?: string; \"artist-credit\"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } };
+type MusicBrainzTrack = { id?: string; position?: number; title?: string; recording?: { id?: string; title?: string; "artist-credit"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } }; position?: number; title?: string; recording?: { id?: string; title?: string; "artist-credit"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } };
 type MusicBrainzRelease = { id?: string; title?: string; date?: string; country?: string; "release-group"?: { id?: string; "primary-type"?: string; "secondary-types"?: string[] }; media?: Array<{ tracks?: MusicBrainzTrack[] }> };
 
 const ITUNES = "https://itunes.apple.com";
@@ -391,7 +391,7 @@ async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):
     })));
     if(tracks.length)return tracks;
    }catch(cause){if(cause instanceof Error&&cause.message.includes("supera il limite"))throw cause;}
-   const recordings:Array<{id?:string;title?:string;\"artist-credit\"?:Array<{name?:string;joinphrase?:string;artist?:{name?:string}}>}>=[];
+   const recordings:Array<{id?:string;title?:string;"artist-credit"?:Array<{name?:string;joinphrase?:string;artist?:{name?:string}}>}>=[];
    let offset=0;
    let total=0;
    do{
@@ -404,7 +404,7 @@ async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):
     total=Number(data["recording-count"]??offset);
    }while(offset<total);
    if(total>recordings.length)throw new Error("MusicBrainz ha restituito solo una parte della discografia.");
-   const tracks=recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const candidates=previewMetadata.get(normalizeMusicText(recording.title))??[];const metadata=candidates.length===1?candidates[0]:undefined;const artistCredit=(recording[\"artist-credit\"]??[]).map(credit=>(credit.name??credit.artist?.name??\"\")+(credit.joinphrase??\"\")).join(\"\").trim();return[{id:recording.id,title:recording.title,subtitle:artist||undefined,artistName:artistCredit||artist,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+recording.title)}];});
+   const tracks=recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const candidates=previewMetadata.get(normalizeMusicText(recording.title))??[];const metadata=candidates.length===1?candidates[0]:undefined;const artistCredit=(recording["artist-credit"]??[]).map(credit=>(credit.name??credit.artist?.name??"")+(credit.joinphrase??"")).join("").trim();return[{id:recording.id,title:recording.title,subtitle:artist||undefined,artistName:artistCredit||artist,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+recording.title)}];});
    if(tracks.length)return tracks;
    throw new Error("MusicBrainz non ha restituito brani per questo artista.");
   }catch(error){
