@@ -91,6 +91,8 @@ export function SoundcheckExperience({
   const playStartRef = useRef(0);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const questionKey = gameState?.question?.id ?? "";
+  const questionPreviewUrl = gameState?.question?.previewUrl;
+  const questionPreviewStart = gameState?.question?.previewStart;
 
   const setField = (key: string, value: unknown) => setConfig(current => ({ ...current, [key]: value }));
   const loadLobbies = useCallback(async () => {
@@ -123,7 +125,7 @@ export function SoundcheckExperience({
   }, [view, loadLobbies]);
 
   useEffect(() => {
-    if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) { setArtistSuggestions([]); setArtistSearchBusy(false); return; }
+    if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) return;
     let active = true;
     setArtistSearchBusy(true);
     const timeout = window.setTimeout(async () => {
@@ -152,17 +154,16 @@ export function SoundcheckExperience({
 
   useEffect(() => {
     if (!questionKey || reveal || view !== "GAME") return;
-    const question = gameState?.question;
     const audio = audioRef.current;
-    if (!question || !audio) return;
+    if (!questionPreviewUrl || !audio) return;
     setCanPlayAudio(false);
     setAudioPlaying(false);
     playStartRef.current = 0;
-    audio.src = question.previewUrl;
+    audio.src = questionPreviewUrl;
     audio.load();
     const onMetadata = () => {
       const duration = Number.isFinite(audio.duration) ? audio.duration : 30;
-      const randomStart = question.previewStart === "RANDOM" && audio.seekable.length > 0
+      const randomStart = questionPreviewStart === "RANDOM" && audio.seekable.length > 0
         ? Math.random() * Math.min(12, Math.max(0, duration - 3))
         : 0;
       try { audio.currentTime = randomStart; playStartRef.current = randomStart; }
@@ -171,7 +172,7 @@ export function SoundcheckExperience({
     };
     audio.addEventListener("loadedmetadata", onMetadata, { once: true });
     return () => { audio.removeEventListener("loadedmetadata", onMetadata); audio.pause(); };
-  }, [questionKey, gameState?.question?.previewUrl, gameState?.question?.previewStart, reveal, view]);
+  }, [questionKey, questionPreviewUrl, questionPreviewStart, reveal, view]);
 
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
@@ -347,7 +348,7 @@ export function SoundcheckExperience({
               </div>
             </> : <div className="soundcheck-panel">
               <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · ARTISTI</span><h2>Chi è il tuo artista?</h2></div></div>
-              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => setArtistQuery(event.target.value)} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
+              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => { setArtistQuery(event.target.value); if (event.target.value.trim().length < 2) setArtistSuggestions([]); }} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
               <div className="soundcheck-artist-actions"><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;setArtistSuggestions(list??[]);}catch{setError("Non riesco a caricare gli artisti popolari.");}finally{setArtistSearchBusy(false);}}}>ARTISTI POPOLARI</button><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;if(list?.length){const chosen=list[Math.floor(Math.random()*list.length)];setField("artists",[...new Set([...selectedArtists,chosen.name])]);}}catch{setError("Non riesco a selezionare un artista casuale.");}finally{setArtistSearchBusy(false);}}}>SORPRENDIMI <Sparkles size={13}/></button></div>
               {artistSearchBusy && <p className="soundcheck-note"><LoaderCircle size={13} className="soundcheck-spin"/> Ricerca nel catalogo...</p>}
               {artistSuggestions.length>0 && <div className="soundcheck-artist-suggestions">{artistSuggestions.map(artist=><button type="button" key={artist.id} onClick={()=>{setField("artists",[...new Set([...selectedArtists,artist.name])]);setArtistQuery("");setArtistSuggestions([]);}}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={15}/></button>)}</div>}
@@ -364,8 +365,8 @@ export function SoundcheckExperience({
                 <label className="soundcheck-toggle"><span><strong>Timer attivo</strong><small>Durata personalizzabile per ogni domanda</small></span><input type="checkbox" checked={config.timerEnabled !== false} onChange={event => setField("timerEnabled", event.target.checked)}/></label>
                 {config.timerEnabled !== false && <label className="soundcheck-field soundcheck-number-field"><span>DURATA <strong>{Number(config.timerSeconds ?? 20)} secondi</strong></span><input type="range" min="5" max="60" step="1" value={Number(config.timerSeconds ?? 20)} onChange={event => setField("timerSeconds", Number(event.target.value))}/></label>}
               </> : <p className="soundcheck-note">Easy senza timer · Medium e Hard con timer fisso di 20 secondi. Random assegna una difficoltà a ogni brano e mantiene lo stesso timer per le difficoltà a tempo.</p>}
-              <div className="soundcheck-option-row"><span>Inizio anteprima</span><div className="soundcheck-segmented"><button type="button" className={config.previewStart === "BEGINNING" ? "is-selected" : ""} onClick={() => setField("previewStart", "BEGINNING")}>Dall'inizio</button><button type="button" className={config.previewStart === "RANDOM" ? "is-selected" : ""} onClick={() => setField("previewStart", "RANDOM")}>Casuale</button></div></div>
-              <p className="soundcheck-note">Anteprima fino a 30 secondi, se disponibile. La partenza casuale usa il seek del player quando il file lo consente; altrimenti parte dall'inizio.</p>
+              <div className="soundcheck-option-row"><span>Inizio anteprima</span><div className="soundcheck-segmented"><button type="button" className={config.previewStart === "BEGINNING" ? "is-selected" : ""} onClick={() => setField("previewStart", "BEGINNING")}>Dall&apos;inizio</button><button type="button" className={config.previewStart === "RANDOM" ? "is-selected" : ""} onClick={() => setField("previewStart", "RANDOM")}>Casuale</button></div></div>
+              <p className="soundcheck-note">Anteprima fino a 30 secondi, se disponibile. La partenza casuale usa il seek del player quando il file lo consente; altrimenti parte dall&apos;inizio.</p>
             </div>
           </div>
 
@@ -405,7 +406,7 @@ export function SoundcheckExperience({
           <div className="soundcheck-panel soundcheck-lobby-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">PARTECIPANTI</span><h2>{gameState.participants.length} / 8 giocatori</h2></div><span className="soundcheck-lobby-wait"><i/> IN ATTESA</span></div>
             <div className="soundcheck-player-list">{gameState.participants.map((player, index) => <div key={player.userId} className="soundcheck-player-row"><span className="soundcheck-player-number">0{index + 1}</span><strong>{player.displayName}</strong>{player.userId === currentUserId && <small>Tu</small>}{player.userId === gameState.session.ownerId && <Crown size={15}/>}</div>)}</div>
             <p className="soundcheck-note">La lobby è visibile agli account approvati di Renqd. La partita inizia quando ci sono almeno due giocatori.</p>
-            {gameState.session.ownerId === currentUserId ? <button type="button" className="soundcheck-primary-button" disabled={busy || gameState.participants.length < 2} onClick={() => void startLobby()}><span>AVVIA LA PARTITA</span><Play size={17}/></button> : <div className="soundcheck-waiting-message"><LoaderCircle size={17} className="soundcheck-spin"/> In attesa che l'organizzatore avvii la partita.</div>}
+            {gameState.session.ownerId === currentUserId ? <button type="button" className="soundcheck-primary-button" disabled={busy || gameState.participants.length < 2} onClick={() => void startLobby()}><span>AVVIA LA PARTITA</span><Play size={17}/></button> : <div className="soundcheck-waiting-message"><LoaderCircle size={17} className="soundcheck-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}
           </div>
           <button type="button" className="soundcheck-text-button" onClick={() => void exitGame()}><X size={15}/> ANNULLA E TORNA INDIETRO</button>
         </section>
@@ -424,7 +425,7 @@ export function SoundcheckExperience({
             <div className="soundcheck-question-card">
               <div className="soundcheck-question-art">
                 {reveal?.reveal.artworkUrl ? <img src={reveal.reveal.artworkUrl} alt="Copertina del brano"/> : <div className="soundcheck-art-placeholder"><AudioLines size={48}/></div>}
-                {!reveal && <div className="soundcheck-art-overlay"><span><AudioLines size={20}/></span><small>ASCOLTA L'ANTEPRIMA</small></div>}
+                {!reveal && <div className="soundcheck-art-overlay"><span><AudioLines size={20}/></span><small>ASCOLTA L&apos;ANTEPRIMA</small></div>}
               </div>
               <div className="soundcheck-question-copy"><span className="soundcheck-kicker">{reveal ? "REVEAL" : "RICONOSCI IL BRANO"}</span><h1>{reveal ? reveal.reveal.title : "Che canzone è?"}</h1><p>{reveal ? reveal.reveal.artistName : "Ascolta con attenzione e scegli la risposta corretta."}</p>
                 <div className="soundcheck-audio-controls"><button type="button" onClick={() => void replay()}><RefreshCw size={15}/> {audioPlaying ? "IN RIPRODUZIONE" : "RIASCOLTA"}</button>{canPlayAudio && <button type="button" onClick={() => void replay()}><Play size={15}/> RIPRODUCI</button>}<span><AudioLines size={14}/> ANTEPRIMA MAX 30″</span></div>
@@ -444,7 +445,7 @@ export function SoundcheckExperience({
           </div>
           <aside className="soundcheck-game-sidebar">
             <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">LA TUA PARTITA</span><h2>Statistiche</h2></div></div><div className="soundcheck-stat-grid"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punti</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.wrong}</strong><small>Errori</small></div><div><strong>{gameState.participant.skipped}</strong><small>Skip</small></div></div><div className="soundcheck-combo-line"><span>Combo attuale</span><strong>×{gameState.participant.combo}</strong></div><div className="soundcheck-combo-line"><span>Miglior combo</span><strong>×{gameState.participant.bestCombo}</strong></div></div>
-            <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA LIVE</span><h2>In partita</h2></div><Users size={16}/></div><div className="soundcheck-score-list">{sortedParticipants.map((player, index) => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " (tu)" : ""}</strong><b>{formatScore(player.score)}</b></div>;})}</div><p className="soundcheck-note">I punteggi pari condividono la stessa posizione.</p></div>
+            <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA LIVE</span><h2>In partita</h2></div><Users size={16}/></div><div className="soundcheck-score-list">{sortedParticipants.map(player => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " (tu)" : ""}</strong><b>{formatScore(player.score)}</b></div>;})}</div><p className="soundcheck-note">I punteggi pari condividono la stessa posizione.</p></div>
           </aside>
         </section>
       </>}
