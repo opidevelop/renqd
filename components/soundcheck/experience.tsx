@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, Crown, Headphones,
-  LoaderCircle, Music2, Play, Plus, RefreshCw, Save, SkipForward, Sparkles,
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Check, Clock3, Crown, Disc3, Headphones,
+  LoaderCircle, ListMusic, Medal, Music2, Play, Plus, RefreshCw, Save, Shuffle, SkipForward, Sparkles,
   Trophy, Users, X,
 } from "lucide-react";
 
@@ -305,188 +305,152 @@ export function SoundcheckExperience({
         const audio = event.currentTarget;
         if (audio.currentTime - playStartRef.current >= 30) { audio.pause(); setAudioPlaying(false); }
       }} onEnded={() => setAudioPlaying(false)} />
-      <header className="soundcheck-top">
-        <Link href="/home" className="soundcheck-back"><ArrowLeft size={16}/> Renqd</Link>
-        <div className="soundcheck-wordmark"><span className="soundcheck-wordmark-icon"><AudioLines size={17}/></span><span>SOUND<span>CHECK</span></span></div>
-        <span className="soundcheck-user">@{username}</span>
+
+      <header className="sc-header">
+        <Link href="/home" className="sc-brand" aria-label="Torna a Renqd"><span className="sc-brand-mark"><AudioLines size={19}/></span><span>renqd<span className="sc-brand-dot">.</span></span></Link>
+        <div className="sc-header-center"><span className="sc-header-rule"/> <span>SOUNDCHECK</span> <span className="sc-header-rule"/></div>
+        <div className="sc-header-user"><span className="sc-user-avatar">{username.slice(0,1).toUpperCase()}</span><span>@{username}</span></div>
       </header>
 
       {view === "HUB" && <>
-        <section className="soundcheck-hero">
-          <div className="soundcheck-hero-orb soundcheck-orb-one"/>
-          <div className="soundcheck-hero-orb soundcheck-orb-two"/>
-          <span className="soundcheck-eyebrow"><span className="soundcheck-live-dot"/> IL TUO NUOVO PALCO MUSICALE</span>
-          <h1>La musica.<br/><em>La riconosci?</em></h1>
-          <p>Ascolta, indovina, colleziona. Due esperienze, un solo sound.</p>
-          <div className="soundcheck-hero-meta"><span><Headphones size={14}/> Anteprime musicali</span><span><Users size={14}/> Fino a 8 giocatori</span><span><Trophy size={14}/> Record e badge</span></div>
-        </section>
-
-        <section className="soundcheck-mode-grid">
-          <button type="button" className="soundcheck-mode-card soundcheck-guess-card" onClick={() => openSetup("GUESS_THE_SONG")}>
-            <span className="soundcheck-card-index">01 / GUESS THE SONG</span><span className="soundcheck-mode-art"><Music2 size={54}/><i/><b/></span>
-            <strong>Guess the Song<span>Riconosci il brano.</span></strong>
-            <small>Playlist, generi, artisti e categorie. Una sfida da vivere da solo o insieme.</small>
-            <span className="soundcheck-card-cta">CONFIGURA LA PARTITA <ArrowRight size={16}/></span>
-          </button>
-          <button type="button" className="soundcheck-mode-card soundcheck-fan-card" onClick={() => openSetup("TOP_FAN")}>
-            <span className="soundcheck-card-index">02 / TOP FAN</span><span className="soundcheck-mode-art"><Crown size={54}/><i/><b/></span>
-            <strong>Top Fan<span>Quanto conosci davvero il tuo artista?</span></strong>
-            <small>Esplora la discografia, affronta le versioni e conquista il badge per ogni artista.</small>
-            <span className="soundcheck-card-cta">CONFIGURA LA PARTITA <ArrowRight size={16}/></span>
-          </button>
-        </section>
-
-        <section className="soundcheck-lower-grid">
-          <div className="soundcheck-panel">
-            <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">GIOCA INSIEME</span><h2>Lobby pubbliche</h2></div><button type="button" onClick={() => void loadLobbies()} aria-label="Aggiorna lobby"><RefreshCw size={16}/></button></div>
-            {lobbies.length ? <div className="soundcheck-lobby-list">{lobbies.map(lobby => <div className="soundcheck-lobby-row" key={lobby.id}><div><strong>{lobby.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"}</strong><span>{lobby.owner} · {gameTypeLabel(lobby.gameType)} · {lobby.questionCount} brani</span></div><span className="soundcheck-lobby-count">{lobby.participants}/8</span><button type="button" disabled={busy || lobby.participants >= 8} onClick={() => void joinLobby(lobby.id)}>ENTRA <ChevronRight size={14}/></button></div>)}</div> : <p className="soundcheck-empty">Nessuna lobby aperta al momento. Creane una e invita gli altri a giocare.</p>}
+        <section className="sc-hero">
+          <div className="sc-hero-copy">
+            <span className="sc-eyebrow"><i/> IL GIOCO DELLA MUSICA, A MODO TUO</span>
+            <h1>Quanto conosci<br/><em>la musica?</em></h1>
+            <p>Ascolta un frammento. Riconosci il brano. Dimostra quanto ne sai. Da solo o con gli amici.</p>
+            <div className="sc-hero-actions">
+              <button type="button" className="sc-button sc-button-dark" onClick={() => openSetup("GUESS_THE_SONG")}><Play size={16} fill="currentColor"/> Inizia a giocare</button>
+              <a href="#sc-modes" className="sc-text-link">Scopri le modalità <ArrowRight size={15}/></a>
+            </div>
+            <div className="sc-hero-facts"><span><Headphones size={15}/> Anteprime musicali</span><span><Users size={15}/> Fino a 8 giocatori</span><span><Trophy size={15}/> Record e badge</span></div>
           </div>
-          <div className="soundcheck-panel">
-            <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">LA TUA COLLEZIONE</span><h2>Badge Top Fan</h2></div><Link href="/profile/soundcheck">VEDI TUTTI <ArrowRight size={13}/></Link></div>
-            {badges.length ? <div className="soundcheck-badge-list">{badges.slice(0, 4).map(badge => <div className="soundcheck-badge-row" key={badge.artistId}><span className="soundcheck-badge-medal"><Crown size={17}/></span><div><strong>{badge.artistName}</strong><small>{badgeLabel(badge.tier)} · {formatScore(badge.score)}%</small></div></div>)}</div> : <p className="soundcheck-empty">Completa una partita Top Fan per iniziare la tua collezione di badge.</p>}
+          <div className="sc-hero-art" aria-hidden="true">
+            <div className="sc-vinyl"><div className="sc-vinyl-label"><AudioLines size={27}/><small>RENQD<br/>SOUND</small></div></div>
+            <div className="sc-waveform sc-waveform-one">{Array.from({length:25},(_,i)=><i key={i} style={{height:(12+((i*17)%47))+"px"}}/>)}</div>
+            <div className="sc-waveform sc-waveform-two">{Array.from({length:17},(_,i)=><i key={i} style={{height:(9+((i*13)%31))+"px"}}/>)}</div>
+            <span className="sc-art-sticker sc-sticker-one">PLAY IT<br/>LOUD</span><span className="sc-art-sticker sc-sticker-two">01 — 02</span>
+            <span className="sc-art-orbit sc-orbit-one"/><span className="sc-art-orbit sc-orbit-two"/>
+          </div>
+          <div className="sc-hero-bottom"><span>01 / ASCOLTA</span><span>02 / INDOVINA</span><span>03 / COLLEZIONA</span><span className="sc-hero-bottom-note">IL TUO PALCO È QUI <ArrowDownRight size={15}/></span></div>
+        </section>
+
+        <section className="sc-section sc-modes-section" id="sc-modes">
+          <div className="sc-section-heading"><div><span className="sc-overline">SCEGLI LA TUA SFIDA</span><h2>Due modi di <em>giocare.</em></h2></div><p>Un solo obiettivo: dimostrare che la musica non ha segreti per te.</p></div>
+          <div className="sc-mode-grid">
+            <button type="button" className="sc-mode-card sc-mode-guess" onClick={() => openSetup("GUESS_THE_SONG")}>
+              <span className="sc-mode-number">01 <span>GUESS THE SONG</span></span>
+              <span className="sc-mode-illustration"><span className="sc-disc-disc"><Music2 size={42}/></span><i className="sc-note-one">♪</i><i className="sc-note-two">♫</i></span>
+              <span className="sc-mode-content"><strong>Guess the Song</strong><small>Riconosci il brano da pochi secondi di anteprima. Scegli categorie, generi, artisti e playlist.</small><span className="sc-mode-cta">Crea la tua partita <ArrowUpRight size={17}/></span></span>
+            </button>
+            <button type="button" className="sc-mode-card sc-mode-fan" onClick={() => openSetup("TOP_FAN")}>
+              <span className="sc-mode-number">02 <span>TOP FAN</span></span>
+              <span className="sc-mode-illustration"><span className="sc-fan-star"><Crown size={45}/></span><i className="sc-fan-spark sc-fan-spark-one">✳</i><i className="sc-fan-spark sc-fan-spark-two">✦</i></span>
+              <span className="sc-mode-content"><strong>Top Fan</strong><small>Conosci davvero ogni album, singolo, live e remix del tuo artista preferito?</small><span className="sc-mode-cta">Metti alla prova la tua fanbase <ArrowUpRight size={17}/></span></span>
+            </button>
           </div>
         </section>
 
-        {challenges.length > 0 && <section className="soundcheck-panel soundcheck-saved-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">LE TUE CONFIGURAZIONI</span><h2>Sfide salvate</h2></div></div><div className="soundcheck-saved-list">{challenges.map(challenge => <button key={challenge.id} type="button" onClick={() => { setMode(challenge.mode); setConfig({ ...DEFAULT_CONFIG, ...challenge.config }); setView("SETUP"); }}><Save size={15}/><span><strong>{challenge.name}</strong><small>{challenge.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"}</small></span><ChevronRight size={15}/></button>)}</div></section>}
+        <section className="sc-section sc-community-section">
+          <div className="sc-section-heading"><div><span className="sc-overline">INCONTRA GLI ALTRI PLAYER</span><h2>La musica è più bella <em>insieme.</em></h2></div><button type="button" className="sc-icon-button" onClick={() => void loadLobbies()} aria-label="Aggiorna lobby"><RefreshCw size={17}/></button></div>
+          <div className="sc-community-grid">
+            <div className="sc-surface sc-lobbies-card">
+              <div className="sc-surface-heading"><div><span className="sc-overline">LOBBY APERTE</span><h3>Entra in partita</h3></div><span className="sc-live-label"><i/> LIVE</span></div>
+              {lobbies.length ? <div className="sc-lobby-list">{lobbies.map(lobby => <div className="sc-lobby-row" key={lobby.id}><span className="sc-lobby-symbol">{lobby.mode === "TOP_FAN" ? <Crown size={18}/> : <Music2 size={18}/>}</span><span className="sc-lobby-info"><strong>{lobby.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"}</strong><small>{lobby.owner} · {gameTypeLabel(lobby.gameType)} · {lobby.questionCount} brani</small></span><span className="sc-lobby-players"><Users size={13}/>{lobby.participants}/8</span><button type="button" disabled={busy || lobby.participants >= 8} onClick={() => void joinLobby(lobby.id)}>Entra <ArrowUpRight size={14}/></button></div>)}</div> : <div className="sc-empty-state"><span className="sc-empty-icon"><Users size={22}/></span><strong>Nessuna lobby aperta</strong><p>Apri una partita multiplayer e aspetta che gli altri si uniscano.</p></div>}
+            </div>
+            <div className="sc-surface sc-collection-card">
+              <div className="sc-surface-heading"><div><span className="sc-overline">LA TUA COLLEZIONE</span><h3>Badge Top Fan</h3></div><Link href="/profile/soundcheck" className="sc-inline-link">Vedi tutto <ArrowUpRight size={14}/></Link></div>
+              {badges.length ? <div className="sc-badge-preview">{badges.slice(0,4).map(badge => <div className="sc-badge-row" key={badge.artistId}><span className="sc-badge-medal"><Crown size={17}/></span><span><strong>{badge.artistName}</strong><small>{badgeLabel(badge.tier)} · {formatScore(badge.score)}%</small></span><ArrowUpRight size={14}/></div>)}</div> : <div className="sc-empty-state"><span className="sc-empty-icon sc-empty-medal"><Medal size={22}/></span><strong>La tua collezione inizia qui</strong><p>Completa una partita Top Fan per conquistare il tuo primo badge.</p><button type="button" className="sc-inline-button" onClick={() => openSetup("TOP_FAN")}>Gioca a Top Fan <ArrowRight size={14}/></button></div>}
+            </div>
+          </div>
+        </section>
+
+        {challenges.length > 0 && <section className="sc-section sc-saved-section"><div className="sc-section-heading"><div><span className="sc-overline">RIPRENDI DA DOVE ERI</span><h2>Le tue sfide <em>salvate.</em></h2></div></div><div className="sc-saved-grid">{challenges.map(challenge => <button key={challenge.id} type="button" className="sc-saved-card" onClick={() => { setMode(challenge.mode); setConfig({ ...DEFAULT_CONFIG, ...challenge.config }); setView("SETUP"); }}><span className="sc-saved-icon">{challenge.mode === "TOP_FAN" ? <Crown size={20}/> : <ListMusic size={20}/>}</span><span><strong>{challenge.name}</strong><small>{challenge.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"}</small></span><ArrowUpRight size={17}/></button>)}</div></section>}
       </>}
 
       {view === "SETUP" && <>
-        <section className="soundcheck-setup-heading"><button type="button" className="soundcheck-back-button" onClick={() => setView("HUB")}><ArrowLeft size={15}/> INDIETRO</button><span className="soundcheck-kicker">PREPARA LA TUA PARTITA</span><h1>{mode === "TOP_FAN" ? "Top Fan." : "Guess the Song."}</h1><p>{mode === "TOP_FAN" ? "Scegli gli artisti e mettiti alla prova sulla loro discografia." : "Componi la playlist della tua prossima sfida."}</p></section>
-        <section className="soundcheck-setup-layout">
-          <div className="soundcheck-setup-main">
+        <section className="sc-setup-intro"><button type="button" className="sc-back-link" onClick={() => setView("HUB")}><ArrowLeft size={15}/> Tutte le modalità</button><span className="sc-overline">CONFIGURA LA TUA ESPERIENZA</span><h1>{mode === "TOP_FAN" ? "La tua fan era." : "Scegli il tuo sound."}</h1><p>{mode === "TOP_FAN" ? "Seleziona gli artisti e dimostra quanto conosci la loro discografia." : "Costruisci la playlist perfetta per mettere alla prova il tuo orecchio."}</p><div className="sc-setup-progress"><span className="sc-progress-step is-current"><i>01</i> Brani</span><span/><span className="sc-progress-step"><i>02</i> Regole</span><span/><span className="sc-progress-step"><i>03</i> Giocatori</span></div></section>
+        <section className="sc-setup-grid">
+          <div className="sc-setup-main">
             {mode === "GUESS_THE_SONG" ? <>
-              <div className="soundcheck-panel">
-                <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · CATEGORIE</span><h2>Che musica ascoltiamo?</h2></div></div>
-                <div className="soundcheck-chip-grid">{CATEGORIES.map(category => <button key={category} type="button" className={configCategories.includes(category) ? "is-selected" : ""} onClick={() => setField("categories", toggleValue(configCategories, category))}>{category}</button>)}</div>
-                <label className="soundcheck-field"><span>CATEGORIA PERSONALIZZATA</span><input value={String(config.customCategory ?? "")} onChange={event => setField("customCategory", event.target.value)} placeholder="Es. colonne sonore anni 2000"/></label>
-                <label className="soundcheck-field"><span>PLAYLIST PERSONALIZZATA</span><input value={String(config.playlist ?? "")} onChange={event => setField("playlist", event.target.value)} placeholder="Nome playlist o tema musicale"/></label>
+              <div className="sc-surface sc-config-card"><div className="sc-card-title"><span className="sc-step-number">01</span><div><span className="sc-overline">IL TUO MIX</span><h2>Da dove partiamo?</h2><p>Scegli uno o più mondi musicali, poi personalizza il mix.</p></div></div>
+                <div className="sc-chip-grid">{CATEGORIES.map(category => <button key={category} type="button" className={configCategories.includes(category) ? "is-selected" : ""} onClick={() => setField("categories", toggleValue(configCategories, category))}>{category}{configCategories.includes(category) && <Check size={13}/>}</button>)}</div>
+                <div className="sc-field-grid"><label className="sc-field"><span>LA TUA CATEGORIA</span><input value={String(config.customCategory ?? "")} onChange={event => setField("customCategory", event.target.value)} placeholder="Es. Colonne sonore anni 2000"/></label><label className="sc-field"><span>PLAYLIST O TEMA</span><input value={String(config.playlist ?? "")} onChange={event => setField("playlist", event.target.value)} placeholder="Es. Le hit del mio viaggio"/></label></div>
               </div>
-              <div className="soundcheck-panel">
-                <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">02 · FILTRI</span><h2>Affina la selezione.</h2></div></div>
-                <label className="soundcheck-field"><span>ARTISTA</span><input value={String(config.artist ?? "")} onChange={event => setField("artist", event.target.value)} placeholder="Es. Dua Lipa, Måneskin..."/></label>
-                <div className="soundcheck-field"><span>GENERI</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{GENRES.map(genre => <button key={genre} type="button" className={configGenres.includes(genre) ? "is-selected" : ""} onClick={() => setField("genres", toggleValue(configGenres, genre))}>{genre}</button>)}</div></div>
-                <div className="soundcheck-field"><span>LINGUE</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{LANGUAGES.map(language => <button key={language} type="button" className={configLanguages.includes(language) ? "is-selected" : ""} onClick={() => setField("languages", toggleValue(configLanguages, language))}>{language}</button>)}</div></div>
+              <div className="sc-surface sc-config-card"><div className="sc-card-title"><span className="sc-step-number">02</span><div><span className="sc-overline">FILTRA I BRANI</span><h2>Rendilo tuo.</h2><p>Puoi combinare artista, genere e lingua.</p></div></div>
+                <label className="sc-field"><span>ARTISTA (FACOLTATIVO)</span><input value={String(config.artist ?? "")} onChange={event => setField("artist", event.target.value)} placeholder="Cerca un artista o un gruppo"/></label>
+                <div className="sc-field-block"><span className="sc-field-label">GENERI</span><div className="sc-chip-grid sc-chip-grid-compact">{GENRES.map(genre => <button key={genre} type="button" className={configGenres.includes(genre) ? "is-selected" : ""} onClick={() => setField("genres", toggleValue(configGenres, genre))}>{genre}</button>)}</div></div>
+                <div className="sc-field-block"><span className="sc-field-label">LINGUE</span><div className="sc-chip-grid sc-chip-grid-compact">{LANGUAGES.map(language => <button key={language} type="button" className={configLanguages.includes(language) ? "is-selected" : ""} onClick={() => setField("languages", toggleValue(configLanguages, language))}>{language}</button>)}</div></div>
               </div>
-            </> : <div className="soundcheck-panel">
-              <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · ARTISTI</span><h2>Chi è il tuo artista?</h2></div></div>
-              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => { setArtistQuery(event.target.value); setArtistSearchBusy(event.target.value.trim().length >= 2); if (event.target.value.trim().length < 2) setArtistSuggestions([]); }} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
-              <div className="soundcheck-artist-actions"><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;setArtistSuggestions(list??[]);}catch{setError("Non riesco a caricare gli artisti popolari.");}finally{setArtistSearchBusy(false);}}}>ARTISTI POPOLARI</button><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;if(list?.length){const chosen=list[Math.floor(Math.random()*list.length)];setField("artists",[...new Set([...selectedArtists,chosen.name])]);}}catch{setError("Non riesco a selezionare un artista casuale.");}finally{setArtistSearchBusy(false);}}}>SORPRENDIMI <Sparkles size={13}/></button></div>
-              {artistSearchBusy && <p className="soundcheck-note"><LoaderCircle size={13} className="soundcheck-spin"/> Ricerca nel catalogo...</p>}
-              {artistSuggestions.length>0 && <div className="soundcheck-artist-suggestions">{artistSuggestions.map(artist=><button type="button" key={artist.id} onClick={()=>{setField("artists",[...new Set([...selectedArtists,artist.name])]);setArtistQuery("");setArtistSuggestions([]);}}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={15}/></button>)}</div>}
-              {selectedArtists.length>0 && <div className="soundcheck-selected-artists">{selectedArtists.map(artist=><button type="button" key={artist} onClick={()=>setField("artists",selectedArtists.filter(item=>item!==artist))}>{artist}<X size={13}/></button>)}</div>}
-              <label className="soundcheck-toggle"><span><strong>Includi featuring e collaborazioni</strong><small>Considera anche i brani in cui l’artista compare come ospite o co-interprete.</small></span><input type="checkbox" checked={config.includeFeaturing !== false} onChange={event => setField("includeFeaturing", event.target.checked)}/></label>
-              <p className="soundcheck-note">Le domande vengono distribuite in modo equo tra gli artisti. Le versioni originali, live, remix e alternative vengono considerate brani distinti quando il catalogo le identifica separatamente.</p>
-              <div className="soundcheck-fan-discovery"><Sparkles size={18}/><span><strong>Discografia disponibile</strong><small>La selezione usa il catalogo iTunes e MusicBrainz già integrato in Renqd.</small></span></div>
+            </> : <div className="sc-surface sc-config-card"><div className="sc-card-title"><span className="sc-step-number">01</span><div><span className="sc-overline">ARTISTI</span><h2>Chi conosci a memoria?</h2><p>Cerca uno o più artisti: distribuiremo le domande in modo equo.</p></div></div>
+              <label className="sc-field"><span>CERCA NEL CATALOGO</span><div className="sc-search-field"><Music2 size={17}/><input value={artistQuery} onChange={event => { setArtistQuery(event.target.value); setArtistSearchBusy(event.target.value.trim().length >= 2); if (event.target.value.trim().length < 2) setArtistSuggestions([]); }} placeholder="Nome artista o gruppo..." autoComplete="off"/>{artistSearchBusy && <LoaderCircle size={16} className="sc-spin"/>}</div></label>
+              <div className="sc-discovery-actions"><button type="button" onClick={async () => { setArtistSearchBusy(true); try { const list = await requestApi("GET", { action: "popularArtists" }) as Array<{id:string;name:string;genre:string}>; setArtistSuggestions(list ?? []); } catch { setError("Non riesco a caricare gli artisti popolari."); } finally { setArtistSearchBusy(false); } }}><Sparkles size={14}/> Artisti popolari</button><button type="button" onClick={async () => { setArtistSearchBusy(true); try { const list = await requestApi("GET", { action: "popularArtists" }) as Array<{id:string;name:string;genre:string}>; if (list?.length) { const chosen = list[Math.floor(Math.random() * list.length)]; setField("artists", [...new Set([...selectedArtists, chosen.name])]); } } catch { setError("Non riesco a selezionare un artista casuale."); } finally { setArtistSearchBusy(false); } }}><Shuffle size={14}/> Sorprendimi</button></div>
+              {artistSuggestions.length > 0 && <div className="sc-suggestion-list">{artistSuggestions.map(artist => <button type="button" key={artist.id} onClick={() => { setField("artists", [...new Set([...selectedArtists, artist.name])]); setArtistQuery(""); setArtistSuggestions([]); }}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={16}/></button>)}</div>}
+              {selectedArtists.length > 0 && <div className="sc-selected-artists"><span className="sc-field-label">I TUOI ARTISTI</span><div>{selectedArtists.map(artist => <button type="button" key={artist} onClick={() => setField("artists", selectedArtists.filter(item => item !== artist))}>{artist}<X size={13}/></button>)}</div></div>}
+              <label className="sc-switch-row"><span><strong>Includi featuring e collaborazioni</strong><small>Conta anche i brani in cui l&apos;artista è ospite o co-interprete.</small></span><input type="checkbox" checked={config.includeFeaturing !== false} onChange={event => setField("includeFeaturing", event.target.checked)}/></label>
+              <div className="sc-catalog-note"><Disc3 size={18}/><span><strong>Discografia disponibile</strong><small>Usiamo il catalogo musicale già integrato in Renqd. Live, remix e versioni alternative restano distinte quando identificate separatamente.</small></span></div>
             </div>}
 
-            <div className="soundcheck-panel">
-              <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">03 · DIFFICOLTÀ E DURATA</span><h2>Imposta il ritmo.</h2></div></div>
-              <div className="soundcheck-option-row"><span>Difficoltà</span><div className="soundcheck-segmented">{(mode === "TOP_FAN" ? ["Easy", "Medium", "Hard", "Random"] : ["Easy", "Medium", "Hard"]).map(item => <button key={item} type="button" className={config.difficulty === item ? "is-selected" : ""} onClick={() => { setField("difficulty", item); if (mode === "GUESS_THE_SONG") { setField("timerEnabled", item !== "Easy"); setField("timerSeconds", item === "Hard" ? 12 : 20); } }}>{item}</button>)}</div></div>
-              <label className="soundcheck-field soundcheck-number-field"><span>NUMERO DI DOMANDE <strong>{Number(config.questionCount ?? 10)}</strong></span><input type="range" min="5" max="50" step="1" value={Number(config.questionCount ?? 10)} onChange={event => setField("questionCount", Number(event.target.value))}/><small>Da 5 a 50 brani · predefinito 10</small></label>
-              {mode === "GUESS_THE_SONG" ? <>
-                <label className="soundcheck-toggle"><span><strong>Timer attivo</strong><small>Durata personalizzabile per ogni domanda</small></span><input type="checkbox" checked={config.timerEnabled !== false} onChange={event => setField("timerEnabled", event.target.checked)}/></label>
-                {config.timerEnabled !== false && <label className="soundcheck-field soundcheck-number-field"><span>DURATA <strong>{Number(config.timerSeconds ?? 20)} secondi</strong></span><input type="range" min="5" max="60" step="1" value={Number(config.timerSeconds ?? 20)} onChange={event => setField("timerSeconds", Number(event.target.value))}/></label>}
-              </> : <p className="soundcheck-note">Easy senza timer · Medium e Hard con timer fisso di 20 secondi. Random assegna una difficoltà a ogni brano e mantiene lo stesso timer per le difficoltà a tempo.</p>}
-              <div className="soundcheck-option-row"><span>Inizio anteprima</span><div className="soundcheck-segmented"><button type="button" className={config.previewStart === "BEGINNING" ? "is-selected" : ""} onClick={() => setField("previewStart", "BEGINNING")}>Dall&apos;inizio</button><button type="button" className={config.previewStart === "RANDOM" ? "is-selected" : ""} onClick={() => setField("previewStart", "RANDOM")}>Casuale</button></div></div>
-              <p className="soundcheck-note">Anteprima fino a 30 secondi, se disponibile. La partenza casuale usa il seek del player quando il file lo consente; altrimenti parte dall&apos;inizio.</p>
+            <div className="sc-surface sc-config-card"><div className="sc-card-title"><span className="sc-step-number">{mode === "TOP_FAN" ? "02" : "03"}</span><div><span className="sc-overline">IL RITMO</span><h2>Quanto vuoi metterti alla prova?</h2><p>Decidi difficoltà, lunghezza e tempo a disposizione.</p></div></div>
+              <div className="sc-setting-row"><span><strong>Difficoltà</strong><small>{mode === "TOP_FAN" ? "Random assegna un livello diverso a ogni brano." : "Scegli il livello della selezione."}</small></span><div className="sc-segmented">{(mode === "TOP_FAN" ? ["Easy", "Medium", "Hard", "Random"] : ["Easy", "Medium", "Hard"]).map(item => <button key={item} type="button" className={config.difficulty === item ? "is-selected" : ""} onClick={() => { setField("difficulty", item); if (mode === "GUESS_THE_SONG") { setField("timerEnabled", item !== "Easy"); setField("timerSeconds", item === "Hard" ? 12 : 20); } }}>{item}</button>)}</div></div>
+              <label className="sc-range-field"><span><strong>Numero di domande</strong><b>{Number(config.questionCount ?? 10)} brani</b></span><input type="range" min="5" max="50" step="1" value={Number(config.questionCount ?? 10)} onChange={event => setField("questionCount", Number(event.target.value))}/><small>Da 5 a 50 · 10 domande consigliate</small></label>
+              {mode === "GUESS_THE_SONG" ? <><label className="sc-switch-row"><span><strong>Timer attivo</strong><small>Personalizza il tempo per ogni risposta.</small></span><input type="checkbox" checked={config.timerEnabled !== false} onChange={event => setField("timerEnabled", event.target.checked)}/></label>{config.timerEnabled !== false && <label className="sc-range-field"><span><strong>Tempo per domanda</strong><b>{Number(config.timerSeconds ?? 20)} secondi</b></span><input type="range" min="5" max="60" step="1" value={Number(config.timerSeconds ?? 20)} onChange={event => setField("timerSeconds", Number(event.target.value))}/></label>}</> : <div className="sc-info-strip"><Clock3 size={17}/><span>Easy senza timer · Medium e Hard con 20 secondi · Random assegna il tempo in base alla difficoltà.</span></div>}
+              <div className="sc-setting-row sc-preview-setting"><span><strong>Inizio dell&apos;anteprima</strong><small>Casuale solo se il file consente di spostare la riproduzione.</small></span><div className="sc-segmented"><button type="button" className={config.previewStart === "BEGINNING" ? "is-selected" : ""} onClick={() => setField("previewStart", "BEGINNING")}>Dall&apos;inizio</button><button type="button" className={config.previewStart === "RANDOM" ? "is-selected" : ""} onClick={() => setField("previewStart", "RANDOM")}>Casuale</button></div></div>
+              <div className="sc-info-strip"><Headphones size={17}/><span>Anteprima fino a 30 secondi, se fornita dal catalogo. La durata effettiva può essere inferiore.</span></div>
             </div>
           </div>
 
-          <aside className="soundcheck-setup-aside">
-            <div className="soundcheck-panel">
-              <span className="soundcheck-kicker">04 · MODALITÀ DI GIOCO</span><h2>Come vuoi giocare?</h2>
-              <div className="soundcheck-game-type-list">
-                {(["SOLO", "BATTLE_ROYALE", "PARALLEL_PLAY"] as GameType[]).map(type => <button key={type} type="button" className={gameType === type ? "is-selected" : ""} onClick={() => setGameType(type)}><span className="soundcheck-radio-dot"/><span><strong>{gameTypeLabel(type)}</strong><small>{type === "SOLO" ? "La tua partita personale." : type === "BATTLE_ROYALE" ? "Una domanda condivisa. Il primo a indovinare conquista il punto." : "Stessa sfida, ritmo indipendente per ogni giocatore."}</small></span></button>)}
-              </div>
-              {gameType !== "SOLO" && <div className="soundcheck-fan-discovery"><Users size={18}/><span><strong>Lobby interna a Renqd</strong><small>Fino a 8 account approvati. La partita parte con almeno 2 giocatori.</small></span></div>}
+          <aside className="sc-setup-aside">
+            <div className="sc-surface sc-aside-card"><span className="sc-overline">CON CHI GIOCHI?</span><h3>Scegli il formato.</h3>
+              <div className="sc-game-types">{(["SOLO", "BATTLE_ROYALE", "PARALLEL_PLAY"] as GameType[]).map(type => <button type="button" key={type} className={gameType === type ? "is-selected" : ""} onClick={() => setGameType(type)}><span className="sc-radio-mark"/><span><strong>{gameTypeLabel(type)}</strong><small>{type === "SOLO" ? "Una sfida tutta tua." : type === "BATTLE_ROYALE" ? "Una domanda condivisa, il primo a indovinare conquista il punto." : "Stesse domande, ognuno con il proprio ritmo."}</small></span></button>)}</div>
+              {gameType !== "SOLO" && <div className="sc-info-strip"><Users size={17}/><span>Lobby interna a Renqd · fino a 8 account approvati.</span></div>}
             </div>
-            <div className="soundcheck-panel">
-              <span className="soundcheck-kicker">05 · PUNTEGGIO</span><h2>Regole bonus.</h2>
-              <div className="soundcheck-toggle-list">
-                {[
-                  ["speedBonus", "Bonus velocità", "Fino a +0,50 in base al tempo residuo."],
-                  ["comboMultipliers", "Moltiplicatori combo", "Da ×1,25 fino a ×2 per le serie corrette."],
-                  ["wrongPenalty", "Penalità errore", "−0,25 per risposta sbagliata."],
-                  ["skipPenalty", "Penalità skip", "−0,50 per brano saltato."],
-                ].map(([key, title, description]) => <label className="soundcheck-toggle" key={key}><span><strong>{title}</strong><small>{description}</small></span><input type="checkbox" checked={config[key] !== false} onChange={event => setField(key, event.target.checked)}/></label>)}
-              </div>
-              <p className="soundcheck-note">Ogni risposta corretta vale 1 punto base. Gli errori e gli skip azzerano la combo. Le quattro regole bonus sono attivabili separatamente.</p>
+            <div className="sc-surface sc-aside-card"><span className="sc-overline">IL PUNTEGGIO</span><h3>Le regole del gioco.</h3>
+              <div className="sc-scoring-list">{[["speedBonus", "Bonus velocità", "Fino a +0,50 in base al tempo residuo."], ["comboMultipliers", "Combo progressive", "Da ×1,25 fino a ×2 per le serie corrette."], ["wrongPenalty", "Penalità errore", "−0,25 punti per risposta sbagliata."], ["skipPenalty", "Penalità skip", "−0,50 punti per brano saltato."]].map(([key,title,description]) => <label key={key}><span><strong>{title}</strong><small>{description}</small></span><input type="checkbox" checked={config[key] !== false} onChange={event => setField(key, event.target.checked)}/></label>)}</div>
+              <p className="sc-scoring-footnote">1 punto base per ogni risposta corretta. Errori e skip azzerano la combo.</p>
             </div>
-            <div className="soundcheck-panel soundcheck-save-panel">
-              <span className="soundcheck-kicker">LA TUA CONFIGURAZIONE</span><label className="soundcheck-field"><span>NOME SFIDA</span><input value={challengeName} onChange={event => setChallengeName(event.target.value)} placeholder="Es. Pop anni 2000"/></label>
-              <button type="button" className="soundcheck-secondary-button" onClick={() => void saveChallenge()} disabled={busy}><Save size={15}/> SALVA SFIDA</button>
-              <button type="button" className="soundcheck-primary-button" onClick={() => void createGame()} disabled={busy}><span>{busy ? "PREPARAZIONE..." : gameType === "SOLO" ? "INIZIA A GIOCARE" : "CREA LA LOBBY"}</span>{busy ? <LoaderCircle size={17} className="soundcheck-spin"/> : <ArrowRight size={17}/>}</button>
-            </div>
+            <div className="sc-surface sc-start-card"><span className="sc-overline">PRONTO QUANDO VUOI</span><label className="sc-field"><span>NOME DELLA SFIDA SALVATA</span><input value={challengeName} onChange={event => setChallengeName(event.target.value)} placeholder="Es. Pop senza errori"/></label><button type="button" className="sc-button sc-button-outline" onClick={() => void saveChallenge()} disabled={busy}><Save size={16}/> Salva configurazione</button><button type="button" className="sc-button sc-button-primary sc-start-button" onClick={() => void createGame()} disabled={busy}>{busy ? <LoaderCircle size={17} className="sc-spin"/> : <Play size={16} fill="currentColor"/>}<span>{busy ? "Preparazione..." : gameType === "SOLO" ? "Inizia la partita" : "Crea la lobby"}</span><ArrowRight size={17}/></button></div>
           </aside>
         </section>
       </>}
 
       {view === "LOBBY" && gameState && <>
-        <section className="soundcheck-lobby-screen">
-          <span className="soundcheck-kicker">SOUNDcheck · LOBBY</span><h1>La squadra<br/><em>si prepara.</em></h1>
-          <p>{gameState.session.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"} · {gameTypeLabel(gameState.session.gameType)} · {gameState.session.totalQuestions} domande</p>
-          <div className="soundcheck-panel soundcheck-lobby-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">PARTECIPANTI</span><h2>{gameState.participants.length} / 8 giocatori</h2></div><span className="soundcheck-lobby-wait"><i/> IN ATTESA</span></div>
-            <div className="soundcheck-player-list">{gameState.participants.map((player, index) => <div key={player.userId} className="soundcheck-player-row"><span className="soundcheck-player-number">0{index + 1}</span><strong>{player.displayName}</strong>{player.userId === currentUserId && <small>Tu</small>}{player.userId === gameState.session.ownerId && <Crown size={15}/>}</div>)}</div>
-            <p className="soundcheck-note">La lobby è visibile agli account approvati di Renqd. La partita inizia quando ci sono almeno due giocatori.</p>
-            {gameState.session.ownerId === currentUserId ? <button type="button" className="soundcheck-primary-button" disabled={busy || gameState.participants.length < 2} onClick={() => void startLobby()}><span>AVVIA LA PARTITA</span><Play size={17}/></button> : <div className="soundcheck-waiting-message"><LoaderCircle size={17} className="soundcheck-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}
-          </div>
-          <button type="button" className="soundcheck-text-button" onClick={() => void exitGame()}><X size={15}/> ANNULLA E TORNA INDIETRO</button>
+        <section className="sc-waiting-screen"><button type="button" className="sc-back-link" onClick={() => void exitGame()}><X size={15}/> Esci dalla lobby</button><div className="sc-waiting-hero"><span className="sc-overline">LA SFIDA STA PER INIZIARE</span><span className="sc-waiting-icon"><Users size={29}/></span><h1>La squadra è <em>pronta?</em></h1><p>{gameState.session.mode === "TOP_FAN" ? "Top Fan" : "Guess the Song"} · {gameTypeLabel(gameState.session.gameType)} · {gameState.session.totalQuestions} domande</p></div>
+          <div className="sc-surface sc-waiting-card"><div className="sc-surface-heading"><div><span className="sc-overline">I GIOCATORI</span><h3>{gameState.participants.length} <small>/ 8 partecipanti</small></h3></div><span className="sc-live-label"><i/> IN ATTESA</span></div><div className="sc-participant-grid">{gameState.participants.map((player,index) => <div className="sc-participant" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId === currentUserId && <small>Tu</small>}{player.userId === gameState.session.ownerId && <Crown size={14}/>}</div>)}</div><p className="sc-waiting-note">La lobby è visibile agli account approvati di Renqd. Servono almeno due giocatori per iniziare.</p>{gameState.session.ownerId === currentUserId ? <button type="button" className="sc-button sc-button-primary sc-waiting-start" disabled={busy || gameState.participants.length < 2} onClick={() => void startLobby()}><Play size={16} fill="currentColor"/> Avvia la partita <ArrowRight size={16}/></button> : <div className="sc-host-wait"><LoaderCircle size={17} className="sc-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}</div>
         </section>
       </>}
 
       {view === "GAME" && gameState && <>
-        <section className="soundcheck-game-topline">
-          <button type="button" className="soundcheck-back-button" onClick={() => void exitGame()}><X size={15}/> ESCI</button>
-          <span>{gameState.session.mode === "TOP_FAN" ? "TOP FAN" : "GUESS THE SONG"} <i/> {gameTypeLabel(gameState.session.gameType).toUpperCase()}</span>
-          <span className="soundcheck-game-score"><Trophy size={15}/> {formatScore(gameState.participant.score)}</span>
-        </section>
-        <section className="soundcheck-game-layout">
-          <div className="soundcheck-question-area">
-            <div className="soundcheck-question-meta"><span>DOMANDA {Math.min(gameState.session.currentQuestion + 1, gameState.session.totalQuestions)} / {gameState.session.totalQuestions}</span><span>{gameState.question?.difficulty ?? "—"}</span></div>
-            <div className="soundcheck-progress"><i style={{ width: Math.min(100, (gameState.session.currentQuestion / gameState.session.totalQuestions) * 100) + "%" }}/></div>
-            <div className="soundcheck-question-card">
-              <div className="soundcheck-question-art">
-                {reveal?.reveal.artworkUrl ? <img src={reveal.reveal.artworkUrl} alt="Copertina del brano"/> : <div className="soundcheck-art-placeholder"><AudioLines size={48}/></div>}
-                {!reveal && <div className="soundcheck-art-overlay"><span><AudioLines size={20}/></span><small>ASCOLTA L&apos;ANTEPRIMA</small></div>}
-              </div>
-              <div className="soundcheck-question-copy"><span className="soundcheck-kicker">{reveal ? "REVEAL" : "RICONOSCI IL BRANO"}</span><h1>{reveal ? reveal.reveal.title : "Che canzone è?"}</h1><p>{reveal ? reveal.reveal.artistName : "Ascolta con attenzione e scegli la risposta corretta."}</p>
-                <div className="soundcheck-audio-controls"><button type="button" onClick={() => void replay()}><RefreshCw size={15}/> {audioPlaying ? "IN RIPRODUZIONE" : "RIASCOLTA"}</button>{canPlayAudio && <button type="button" onClick={() => void replay()}><Play size={15}/> RIPRODUCI</button>}<span><AudioLines size={14}/> ANTEPRIMA MAX 30″</span></div>
-              </div>
-            </div>
-            {gameState.question?.timerSeconds ? <div className="soundcheck-timer-row"><span>TEMPO</span><strong className={gameState.secondsRemaining <= 5 ? "is-urgent" : ""}>{Math.ceil(gameState.secondsRemaining)}″</strong><div><i style={{ width: Math.max(0, Math.min(100, gameState.secondsRemaining / gameState.question.timerSeconds * 100)) + "%" }}/></div></div> : <div className="soundcheck-no-timer"><AudioLines size={14}/> NESSUN LIMITE DI TEMPO</div>}
-            <div className="soundcheck-answer-grid">
-              {(reveal?.reveal.choices ?? gameState.question?.choices ?? []).map(choice => {
-                const isCorrect = reveal?.correctChoiceId === choice.id;
-                const isSelectedWrong = reveal && !reveal.correct && choice.id === reveal.selectedChoiceId;
-                return <button type="button" key={choice.id} disabled={busy || Boolean(reveal) || gameState.participant.answered || gameState.session.status !== "ACTIVE"} className={reveal && isCorrect ? "is-correct" : isSelectedWrong ? "is-wrong" : ""} onClick={() => void answer(choice.id)}><span>{choice.title}</span><small>{choice.artist}</small>{reveal && isCorrect && <Check size={17}/>}</button>;
-              })}
-            </div>
-            {reveal && <div className={"soundcheck-reveal-banner " + (reveal.correct ? "is-correct" : "is-wrong")}><strong>{reveal.correct ? "Esatto!" : reveal.status === "SKIPPED" ? "Brano saltato" : "Non è questa."}</strong><span>{reveal.correct ? "+" + formatScore(reveal.points) + " punti" : formatScore(reveal.points) + " punti"} · {reveal.reveal.title} — {reveal.reveal.artistName}</span></div>}
-            {!reveal && gameState.participant.answered && gameState.session.gameType === "BATTLE_ROYALE" && <div className="soundcheck-waiting-message"><LoaderCircle size={17} className="soundcheck-spin"/> Hai già risposto. Gli altri giocatori possono ancora tentare.</div>}
-            {!reveal && !gameState.participant.answered && <button type="button" className="soundcheck-skip-button" disabled={busy} onClick={() => void skip()}><SkipForward size={15}/> SALTA BRANO <small>−0,50 se la penalità è attiva</small></button>}
+        <section className="sc-game-header"><button type="button" className="sc-back-link" onClick={() => void exitGame()}><X size={15}/> Esci</button><div><span className="sc-overline">{gameState.session.mode === "TOP_FAN" ? "TOP FAN" : "GUESS THE SONG"}</span><strong>{gameTypeLabel(gameState.session.gameType)}</strong></div><span className="sc-game-points"><Trophy size={16}/>{formatScore(gameState.participant.score)} pt</span></section>
+        <section className="sc-game-layout">
+          <div className="sc-game-main">
+            <div className="sc-question-heading"><div><span className="sc-overline">DOMANDA {Math.min(gameState.session.currentQuestion + 1, gameState.session.totalQuestions)} DI {gameState.session.totalQuestions}</span><h1>Riconosci <em>il brano.</em></h1></div><span className="sc-difficulty-pill">{gameState.question?.difficulty ?? "—"}</span></div>
+            <div className="sc-question-progress"><i style={{width:Math.min(100,(gameState.session.currentQuestion/gameState.session.totalQuestions)*100)+"%"}}/></div>
+            <div className="sc-track-card"><div className="sc-track-art">{reveal?.reveal.artworkUrl ? <img src={reveal.reveal.artworkUrl} alt="Copertina del brano"/> : <span><AudioLines size={46}/></span>}{!reveal && <i className="sc-track-art-play"><AudioLines size={18}/></i>}</div><div className="sc-track-copy"><span className="sc-overline">{reveal ? "ECCO LA RISPOSTA" : "IN ASCOLTO"}</span><h2>{reveal ? reveal.reveal.title : "Che canzone è?"}</h2><p>{reveal ? reveal.reveal.artistName : "Ascolta l&apos;anteprima e scegli tra le quattro opzioni."}</p><div className="sc-track-controls"><button type="button" onClick={() => void replay()}><RefreshCw size={15}/>{audioPlaying ? "In riproduzione" : "Riascolta"}</button>{canPlayAudio && <button type="button" onClick={() => void replay()}><Play size={15}/>Riproduci</button>}<span><Headphones size={14}/> Preview max 30″</span></div></div></div>
+            {gameState.question?.timerSeconds ? <div className="sc-timer-panel"><div><span className="sc-overline">TEMPO RIMANENTE</span><strong className={gameState.secondsRemaining <= 5 ? "is-urgent" : ""}>{Math.ceil(gameState.secondsRemaining)}<small>s</small></strong></div><div className="sc-timer-track"><i style={{width:Math.max(0,Math.min(100,gameState.secondsRemaining/gameState.question.timerSeconds*100))+"%"}}/></div></div> : <div className="sc-no-timer"><AudioLines size={15}/> Nessun limite di tempo: prenditi il tuo tempo.</div>}
+            <div className="sc-answer-heading"><span className="sc-overline">SCEGLI LA RISPOSTA</span><small>Una sola è corretta</small></div>
+            <div className="sc-answer-grid">{(reveal?.reveal.choices ?? gameState.question?.choices ?? []).map((choice,index) => {const isCorrect=reveal?.correctChoiceId===choice.id;const isSelectedWrong=reveal&&!reveal.correct&&choice.id===reveal.selectedChoiceId;return <button type="button" key={choice.id} disabled={busy||Boolean(reveal)||gameState.participant.answered||gameState.session.status!=="ACTIVE"} className={reveal&&isCorrect?"is-correct":isSelectedWrong?"is-wrong":""} onClick={() => void answer(choice.id)}><span className="sc-answer-letter">{String.fromCharCode(65+index)}</span><span className="sc-answer-copy"><strong>{choice.title}</strong><small>{choice.artist}</small></span>{reveal&&isCorrect?<Check size={18}/>:<ArrowUpRight size={16}/>}</button>;})}</div>
+            {reveal&&<div className={"sc-answer-feedback "+(reveal.correct?"is-correct":"is-wrong")}><span className="sc-feedback-icon">{reveal.correct?<Check size={21}/>:<X size={21}/>}</span><span><strong>{reveal.correct?"Esatto!":reveal.status==="SKIPPED"?"Brano saltato":"Non è questa."}</strong><small>{reveal.correct?"+"+formatScore(reveal.points):formatScore(reveal.points)} punti · {reveal.reveal.title} — {reveal.reveal.artistName}</small></span></div>}
+            {!reveal&&gameState.participant.answered&&gameState.session.gameType==="BATTLE_ROYALE"&&<div className="sc-host-wait"><LoaderCircle size={17} className="sc-spin"/> Hai già risposto. Gli altri giocatori possono ancora tentare.</div>}
+            {!reveal&&!gameState.participant.answered&&<button type="button" className="sc-skip-button" disabled={busy} onClick={() => void skip()}><SkipForward size={15}/> Salta questo brano <small>−0,50 se la penalità è attiva</small></button>}
           </div>
-          <aside className="soundcheck-game-sidebar">
-            <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">LA TUA PARTITA</span><h2>Statistiche</h2></div></div><div className="soundcheck-stat-grid"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punti</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.wrong}</strong><small>Errori</small></div><div><strong>{gameState.participant.skipped}</strong><small>Skip</small></div></div>{gameState.session.mode === "TOP_FAN" && <div className="soundcheck-topfan-live"><span>STIMA PROVVISORIA</span><strong>{formatScore(gameState.participant.normalizedScore)}%</strong><small>{gameState.participant.tier}</small></div>}
-            <div className="soundcheck-combo-line"><span>Combo attuale</span><strong>×{gameState.participant.combo}</strong></div><div className="soundcheck-combo-line"><span>Miglior combo</span><strong>×{gameState.participant.bestCombo}</strong></div></div>
-            <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA LIVE</span><h2>In partita</h2></div><Users size={16}/></div><div className="soundcheck-score-list">{sortedParticipants.map(player => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " (tu)" : ""}</strong><b>{formatScore(player.score)}</b></div>;})}</div><p className="soundcheck-note">I punteggi pari condividono la stessa posizione.</p></div>
-          </aside>
+          <aside className="sc-game-aside"><div className="sc-surface sc-game-stats"><span className="sc-overline">LA TUA PARTITA</span><h3>Il tuo andamento</h3><div className="sc-stats-grid"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punti</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.wrong}</strong><small>Errori</small></div><div><strong>{gameState.participant.skipped}</strong><small>Skip</small></div></div>{gameState.session.mode === "TOP_FAN" && <div className="sc-live-score"><span>FASCIA PROVVISORIA</span><strong>{formatScore(gameState.participant.normalizedScore)}%</strong><small>{gameState.participant.tier}</small></div>}<div className="sc-combo-row"><span>Combo attuale</span><strong>×{gameState.participant.combo}</strong></div><div className="sc-combo-row"><span>Miglior combo</span><strong>×{gameState.participant.bestCombo}</strong></div></div>
+            <div className="sc-surface sc-leaderboard"><div className="sc-surface-heading"><div><span className="sc-overline">IN TEMPO REALE</span><h3>Classifica</h3></div><Users size={17}/></div>{sortedParticipants.map(player => {const rank=sortedParticipants.findIndex(item=>Number(item.score)===Number(player.score))+1;return <div className="sc-rank-row" key={player.userId}><span>{String(rank).padStart(2,"0")}</span><strong>{player.displayName}{player.userId===currentUserId?" · Tu":""}</strong><b>{formatScore(player.score)}</b></div>;})}<p>I punteggi pari condividono la stessa posizione.</p></div></aside>
         </section>
       </>}
 
       {view === "RESULT" && gameState && <>
-        <section className="soundcheck-result-screen">
-          <span className="soundcheck-kicker">SOUNDcheck · RISULTATO</span>{gameState.session.status !== "COMPLETED" && <p className="soundcheck-note">La tua partita è terminata. Gli altri giocatori possono ancora completare la loro sfida.</p>}<div className="soundcheck-result-icon"><Trophy size={32}/></div><h1>Hai lasciato<br/><em>il segno.</em></h1>
-          {gameState.session.mode === "TOP_FAN" && <div className="soundcheck-topfan-score"><strong>{formatScore(gameState.participant.normalizedScore)}%</strong><span>{gameState.participant.tier}</span><small>Fascia di prestazione calcolata sul punteggio di questa partita, non un percentile statistico rispetto agli altri utenti.</small></div>}
-          <div className="soundcheck-result-stats"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punteggio</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.bestCombo}</strong><small>Miglior combo</small></div></div>
-          <div className="soundcheck-panel soundcheck-result-leaderboard"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA FINALE</span><h2>Risultati</h2></div></div>{sortedParticipants.map(player => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div className="soundcheck-result-player" key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " · Tu" : ""}</strong><b>{formatScore(player.score)} pt</b></div>;})}<p className="soundcheck-note">Le parità sono classificate ex aequo.</p></div>
-          <div className="soundcheck-result-actions"><Link href="/profile/soundcheck" className="soundcheck-secondary-button"><Crown size={15}/> LA MIA COLLEZIONE</Link><button type="button" className="soundcheck-primary-button" onClick={() => { setSessionId(""); setGameState(null); setView("HUB"); void loadBadges(); void loadLobbies(); }}>TORNA A SOUNDCHECK <ArrowRight size={17}/></button></div>
+        <section className="sc-result-screen"><span className="sc-overline">SOUNDCHECK · RISULTATO FINALE</span><div className="sc-result-art"><Trophy size={37}/><span>✦</span></div><h1>Hai lasciato <em>il segno.</em></h1><p className="sc-result-intro">La tua partita è finita. Ecco come è andata.</p>
+          {gameState.session.mode === "TOP_FAN" && <div className="sc-final-fan-score"><strong>{formatScore(gameState.participant.normalizedScore)}<small>%</small></strong><span>{gameState.participant.tier}</span><p>Fascia di prestazione calcolata sul punteggio di questa partita, non un percentile statistico rispetto agli altri utenti.</p></div>}
+          <div className="sc-result-metrics"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punteggio totale</small></div><div><strong>{gameState.participant.correct}</strong><small>Risposte corrette</small></div><div><strong>{gameState.participant.bestCombo}</strong><small>Miglior combo</small></div></div>
+          <div className="sc-surface sc-final-ranking"><div className="sc-surface-heading"><div><span className="sc-overline">RISULTATI</span><h3>Classifica finale</h3></div><Trophy size={18}/></div>{sortedParticipants.map(player => {const rank=sortedParticipants.findIndex(item=>Number(item.score)===Number(player.score))+1;return <div className="sc-rank-row" key={player.userId}><span>{String(rank).padStart(2,"0")}</span><strong>{player.displayName}{player.userId===currentUserId?" · Tu":""}</strong><b>{formatScore(player.score)} pt</b></div>;})}<p>I punteggi pari sono classificati ex aequo.</p></div>
+          <div className="sc-result-actions"><Link href="/profile/soundcheck" className="sc-button sc-button-outline"><Crown size={16}/> La mia collezione</Link><button type="button" className="sc-button sc-button-primary" onClick={() => { setSessionId(""); setGameState(null); setView("HUB"); void loadBadges(); void loadLobbies(); }}>Torna a Soundcheck <ArrowRight size={16}/></button></div>
         </section>
       </>}
 
-      {error && <div className="soundcheck-toast soundcheck-error" role="alert">{error}<button type="button" onClick={() => setError("")}><X size={14}/></button></div>}
-      {message && <div className="soundcheck-toast" role="status">{message}<button type="button" onClick={() => setMessage("")}><X size={14}/></button></div>}
-      {busy && view !== "SETUP" && <span className="soundcheck-global-loading"><LoaderCircle size={15} className="soundcheck-spin"/> Connessione</span>}
-      <footer className="soundcheck-footer"><span>RENQD · SOUNDcheck</span><span>ASCOLTA. INDOVINA. COLLEZIONA.</span></footer>
+      {error && <div className="sc-toast sc-toast-error" role="alert">{error}<button type="button" onClick={() => setError("")}><X size={14}/></button></div>}
+      {message && <div className="sc-toast" role="status">{message}<button type="button" onClick={() => setMessage("")}><X size={14}/></button></div>}
+      {busy && view !== "SETUP" && <span className="sc-connection-status"><LoaderCircle size={14} className="sc-spin"/> Connessione</span>}
+      <footer className="sc-footer"><span>RENQD / SOUNDCHECK</span><span>ASCOLTA · INDOVINA · COLLEZIONA</span></footer>
     </main>
   );
 }
