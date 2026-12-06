@@ -86,8 +86,7 @@ function timerFor(mode: string, difficulty: string, config: Record<string, unkno
     return Number.isFinite(value) ? Math.max(5, Math.min(60, Math.round(value))) : 20;
   }
   if (difficulty === "Easy") return 0;
-  if (difficulty === "Hard") return 12;
-  if (difficulty === "Medium") return 20;
+  if (difficulty === "Hard" || difficulty === "Medium" || difficulty === "Random") return 20;
   return 0;
 }
 
