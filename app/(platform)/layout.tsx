@@ -14,6 +14,7 @@ import "./admin-management.css";
 import "./moderation.css";
 import "./social.css";
 import "./pokemon.css";
+import "./soundcheck.css";
 import "./drag-race.css";
 import "./drag-race/game.css";
 import "./drag-race/lalaparuza.css";
