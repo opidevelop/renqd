@@ -154,11 +154,7 @@ export function SoundcheckExperience({
 
   useEffect(() => {
     const query = inviteQuery.trim().replace(/^@/, "");
-    if (view !== "LOBBY" || gameState?.session.ownerId !== currentUserId || query.length < 2) {
-      setInviteSuggestions([]);
-      setInviteSearchBusy(false);
-      return;
-    }
+    if (view !== "LOBBY" || gameState?.session.ownerId !== currentUserId || query.length < 2) return;
     let active = true;
     const timeout = window.setTimeout(async () => {
       try {
@@ -167,7 +163,6 @@ export function SoundcheckExperience({
       } catch { if (active) setInviteSuggestions([]); }
       finally { if (active) setInviteSearchBusy(false); }
     }, 260);
-    setInviteSearchBusy(true);
     return () => { active = false; window.clearTimeout(timeout); };
   }, [view, gameState?.session.ownerId, currentUserId, inviteQuery]);
 
@@ -417,7 +412,7 @@ export function SoundcheckExperience({
         <section className="sc-lobby-page"><div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">PARTECIPANTI</span><h3>{gameState.participants.length} <small>/ 8 player</small></h3></div><span className="sc-live"><i/> IN ATTESA</span></div><div className="sc-participants">{gameState.participants.map(player=><div className="sc-player" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId===currentUserId&&<small>Tu</small>}{player.userId===gameState.session.ownerId&&<Crown size={14}/>}</div>)}</div>
           {gameState.session.ownerId===currentUserId&&<div className="sc-invite-panel">
             <div className="sc-invite-panel-heading"><span><Users size={16}/></span><div><strong>Invita i tuoi amici</strong><small>Cerca un account Renqd tramite username.</small></div></div>
-            <label className="sc-field"><span>USERNAME</span><div className="sc-search"><span className="sc-at">@</span><input value={inviteQuery} onChange={event=>setInviteQuery(event.target.value)} placeholder="Cerca un utente..." autoComplete="off" spellCheck={false}/>{inviteSearchBusy&&<LoaderCircle size={14} className="sc-spin"/>}</div></label>
+            <label className="sc-field"><span>USERNAME</span><div className="sc-search"><span className="sc-at">@</span><input value={inviteQuery} onChange={event=>{const value=event.target.value;setInviteQuery(value);if(value.trim().replace(/^@/,"").length<2){setInviteSuggestions([]);setInviteSearchBusy(false);}else setInviteSearchBusy(true);}} placeholder="Cerca un utente..." autoComplete="off" spellCheck={false}/>{inviteSearchBusy&&<LoaderCircle size={14} className="sc-spin"/>}</div></label>
             {inviteSuggestions.length>0&&<div className="sc-invite-results">{inviteSuggestions.map(user=><button type="button" key={user.user_id} disabled={busy||sentInvites.includes(user.username)} onClick={()=>void inviteUser(user.username)}>
               <span className="sc-invite-result-avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.display_name.slice(0,1).toUpperCase()}</span><span><strong>{user.display_name}</strong><small>@{user.username}</small></span><b>{sentInvites.includes(user.username)?"Inviato":<><Plus size={14}/> Invita</>}</b>
             </button>)}</div>}
