@@ -1363,3 +1363,5 @@ Le seguenti regole traducono in configurazione di gioco le scelte approvate per 
 - Bonus velocità, moltiplicatori, penalità errore e penalità skip sono quattro opzioni indipendenti nella configurazione della partita. Il punto base non è disattivabile.
 - La fascia Top Fan è calcolata sul punteggio normalizzato della singola partita, con soglie 99 / 97 / 93 / 85 / 75 / 60 / 45 per le etichette Top 0,01% / 0,1% / 1% / 5% / 10% / 25% / 50%. Le etichette sono fasce di prestazione e non percentili statistici della popolazione Renqd.
 - La durata massima riprodotta dal player è 30 secondi; la durata effettiva resta limitata al file di anteprima restituito dal catalogo. Il seek casuale è utilizzato esclusivamente se il player espone una posizione seekable.
+
+- Interruzione di una partita: l'uscita esplicita e il `pagehide` inviano l'azione di uscita; inoltre il backend aggiorna `last_seen_at` e ripulisce le sessioni inattive dopo 90 secondi. Se l'organizzatore è inattivo, la sfida viene annullata; i partecipanti non organizzatori inattivi vengono rimossi senza interrompere gli altri.
