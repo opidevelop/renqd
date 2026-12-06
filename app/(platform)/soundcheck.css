@@ -68,3 +68,51 @@
  .sc-invite-actions button{flex:1;justify-content:center}
  .sc-invite-panel{padding:13px}
 }
+
+
+/* Soundcheck — restrained, music-first art direction */
+.soundcheck-page .sc-feature{
+  min-height:286px;border-radius:24px;
+  border-color:#e7ece8;
+  background:linear-gradient(112deg,#f7faf7 0%,#f0f6f1 100%);
+}
+.soundcheck-page .sc-feature-copy{padding:clamp(25px,4vw,46px)}
+.soundcheck-page .sc-feature-copy h2{max-width:520px;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.078em}
+.soundcheck-page .sc-feature-copy p{max-width:340px;font-size:12px}
+.soundcheck-page .sc-feature-art{
+  min-height:260px;background:transparent;
+}
+.soundcheck-page .sc-art-cover{
+  width:154px;height:154px;border-radius:50%;transform:none;
+  background:radial-gradient(circle at 50% 50%,#314b38 0%,#1d2c22 72%);
+  box-shadow:0 18px 40px rgba(35,61,42,.16);
+}
+.soundcheck-page .sc-art-cover>div{inset:12px}
+.soundcheck-page .sc-art-cover>span{right:50%;bottom:-27px;transform:translateX(50%);white-space:nowrap;font-size:7px;letter-spacing:.16em}
+.soundcheck-page .sc-equalizer{right:0;left:0;top:auto;bottom:15%;justify-content:center;gap:5px;opacity:.65}
+.soundcheck-page .sc-equalizer i{width:2px}
+.soundcheck-page .sc-art-caption{display:none}
+.soundcheck-page .sc-mode{border-radius:15px;transition:transform .2s,border-color .2s,background .2s}
+.soundcheck-page .sc-mode:hover{transform:translateY(-2px);border-color:#d6e5d9;background:#fbfdfb}
+@media(max-width:700px){
+  .soundcheck-page .sc-feature{grid-template-columns:minmax(0,1fr) 108px;min-height:210px;border-radius:20px}
+  .soundcheck-page .sc-feature-copy{padding:21px 16px}
+  .soundcheck-page .sc-feature-tag{font-size:7px;letter-spacing:.08em}
+  .soundcheck-page .sc-feature-copy h2{margin:14px 0 8px;font-size:31px;letter-spacing:-.07em}
+  .soundcheck-page .sc-feature-copy p{font-size:10px;line-height:1.5}
+  .soundcheck-page .sc-feature-copy .sc-primary{min-height:37px;margin-top:14px;padding:0 12px;font-size:9px}
+  .soundcheck-page .sc-feature-art{min-height:210px}
+  .soundcheck-page .sc-art-cover{width:76px;height:76px}
+  .soundcheck-page .sc-art-cover>svg{width:27px;height:27px}
+  .soundcheck-page .sc-art-cover>div{inset:7px}
+  .soundcheck-page .sc-art-cover>span{bottom:-21px;font-size:6px}
+  .soundcheck-page .sc-equalizer{bottom:18%;gap:3px}
+  .soundcheck-page .sc-equalizer i{width:2px;max-height:25px}
+}
+@media(max-width:390px){
+  .soundcheck-page .sc-feature{grid-template-columns:minmax(0,1fr) 82px}
+  .soundcheck-page .sc-feature-copy{padding-left:13px;padding-right:7px}
+  .soundcheck-page .sc-feature-copy h2{font-size:28px}
+}
+.platform-frame[data-theme=dark] .soundcheck-page .sc-feature{border-color:#3a483d;background:linear-gradient(112deg,#27332a,#253029)}
+.platform-frame[data-theme=dark] .soundcheck-page .sc-feature-copy p{color:#aab8ad}
