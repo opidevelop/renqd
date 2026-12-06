@@ -1308,7 +1308,7 @@
 
 /* Mobile navigation: six destinations and a persistent visible Create icon. */
 @media(max-width:680px){
-  .platform-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .platform-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
   .mobile-create-link .mobile-nav-icon{display:grid!important;visibility:visible!important;opacity:1!important}
   .mobile-create-link .mobile-nav-icon svg{display:block!important;visibility:visible!important;opacity:1!important;stroke:currentColor!important;flex:none!important}
 }
