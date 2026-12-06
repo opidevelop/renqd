@@ -2,7 +2,7 @@ import {BannerArtImage,BannerHomeLink,BannerHomeTitle} from "@/components/banner
 import Link from "next/link";
 import {HomeResumeActions} from "@/components/home-resume-actions";
 import {createClient} from "@/lib/supabase/server";
-import {Music2,Gamepad2,Clapperboard,BookOpen,Trophy,Sparkles,Plus,ArrowUpRight,Clock3,Users,AudioLines,Headphones,Play} from "lucide-react";
+import {Music2,Gamepad2,Clapperboard,BookOpen,Trophy,Sparkles,Plus,ArrowUpRight,Clock3,Users,AudioLines,Play} from "lucide-react";
 const cats=[{title:"Musica",id:"music",detail:"Album, artisti e canzoni",tone:"music",icon:Music2},{title:"Videogiochi",id:"games",detail:"Giochi, saghe e personaggi",tone:"games",icon:Gamepad2},{title:"Film e serie",id:"film",detail:"Film, serie e franchise",tone:"film",icon:Clapperboard},{title:"Libri",id:"books",detail:"Autori, romanzi e saghe",tone:"books",icon:BookOpen},{title:"Sport",id:"sport",detail:"Atleti, squadre e competizioni",tone:"sport",icon:Trophy},{title:"Lista personalizzata",id:"custom",detail:"Crea una lista senza limiti",tone:"custom",icon:Sparkles}];
 type ResumeEntry={id:string;title:string|null;mode:string;kind:"draft"|"session";status:string;settings:Record<string,unknown>};
 export default async function PlatformHomePage(){
