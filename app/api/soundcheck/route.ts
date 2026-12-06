@@ -1,5 +1,3 @@
-"use server";
-
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
@@ -296,6 +294,24 @@ export async function GET(request: NextRequest) {
   else if (action === "lobbies") rpc = "renqd_soundcheck_list_lobbies";
   else if (action === "challenges") rpc = "renqd_soundcheck_list_challenges";
   else if (action === "badges") rpc = "renqd_soundcheck_get_my_badges";
+  else if (action === "stats") rpc = "renqd_soundcheck_get_my_stats";
+  else if (action === "profileBadges" && params.get("username")) {
+    const { data, error } = await supabase.rpc("renqd_soundcheck_get_profile_badges", { p_username: params.get("username") } as never);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, data });
+  }
+  else if (action === "artistSearch" && params.get("q")) {
+    const query = params.get("q")!.trim().slice(0, 80);
+    if (query.length < 2) return NextResponse.json({ ok: true, data: [] });
+    const data = await catalogRequest(request, { action: "search", provider: "itunes", contentType: "Artisti", query });
+    const entities = Array.isArray(data.entities) ? data.entities as CatalogEntity[] : [];
+    return NextResponse.json({ ok: true, data: entities.slice(0, 12).map(entity => ({ id: String(entity.payload?.artistId ?? entity.id), name: entity.title, genre: entity.subtitle ?? "Artista" })) });
+  }
+  else if (action === "popularArtists") {
+    const data = await catalogRequest(request, { action: "search", provider: "itunes", contentType: "Artisti", query: "pop music" });
+    const entities = Array.isArray(data.entities) ? data.entities as CatalogEntity[] : [];
+    return NextResponse.json({ ok: true, data: entities.slice(0, 20).map(entity => ({ id: String(entity.payload?.artistId ?? entity.id), name: entity.title, genre: entity.subtitle ?? "Artista" })) });
+  }
   else return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 });
   const { data, error } = await supabase.rpc(rpc, args as never);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
