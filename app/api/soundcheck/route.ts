@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountAccess } from "@/lib/supabase/authorization";
 
@@ -296,6 +297,15 @@ async function buildQuestions(request: NextRequest, mode: string, config: Record
   return questions;
 }
 
+function createServiceRoleClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Configurazione server del catalogo non disponibile.");
+  return createSupabaseClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 async function getAccess() {
   const supabase = await createClient();
   const { user, status } = await getAccountAccess(supabase);
@@ -341,8 +351,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { supabase, response } = await getAccess();
+  const { supabase, user, response } = await getAccess();
   if (response) return response;
+  if (!user) return NextResponse.json({ error: "Devi accedere a Renqd." }, { status: 401 });
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }
   catch { return NextResponse.json({ error: "Corpo della richiesta non valido." }, { status: 400 }); }
@@ -353,9 +364,10 @@ export async function POST(request: NextRequest) {
       const gameType = ["BATTLE_ROYALE", "PARALLEL_PLAY"].includes(String(body.gameType)) ? String(body.gameType) : "SOLO";
       const config = body.config && typeof body.config === "object" ? body.config as Record<string, unknown> : {};
       const questions = await buildQuestions(request, mode, config);
-      const { data, error } = await supabase.rpc("renqd_soundcheck_create_session", {
-        p_mode: mode, p_game_type: gameType, p_config: config, p_questions: questions,
-      } as never);
+      const serviceRole = createServiceRoleClient();
+      const { data, error } = await serviceRole.rpc("renqd_soundcheck_create_session", {
+        p_owner_id: user.id, p_mode: mode, p_game_type: gameType, p_config: config, p_questions: questions,
+      });
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ ok: true, data });
     }
