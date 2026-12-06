@@ -119,15 +119,15 @@ export function SoundcheckExperience({
 
   useEffect(() => {
     if (view !== "HUB") return;
-    void loadLobbies();
-    const interval = window.setInterval(() => { void loadLobbies(); }, 7000);
-    return () => window.clearInterval(interval);
+    let active = true;
+    const initial = window.setTimeout(() => { if (active) void loadLobbies(); }, 0);
+    const interval = window.setInterval(() => { if (active) void loadLobbies(); }, 7000);
+    return () => { active = false; window.clearTimeout(initial); window.clearInterval(interval); };
   }, [view, loadLobbies]);
 
   useEffect(() => {
     if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) return;
     let active = true;
-    setArtistSearchBusy(true);
     const timeout = window.setTimeout(async () => {
       try {
         const result = await requestApi("GET", { action: "artistSearch", q: artistQuery.trim() }) as Array<{id:string;name:string;genre:string}>;
@@ -455,7 +455,7 @@ export function SoundcheckExperience({
           <span className="soundcheck-kicker">SOUNDcheck · RISULTATO</span>{gameState.session.status !== "COMPLETED" && <p className="soundcheck-note">La tua partita è terminata. Gli altri giocatori possono ancora completare la loro sfida.</p>}<div className="soundcheck-result-icon"><Trophy size={32}/></div><h1>Hai lasciato<br/><em>il segno.</em></h1>
           {gameState.session.mode === "TOP_FAN" && <div className="soundcheck-topfan-score"><strong>{formatScore(gameState.participant.normalizedScore)}%</strong><span>{gameState.participant.tier}</span><small>Fascia di prestazione calcolata sul punteggio di questa partita, non un percentile statistico rispetto agli altri utenti.</small></div>}
           <div className="soundcheck-result-stats"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punteggio</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.bestCombo}</strong><small>Miglior combo</small></div></div>
-          <div className="soundcheck-panel soundcheck-result-leaderboard"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA FINALE</span><h2>Risultati</h2></div></div>{sortedParticipants.map((player, index) => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div className="soundcheck-result-player" key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " · Tu" : ""}</strong><b>{formatScore(player.score)} pt</b></div>;})}<p className="soundcheck-note">Le parità sono classificate ex aequo.</p></div>
+          <div className="soundcheck-panel soundcheck-result-leaderboard"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA FINALE</span><h2>Risultati</h2></div></div>{sortedParticipants.map(player => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div className="soundcheck-result-player" key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " · Tu" : ""}</strong><b>{formatScore(player.score)} pt</b></div>;})}<p className="soundcheck-note">Le parità sono classificate ex aequo.</p></div>
           <div className="soundcheck-result-actions"><Link href="/profile/soundcheck" className="soundcheck-secondary-button"><Crown size={15}/> LA MIA COLLEZIONE</Link><button type="button" className="soundcheck-primary-button" onClick={() => { setSessionId(""); setGameState(null); setView("HUB"); void loadBadges(); void loadLobbies(); }}>TORNA A SOUNDCHECK <ArrowRight size={17}/></button></div>
         </section>
       </>}
