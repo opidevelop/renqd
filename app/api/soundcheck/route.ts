@@ -19,6 +19,7 @@ type CatalogItem = {
   id: string;
   title: string;
   subtitle?: string;
+  artistName?: string;
   imageUrl?: string;
   previewUrl?: string;
   appleMusicUrl?: string;
@@ -35,6 +36,7 @@ type Track = {
   spotifyUrl?: string;
   popularityRank: number;
   genre?: string;
+  isFeaturing?: boolean;
 };
 
 const CATEGORY_TERMS: Record<string, string> = {
@@ -120,6 +122,7 @@ function entityToTrack(entity: CatalogEntity, rank: number): Track | null {
     spotifyUrl: entity.spotifyUrl,
     popularityRank: rank,
     genre: typeof payload.primaryGenreName === "string" ? payload.primaryGenreName : undefined,
+    isFeaturing: /\\b(feat(?:uring)?|ft\\.?|with)\\b/i.test(entity.title),
   };
 }
 function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, rank: number, genre?: string): Track | null {
@@ -127,7 +130,7 @@ function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, ra
   return {
     id: item.id,
     title: item.title,
-    artistName: artist.name,
+    artistName: item.artistName || artist.name,
     artistId: artist.id,
     artworkUrl: item.imageUrl,
     previewUrl: item.previewUrl,
@@ -135,6 +138,7 @@ function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, ra
     spotifyUrl: item.spotifyUrl,
     popularityRank: rank,
     genre,
+    isFeaturing: /\\b(feat(?:uring)?|ft\\.?|with)\\b/i.test(item.title) || (normalize(item.artistName ?? artist.name) !== normalize(artist.name) && normalize(item.artistName ?? "").includes(normalize(artist.name))),
   };
 }
 
@@ -186,7 +190,7 @@ async function buildGuessTracks(request: NextRequest, config: Record<string, unk
   return [...unique.values()];
 }
 
-async function buildTopFanTracks(request: NextRequest, artistNames: string[]) {
+async function buildTopFanTracks(request: NextRequest, artistNames: string[], includeFeaturing: boolean) {
   const result: Array<{ artist: { name: string; id: string }; tracks: Track[] }> = [];
   for (const requestedName of artistNames) {
     const search = await catalogRequest(request, {
@@ -206,7 +210,7 @@ async function buildTopFanTracks(request: NextRequest, artistNames: string[]) {
     const items = Array.isArray(itemsResponse.items) ? itemsResponse.items as CatalogItem[] : [];
     const popularity = await searchTracks(request, artist.name);
     const ranked = new Map(popularity.map(track => [normalize(track.title), track]));
-    const tracks = items.map((item, index) => { const match = ranked.get(normalize(item.title)); return itemToTrack(item, artist, match?.popularityRank ?? (50 + index), match?.genre); }).filter((item): item is Track => item !== null);
+    const tracks = items.map((item, index) => { const match = ranked.get(normalize(item.title)); return itemToTrack(item, artist, match?.popularityRank ?? (50 + index), match?.genre); }).filter((item): item is Track => item !== null && (includeFeaturing || !item.isFeaturing));
     const distinct = new Map<string, Track>();
     for (const track of tracks) if (!distinct.has(track.id)) distinct.set(track.id, track);
     if (distinct.size < 5) throw new Error("La discografia disponibile per «" + artist.name + "» contiene meno di 5 anteprime utilizzabili.");
@@ -272,7 +276,7 @@ async function buildQuestions(request: NextRequest, mode: string, config: Record
   const rawArtists = Array.isArray(config.artists) ? config.artists.filter((x): x is string => typeof x === "string") : [];
   const artists = [...new Set(rawArtists.map(name => name.trim()).filter(Boolean))].slice(0, 8);
   if (!artists.length) throw new Error("Inserisci almeno un artista per la modalità Top Fan.");
-  const discographies = await buildTopFanTracks(request, artists);
+  const discographies = await buildTopFanTracks(request, artists, config.includeFeaturing !== false);
   const perArtist = Math.floor(count / discographies.length);
   const remainder = count % discographies.length;
   const tracks: Track[] = [];
