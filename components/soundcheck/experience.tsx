@@ -177,7 +177,7 @@ export function SoundcheckExperience({
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
   const openSetup = (nextMode: GameMode) => {
-    setMode(nextMode); setGameType("SOLO"); setConfig({ ...DEFAULT_CONFIG, categories: [...(DEFAULT_CONFIG.categories as string[])], languages: [...(DEFAULT_CONFIG.languages as string[])] });
+    setMode(nextMode); setGameType("SOLO"); setArtistSearchBusy(false); setArtistSuggestions([]); setConfig({ ...DEFAULT_CONFIG, categories: [...(DEFAULT_CONFIG.categories as string[])], languages: [...(DEFAULT_CONFIG.languages as string[])] });
     setError(""); setMessage(""); setView("SETUP");
   };
 
@@ -280,7 +280,7 @@ export function SoundcheckExperience({
 
   return (
     <main className="soundcheck-page">
-      <audio ref={audioRef} data-renqd-soundcheck preload="auto" onTimeUpdate={event => {
+      <audio ref={audioRef} data-renqd-soundcheck preload="auto" onError={() => { setCanPlayAudio(true); setAudioPlaying(false); }} onTimeUpdate={event => {
         const audio = event.currentTarget;
         if (audio.currentTime - playStartRef.current >= 30) { audio.pause(); setAudioPlaying(false); }
       }} onEnded={() => setAudioPlaying(false)} />
@@ -348,7 +348,7 @@ export function SoundcheckExperience({
               </div>
             </> : <div className="soundcheck-panel">
               <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · ARTISTI</span><h2>Chi è il tuo artista?</h2></div></div>
-              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => { setArtistQuery(event.target.value); if (event.target.value.trim().length < 2) setArtistSuggestions([]); }} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
+              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => { setArtistQuery(event.target.value); if (event.target.value.trim().length < 2) { setArtistSuggestions([]); setArtistSearchBusy(false); } }} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
               <div className="soundcheck-artist-actions"><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;setArtistSuggestions(list??[]);}catch{setError("Non riesco a caricare gli artisti popolari.");}finally{setArtistSearchBusy(false);}}}>ARTISTI POPOLARI</button><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;if(list?.length){const chosen=list[Math.floor(Math.random()*list.length)];setField("artists",[...new Set([...selectedArtists,chosen.name])]);}}catch{setError("Non riesco a selezionare un artista casuale.");}finally{setArtistSearchBusy(false);}}}>SORPRENDIMI <Sparkles size={13}/></button></div>
               {artistSearchBusy && <p className="soundcheck-note"><LoaderCircle size={13} className="soundcheck-spin"/> Ricerca nel catalogo...</p>}
               {artistSuggestions.length>0 && <div className="soundcheck-artist-suggestions">{artistSuggestions.map(artist=><button type="button" key={artist.id} onClick={()=>{setField("artists",[...new Set([...selectedArtists,artist.name])]);setArtistQuery("");setArtistSuggestions([]);}}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={15}/></button>)}</div>}
