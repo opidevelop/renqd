@@ -37,6 +37,7 @@ export default async function SoundcheckProfilePage(){
   ]);
   const stats=(statsData??{}) as Stats;
   const badges=(badgesData??[]) as Badge[];
+  const earnedAchievements=new Map((stats.achievements??[]).map(item=>[item.code,item]));
   const modes=stats.modes??[];
   const totalMatches=modes.reduce((sum,item)=>sum+Number(item.matchesPlayed),0);
   const totalCorrect=modes.reduce((sum,item)=>sum+Number(item.correct),0);
@@ -57,7 +58,7 @@ export default async function SoundcheckProfilePage(){
     </div>
     <div className="soundcheck-panel" style={{marginTop:18}}>
       <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">ACHIEVEMENTS</span><h2>Badge speciali</h2></div><Award size={18}/></div>
-      {stats.achievements?.length ? <div className="soundcheck-profile-badges">{stats.achievements.map(item=>{const info=achievementInfo[item.code]??{name:item.code,description:"Achievement Soundcheck"};return <div className="soundcheck-profile-badge" key={item.code}><span><Award size={17}/></span><div><strong>{info.name}</strong><small>{info.description} · {new Date(item.unlockedAt).toLocaleDateString("it-IT")}</small></div></div>;})}</div> : <p className="soundcheck-empty">Gli achievement speciali si sbloccano completando sfide e record Soundcheck.</p>}
+      <div className="soundcheck-profile-badges">{Object.entries(achievementInfo).map(([code,info])=>{const item=earnedAchievements.get(code);return <div className={"soundcheck-profile-badge "+(item?"is-unlocked":"is-locked")} key={code}><span><Award size={17}/></span><div><strong>{info.name}</strong><small>{info.description} · {item?new Date(item.unlockedAt).toLocaleDateString("it-IT"):"Da sbloccare"}</small></div></div>;})}</div>
     </div>
     <div className="soundcheck-lower-grid" style={{maxWidth:"none",marginTop:18}}>
       <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">ASCOLTI E PREFERENZE</span><h2>Generi preferiti</h2></div><Music2 size={17}/></div>
