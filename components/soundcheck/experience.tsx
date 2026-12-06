@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, CircleHelp, Crown, Headphones,
-  LoaderCircle, Music2, Pause, Play, Plus, Radio, RefreshCw, Save, SkipForward, Sparkles,
+  ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, Crown, Headphones,
+  LoaderCircle, Music2, Play, Plus, RefreshCw, Save, SkipForward, Sparkles,
   Trophy, Users, X,
 } from "lucide-react";
 
@@ -48,7 +48,7 @@ async function requestApi(method: "GET" | "POST", params: Record<string, unknown
   return result.data;
 }
 
-function toggleValue(current: unknown, key: string, value: string) {
+function toggleValue(current: unknown, value: string) {
   const values = Array.isArray(current) ? current as string[] : [];
   return values.includes(value) ? values.filter(item => item !== value) : [...values, value];
 }
@@ -272,7 +272,6 @@ export function SoundcheckExperience({
   };
 
   const sortedParticipants = useMemo(() => [...(gameState?.participants ?? [])].sort((a, b) => Number(b.score) - Number(a.score)), [gameState?.participants]);
-  const topFan = mode === "TOP_FAN";
   const configCategories = Array.isArray(config.categories) ? config.categories as string[] : [];
   const configGenres = Array.isArray(config.genres) ? config.genres as string[] : [];
   const configLanguages = Array.isArray(config.languages) ? config.languages as string[] : [];
@@ -336,19 +335,23 @@ export function SoundcheckExperience({
             {mode === "GUESS_THE_SONG" ? <>
               <div className="soundcheck-panel">
                 <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · CATEGORIE</span><h2>Che musica ascoltiamo?</h2></div></div>
-                <div className="soundcheck-chip-grid">{CATEGORIES.map(category => <button key={category} type="button" className={configCategories.includes(category) ? "is-selected" : ""} onClick={() => setField("categories", toggleValue(configCategories, "categories", category))}>{category}</button>)}</div>
+                <div className="soundcheck-chip-grid">{CATEGORIES.map(category => <button key={category} type="button" className={configCategories.includes(category) ? "is-selected" : ""} onClick={() => setField("categories", toggleValue(configCategories, category))}>{category}</button>)}</div>
                 <label className="soundcheck-field"><span>CATEGORIA PERSONALIZZATA</span><input value={String(config.customCategory ?? "")} onChange={event => setField("customCategory", event.target.value)} placeholder="Es. colonne sonore anni 2000"/></label>
                 <label className="soundcheck-field"><span>PLAYLIST PERSONALIZZATA</span><input value={String(config.playlist ?? "")} onChange={event => setField("playlist", event.target.value)} placeholder="Nome playlist o tema musicale"/></label>
               </div>
               <div className="soundcheck-panel">
                 <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">02 · FILTRI</span><h2>Affina la selezione.</h2></div></div>
                 <label className="soundcheck-field"><span>ARTISTA</span><input value={String(config.artist ?? "")} onChange={event => setField("artist", event.target.value)} placeholder="Es. Dua Lipa, Måneskin..."/></label>
-                <div className="soundcheck-field"><span>GENERI</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{GENRES.map(genre => <button key={genre} type="button" className={configGenres.includes(genre) ? "is-selected" : ""} onClick={() => setField("genres", toggleValue(configGenres, "genres", genre))}>{genre}</button>)}</div></div>
-                <div className="soundcheck-field"><span>LINGUE</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{LANGUAGES.map(language => <button key={language} type="button" className={configLanguages.includes(language) ? "is-selected" : ""} onClick={() => setField("languages", toggleValue(configLanguages, "languages", language))}>{language}</button>)}</div></div>
+                <div className="soundcheck-field"><span>GENERI</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{GENRES.map(genre => <button key={genre} type="button" className={configGenres.includes(genre) ? "is-selected" : ""} onClick={() => setField("genres", toggleValue(configGenres, genre))}>{genre}</button>)}</div></div>
+                <div className="soundcheck-field"><span>LINGUE</span><div className="soundcheck-chip-grid soundcheck-chip-grid-compact">{LANGUAGES.map(language => <button key={language} type="button" className={configLanguages.includes(language) ? "is-selected" : ""} onClick={() => setField("languages", toggleValue(configLanguages, language))}>{language}</button>)}</div></div>
               </div>
             </> : <div className="soundcheck-panel">
               <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">01 · ARTISTI</span><h2>Chi è il tuo artista?</h2></div></div>
-              <label className="soundcheck-field"><span>UNO O PIÙ ARTISTI</span><textarea rows={3} value={artistInput} onChange={event => setField("artists", event.target.value.split(/[\n,;]+/).map(name => name.trim()).filter(Boolean))} placeholder={"Taylor Swift\nDua Lipa\nMåneskin"}/></label>
+              <label className="soundcheck-field"><span>CERCA UN ARTISTA</span><input value={artistQuery} onChange={event => setArtistQuery(event.target.value)} placeholder="Cerca tra gli artisti disponibili..." autoComplete="off"/></label>
+              <div className="soundcheck-artist-actions"><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;setArtistSuggestions(list??[]);}catch{setError("Non riesco a caricare gli artisti popolari.");}finally{setArtistSearchBusy(false);}}}>ARTISTI POPOLARI</button><button type="button" onClick={async()=>{setArtistSearchBusy(true);try{const list=await requestApi("GET",{action:"popularArtists"}) as Array<{id:string;name:string;genre:string}>;if(list?.length){const chosen=list[Math.floor(Math.random()*list.length)];setField("artists",[...new Set([...selectedArtists,chosen.name])]);}}catch{setError("Non riesco a selezionare un artista casuale.");}finally{setArtistSearchBusy(false);}}}>SORPRENDIMI <Sparkles size={13}/></button></div>
+              {artistSearchBusy && <p className="soundcheck-note"><LoaderCircle size={13} className="soundcheck-spin"/> Ricerca nel catalogo...</p>}
+              {artistSuggestions.length>0 && <div className="soundcheck-artist-suggestions">{artistSuggestions.map(artist=><button type="button" key={artist.id} onClick={()=>{setField("artists",[...new Set([...selectedArtists,artist.name])]);setArtistQuery("");setArtistSuggestions([]);}}><span><strong>{artist.name}</strong><small>{artist.genre}</small></span><Plus size={15}/></button>)}</div>}
+              {selectedArtists.length>0 && <div className="soundcheck-selected-artists">{selectedArtists.map(artist=><button type="button" key={artist} onClick={()=>setField("artists",selectedArtists.filter(item=>item!==artist))}>{artist}<X size={13}/></button>)}</div>}
               <p className="soundcheck-note">Le domande vengono distribuite in modo equo tra gli artisti. Le versioni originali, live, remix e alternative vengono considerate brani distinti quando il catalogo le identifica separatamente.</p>
               <div className="soundcheck-fan-discovery"><Sparkles size={18}/><span><strong>Discografia disponibile</strong><small>La selezione usa il catalogo iTunes e MusicBrainz già integrato in Renqd.</small></span></div>
             </div>}
