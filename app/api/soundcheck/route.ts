@@ -368,7 +368,7 @@ export async function POST(request: NextRequest) {
       const serviceRole = createServiceRoleClient();
       const { data, error } = await serviceRole.rpc("renqd_soundcheck_create_session", {
         p_owner_id: user.id, p_mode: mode, p_game_type: gameType, p_config: config, p_questions: questions,
-      });
+      } as never);
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ ok: true, data });
     }
