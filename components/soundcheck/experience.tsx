@@ -135,7 +135,7 @@ export function SoundcheckExperience({
     if (view !== "HUB") return;
     let active = true;
     const initial = window.setTimeout(() => { if (active) { void loadLobbies(); void loadInvites(); } }, 0);
-    const interval = window.setInterval(() => { if (active) void loadLobbies(); }, 7000);
+    const interval = window.setInterval(() => { if (active) { void loadLobbies(); void loadInvites(); } }, 7000);
     return () => { active = false; window.clearTimeout(initial); window.clearInterval(interval); };
   }, [view, loadLobbies, loadInvites]);
 
