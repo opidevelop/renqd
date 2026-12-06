@@ -152,14 +152,29 @@ async function buildGuessTracks(request: NextRequest, config: Record<string, unk
   const languages = Array.isArray(config.languages) ? config.languages.filter((x): x is string => typeof x === "string") : [];
   const baseFilters = [
     typeof config.artist === "string" ? config.artist.trim() : "",
-    genres.join(" "),
-    languages.map(language => LANGUAGE_TERMS[language] ?? language).join(" "),
     typeof config.playlist === "string" ? config.playlist.trim() : "",
     typeof config.customCategory === "string" ? config.customCategory.trim() : "",
-  ].filter(Boolean).join(" ");
-  const queries = (categories.length ? categories : ["International Hits"])
-    .map(category => [CATEGORY_TERMS[category] ?? category, baseFilters].filter(Boolean).join(" ").trim())
-    .filter(query => query.length >= 2);
+  ].filter(Boolean);
+  const categoryOptions = categories.length ? categories : (baseFilters.length ? [""] : ["International Hits"]);
+  const genreOptions = genres.length ? genres : [""];
+  const languageOptions = languages.length ? languages : [""];
+  const queries: string[] = [];
+  for (const category of categoryOptions) {
+    for (const genre of genreOptions) {
+      for (const language of languageOptions) {
+        const query = [
+          CATEGORY_TERMS[category] ?? category,
+          genre,
+          LANGUAGE_TERMS[language] ?? language,
+          ...baseFilters,
+        ].filter(Boolean).join(" ").trim();
+        if (query.length >= 2 && !queries.includes(query)) queries.push(query);
+        if (queries.length >= 24) break;
+      }
+      if (queries.length >= 24) break;
+    }
+    if (queries.length >= 24) break;
+  }
   const responses = await Promise.all(queries.map(query => searchTracks(request, query)));
   const unique = new Map<string, Track>();
   for (const response of responses) {
@@ -242,7 +257,7 @@ function makeQuestions(tracks: Track[], count: number, mode: string, config: Rec
       choices,
     });
   }
-  if (questions.length < 5) throw new Error("Il catalogo non offre almeno 5 brani distinti con anteprima. Prova a modificare filtri o artista.");
+  if (questions.length < count) throw new Error("Il catalogo offre solo " + questions.length + " brani distinti con anteprima per questi filtri. Riduci il numero di domande o amplia la selezione.");
   return questions;
 }
 
