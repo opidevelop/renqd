@@ -4,7 +4,7 @@
 >
 > Per le decisioni vincolanti consultare prima `PROJECT_DECISIONS.md`. Se questo documento descrive uno stato tecnico che contraddice una decisione, prevale `PROJECT_DECISIONS.md`.
 >
-> **Aggiornato:** 3 dicembre 2026
+> **Aggiornato:** 6 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
 > **Ultimo commit applicativo analizzato su main:** `7f11b7533d90bae1661cb9a4f91810e4b32f9e6d`
@@ -3897,3 +3897,34 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Le etichette Top Fan “Top x%” rappresentano fasce normalizzate del punteggio della singola partita, non percentili statistici della base utenti.
 
 - Aggiunta migrazione di normalizzazione Top Fan per domanda: il punteggio percentuale tiene conto dei timer realmente attivi nelle domande e per artista.
+
+
+## Aggiornamento 6 dicembre 2026 — Soundcheck in produzione
+
+### Implementazione applicativa
+- Aggiunta la sezione Soundcheck alla navigazione desktop e mobile e la pagina hub con le modalità Guess the Song e Top Fan.
+- Realizzata l'interfaccia responsive per configurazione, partita, lobby, reveal, risultati, statistiche e collezione badge.
+- Guess the Song: categorie predefinite e personalizzabili, filtri artista/genere/lingua, playlist/tema testuale, numero domande 5–50, difficoltà e timer configurabili.
+- Top Fan: ricerca artisti nel catalogo iTunes già integrato, selezione multipla, artisti popolari e scelta casuale; discografia disponibile via catalogo esistente e domande distribuite equamente tra gli artisti selezionati.
+- Le release distinte vengono mantenute come brani distinti quando il catalogo le identifica con ID differenti.
+- Player anteprime con riascolti, limite di 30 secondi per riproduzione e seek casuale solo se supportato dal file/player.
+- Punteggio calcolato lato server: punto base, bonus velocità, moltiplicatori combo, penalità errore e skip con toggle indipendenti.
+- Multiplayer Battle Royale e Parallel Play, lobby interne a Renqd fino a 8 account approvati, avanzamento e classifica gestiti lato server; parità ex aequo.
+- Persistenza risultati, record, generi selezionati, badge per artista e pagine personale/pubblica che rispettano la privacy del profilo.
+
+### Database e sicurezza
+- Migrazioni Soundcheck applicate al progetto Supabase Renqd il 6 dicembre 2026.
+- Risultati, statistiche personali e generi preferiti conservati nello schema privato; RLS attiva e forzata; accesso tramite RPC che richiedono un account approvato.
+- Verificata la presenza delle tabelle private `soundcheck_results`, `soundcheck_user_stats`, `soundcheck_favourite_genres` e delle RPC statistiche/profilo badge.
+
+### Build e deployment
+- Deployment Vercel Production completato con stato `READY` sul commit `baac2956e10707d9a50cb101ee78c66217d7854a` (6 dicembre 2026).
+- URL di produzione: https://renqd.app/soundcheck. Alias di produzione: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`.
+- Build Next.js completata; compilazione, controllo TypeScript, generazione pagine e output route completati. Le route `/soundcheck`, `/profile/soundcheck`, `/u/[username]/soundcheck` e `/api/soundcheck` sono presenti nell'output di produzione.
+- Il workflow GitHub Code quality aveva fallito nei run precedenti per errori ESLint; le correzioni sono state applicate sul ramo `main`. Il run successivo dovrà confermare il lint pulito.
+- Il test end-to-end con account Renqd autenticato non è stato eseguibile da questo ambiente; la build non sostituisce il collaudo funzionale in sessione autenticata.
+
+### Limiti noti da non nascondere
+- iTunes Search/MusicBrainz non garantiscono un'anteprima per ogni brano o una durata esatta; vengono usati solo i brani per cui il catalogo fornisce un preview utilizzabile.
+- L'ordine di ricerca iTunes è un proxy della popolarità, non un dato ufficiale di popolarità.
+- Le fasce Top Fan non rappresentano percentili statistici reali rispetto agli altri utenti.
