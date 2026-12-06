@@ -3865,3 +3865,33 @@ Le 30 scelte raccolte nei tre blocchi sono confermate e restano vincolanti; il r
 - Aggiornato `isAllowedRealityImageProvider` e il test di regressione per ammettere Fandom come fonte fotografica secondaria. File applicativo: `lib/catalog/reality-fandom.ts`; test: `scripts/verify-reality-catalog.mjs`. Commit applicativo/test: `82fd4ab`, `b8decc2`. Decisione aggiornata in `PROJECT_DECISIONS.md` (`6b10edd`).
 - CI Code quality #1632 sul commit `b8decc2039d1e7f9b33e3fffee4f529ef3c258ec`: in corso al momento dell'aggiornamento. Da confermare l'esito finale.
 - Nessun deployment Production avviato; nessuna modifica a database, schema, migrazioni, RPC, RLS o permessi.
+
+
+## 2026-12-06 — Implementazione Soundcheck
+
+### Stato
+Implementazione in corso su `main`; nessuna modifica alle modalità Turnstile (non pertinenti a Soundcheck).
+
+### Componenti introdotti
+- Hub Soundcheck e accesso dalla navigazione desktop e mobile.
+- Setup di Guess the Song e Top Fan, filtri, difficoltà, durata, inizio anteprima, regole punteggio e salvataggio configurazioni.
+- API autenticata per catalogo, creazione sessione, lobby, risposte, skip, statistiche e badge.
+- Sessioni e partecipanti in schema privato Supabase, con RLS attiva/forzata e RPC che verificano l'account approvato.
+- Battle Royale e Parallel Play, lobby fino a 8 giocatori, reveal, punteggi calcolati lato server e parità ex aequo.
+- Collezione Top Fan personale e pubblica (rispetta la privacy del profilo), cronologia, record e generi preferiti.
+- Discografia Top Fan estesa alle release disponibili e distinzione tramite release group/recording.
+
+### Database
+Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 dicembre 2026. Le corrispondenti migration file vengono versionate nel repository con le stesse versioni registrate da Supabase.
+
+### Verifiche
+- TypeScript check superato nel workflow Code quality run 1748.
+- ESLint del run 1748 ha segnalato errori JSX/React hooks; le correzioni sono state applicate successivamente.
+- Il workflow Code quality run 1752 è in esecuzione al momento di questo aggiornamento.
+- Build e test funzionali end-to-end non sono ancora dichiarati superati.
+- Nessun deploy di produzione è dichiarato completato in questa fase.
+
+### Limiti da mantenere espliciti
+- Il ranking iTunes è solo un proxy per la difficoltà, non una metrica ufficiale di popolarità.
+- Le anteprime iTunes possono non essere disponibili o non durare esattamente 30 secondi; il player usa il seek casuale solo se supportato.
+- Le etichette Top Fan “Top x%” rappresentano fasce normalizzate del punteggio della singola partita, non percentili statistici della base utenti.

@@ -1313,3 +1313,38 @@ Questa decisione sostituisce le precedenti regole che escludevano Fandom dalle i
 3. Se anche Fandom non offre una foto, mostrare il placeholder Renqd.
 4. Non sostituire la foto della pagina con una ricerca generica di file non collegati alla pagina della persona o del programma.
 5. La gerarchia è identica per reality, stagioni/edizioni e concorrenti. Conservare comunque la provenienza e i metadati disponibili per trasparenza e attribuzione.
+
+
+## 2026-12-06 — Soundcheck: modalità musicali
+
+### Ambito
+- Aggiungere Soundcheck come area di Renqd con due esperienze: **Guess the Song** e **Top Fan**.
+- Riutilizzare il catalogo già presente: iTunes Search per brani e anteprime, MusicBrainz per artisti e discografie. Spotify resta un collegamento esterno, non il provider delle anteprime.
+- Soundcheck resta accessibile esclusivamente agli account autenticati e approvati di Renqd.
+
+### Guess the Song
+- Filtri combinabili per categorie predefinite (Italian Hits, International Hits, Eurovision, Sanremo, Disney, TikTok, Summer Hits), categorie personalizzate, playlist, generi, artisti e lingue selezionabili.
+- Numero domande configurabile da 5 a 50, predefinito 10.
+- Difficoltà Easy, Medium e Hard. Easy senza timer come impostazione iniziale; timer configurabile da 5 a 60 secondi.
+- Quattro opzioni con titolo e artista; copertina e reveal dopo ogni risposta.
+- Anteprima iTunes fino a 30 secondi quando disponibile; inizio dall'inizio o casuale. Il seek casuale è usato solo se supportato dal file/player, altrimenti si parte dall'inizio. Riascolti illimitati.
+- Punteggio base +1; bonus velocità fino a +0,50 proporzionale al tempo residuo; errore −0,25; skip −0,50. Moltiplicatori combo progressivi: ×1,25 da 3 risposte, ×1,50 da 5, ×1,75 da 7, ×2 da 10. Errore o skip azzera la combo. Bonus velocità, moltiplicatori, penalità errore e penalità skip sono interruttori indipendenti.
+
+### Top Fan
+- Uno o più artisti, selezionabili tramite ricerca del catalogo, suggerimenti popolari o scelta casuale.
+- Le domande sono distribuite equamente tra gli artisti scelti.
+- La discografia usa le registrazioni/release disponibili in MusicBrainz, abbinate alle anteprime iTunes quando disponibili. Versioni originali, live, remix e alternative restano distinte quando il catalogo le identifica come release/recording differenti.
+- Difficoltà Easy, Medium, Hard e Random. Easy senza timer; Medium e Hard usano lo stesso timer fisso di 20 secondi; Random sceglie la difficoltà per brano e mantiene la durata fissa per le difficoltà a tempo.
+- Le fasce Top Fan (Top 0,01%, 0,1%, 1%, 5%, 10%, 25%, 50%) sono soglie di prestazione normalizzate sul punteggio della singola partita, non percentili statistici misurati rispetto alla popolazione Renqd.
+- Un badge per artista, collezione personale e visualizzazione nella collezione pubblica del profilo quando il profilo è pubblico.
+
+### Multiplayer e persistenza
+- Lobby pubbliche all'interno di Renqd, solo per account approvati, massimo 8 partecipanti.
+- Battle Royale: domanda condivisa; una risposta errata non chiude il turno e gli altri possono ancora rispondere; la prima risposta corretta chiude il turno.
+- Parallel Play: stesso set di domande, avanzamento indipendente per partecipante.
+- Parità ex aequo. L'organizzatore che abbandona annulla la sfida; un partecipante non organizzatore può uscire senza interrompere la lobby.
+- Le sfide personalizzate sono salvabili. Risultati, record, statistiche e generi selezionati vengono persistiti.
+
+### Limiti tecnici dichiarati
+- L'ordinamento dei risultati iTunes è usato come proxy di popolarità per stimare la difficoltà: non è un valore ufficiale di popolarità del brano.
+- Le anteprime iTunes possono mancare o avere durata variabile; il gioco non deve inventare o garantire un'anteprima quando il provider non la fornisce.
