@@ -3951,3 +3951,19 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Code quality run #1808 sul commit `08f8222703d0372928a212a7b17eecb67252fc98`: TypeScript, ESLint e build Production completati con esito success. Run #1809 sul commit `a172e2534d315ddf2439001802141d0d4a25e290`: TypeScript superato, ESLint/build in corso al momento dell'aggiornamento.
 - Production: il deployment più recente completato resta il commit `6afa54f`; il deployment del commit `a172e25` è in coda. Non dichiarare il nuovo rilascio completato finché Vercel non lo segnala READY.
 - Il test end-to-end con account Renqd autenticato non è stato eseguito da questo ambiente.
+
+
+## Aggiornamento 6 dicembre 2026 — Redesign Soundcheck
+
+### Interventi applicativi su main
+- components/soundcheck/experience.tsx: sostituita la struttura visiva delle schermate hub, scelta modalità, configurazione, lobby, gameplay e risultati con una nuova esperienza editoriale chiara; la logica di gioco e le chiamate API preesistenti sono state mantenute.
+- app/(platform)/soundcheck.css: rimpiazzato il precedente sistema visuale dark con un design system chiaro, palette calda, superfici bianche, card editoriali, illustrazioni CSS, layout responsive e stati interattivi coerenti.
+- app/(platform)/home/page.tsx: aggiunto un banner Soundcheck evidente, con accesso diretto alla modalità.
+- components/platform-shell.tsx: rimosso Soundcheck dalla sola navigazione mobile; il collegamento desktop resta disponibile.
+- app/(platform)/platform.css: aggiornato il numero di colonne della barra mobile da sei a cinque.
+
+### Verifiche e rilascio
+- Le modifiche sono state inviate direttamente a main, come previsto dalle regole del progetto.
+- GitHub Actions Code quality sul commit 6c3850a64a1b48954e21730242f28a48ced1efe7 è stata avviata; esito da verificare.
+- Il deployment Production non è ancora dichiarato completato in questo aggiornamento.
+- Non è stato eseguito un collaudo visivo manuale su dispositivi fisici; la build/CI non sostituisce la verifica responsive autenticata.
