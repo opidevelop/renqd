@@ -1384,3 +1384,5 @@
 
 /* Dynamic catalog selection changes list height; do not let browser scroll anchoring move the page. */
 .builder-experience,.catalog-search-panel,.catalog-results,.artist-selected-list,.review-items-card,.review-item-list{overflow-anchor:none}
+
+@media(max-width:680px){.platform-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
