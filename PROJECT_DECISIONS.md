@@ -1386,3 +1386,23 @@ Gli achievement sono salvati una sola volta per utente, mostrati nella collezion
 - **Artist Collector:** badge conquistati per almeno 10 artisti distinti.
 
 Le fasce Top Fan Top 0,01%, 0,1%, 1%, 5%, 10%, 25% e 50% restano fasce di prestazione calcolate sul punteggio personale della partita, non percentili statistici della popolazione Renqd.
+
+
+## 2026-12-06 — Soundcheck: achievement e integrità dei risultati
+
+### Achievement speciali
+- **Perfect Score**: tutte le domande corrette, nessun errore e nessuno skip.
+- **No Mistakes**: almeno una risposta corretta e nessuna risposta errata; uno skip non invalida questo traguardo.
+- **Speed Demon**: almeno 5 risposte corrette con timer, con bonus velocità pari ad almeno 0,40 in almeno l'80% di esse.
+- **Discography Master**: Top Fan da almeno 20 brani, almeno 90% corrette e nessun errore o skip.
+- **Streak Master**: combo di almeno 10 risposte corrette.
+- **Ultimate Fan**: Top Fan perfetto da almeno 20 brani con combo di almeno 10.
+- **First Challenge**: prima partita completata.
+- **Artist Collector**: badge per almeno 10 artisti distinti.
+- La collezione mostra tutti gli achievement, distinguendo quelli sbloccati da quelli ancora da conquistare, sia nella pagina personale sia nella collezione pubblica consentita dalle impostazioni privacy.
+
+### Integrità e progressione
+- La RPC di creazione sessione non è eseguibile da `authenticated` né da `anon`: è riservata a `service_role`. L'API server verifica prima l'identità e lo stato APPROVED dell'utente, genera le domande dal catalogo e crea la sessione tramite il client server-only.
+- La stima percentuale Top Fan durante la partita è provvisoria e considera il massimo teorico delle domande già affrontate; a fine partita usa tutte le domande. Il bonus velocità entra nel denominatore solo per domande con timer attivo.
+- I metadati di risposta conservano timer e bonus velocità per verificare gli achievement senza fidarsi del client.
+- Le anteprime sono abbinate anche all'album quando possibile; se il titolo è ambiguo tra versioni diverse e non esiste un abbinamento affidabile, non si attribuisce una preview potenzialmente errata.
