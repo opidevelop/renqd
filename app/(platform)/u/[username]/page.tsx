@@ -9,7 +9,7 @@ import { PublicProfileDragRace } from "@/components/public-profile-drag-race";
 import { PokemonProfileArchive } from "@/components/pokemon/profile-archive";
 import { PublicProfileRenqList } from "@/components/public-profile-renq-list";
 import { getProfileMediaUrl } from "@/lib/supabase/profile-media";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Folder, Globe2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Folder, Globe2, Crown } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     getProfileMediaUrl(supabase, profile.avatar_url),
     getProfileMediaUrl(supabase, profile.banner_url),
   ]);
+  const { data: soundcheckBadgesData } = await supabase.rpc("renqd_soundcheck_get_profile_badges", { p_username: profile.username });
+  const soundcheckBadges = (soundcheckBadgesData ?? []) as Array<{artistId:string;artistName:string;tier:string;score:number;matchesPlayed:number}>;
   const { data: dragRaceStats } = await supabase.from("drag_race_user_stats").select("mode,franchise_code,games_started,games_completed,games_interrupted,queen_guessed_total,best_result,best_time_seconds,least_errors,least_hints,last_played_at").eq("user_id",profile.user_id).order("last_played_at",{ascending:false});
   const { data: collections } = await supabase.from("profile_collections").select("id,title,slug,description,banner_url,visibility,is_featured").eq("owner_id", profile.user_id).eq("visibility", "PUBLIC").order("is_featured", { ascending: false }).order("sort_order");
   const { data: rows } = await supabase.from("rankings").select("id,title,public_slug,mode,settings,completed_at,visibility,status,updated_at").eq("user_id", profile.user_id).eq("status", "COMPLETED").is("deleted_at",null).order("completed_at", { ascending: false });
@@ -78,6 +80,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <div className="public-profile-action">{isOwner ? <Link href="/profile">Modifica profilo <ArrowUpRight size={15}/></Link> : <><ProfileFollowButton targetUserId={profile.user_id}/><MessageRequestButton targetUserId={profile.user_id} conversationId={existingConversation?.id??null}/><UserBlockButton userId={profile.user_id} displayName={profile.display_name||profile.username}/></>}</div>
     </section>
     <div className="public-profile-stats"><span><strong>{rankings.length}</strong> Renq</span><span><strong>{visibleCollections.length}</strong> Collezioni</span>{followerCount !== null && <span><strong>{followerCount ?? 0}</strong> Follower</span>}</div>
+    <section className="profile-collections-section soundcheck-public-profile-section">
+      <div className="profile-section-heading"><div><span>SOUNDCHECK</span><h2>Collezione musicale</h2></div><Crown size={20}/></div>
+      {soundcheckBadges.length ? <div className="soundcheck-public-badges">{soundcheckBadges.slice(0,4).map(badge=><div key={badge.artistId}><span><Crown size={15}/></span><strong>{badge.artistName}</strong><small>{badge.tier.replaceAll("_"," ")} · {Number(badge.score).toLocaleString("it-IT")}%</small></div>)}</div> : <div className="profile-empty-state"><Crown size={23}/><strong>Nessun badge Top Fan ancora</strong></div>}
+      <Link href={"/u/"+profile.username+"/soundcheck"} className="soundcheck-public-link">VEDI LA COLLEZIONE <ArrowUpRight size={14}/></Link>
+    </section>
     <PublicProfileTabs
       collections={<>{/* public collections */}
 <section className="profile-collections-section"><div className="profile-section-heading"><div><span>RACCOLTE PERSONALI</span><h2>Collezioni</h2></div><Folder size={20}/></div>
