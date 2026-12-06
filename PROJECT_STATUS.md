@@ -3918,9 +3918,9 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Verificata la presenza delle tabelle private `soundcheck_results`, `soundcheck_user_stats`, `soundcheck_favourite_genres` e delle RPC statistiche/profilo badge.
 
 ### Build e deployment
-- Deployment Vercel Production completato con stato `READY` sul commit `baac2956e10707d9a50cb101ee78c66217d7854a` (6 dicembre 2026).
+- Deployment Vercel Production completato con stato `READY` sul commit `6afa54f493f4f2fd03fcdf2c52b9c9741a26bea8` (6 dicembre 2026). Le due migrazioni di normalizzazione timer e completamento badge sono versionate nel repository e incluse nel deployment.
 - URL di produzione: https://renqd.app/soundcheck. Alias di produzione: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`.
-- Build Next.js completata; compilazione, controllo TypeScript, generazione pagine e output route completati. Le route `/soundcheck`, `/profile/soundcheck`, `/u/[username]/soundcheck` e `/api/soundcheck` sono presenti nell'output di produzione.
+- Build Next.js completata; compilazione, controllo TypeScript, generazione pagine e output route completati. Pipeline esplicita `npm run lint && npm run build`: ESLint con 0 errori (161 warning preesistenti/non bloccanti), TypeScript superato. Le route `/soundcheck`, `/profile/soundcheck`, `/u/[username]/soundcheck` e `/api/soundcheck` sono presenti nell'output di produzione.
 - Il workflow GitHub Code quality aveva fallito nei run precedenti per errori ESLint; le correzioni sono state applicate sul ramo `main`. Il run successivo dovrà confermare il lint pulito.
 - Il test end-to-end con account Renqd autenticato non è stato eseguibile da questo ambiente; la build non sostituisce il collaudo funzionale in sessione autenticata.
 
