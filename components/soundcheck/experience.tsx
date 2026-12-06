@@ -93,6 +93,7 @@ export function SoundcheckExperience({
   const questionKey = gameState?.question?.id ?? "";
   const questionPreviewUrl = gameState?.question?.previewUrl;
   const questionPreviewStart = gameState?.question?.previewStart;
+  const questionPreviewLimitSeconds = gameState?.question?.previewLimitSeconds ?? 30;
 
   const setField = (key: string, value: unknown) => setConfig(current => ({ ...current, [key]: value }));
   const loadLobbies = useCallback(async () => {
@@ -169,6 +170,15 @@ export function SoundcheckExperience({
     setCanPlayAudio(false);
     setAudioPlaying(false);
     playStartRef.current = 0;
+    let stopAt = Number.POSITIVE_INFINITY;
+    const onTimeUpdate = () => {
+      if (audio.currentTime >= stopAt) {
+        audio.pause();
+        try { audio.currentTime = stopAt; } catch { /* The browser may not expose an exact seek point. */ }
+        setAudioPlaying(false);
+      }
+    };
+    audio.addEventListener("timeupdate", onTimeUpdate);
     audio.src = questionPreviewUrl;
     audio.load();
     const onMetadata = () => {
@@ -178,11 +188,12 @@ export function SoundcheckExperience({
         : 0;
       try { audio.currentTime = randomStart; playStartRef.current = randomStart; }
       catch { playStartRef.current = 0; }
+      stopAt = Math.min(duration, randomStart + Math.min(30, Math.max(1, questionPreviewLimitSeconds)));
       void audio.play().then(() => { setAudioPlaying(true); setCanPlayAudio(false); }).catch(() => setCanPlayAudio(true));
     };
     audio.addEventListener("loadedmetadata", onMetadata, { once: true });
-    return () => { audio.removeEventListener("loadedmetadata", onMetadata); audio.pause(); };
-  }, [questionKey, questionPreviewUrl, questionPreviewStart, reveal, view]);
+    return () => { audio.removeEventListener("loadedmetadata", onMetadata); audio.removeEventListener("timeupdate", onTimeUpdate); audio.pause(); };
+  }, [questionKey, questionPreviewUrl, questionPreviewStart, questionPreviewLimitSeconds, reveal, view]);
 
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
