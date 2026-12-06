@@ -3895,3 +3895,5 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Il ranking iTunes è solo un proxy per la difficoltà, non una metrica ufficiale di popolarità.
 - Le anteprime iTunes possono non essere disponibili o non durare esattamente 30 secondi; il player usa il seek casuale solo se supportato.
 - Le etichette Top Fan “Top x%” rappresentano fasce normalizzate del punteggio della singola partita, non percentili statistici della base utenti.
+
+- Aggiunta migrazione di normalizzazione Top Fan per domanda: il punteggio percentuale tiene conto dei timer realmente attivi nelle domande e per artista.

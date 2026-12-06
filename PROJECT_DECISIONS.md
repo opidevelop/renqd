@@ -1348,3 +1348,5 @@ Questa decisione sostituisce le precedenti regole che escludevano Fandom dalle i
 ### Limiti tecnici dichiarati
 - L'ordinamento dei risultati iTunes è usato come proxy di popolarità per stimare la difficoltà: non è un valore ufficiale di popolarità del brano.
 - Le anteprime iTunes possono mancare o avere durata variabile; il gioco non deve inventare o garantire un'anteprima quando il provider non la fornisce.
+
+- La normalizzazione percentuale Top Fan usa il massimo teorico effettivo di ciascuna domanda: il bonus velocità entra nel denominatore soltanto per le anteprime con timer attivo. Questo evita di penalizzare una partita Easy senza timer.
