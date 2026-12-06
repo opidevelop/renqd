@@ -4018,3 +4018,16 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Nuova direzione: minimalismo musicale in modalità light, superfici chiare, tipografia pulita, accento verde misurato e artwork astratto, con una gerarchia ispirata ai player musicali contemporanei.
 - Anche il banner Soundcheck in Home adotta lo stesso linguaggio visivo.
 - Logica di gioco, catalogo, regole, API, protezioni server-side e modello di accesso non vengono modificati.
+
+
+## 6 dicembre 2026 — Menu mobile premium, Home Soundcheck e inviti username
+
+- La barra di navigazione mobile è stata riprogettata con trattamento glass/frosted, spaziatura più ampia, stato attivo verde e azione Crea distinta. Restano cinque destinazioni principali; Soundcheck rimane fuori dalla barra mobile secondo la decisione già registrata e si raggiunge dal banner Home.
+- Il banner Soundcheck in Home è stato ridisegnato in chiave minimal: tipografia editoriale, palette verde musicale, disco astratto, waveform e CTA diretta.
+- Nelle lobby Soundcheck il proprietario può cercare account approvati tramite prefisso username e inviare inviti. La sezione Inviti ricevuti nell'hub permette di accettare o rifiutare; accettando si entra nella lobby.
+- Gli inviti pendenti riservano i posti nel limite di 8 giocatori. Gli inviti vengono annullati quando la lobby esce dallo stato LOBBY; l'ordine dei lock in risposta invito segue quello del ciclo di vita della lobby per evitare deadlock.
+- Ricerca, invio, inbox e risposta rispettano i blocchi reciproci. La tabella privata `private.soundcheck_invites` ha RLS abilitata e forzata; le RPC controllano autenticazione, account approvato e permessi del proprietario.
+- Migrazioni Supabase applicate e versionate: `20261206203430_soundcheck_user_invites`, `20261206203753_soundcheck_invite_block_visibility_guard`, `20261206204004_soundcheck_close_pending_invites`, `20261206204138_soundcheck_invite_lock_order_guard`.
+- Verifiche database: tabella/RLS, quattro RPC, grant authenticated, guardia blocchi reciproci e trigger di chiusura verificati. La definizione della RPC di risposta è stata controllata dopo la correzione dell'ordine dei lock.
+- GitHub Actions Code quality #47699015967 e #47699062612: TypeScript, ESLint e Production build **success**. La migrazione successiva di lock-order è stata applicata e verificata direttamente su Supabase; la relativa run GitHub è ancora in corso al momento dell'aggiornamento.
+- Resta da eseguire il collaudo end-to-end con due account Renqd approvati distinti: invio, ricezione, accettazione, ingresso in lobby e avvio partita.
