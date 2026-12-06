@@ -1415,3 +1415,13 @@ Le fasce Top Fan Top 0,01%, 0,1%, 1%, 5%, 10%, 25% e 50% restano fasce di presta
 - La home /home deve mostrare un banner dedicato a Soundcheck con collegamento diretto a /soundcheck.
 - Soundcheck resta nella navigazione desktop, ma **non deve comparire nella barra di navigazione mobile**. L'accesso da mobile avviene dal banner in home.
 - Il modello chiuso e le guardie di autenticazione restano invariati.
+
+
+## Aggiornamento 6 dicembre 2026 — UI mobile e inviti Soundcheck
+
+- La barra mobile adotta una UI premium con effetto frosted glass, icone essenziali, stato attivo verde e pulsante Crea in evidenza. Mantiene cinque voci: Home, Scopri, Crea, Attività e Profilo.
+- Soundcheck **non** viene aggiunto alla barra mobile: resta raggiungibile dal banner in Home e dalla navigazione desktop, in coerenza con la decisione precedente.
+- Il banner Soundcheck in Home usa una direzione minimal Apple/Spotify: composizione ariosa, tipografia netta, disco e waveform astratti, CTA breve e accento verde.
+- Il proprietario di una lobby può invitare account approvati cercandoli per username. L'invito è persistente, l'utente destinatario lo trova nella sezione Inviti ricevuti dell'hub Soundcheck e può accettarlo o rifiutarlo.
+- I posti degli inviti pendenti rientrano nel limite massimo di 8 giocatori. Gli inviti vengono chiusi quando la lobby passa fuori dallo stato LOBBY.
+- La ricerca e l'intero ciclo invito rispettano i blocchi reciproci; la tabella inviti è privata con RLS forzata e le RPC applicano i controlli di identità, approvazione e proprietà della lobby.
