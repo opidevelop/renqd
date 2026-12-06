@@ -404,7 +404,7 @@ async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):
     total=Number(data["recording-count"]??offset);
    }while(offset<total);
    if(total>recordings.length)throw new Error("MusicBrainz ha restituito solo una parte della discografia.");
-   const tracks=recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const metadata=previewMetadata.get(normalizeMusicText(recording.title));return[{id:recording.id,title:recording.title,subtitle:artist||undefined,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+recording.title)}];});
+   const tracks=recordings.flatMap(recording=>{if(!recording.id||!recording.title)return[];const candidates=previewMetadata.get(normalizeMusicText(recording.title))??[];const metadata=candidates.length===1?candidates[0]:undefined;return[{id:recording.id,title:recording.title,subtitle:artist||undefined,previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+recording.title)}];});
    if(tracks.length)return tracks;
    throw new Error("MusicBrainz non ha restituito brani per questo artista.");
   }catch(error){
