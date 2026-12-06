@@ -40,7 +40,7 @@ export default async function PublicSoundcheckCollection({params}:{params:Promis
     </div>
     <div className="soundcheck-panel" style={{marginTop:18}}>
       <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">ACHIEVEMENTS</span><h2>Badge speciali</h2></div><Award size={18}/></div>
-      {achievements.length?<div className="soundcheck-profile-badges">{achievements.map(item=>{const info=achievementInfo[item.code]??{name:item.code,description:"Achievement Soundcheck"};return <div className="soundcheck-profile-badge" key={item.code}><span><Award size={17}/></span><div><strong>{info.name}</strong><small>{info.description} · {new Date(item.unlockedAt).toLocaleDateString("it-IT")}</small></div></div>;})}</div>:<p className="soundcheck-empty">Nessun achievement speciale sbloccato.</p>}
+      <div className="soundcheck-profile-badges">{Object.entries(achievementInfo).map(([code,info])=>{const item=achievements.find(achievement=>achievement.code===code);return <div className={"soundcheck-profile-badge "+(item?"is-unlocked":"is-locked")} key={code}><span><Award size={17}/></span><div><strong>{info.name}</strong><small>{info.description} · {item?new Date(item.unlockedAt).toLocaleDateString("it-IT"):"Da sbloccare"}</small></div></div>;})}</div>
     </div>
   </main>;
 }
