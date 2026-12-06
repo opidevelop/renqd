@@ -3937,3 +3937,17 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Queste modifiche successive non sono ancora incluse nel deployment Production `baac2956`; è necessario un nuovo controllo Code quality sulla punta di `main` e un nuovo deploy Production.
 
 - Migrazione `soundcheck_cancel_interrupted_sessions` applicata e versionata: heartbeat tramite `last_seen_at`, pulizia automatica dopo 90 secondi e cancellazione se l'organizzatore non è più attivo. Il client invia anche un'uscita best-effort su `pagehide`.
+
+
+## 2026-12-06 — Soundcheck: hardening finale
+
+- Aggiunti 8 achievement speciali (Perfect Score, No Mistakes, Speed Demon, Discography Master, Streak Master, Ultimate Fan, First Challenge, Artist Collector) e visualizzazione locked/unlocked nella collezione personale e pubblica.
+- La percentuale Top Fan durante la partita è provvisoria e si normalizza sulle domande affrontate; il risultato finale considera l'intero set.
+- Le risposte registrano lato server timer e bonus velocità, necessari per verificare Speed Demon.
+- La creazione delle sessioni è riservata a una RPC service-role-only. Verifica SQL: `authenticated_can_create=false`, `anon_can_create=false`, `service_role_can_create=true`.
+- Tutte le tabelle Soundcheck nello schema privato hanno RLS attiva e forzata; non sono concesse letture/scritture dirette ai ruoli anon/authenticated, l'accesso passa dalle RPC.
+- Il cleanup inattività dopo 90 secondi e l'uscita best-effort su `pagehide` gestiscono le partite interrotte.
+- Migrazioni Soundcheck registrate su Supabase e corrispondenti file presenti in `supabase/migrations` con versioni allineate.
+- Code quality run #1808 sul commit `08f8222703d0372928a212a7b17eecb67252fc98`: TypeScript, ESLint e build Production completati con esito success. Run #1809 sul commit `a172e2534d315ddf2439001802141d0d4a25e290`: TypeScript superato, ESLint/build in corso al momento dell'aggiornamento.
+- Production: il deployment più recente completato resta il commit `6afa54f`; il deployment del commit `a172e25` è in coda. Non dichiarare il nuovo rilascio completato finché Vercel non lo segnala READY.
+- Il test end-to-end con account Renqd autenticato non è stato eseguito da questo ambiente.
