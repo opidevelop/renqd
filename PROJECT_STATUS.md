@@ -4010,3 +4010,11 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Il database Supabase contiene le migrazioni Soundcheck applicate e versionate nel repository; tutte le tabelle private Soundcheck hanno RLS attiva e forzata.
 - La creazione delle sessioni e delle domande è server-only tramite service role; le RPC di gioco verificano account approvato e appartenenza alla sessione.
 - **Verifica residua**: non è stato eseguito un test end-to-end interattivo con un account Renqd autenticato. La build e il rilascio sono riusciti, ma la prima partita reale (audio, lobby e sincronizzazione tra dispositivi) va ancora provata nell'app.
+
+
+## 6 dicembre 2026 — Redesign Soundcheck integrato in Renqd
+- Eliminata l'intestazione duplicata interna a Soundcheck: tutte le schermate usano esclusivamente la topbar e la shell native di Renqd.
+- Ripensata l'intera esperienza visuale: hub, scelta modalità, configurazione, lobby, gameplay, risultati, stati vuoti, liste, badge e controlli.
+- Nuova direzione: minimalismo musicale in modalità light, superfici chiare, tipografia pulita, accento verde misurato e artwork astratto, con una gerarchia ispirata ai player musicali contemporanei.
+- Anche il banner Soundcheck in Home adotta lo stesso linguaggio visivo.
+- Logica di gioco, catalogo, regole, API, protezioni server-side e modello di accesso non vengono modificati.
