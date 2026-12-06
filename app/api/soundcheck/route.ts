@@ -1,0 +1,351 @@
+"use server";
+
+import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { createClient } from "@/lib/supabase/server";
+import { getAccountAccess } from "@/lib/supabase/authorization";
+
+export const dynamic = "force-dynamic";
+
+type CatalogEntity = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  imageUrl?: string;
+  previewUrl?: string;
+  appleMusicUrl?: string;
+  spotifyUrl?: string;
+  payload?: Record<string, unknown>;
+};
+type CatalogItem = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  imageUrl?: string;
+  previewUrl?: string;
+  appleMusicUrl?: string;
+  spotifyUrl?: string;
+};
+type Track = {
+  id: string;
+  title: string;
+  artistName: string;
+  artistId: string;
+  artworkUrl?: string;
+  previewUrl: string;
+  appleMusicUrl?: string;
+  spotifyUrl?: string;
+  popularityRank: number;
+};
+
+const CATEGORY_TERMS: Record<string, string> = {
+  "Italian Hits": "hit italiane",
+  "International Hits": "international pop hits",
+  Eurovision: "Eurovision Song Contest",
+  Sanremo: "Festival di Sanremo",
+  Disney: "Disney soundtrack songs",
+  TikTok: "TikTok viral hits",
+  "Summer Hits": "summer hits",
+};
+const LANGUAGE_TERMS: Record<string, string> = {
+  Italiano: "italian",
+  Inglese: "english",
+  Spagnolo: "spanish",
+  Francese: "french",
+  Tedesco: "german",
+  Portoghese: "portuguese",
+  Giapponese: "japanese",
+  Coreano: "korean",
+};
+
+function normalize(value: string) {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function shuffle<T>(values: T[]): T[] {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function questionCount(config: Record<string, unknown>) {
+  const value = Number(config.questionCount ?? 10);
+  return Number.isFinite(value) ? Math.max(5, Math.min(50, Math.round(value))) : 10;
+}
+function difficultyPool(tracks: Track[], difficulty: string) {
+  const sorted = [...tracks].sort((a, b) => a.popularityRank - b.popularityRank);
+  const size = sorted.length;
+  if (difficulty === "Easy") return sorted.slice(0, Math.max(1, Math.ceil(size * 0.3)));
+  if (difficulty === "Hard") return sorted.slice(Math.floor(size * 0.7));
+  if (difficulty === "Medium") return sorted.slice(Math.floor(size * 0.3), Math.max(Math.floor(size * 0.3) + 1, Math.ceil(size * 0.7)));
+  return sorted;
+}
+function timerFor(mode: string, difficulty: string, config: Record<string, unknown>) {
+  if (mode === "GUESS_THE_SONG") {
+    if (config.timerEnabled === false) return 0;
+    const value = Number(config.timerSeconds ?? 20);
+    return Number.isFinite(value) ? Math.max(5, Math.min(60, Math.round(value))) : 20;
+  }
+  if (difficulty === "Easy") return 0;
+  if (difficulty === "Hard") return 12;
+  if (difficulty === "Medium") return 20;
+  return 0;
+}
+
+async function catalogRequest(request: NextRequest, params: Record<string, string>) {
+  const url = new URL("/api/catalog/music", request.url);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  const response = await fetch(url, {
+    headers: { cookie: request.headers.get("cookie") ?? "" },
+    cache: "no-store",
+  });
+  const payload = await response.json() as Record<string, unknown>;
+  if (!response.ok) throw new Error(typeof payload.error === "string" ? payload.error : "Catalogo musicale non disponibile.");
+  return payload;
+}
+
+function entityToTrack(entity: CatalogEntity, rank: number): Track | null {
+  const previewUrl = entity.previewUrl;
+  if (!previewUrl || !entity.title) return null;
+  const payload = entity.payload ?? {};
+  const artistName = typeof payload.artistName === "string" ? payload.artistName : (entity.subtitle?.split(" · ")[0] ?? "Artista");
+  const artistId = String(payload.artistId ?? entity.id);
+  return {
+    id: entity.id,
+    title: entity.title,
+    artistName,
+    artistId,
+    artworkUrl: entity.imageUrl,
+    previewUrl,
+    appleMusicUrl: entity.appleMusicUrl,
+    spotifyUrl: entity.spotifyUrl,
+    popularityRank: rank,
+  };
+}
+function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, rank: number): Track | null {
+  if (!item.previewUrl || !item.title) return null;
+  return {
+    id: item.id,
+    title: item.title,
+    artistName: artist.name,
+    artistId: artist.id,
+    artworkUrl: item.imageUrl,
+    previewUrl: item.previewUrl,
+    appleMusicUrl: item.appleMusicUrl,
+    spotifyUrl: item.spotifyUrl,
+    popularityRank: rank,
+  };
+}
+
+async function searchTracks(request: NextRequest, query: string) {
+  const data = await catalogRequest(request, {
+    action: "search", provider: "itunes", contentType: "Brani", query,
+  });
+  const entities = Array.isArray(data.entities) ? data.entities as CatalogEntity[] : [];
+  return entities.map((entity, index) => entityToTrack(entity, index + 1)).filter((item): item is Track => item !== null);
+}
+
+async function buildGuessTracks(request: NextRequest, config: Record<string, unknown>) {
+  const categories = Array.isArray(config.categories) ? config.categories.filter((x): x is string => typeof x === "string") : [];
+  const genres = Array.isArray(config.genres) ? config.genres.filter((x): x is string => typeof x === "string") : [];
+  const languages = Array.isArray(config.languages) ? config.languages.filter((x): x is string => typeof x === "string") : [];
+  const baseFilters = [
+    typeof config.artist === "string" ? config.artist.trim() : "",
+    genres.join(" "),
+    languages.map(language => LANGUAGE_TERMS[language] ?? language).join(" "),
+    typeof config.playlist === "string" ? config.playlist.trim() : "",
+    typeof config.customCategory === "string" ? config.customCategory.trim() : "",
+  ].filter(Boolean).join(" ");
+  const queries = (categories.length ? categories : ["International Hits"])
+    .map(category => [CATEGORY_TERMS[category] ?? category, baseFilters].filter(Boolean).join(" ").trim())
+    .filter(query => query.length >= 2);
+  const responses = await Promise.all(queries.map(query => searchTracks(request, query)));
+  const unique = new Map<string, Track>();
+  for (const response of responses) {
+    for (const track of response) {
+      const key = normalize(track.title) + "|" + normalize(track.artistName);
+      if (!unique.has(key)) unique.set(key, track);
+    }
+  }
+  return [...unique.values()];
+}
+
+async function buildTopFanTracks(request: NextRequest, artistNames: string[]) {
+  const result: Array<{ artist: { name: string; id: string }; tracks: Track[] }> = [];
+  for (const requestedName of artistNames) {
+    const search = await catalogRequest(request, {
+      action: "search", provider: "itunes", contentType: "Artisti", query: requestedName,
+    });
+    const entities = Array.isArray(search.entities) ? search.entities as CatalogEntity[] : [];
+    const wanted = normalize(requestedName);
+    const artistEntity = entities.find(entity => normalize(entity.title) === wanted) ?? entities[0];
+    if (!artistEntity?.payload || typeof artistEntity.payload.artistId !== "number") {
+      throw new Error("Non ho trovato l'artista «" + requestedName + "» nel catalogo musicale.");
+    }
+    const artist = { name: artistEntity.title, id: String(artistEntity.payload.artistId) };
+    const itemsResponse = await catalogRequest(request, {
+      action: "items", provider: "itunes", contentType: "Discografia brani",
+      payload: JSON.stringify(artistEntity.payload),
+    });
+    const items = Array.isArray(itemsResponse.items) ? itemsResponse.items as CatalogItem[] : [];
+    const popularity = await searchTracks(request, artist.name);
+    const ranks = new Map(popularity.map((track, index) => [normalize(track.title), index + 1]));
+    const tracks = items.map((item, index) => itemToTrack(item, artist, ranks.get(normalize(item.title)) ?? (50 + index))).filter((item): item is Track => item !== null);
+    const distinct = new Map<string, Track>();
+    for (const track of tracks) if (!distinct.has(track.id)) distinct.set(track.id, track);
+    if (distinct.size < 5) throw new Error("La discografia disponibile per «" + artist.name + "» contiene meno di 5 anteprime utilizzabili.");
+    result.push({ artist, tracks: [...distinct.values()] });
+  }
+  return result;
+}
+
+function makeQuestions(tracks: Track[], count: number, mode: string, config: Record<string, unknown>) {
+  if (tracks.length < 4) throw new Error("Non ci sono abbastanza anteprime musicali per creare le quattro opzioni.");
+  const difficultySetting = typeof config.difficulty === "string" ? config.difficulty : "Medium";
+  const used = new Set<string>();
+  const questions = [];
+  const ordered = shuffle(tracks);
+  for (let index = 0; index < count; index++) {
+    let difficulty = difficultySetting;
+    if (mode === "TOP_FAN" && difficultySetting === "Random") difficulty = shuffle(["Easy", "Medium", "Hard"])[0];
+    let pool = difficultyPool(ordered, difficulty);
+    if (pool.length < 4) pool = ordered;
+    const candidates = pool.filter(track => !used.has(track.id));
+    const fallback = ordered.filter(track => !used.has(track.id));
+    const available = candidates.length >= 4 ? candidates : fallback;
+    if (!available.length) break;
+    const correct = available[index % available.length];
+    used.add(correct.id);
+    const distractors = shuffle(ordered.filter(track => track.id !== correct.id)).slice(0, 3);
+    const choices = shuffle([correct, ...distractors]).map(track => ({
+      id: track.id,
+      title: track.title,
+      artist: track.artistName,
+    }));
+    questions.push({
+      id: randomUUID(),
+      title: correct.title,
+      artistName: correct.artistName,
+      artistId: correct.artistId,
+      artworkUrl: correct.artworkUrl,
+      previewUrl: correct.previewUrl,
+      appleMusicUrl: correct.appleMusicUrl,
+      spotifyUrl: correct.spotifyUrl,
+      previewStart: config.previewStart === "RANDOM" ? "RANDOM" : "BEGINNING",
+      previewLimitSeconds: 30,
+      timerSeconds: timerFor(mode, difficulty, config),
+      difficulty,
+      popularityRank: correct.popularityRank,
+      correctChoiceId: correct.id,
+      choices,
+    });
+  }
+  if (questions.length < 5) throw new Error("Il catalogo non offre almeno 5 brani distinti con anteprima. Prova a modificare filtri o artista.");
+  return questions;
+}
+
+async function buildQuestions(request: NextRequest, mode: string, config: Record<string, unknown>) {
+  const count = questionCount(config);
+  if (mode === "GUESS_THE_SONG") {
+    const tracks = await buildGuessTracks(request, config);
+    const difficulty = typeof config.difficulty === "string" ? config.difficulty : "Medium";
+    const pool = difficultyPool(tracks, difficulty);
+    return makeQuestions(pool.length >= 5 ? pool : tracks, count, mode, config);
+  }
+  const rawArtists = Array.isArray(config.artists) ? config.artists.filter((x): x is string => typeof x === "string") : [];
+  const artists = [...new Set(rawArtists.map(name => name.trim()).filter(Boolean))].slice(0, 8);
+  if (!artists.length) throw new Error("Inserisci almeno un artista per la modalità Top Fan.");
+  const discographies = await buildTopFanTracks(request, artists);
+  const perArtist = Math.floor(count / discographies.length);
+  const remainder = count % discographies.length;
+  const tracks: Track[] = [];
+  for (let index = 0; index < discographies.length; index++) {
+    const entry = discographies[index];
+    const wanted = perArtist + (index < remainder ? 1 : 0);
+    const difficulty = typeof config.difficulty === "string" ? config.difficulty : "Random";
+    const selectedDifficulty = difficulty === "Random" ? "Random" : difficulty;
+    const pool = selectedDifficulty === "Random"
+      ? entry.tracks
+      : difficultyPool(entry.tracks, selectedDifficulty);
+    const selected = shuffle(pool.length >= wanted ? pool : entry.tracks).slice(0, wanted);
+    if (selected.length < wanted) throw new Error("Non ci sono abbastanza brani distinti per distribuire equamente le domande tra gli artisti selezionati.");
+    tracks.push(...selected);
+  }
+  const questions = makeQuestions(tracks, tracks.length, mode, config);
+  return questions;
+}
+
+async function getAccess() {
+  const supabase = await createClient();
+  const { user, status } = await getAccountAccess(supabase);
+  if (!user) return { supabase, user: null, response: NextResponse.json({ error: "Devi accedere a Renqd." }, { status: 401 }) };
+  if (status !== "APPROVED") return { supabase, user: null, response: NextResponse.json({ error: "Il tuo account non è ancora abilitato." }, { status: 403 }) };
+  return { supabase, user, response: null };
+}
+
+export async function GET(request: NextRequest) {
+  const { supabase, response } = await getAccess();
+  if (response) return response;
+  const params = request.nextUrl.searchParams;
+  const action = params.get("action");
+  const id = params.get("id");
+  let rpc: string;
+  let args: Record<string, unknown> = {};
+  if (action === "state" && id) { rpc = "renqd_soundcheck_get_state"; args = { p_session_id: id }; }
+  else if (action === "lobbies") rpc = "renqd_soundcheck_list_lobbies";
+  else if (action === "challenges") rpc = "renqd_soundcheck_list_challenges";
+  else if (action === "badges") rpc = "renqd_soundcheck_get_my_badges";
+  else return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 });
+  const { data, error } = await supabase.rpc(rpc, args as never);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true, data });
+}
+
+export async function POST(request: NextRequest) {
+  const { supabase, response } = await getAccess();
+  if (response) return response;
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return NextResponse.json({ error: "Corpo della richiesta non valido." }, { status: 400 }); }
+  const action = body.action;
+  try {
+    if (action === "create") {
+      const mode = body.mode === "TOP_FAN" ? "TOP_FAN" : "GUESS_THE_SONG";
+      const gameType = ["BATTLE_ROYALE", "PARALLEL_PLAY"].includes(String(body.gameType)) ? String(body.gameType) : "SOLO";
+      const config = body.config && typeof body.config === "object" ? body.config as Record<string, unknown> : {};
+      const questions = await buildQuestions(request, mode, config);
+      const { data, error } = await supabase.rpc("renqd_soundcheck_create_session", {
+        p_mode: mode, p_game_type: gameType, p_config: config, p_questions: questions,
+      } as never);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, data });
+    }
+    const id = typeof body.sessionId === "string" ? body.sessionId : "";
+    if (!id) return NextResponse.json({ error: "Sessione non specificata." }, { status: 400 });
+    const rpcActions: Record<string, { name: string; args: Record<string, unknown> }> = {
+      join: { name: "renqd_soundcheck_join_session", args: { p_session_id: id } },
+      start: { name: "renqd_soundcheck_start_session", args: { p_session_id: id } },
+      answer: { name: "renqd_soundcheck_answer", args: { p_session_id: id, p_choice_id: String(body.choiceId ?? ""), p_action: "ANSWER" } },
+      skip: { name: "renqd_soundcheck_answer", args: { p_session_id: id, p_choice_id: "", p_action: "SKIP" } },
+      cancel: { name: "renqd_soundcheck_cancel_session", args: { p_session_id: id } },
+      leave: { name: "renqd_soundcheck_leave_session", args: { p_session_id: id } },
+    };
+    if (action === "saveChallenge") {
+      const { data, error } = await supabase.rpc("renqd_soundcheck_save_challenge", {
+        p_name: String(body.name ?? ""), p_mode: body.mode === "TOP_FAN" ? "TOP_FAN" : "GUESS_THE_SONG",
+        p_config: body.config && typeof body.config === "object" ? body.config : {},
+      } as never);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, data });
+    }
+    const selected = rpcActions[String(action)];
+    if (!selected) return NextResponse.json({ error: "Azione non valida." }, { status: 400 });
+    const { data, error } = await supabase.rpc(selected.name, selected.args as never);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, data });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Non è stato possibile completare l'operazione.";
+    return NextResponse.json({ error: message }, { status: 422 });
+  }
+}
