@@ -79,6 +79,8 @@
 /* Rumix menu — the same Lalaparuza collectible cards, expanding one builder at a time. */
 .rumix-menu-heading{margin-top:30px!important}
 .rumix-menu-cards .drag-lala-card{width:100%;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rumix-menu-cards .drag-race-pop-card-copy{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.rumix-menu-cards .drag-race-pop-card-copy>*{text-align:center}
 .rumix-menu-cards .drag-lala-card.is-active{border-color:#c56aa7!important;box-shadow:0 0 0 3px rgba(197,106,167,.15),0 18px 38px rgba(91,48,116,.12)!important}
 .rumix-menu-cards .drag-lala-card.is-active .drag-race-pop-card-status{background:linear-gradient(110deg,#c42f8c,#8656c5)!important;border-color:transparent!important;color:#fff!important}
 .rumix-menu-cards .drag-lala-card:focus-visible{outline:3px solid rgba(197,106,167,.42);outline-offset:4px}
