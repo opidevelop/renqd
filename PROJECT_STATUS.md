@@ -7,7 +7,7 @@
 > **Aggiornato:** 6 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
-> **Ultimo commit applicativo analizzato su main:** `7f11b7533d90bae1661cb9a4f91810e4b32f9e6d`
+> **Ultimo commit applicativo analizzato su main:** `a172e2534d315ddf2439001802141d0d4a25e290`
 
 ## 1. Sintesi esecutiva
 
@@ -3949,7 +3949,7 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Il cleanup inattività dopo 90 secondi e l'uscita best-effort su `pagehide` gestiscono le partite interrotte.
 - Migrazioni Soundcheck registrate su Supabase e corrispondenti file presenti in `supabase/migrations` con versioni allineate.
 - Code quality run #1808 sul commit `08f8222703d0372928a212a7b17eecb67252fc98`: TypeScript, ESLint e build Production completati con esito success. Run #1809 sul commit `a172e2534d315ddf2439001802141d0d4a25e290`: TypeScript superato, ESLint/build in corso al momento dell'aggiornamento.
-- Production: il deployment più recente completato resta il commit `6afa54f`; il deployment del commit `a172e25` è in coda. Non dichiarare il nuovo rilascio completato finché Vercel non lo segnala READY.
+- Production: il deployment del commit `a172e25` è stato completato con stato `READY`; alias `renqd.app`, `www.renqd.app` e `renqd.vercel.app` assegnati.
 - Il test end-to-end con account Renqd autenticato non è stato eseguito da questo ambiente.
 
 
@@ -3967,3 +3967,27 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - GitHub Actions Code quality sul commit 6c3850a64a1b48954e21730242f28a48ced1efe7 è stata avviata; esito da verificare.
 - Il deployment Production non è ancora dichiarato completato in questo aggiornamento.
 - Non è stato eseguito un collaudo visivo manuale su dispositivi fisici; la build/CI non sostituisce la verifica responsive autenticata.
+
+
+## Aggiornamento finale 6 dicembre 2026 — Soundcheck Production
+
+### Funzionalità incluse
+- Guess the Song e Top Fan con configurazione dedicata, categorie predefinite/personalizzate, filtri artista/genere/lingua, ricerca artisti, numero domande personalizzato e sfide salvabili.
+- Top Fan: discografia disponibile tramite iTunes Search + MusicBrainz, distribuzione equa delle domande tra artisti selezionati e filtro attivabile per includere/escludere featuring e collaborazioni.
+- Player anteprime con riascolti illimitati, limite effettivo di 30 secondi e partenza casuale solo se il file/player supporta il seek.
+- Percentuale Top Fan provvisoria mostrata durante la partita e consolidata sul set completo a fine match; le etichette Top x% sono fasce di prestazione del punteggio personale, non percentili statistici.
+- Achievement permanenti: First Challenge, Perfect Score, Speed Demon, No Mistakes, Discography Master, Streak Master, Ultimate Fan e Artist Collector. Catalogo completo visibile nella collezione personale e pubblica.
+- Lobby approvate fino a 8 giocatori, Battle Royale e Parallel Play, punteggi e stato gestiti lato server, parità ex aequo.
+- Creazione sessione e generazione domande eseguite server-side tramite service-role RPC; l'API verifica prima l'utente autenticato e approvato. La chiave service-role resta solo in ambiente server.
+
+### Database e migrazioni
+- Migrazioni Soundcheck applicate a Supabase e versionate in `supabase/migrations`, incluse normalizzazione per timer, completamento badge, creazione sessione server-only, achievement e percentuale provvisoria.
+- Tabelle di risultati, statistiche, generi preferiti, badge artista e achievement nello schema privato; RLS abilitata e forzata; lettura tramite RPC con controllo account approvato e privacy profilo.
+
+### Verifiche e rilascio
+- Pipeline esplicita `npm run lint && npm run build` superata sul commit applicativo `a172e2534d315ddf2439001802141d0d4a25e290`.
+- ESLint: **0 errori**, 161 warning non bloccanti nel repository.
+- Next.js: compilazione riuscita, TypeScript superato, build completata e route Soundcheck incluse nell'output.
+- Vercel Production: deployment `dpl_6aXCbHvFVRJHUfPorz86Kdacsciv`, stato **READY**, commit `a172e25`; alias `https://renqd.app`, `https://www.renqd.app`, `https://renqd.vercel.app`.
+- Runtime log scan error/fatal per il deployment: nessun log di errore trovato.
+- Il collaudo end-to-end con account Renqd autenticato non è stato eseguibile da questo ambiente. Prima di considerare convalidati tutti i flussi reali occorre provare con un account approvato: creazione partita, preview audio, risposta/skip, completamento, lobby multiplayer e collezione badge. La build e il deploy sono riusciti, ma non sostituiscono questo test operativo.
