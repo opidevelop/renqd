@@ -16,7 +16,7 @@ type MusicEntity = {
 
 type MusicItem = { id: string; title: string; subtitle?: string; imageUrl?: string; previewUrl?: string; appleMusicUrl?: string; spotifyUrl?: string };
 type MusicBrainzTrack = { id?: string; position?: number; title?: string; recording?: { id?: string; title?: string } };
-type MusicBrainzRelease = { id?: string; title?: string; date?: string; country?: string; "release-group"?: { "primary-type"?: string }; media?: Array<{ tracks?: MusicBrainzTrack[] }> };
+type MusicBrainzRelease = { id?: string; title?: string; date?: string; country?: string; "release-group"?: { id?: string; "primary-type"?: string; "secondary-types"?: string[] }; media?: Array<{ tracks?: MusicBrainzTrack[] }> };
 
 const ITUNES = "https://itunes.apple.com";
 const MUSICBRAINZ = "https://musicbrainz.org/ws/2";
@@ -101,7 +101,7 @@ async function searchItunes(query: string, contentType: string): Promise<MusicEn
       const artwork = typeof entry.artworkUrl100 === "string" ? entry.artworkUrl100.replace(/\d+x\d+bb\./, "600x600bb.") : undefined;
       const previewUrl = typeof entry.previewUrl === "string" ? entry.previewUrl : undefined;
       const appleMusicUrl = typeof entry.trackViewUrl === "string" ? entry.trackViewUrl : undefined;
-      return [{ id: String(entry.trackId), title: entry.trackName, subtitle: artistName, imageUrl: artwork, previewUrl, appleMusicUrl, provider: "itunes" as const, spotifyUrl: spotifySearchUrl(`${artistName} ${entry.trackName}`), payload: { trackId: entry.trackId, trackName: entry.trackName, artistName, artworkUrl: artwork, previewUrl, appleMusicUrl } }];
+      return [{ id: String(entry.trackId), title: entry.trackName, subtitle: artistName, imageUrl: artwork, previewUrl, appleMusicUrl, provider: "itunes" as const, spotifyUrl: spotifySearchUrl(`${artistName} ${entry.trackName}`), payload: { trackId: entry.trackId, trackName: entry.trackName, artistName, artworkUrl: artwork, previewUrl, appleMusicUrl, primaryGenreName: typeof entry.primaryGenreName === "string" ? entry.primaryGenreName : undefined } }];
     });
   }
   const isAlbum = contentType === "Album";
@@ -371,13 +371,13 @@ async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):
   try{
    try{
     const releaseData=await browseMusicBrainzReleases(id,"recordings+release-groups");
-    const releases=releaseData.filter(release=>{const type=release["release-group"]?.["primary-type"];return !type||type==="Album"||type==="EP";});
+    const releases=releaseData.filter(release=>Boolean(release.id&&(release.media??[]).some(medium=>(medium.tracks??[]).length>0)));
     const tracks=releases.flatMap(release=>(release.media??[]).flatMap(medium=>(medium.tracks??[]).flatMap(track=>{
      const title=track.recording?.title??track.title;
      if(!title||!release.id)return[];
      const idPart=track.recording?.id??track.id??String(track.position??title);
      const metadata=previewMetadata.get(normalizeMusicText(title));
-     return[{id:release.id+":"+idPart,title,subtitle:release.title||artist||undefined,imageUrl:"https://coverartarchive.org/release/"+release.id+"/front-250",previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+title)}];
+     return[{id:(release["release-group"]?.id??release.id)+":"+idPart,title,subtitle:release.title||artist||undefined,imageUrl:"https://coverartarchive.org/release/"+release.id+"/front-250",previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+title)}];
     })));
     if(tracks.length)return tracks;
    }catch(cause){if(cause instanceof Error&&cause.message.includes("supera il limite"))throw cause;}
