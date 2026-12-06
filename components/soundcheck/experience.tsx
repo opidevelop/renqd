@@ -27,7 +27,7 @@ type GameState = {
   secondsRemaining: number;
   participants: Array<{ userId: string; displayName: string; username?: string; score: number; correct: number; wrong: number; skipped: number; combo: number; bestCombo: number; status: string }>;
 };
-type Reveal = { correct: boolean; points: number; correctChoiceId: string; reveal: Question; status: string };
+type Reveal = { correct: boolean; points: number; correctChoiceId: string; reveal: Question; status: string; selectedChoiceId?: string };
 
 const CATEGORIES = ["Italian Hits", "International Hits", "Eurovision", "Sanremo", "Disney", "TikTok", "Summer Hits"];
 const GENRES = ["Pop", "Dance", "Rock", "Hip-Hop/Rap", "R&B", "Indie", "Soundtrack", "Latin", "K-Pop", "Classical"];
@@ -82,6 +82,9 @@ export function SoundcheckExperience({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [challengeName, setChallengeName] = useState("");
+  const [artistQuery, setArtistQuery] = useState("");
+  const [artistSuggestions, setArtistSuggestions] = useState<Array<{id:string;name:string;genre:string}>>([]);
+  const [artistSearchBusy, setArtistSearchBusy] = useState(false);
   const [canPlayAudio, setCanPlayAudio] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -103,6 +106,7 @@ export function SoundcheckExperience({
   const loadState = useCallback(async (id = sessionId) => {
     if (!id) return null;
     const state = await requestApi("GET", { action: "state", id }) as GameState;
+    setMode(state.session.mode); setGameType(state.session.gameType);
     setGameState(state);
     if (state.session.status === "LOBBY") setView("LOBBY");
     else if (state.session.status === "ACTIVE") setView("GAME");
@@ -110,6 +114,27 @@ export function SoundcheckExperience({
     else if (state.session.status === "CANCELLED") { setView("HUB"); setMessage("La sfida è stata annullata."); setSessionId(""); }
     return state;
   }, [sessionId, loadBadges]);
+
+  useEffect(() => {
+    if (view !== "HUB") return;
+    void loadLobbies();
+    const interval = window.setInterval(() => { void loadLobbies(); }, 7000);
+    return () => window.clearInterval(interval);
+  }, [view, loadLobbies]);
+
+  useEffect(() => {
+    if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) { setArtistSuggestions([]); return; }
+    let active = true;
+    setArtistSearchBusy(true);
+    const timeout = window.setTimeout(async () => {
+      try {
+        const result = await requestApi("GET", { action: "artistSearch", q: artistQuery.trim() }) as Array<{id:string;name:string;genre:string}>;
+        if (active) setArtistSuggestions(result ?? []);
+      } catch { if (active) setArtistSuggestions([]); }
+      finally { if (active) setArtistSearchBusy(false); }
+    }, 280);
+    return () => { active = false; window.clearTimeout(timeout); };
+  }, [view, mode, artistQuery]);
 
   useEffect(() => {
     if (view !== "LOBBY" && view !== "GAME") return;
@@ -146,7 +171,7 @@ export function SoundcheckExperience({
     };
     audio.addEventListener("loadedmetadata", onMetadata, { once: true });
     return () => { audio.removeEventListener("loadedmetadata", onMetadata); audio.pause(); };
-  }, [questionKey, reveal, view, gameState?.question]);
+  }, [questionKey, gameState?.question?.previewUrl, gameState?.question?.previewStart, reveal, view]);
 
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
@@ -202,7 +227,7 @@ export function SoundcheckExperience({
       const result = await requestApi("POST", { action: "answer", sessionId, choiceId }) as Reveal;
       if (result.status === "ALREADY_ANSWERED") { await loadState(); return; }
       if (result.status === "TIME_EXPIRED") { await loadState(); return; }
-      setReveal(result);
+      setReveal({ ...result, selectedChoiceId: choiceId });
       if (audioRef.current) { audioRef.current.pause(); setAudioPlaying(false); }
       revealTimer.current = setTimeout(async () => {
         setReveal(null);
@@ -227,6 +252,7 @@ export function SoundcheckExperience({
 
   const exitGame = async () => {
     if (!sessionId) { setView("HUB"); return; }
+    if (revealTimer.current) clearTimeout(revealTimer.current);
     setBusy(true);
     try { await requestApi("POST", { action: "leave", sessionId }); }
     catch { /* Leaving the game should not trap the player in the screen. */ }
@@ -250,7 +276,7 @@ export function SoundcheckExperience({
   const configCategories = Array.isArray(config.categories) ? config.categories as string[] : [];
   const configGenres = Array.isArray(config.genres) ? config.genres as string[] : [];
   const configLanguages = Array.isArray(config.languages) ? config.languages as string[] : [];
-  const artistInput = Array.isArray(config.artists) ? (config.artists as string[]).join(", ") : "";
+  const selectedArtists = Array.isArray(config.artists) ? config.artists as string[] : [];
 
   return (
     <main className="soundcheck-page">
@@ -405,7 +431,7 @@ export function SoundcheckExperience({
             <div className="soundcheck-answer-grid">
               {(reveal?.reveal.choices ?? gameState.question?.choices ?? []).map(choice => {
                 const isCorrect = reveal?.correctChoiceId === choice.id;
-                const isSelectedWrong = reveal && !reveal.correct && !isCorrect && choice.id === (reveal as Reveal & { selectedChoiceId?: string }).selectedChoiceId;
+                const isSelectedWrong = reveal && !reveal.correct && choice.id === reveal.selectedChoiceId;
                 return <button type="button" key={choice.id} disabled={busy || Boolean(reveal) || gameState.participant.answered || gameState.session.status !== "ACTIVE"} className={reveal && isCorrect ? "is-correct" : isSelectedWrong ? "is-wrong" : ""} onClick={() => void answer(choice.id)}><span>{choice.title}</span><small>{choice.artist}</small>{reveal && isCorrect && <Check size={17}/>}</button>;
               })}
             </div>
