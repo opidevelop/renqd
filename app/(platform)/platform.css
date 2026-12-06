@@ -1523,3 +1523,8 @@
 .platform-frame[data-theme=dark] .mobile-nav-link.is-active:before{background:#83bd8f}
 .platform-frame[data-theme=dark] .mobile-nav-link[href="/soundcheck"].is-active{color:#a9ddb4}
 .platform-frame[data-theme=dark] .mobile-nav-link.mobile-create-link{background:#e8f1e9;color:#243128}
+
+
+@media(max-width:680px){
+  .platform-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
