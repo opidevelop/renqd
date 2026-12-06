@@ -110,7 +110,7 @@ export function SoundcheckExperience({
     setGameState(state);
     if (state.session.status === "LOBBY") setView("LOBBY");
     else if (state.session.status === "ACTIVE") setView("GAME");
-    else if (state.session.status === "COMPLETED") { setView("RESULT"); void loadBadges(); }
+    else if (state.session.status === "COMPLETED" || state.participant.status === "COMPLETED") { setView("RESULT"); void loadBadges(); }
     else if (state.session.status === "CANCELLED") { setView("HUB"); setMessage("La sfida è stata annullata."); setSessionId(""); }
     return state;
   }, [sessionId, loadBadges]);
@@ -358,7 +358,7 @@ export function SoundcheckExperience({
 
             <div className="soundcheck-panel">
               <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">03 · DIFFICOLTÀ E DURATA</span><h2>Imposta il ritmo.</h2></div></div>
-              <div className="soundcheck-option-row"><span>Difficoltà</span><div className="soundcheck-segmented">{(mode === "TOP_FAN" ? ["Easy", "Medium", "Hard", "Random"] : ["Easy", "Medium", "Hard"]).map(item => <button key={item} type="button" className={config.difficulty === item ? "is-selected" : ""} onClick={() => setField("difficulty", item)}>{item}</button>)}</div></div>
+              <div className="soundcheck-option-row"><span>Difficoltà</span><div className="soundcheck-segmented">{(mode === "TOP_FAN" ? ["Easy", "Medium", "Hard", "Random"] : ["Easy", "Medium", "Hard"]).map(item => <button key={item} type="button" className={config.difficulty === item ? "is-selected" : ""} onClick={() => { setField("difficulty", item); if (mode === "GUESS_THE_SONG") { setField("timerEnabled", item !== "Easy"); setField("timerSeconds", item === "Hard" ? 12 : 20); } }}>{item}</button>)}</div></div>
               <label className="soundcheck-field soundcheck-number-field"><span>NUMERO DI DOMANDE <strong>{Number(config.questionCount ?? 10)}</strong></span><input type="range" min="5" max="50" step="1" value={Number(config.questionCount ?? 10)} onChange={event => setField("questionCount", Number(event.target.value))}/><small>Da 5 a 50 brani · predefinito 10</small></label>
               {mode === "GUESS_THE_SONG" ? <>
                 <label className="soundcheck-toggle"><span><strong>Timer attivo</strong><small>Durata personalizzabile per ogni domanda</small></span><input type="checkbox" checked={config.timerEnabled !== false} onChange={event => setField("timerEnabled", event.target.checked)}/></label>
@@ -451,7 +451,7 @@ export function SoundcheckExperience({
 
       {view === "RESULT" && gameState && <>
         <section className="soundcheck-result-screen">
-          <span className="soundcheck-kicker">SOUNDcheck · RISULTATO</span><div className="soundcheck-result-icon"><Trophy size={32}/></div><h1>Hai lasciato<br/><em>il segno.</em></h1>
+          <span className="soundcheck-kicker">SOUNDcheck · RISULTATO</span>{gameState.session.status !== "COMPLETED" && <p className="soundcheck-note">La tua partita è terminata. Gli altri giocatori possono ancora completare la loro sfida.</p>}<div className="soundcheck-result-icon"><Trophy size={32}/></div><h1>Hai lasciato<br/><em>il segno.</em></h1>
           {gameState.session.mode === "TOP_FAN" && <div className="soundcheck-topfan-score"><strong>{formatScore(gameState.participant.normalizedScore)}%</strong><span>{gameState.participant.tier}</span><small>Fascia di prestazione calcolata sul punteggio di questa partita, non un percentile statistico rispetto agli altri utenti.</small></div>}
           <div className="soundcheck-result-stats"><div><strong>{formatScore(gameState.participant.score)}</strong><small>Punteggio</small></div><div><strong>{gameState.participant.correct}</strong><small>Corrette</small></div><div><strong>{gameState.participant.bestCombo}</strong><small>Miglior combo</small></div></div>
           <div className="soundcheck-panel soundcheck-result-leaderboard"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CLASSIFICA FINALE</span><h2>Risultati</h2></div></div>{sortedParticipants.map((player, index) => {const rank = sortedParticipants.findIndex(item => Number(item.score) === Number(player.score)) + 1; return <div className="soundcheck-result-player" key={player.userId}><span>{String(rank).padStart(2, "0")}</span><strong>{player.displayName}{player.userId === currentUserId ? " · Tu" : ""}</strong><b>{formatScore(player.score)} pt</b></div>;})}<p className="soundcheck-note">Le parità sono classificate ex aequo.</p></div>
