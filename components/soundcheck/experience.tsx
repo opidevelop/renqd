@@ -123,7 +123,7 @@ export function SoundcheckExperience({
   }, [view, loadLobbies]);
 
   useEffect(() => {
-    if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) { setArtistSuggestions([]); return; }
+    if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) { setArtistSuggestions([]); setArtistSearchBusy(false); return; }
     let active = true;
     setArtistSearchBusy(true);
     const timeout = window.setTimeout(async () => {
@@ -427,7 +427,7 @@ export function SoundcheckExperience({
                 {!reveal && <div className="soundcheck-art-overlay"><span><AudioLines size={20}/></span><small>ASCOLTA L'ANTEPRIMA</small></div>}
               </div>
               <div className="soundcheck-question-copy"><span className="soundcheck-kicker">{reveal ? "REVEAL" : "RICONOSCI IL BRANO"}</span><h1>{reveal ? reveal.reveal.title : "Che canzone è?"}</h1><p>{reveal ? reveal.reveal.artistName : "Ascolta con attenzione e scegli la risposta corretta."}</p>
-                <div className="soundcheck-audio-controls"><button type="button" onClick={() => void replay()}><RefreshCw size={15}/> RIASCOLTA</button>{canPlayAudio && <button type="button" onClick={() => void replay()}><Play size={15}/> RIPRODUCI</button>}<span><AudioLines size={14}/> ANTEPRIMA MAX 30″</span></div>
+                <div className="soundcheck-audio-controls"><button type="button" onClick={() => void replay()}><RefreshCw size={15}/> {audioPlaying ? "IN RIPRODUZIONE" : "RIASCOLTA"}</button>{canPlayAudio && <button type="button" onClick={() => void replay()}><Play size={15}/> RIPRODUCI</button>}<span><AudioLines size={14}/> ANTEPRIMA MAX 30″</span></div>
               </div>
             </div>
             {gameState.question?.timerSeconds ? <div className="soundcheck-timer-row"><span>TEMPO</span><strong className={gameState.secondsRemaining <= 5 ? "is-urgent" : ""}>{Math.ceil(gameState.secondsRemaining)}″</strong><div><i style={{ width: Math.max(0, Math.min(100, gameState.secondsRemaining / gameState.question.timerSeconds * 100)) + "%" }}/></div></div> : <div className="soundcheck-no-timer"><AudioLines size={14}/> NESSUN LIMITE DI TEMPO</div>}
