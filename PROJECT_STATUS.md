@@ -3999,3 +3999,14 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Alias di produzione assegnati: renqd.app, www.renqd.app, renqd.vercel.app, renqd-opiteam.vercel.app, renqd-git-main-opiteam.vercel.app.
 - Scansione runtime error/fatal sulla finestra di 15 minuti dopo il rilascio: nessun log trovato.
 - La build conferma la presenza della route /soundcheck. Il test visivo manuale autenticato su dispositivi fisici non è stato eseguito da questo ambiente e resta il collaudo finale consigliato.
+
+
+## Rilascio Production finale — 6 dicembre 2026
+
+- **Production READY**: deployment `dpl_CMjjRKm71i9CLdesecaaW5wgCsUp`, commit `d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7`.
+- Alias assegnati: `renqd.app`, `www.renqd.app`, `renqd.vercel.app`.
+- GitHub Actions Code quality #1823 sullo stesso commit: TypeScript, ESLint e Production build tutti completati con esito `success`.
+- La build Next.js include le route `/soundcheck`, `/profile/soundcheck` e `/u/[username]/soundcheck`.
+- Il database Supabase contiene le migrazioni Soundcheck applicate e versionate nel repository; tutte le tabelle private Soundcheck hanno RLS attiva e forzata.
+- La creazione delle sessioni e delle domande è server-only tramite service role; le RPC di gioco verificano account approvato e appartenenza alla sessione.
+- **Verifica residua**: non è stato eseguito un test end-to-end interattivo con un account Renqd autenticato. La build e il rilascio sono riusciti, ma la prima partita reale (audio, lobby e sincronizzazione tra dispositivi) va ancora provata nell'app.
