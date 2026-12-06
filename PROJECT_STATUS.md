@@ -3928,3 +3928,10 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - iTunes Search/MusicBrainz non garantiscono un'anteprima per ogni brano o una durata esatta; vengono usati solo i brani per cui il catalogo fornisce un preview utilizzabile.
 - L'ordine di ricerca iTunes è un proxy della popolarità, non un dato ufficiale di popolarità.
 - Le fasce Top Fan non rappresentano percentili statistici reali rispetto agli altri utenti.
+
+
+### Aggiornamento successivo al primo deploy — 6 dicembre 2026
+- Il workflow Code quality #1756 sul commit `31e7f40061f8e66f3d38ba9c66173215f709eba4` è terminato con esito `success`.
+- Dopo il commit distribuito `baac2956e10707d9a50cb101ee78c66217d7854a` sono stati aggiunti anche il riepilogo badge nel profilo pubblico e la normalizzazione Top Fan basata sui timer effettivi delle singole domande.
+- Le relative migrazioni sono applicate a Supabase e versionate in `supabase/migrations`.
+- Queste modifiche successive non sono ancora incluse nel deployment Production `baac2956`; è necessario un nuovo controllo Code quality sulla punta di `main` e un nuovo deploy Production.
