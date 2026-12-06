@@ -122,7 +122,7 @@ function entityToTrack(entity: CatalogEntity, rank: number): Track | null {
     spotifyUrl: entity.spotifyUrl,
     popularityRank: rank,
     genre: typeof payload.primaryGenreName === "string" ? payload.primaryGenreName : undefined,
-    isFeaturing: /\\b(feat(?:uring)?|ft\\.?|with)\\b/i.test(entity.title),
+    isFeaturing: /\b(feat(?:uring)?|ft\.?|with)\b/i.test(entity.title),
   };
 }
 function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, rank: number, genre?: string): Track | null {
@@ -138,7 +138,7 @@ function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, ra
     spotifyUrl: item.spotifyUrl,
     popularityRank: rank,
     genre,
-    isFeaturing: /\\b(feat(?:uring)?|ft\\.?|with)\\b/i.test(item.title) || (normalize(item.artistName ?? artist.name) !== normalize(artist.name) && normalize(item.artistName ?? "").includes(normalize(artist.name))),
+    isFeaturing: /\b(feat(?:uring)?|ft\.?|with)\b/i.test(item.title) || (normalize(item.artistName ?? artist.name) !== normalize(artist.name) && normalize(item.artistName ?? "").includes(normalize(artist.name))),
   };
 }
 
