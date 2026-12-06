@@ -15,7 +15,7 @@ type MusicEntity = {
 };
 
 type MusicItem = { id: string; title: string; subtitle?: string; artistName?: string; imageUrl?: string; previewUrl?: string; appleMusicUrl?: string; spotifyUrl?: string };
-type MusicBrainzTrack = { id?: string; position?: number; title?: string; recording?: { id?: string; title?: string; "artist-credit"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } }; position?: number; title?: string; recording?: { id?: string; title?: string; "artist-credit"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } };
+type MusicBrainzTrack = { id?: string; position?: number; title?: string; recording?: { id?: string; title?: string; "artist-credit"?: Array<{name?:string;joinphrase?:string;artist?:{name?:string}}> } };
 type MusicBrainzRelease = { id?: string; title?: string; date?: string; country?: string; "release-group"?: { id?: string; "primary-type"?: string; "secondary-types"?: string[] }; media?: Array<{ tracks?: MusicBrainzTrack[] }> };
 
 const ITUNES = "https://itunes.apple.com";
