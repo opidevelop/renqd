@@ -34,6 +34,7 @@ type Track = {
   appleMusicUrl?: string;
   spotifyUrl?: string;
   popularityRank: number;
+  genre?: string;
 };
 
 const CATEGORY_TERMS: Record<string, string> = {
@@ -118,9 +119,10 @@ function entityToTrack(entity: CatalogEntity, rank: number): Track | null {
     appleMusicUrl: entity.appleMusicUrl,
     spotifyUrl: entity.spotifyUrl,
     popularityRank: rank,
+    genre: typeof payload.primaryGenreName === "string" ? payload.primaryGenreName : undefined,
   };
 }
-function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, rank: number): Track | null {
+function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, rank: number, genre?: string): Track | null {
   if (!item.previewUrl || !item.title) return null;
   return {
     id: item.id,
@@ -132,6 +134,7 @@ function itemToTrack(item: CatalogItem, artist: { name: string; id: string }, ra
     appleMusicUrl: item.appleMusicUrl,
     spotifyUrl: item.spotifyUrl,
     popularityRank: rank,
+    genre,
   };
 }
 
@@ -187,8 +190,8 @@ async function buildTopFanTracks(request: NextRequest, artistNames: string[]) {
     });
     const items = Array.isArray(itemsResponse.items) ? itemsResponse.items as CatalogItem[] : [];
     const popularity = await searchTracks(request, artist.name);
-    const ranks = new Map(popularity.map((track, index) => [normalize(track.title), index + 1]));
-    const tracks = items.map((item, index) => itemToTrack(item, artist, ranks.get(normalize(item.title)) ?? (50 + index))).filter((item): item is Track => item !== null);
+    const ranked = new Map(popularity.map(track => [normalize(track.title), track]));
+    const tracks = items.map((item, index) => { const match = ranked.get(normalize(item.title)); return itemToTrack(item, artist, match?.popularityRank ?? (50 + index), match?.genre); }).filter((item): item is Track => item !== null);
     const distinct = new Map<string, Track>();
     for (const track of tracks) if (!distinct.has(track.id)) distinct.set(track.id, track);
     if (distinct.size < 5) throw new Error("La discografia disponibile per «" + artist.name + "» contiene meno di 5 anteprime utilizzabili.");
@@ -234,6 +237,7 @@ function makeQuestions(tracks: Track[], count: number, mode: string, config: Rec
       timerSeconds: timerFor(mode, difficulty, config),
       difficulty,
       popularityRank: correct.popularityRank,
+      genre: correct.genre,
       correctChoiceId: correct.id,
       choices,
     });
