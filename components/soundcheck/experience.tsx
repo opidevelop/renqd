@@ -28,6 +28,8 @@ type GameState = {
   participants: Array<{ userId: string; displayName: string; username?: string; score: number; correct: number; wrong: number; skipped: number; combo: number; bestCombo: number; status: string }>;
 };
 type Reveal = { correct: boolean; points: number; correctChoiceId: string; reveal: Question; status: string; selectedChoiceId?: string };
+type SoundcheckInvite = { id: string; sessionId: string; username: string; displayName: string; mode: GameMode; gameType: GameType; createdAt: string; participants: number };
+type SoundcheckUser = { user_id: string; username: string; display_name: string; avatar_url: string | null };
 
 const CATEGORIES = ["Italian Hits", "International Hits", "Eurovision", "Sanremo", "Disney", "TikTok", "Summer Hits"];
 const GENRES = ["Pop", "Dance", "Rock", "Hip-Hop/Rap", "R&B", "Indie", "Soundtrack", "Latin", "K-Pop", "Classical"];
@@ -73,6 +75,11 @@ export function SoundcheckExperience({
   const [gameType, setGameType] = useState<GameType>("SOLO");
   const [config, setConfig] = useState<Record<string, unknown>>(DEFAULT_CONFIG);
   const [lobbies, setLobbies] = useState(initialLobbies);
+  const [invites, setInvites] = useState<SoundcheckInvite[]>([]);
+  const [inviteQuery, setInviteQuery] = useState("");
+  const [inviteSuggestions, setInviteSuggestions] = useState<SoundcheckUser[]>([]);
+  const [inviteSearchBusy, setInviteSearchBusy] = useState(false);
+  const [sentInvites, setSentInvites] = useState<string[]>([]);
   const [badges, setBadges] = useState(initialBadges);
   const [challenges, setChallenges] = useState(initialChallenges);
   const [sessionId, setSessionId] = useState("");
@@ -99,6 +106,12 @@ export function SoundcheckExperience({
   const loadLobbies = useCallback(async () => {
     try { setLobbies((await requestApi("GET", { action: "lobbies" }) as Lobby[]) ?? []); } catch { /* Keep the last known lobby list. */ }
   }, []);
+  const loadInvites = useCallback(async () => {
+    try {
+      const result = await requestApi("GET", { action: "invites" }) as SoundcheckInvite[];
+      setInvites(Array.isArray(result) ? result : []);
+    } catch { /* Keep the last known invitation list. */ }
+  }, []);
   const loadBadges = useCallback(async () => {
     try { setBadges((await requestApi("GET", { action: "badges" }) as Badge[]) ?? []); } catch { /* Keep the last known collection. */ }
   }, []);
@@ -121,10 +134,10 @@ export function SoundcheckExperience({
   useEffect(() => {
     if (view !== "HUB") return;
     let active = true;
-    const initial = window.setTimeout(() => { if (active) void loadLobbies(); }, 0);
+    const initial = window.setTimeout(() => { if (active) { void loadLobbies(); void loadInvites(); } }, 0);
     const interval = window.setInterval(() => { if (active) void loadLobbies(); }, 7000);
     return () => { active = false; window.clearTimeout(initial); window.clearInterval(interval); };
-  }, [view, loadLobbies]);
+  }, [view, loadLobbies, loadInvites]);
 
   useEffect(() => {
     if (view !== "SETUP" || mode !== "TOP_FAN" || artistQuery.trim().length < 2) return;
@@ -138,6 +151,25 @@ export function SoundcheckExperience({
     }, 280);
     return () => { active = false; window.clearTimeout(timeout); };
   }, [view, mode, artistQuery]);
+
+  useEffect(() => {
+    const query = inviteQuery.trim().replace(/^@/, "");
+    if (view !== "LOBBY" || gameState?.session.ownerId !== currentUserId || query.length < 2) {
+      setInviteSuggestions([]);
+      setInviteSearchBusy(false);
+      return;
+    }
+    let active = true;
+    const timeout = window.setTimeout(async () => {
+      try {
+        const result = await requestApi("GET", { action: "searchUsers", q: query }) as SoundcheckUser[];
+        if (active) setInviteSuggestions(Array.isArray(result) ? result : []);
+      } catch { if (active) setInviteSuggestions([]); }
+      finally { if (active) setInviteSearchBusy(false); }
+    }, 260);
+    setInviteSearchBusy(true);
+    return () => { active = false; window.clearTimeout(timeout); };
+  }, [view, gameState?.session.ownerId, currentUserId, inviteQuery]);
 
   useEffect(() => {
     if (!sessionId || (view !== "LOBBY" && view !== "GAME")) return;
@@ -234,6 +266,34 @@ export function SoundcheckExperience({
     finally { setBusy(false); }
   };
 
+  const inviteUser = async (targetUsername: string) => {
+    if (!sessionId) return;
+    setBusy(true); setError("");
+    try {
+      const result = await requestApi("POST", { action: "invite", sessionId, username: targetUsername }) as { username: string };
+      setSentInvites(current => [...new Set([...current, result.username])]);
+      setInviteQuery(""); setInviteSuggestions([]);
+      setMessage("Invito inviato a @" + result.username + ".");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Non è stato possibile inviare l'invito."); }
+    finally { setBusy(false); }
+  };
+
+  const respondToInvite = async (invite: SoundcheckInvite, accept: boolean) => {
+    setBusy(true); setError("");
+    try {
+      const result = await requestApi("POST", { action: "respondInvite", inviteId: invite.id, accept }) as { sessionId: string };
+      await loadInvites();
+      if (accept) {
+        setSessionId(result.sessionId); setReveal(null);
+        await loadState(result.sessionId);
+        setMessage("Sei entrato nella lobby di @" + invite.username + ".");
+      } else {
+        setMessage("Invito rifiutato.");
+      }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Non è stato possibile gestire l'invito."); }
+    finally { setBusy(false); }
+  };
+
   const startLobby = async () => {
     if (!sessionId) return;
     setBusy(true); setError("");
@@ -312,6 +372,14 @@ export function SoundcheckExperience({
             <button type="button" className="sc-mode" onClick={() => openSetup("TOP_FAN")}><span className="sc-mode-icon sc-mode-icon-green"><Crown size={21}/></span><span className="sc-mode-text"><strong>Top Fan</strong><small>Dimostra quanto conosci la discografia dei tuoi artisti.</small></span><span className="sc-mode-meta">02 <ArrowUpRight size={16}/></span></button>
           </div>
         </section>
+        {invites.length > 0 && <section className="sc-invite-inbox">
+          <div className="sc-section-head"><div><span className="sc-kicker">LA TUA POSTA MUSICALE</span><h2>Hai un invito.</h2></div><span className="sc-invite-count">{invites.length} {invites.length === 1 ? "NUOVO" : "NUOVI"}</span></div>
+          <div className="sc-invite-cards">{invites.map(invite=><article className="sc-invite-card" key={invite.id}>
+            <span className="sc-invite-avatar">{invite.displayName.slice(0,1).toUpperCase()}</span>
+            <div className="sc-invite-copy"><strong>{invite.displayName}</strong><small>@{invite.username} ti invita a {invite.mode==="TOP_FAN"?"Top Fan":"Guess the Song"} · {invite.participants}/8 player</small></div>
+            <div className="sc-invite-actions"><button type="button" disabled={busy} onClick={()=>void respondToInvite(invite,false)}>Rifiuta</button><button type="button" disabled={busy||invite.participants>=8} onClick={()=>void respondToInvite(invite,true)}>Accetta <ArrowRight size={13}/></button></div>
+          </article>)}</div>
+        </section>}
         <section className="sc-community"><div className="sc-section-head"><div><span className="sc-kicker">LIVE SU RENQD</span><h2>Gioca insieme.</h2></div><button type="button" className="sc-quiet-button" onClick={() => void loadLobbies()} aria-label="Aggiorna lobby"><RefreshCw size={15}/></button></div>
           <div className="sc-community-grid">
             <div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">MULTIPLAYER</span><h3>Lobby aperte</h3></div><span className="sc-live"><i/> LIVE</span></div>
@@ -343,7 +411,17 @@ export function SoundcheckExperience({
       </>}
       {view === "LOBBY" && gameState && <>
         <section className="sc-subpage-heading"><button type="button" className="sc-back" onClick={()=>void exitGame()}><X size={14}/> Esci dalla lobby</button><span className="sc-kicker">MULTIPLAYER · IN ATTESA</span><h1>La squadra è pronta?</h1><p>{gameState.session.mode==="TOP_FAN"?"Top Fan":"Guess the Song"} · {gameTypeLabel(gameState.session.gameType)} · {gameState.session.totalQuestions} domande</p></section>
-        <section className="sc-lobby-page"><div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">PARTECIPANTI</span><h3>{gameState.participants.length} <small>/ 8 player</small></h3></div><span className="sc-live"><i/> IN ATTESA</span></div><div className="sc-participants">{gameState.participants.map(player=><div className="sc-player" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId===currentUserId&&<small>Tu</small>}{player.userId===gameState.session.ownerId&&<Crown size={14}/>}</div>)}</div><p className="sc-footnote">Lobby visibile agli account approvati di Renqd. Servono almeno due giocatori per iniziare.</p>{gameState.session.ownerId===currentUserId?<button type="button" className="sc-primary sc-full" disabled={busy||gameState.participants.length<2} onClick={()=>void startLobby()}><Play size={15} fill="currentColor"/> Avvia la partita <ArrowRight size={15}/></button>:<div className="sc-wait"><LoaderCircle size={16} className="sc-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}</div></section>
+        <section className="sc-lobby-page"><div className="sc-panel"><div className="sc-panel-head"><div><span className="sc-kicker">PARTECIPANTI</span><h3>{gameState.participants.length} <small>/ 8 player</small></h3></div><span className="sc-live"><i/> IN ATTESA</span></div><div className="sc-participants">{gameState.participants.map(player=><div className="sc-player" key={player.userId}><span>{player.displayName.slice(0,1).toUpperCase()}</span><strong>{player.displayName}</strong>{player.userId===currentUserId&&<small>Tu</small>}{player.userId===gameState.session.ownerId&&<Crown size={14}/>}</div>)}</div>
+          {gameState.session.ownerId===currentUserId&&<div className="sc-invite-panel">
+            <div className="sc-invite-panel-heading"><span><Users size={16}/></span><div><strong>Invita i tuoi amici</strong><small>Cerca un account Renqd tramite username.</small></div></div>
+            <label className="sc-field"><span>USERNAME</span><div className="sc-search"><span className="sc-at">@</span><input value={inviteQuery} onChange={event=>setInviteQuery(event.target.value)} placeholder="Cerca un utente..." autoComplete="off" spellCheck={false}/>{inviteSearchBusy&&<LoaderCircle size={14} className="sc-spin"/>}</div></label>
+            {inviteSuggestions.length>0&&<div className="sc-invite-results">{inviteSuggestions.map(user=><button type="button" key={user.user_id} disabled={busy||sentInvites.includes(user.username)} onClick={()=>void inviteUser(user.username)}>
+              <span className="sc-invite-result-avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.display_name.slice(0,1).toUpperCase()}</span><span><strong>{user.display_name}</strong><small>@{user.username}</small></span><b>{sentInvites.includes(user.username)?"Inviato":<><Plus size={14}/> Invita</>}</b>
+            </button>)}</div>}
+            {inviteQuery.trim().length>=2&&!inviteSearchBusy&&inviteSuggestions.length===0&&<p className="sc-invite-empty">Nessun utente trovato con questo username.</p>}
+            {sentInvites.length>0&&<div className="sc-sent-invites"><span>INVITI INVIATI</span>{sentInvites.map(name=><small key={name}><Check size={11}/> @{name}</small>)}</div>}
+          </div>}
+          <p className="sc-footnote">Lobby privata tra account approvati Renqd. Servono almeno due giocatori per iniziare.</p>{gameState.session.ownerId===currentUserId?<button type="button" className="sc-primary sc-full" disabled={busy||gameState.participants.length<2} onClick={()=>void startLobby()}><Play size={15} fill="currentColor"/> Avvia la partita <ArrowRight size={15}/></button>:<div className="sc-wait"><LoaderCircle size={16} className="sc-spin"/> In attesa che l&apos;organizzatore avvii la partita.</div>}</div></section>
       </>}
       {view === "GAME" && gameState && <>
         <section className="sc-game-top"><button type="button" className="sc-back" onClick={()=>void exitGame()}><X size={14}/> Esci</button><div><span className="sc-kicker">{gameState.session.mode==="TOP_FAN"?"TOP FAN":"GUESS THE SONG"}</span><small>{gameTypeLabel(gameState.session.gameType)}</small></div><span className="sc-game-points"><Trophy size={15}/>{formatScore(gameState.participant.score)} pt</span></section>
