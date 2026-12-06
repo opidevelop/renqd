@@ -6,17 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 type Badge={artistId:string;artistName:string;tier:string;score:number;matchesPlayed:number};
-type Achievement={code:string;unlockedAt:string;metadata:Record<string,unknown>};
-const achievementInfo:Record<string,{title:string;description:string}> = {
- PERFECT_SCORE:{title:"Partita perfetta",description:"Tutte le risposte corrette, senza errori o skip."},
- NO_MISTAKES:{title:"Senza errori",description:"Completa una partita senza risposte sbagliate."},
- SPEED_DEMON:{title:"Fulmine",description:"Almeno 5 risposte corrette a tempo, con bonus velocità elevato."},
- DISCOGRAPHY_MASTER:{title:"Discography Master",description:"Top Fan da almeno 20 brani, almeno 90% corrette e nessun errore o skip."},
- STREAK_MASTER:{title:"Combo Master",description:"Raggiungi una combo di 10 risposte corrette."},
- ULTIMATE_FAN:{title:"Ultimate Fan",description:"Top Fan perfetto su almeno 20 brani con combo di 10."},
- FIRST_CHALLENGE:{title:"Prima sfida",description:"Completa la tua prima partita Soundcheck."},
- ARTIST_COLLECTOR:{title:"Collezionista",description:"Conquista badge per almeno 10 artisti."},
-};
+
 const tierLabel=(tier:string)=>({TOP_0_01:"Top 0,01%",TOP_0_1:"Top 0,1%",TOP_1:"Top 1%",TOP_5:"Top 5%",TOP_10:"Top 10%",TOP_25:"Top 25%",TOP_50:"Top 50%",RISING:"In crescita"} as Record<string,string>)[tier]??tier;
 const achievementInfo:Record<string,{name:string;description:string}> = {
   PERFECT_SCORE:{name:"Perfect Score",description:"Tutte le risposte corrette, senza skip"},
@@ -51,10 +41,6 @@ export default async function PublicSoundcheckCollection({params}:{params:Promis
     <div className="soundcheck-panel" style={{marginTop:18}}>
       <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">ACHIEVEMENTS</span><h2>Badge speciali</h2></div><Award size={18}/></div>
       {achievements.length?<div className="soundcheck-profile-badges">{achievements.map(item=>{const info=achievementInfo[item.code]??{name:item.code,description:"Achievement Soundcheck"};return <div className="soundcheck-profile-badge" key={item.code}><span><Award size={17}/></span><div><strong>{info.name}</strong><small>{info.description} · {new Date(item.unlockedAt).toLocaleDateString("it-IT")}</small></div></div>;})}</div>:<p className="soundcheck-empty">Nessun achievement speciale sbloccato.</p>}
-    </div>
-    <div className="soundcheck-panel" style={{marginTop:18}}>
-      <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">TRAGUARDI</span><h2>Achievement</h2></div><Crown size={18}/></div>
-      {achievements.length?<div className="soundcheck-achievement-grid">{achievements.map(item=>{const info=achievementInfo[item.code]??{title:item.code,description:"Traguardo Soundcheck sbloccato."};return <div className="soundcheck-achievement-card" key={item.code}><span><Crown size={17}/></span><div><strong>{info.title}</strong><small>{info.description}</small><em>{new Date(item.unlockedAt).toLocaleDateString("it-IT")}</em></div></div>;})}</div>:<p className="soundcheck-empty">Nessun achievement sbloccato.</p>}
     </div>
   </main>;
 }
