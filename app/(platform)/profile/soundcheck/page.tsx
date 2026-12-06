@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 type Stats = {
   modes?: Array<{mode:string;matchesPlayed:number;totalScore:number;bestScore:number;correct:number;wrong:number;skipped:number;bestCombo:number}>;
   favouriteGenres?: Array<{genre:string;matchesSelected:number}>;
-  recentResults?: Array<{id:string;mode:string;gameType:string;score:number;correct:number;wrong:number;skipped:number;bestCombo:number;normalizedScore:number|null;tier:string|null;createdAt:string}>;\n  achievements?: Array<{code:string;unlockedAt:string;metadata:Record<string,unknown>}>;
+  recentResults?: Array<{id:string;mode:string;gameType:string;score:number;correct:number;wrong:number;skipped:number;bestCombo:number;normalizedScore:number|null;tier:string|null;createdAt:string}>;
+  achievements?: Array<{code:string;unlockedAt:string;metadata:Record<string,unknown>}>;
 };
 type Badge = {artistId:string;artistName:string;tier:string;score:number;matchesPlayed:number};
 const tierLabel=(tier:string)=>({TOP_0_01:"Top 0,01%",TOP_0_1:"Top 0,1%",TOP_1:"Top 1%",TOP_5:"Top 5%",TOP_10:"Top 10%",TOP_25:"Top 25%",TOP_50:"Top 50%",RISING:"In crescita"} as Record<string,string>)[tier]??tier;
