@@ -323,6 +323,18 @@ export async function GET(request: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true, data });
   }
+  else if (action === "searchUsers" && params.get("q")) {
+    const query = params.get("q")!.trim().replace(/^@/, "").slice(0, 30);
+    if (query.length < 2) return NextResponse.json({ ok: true, data: [] });
+    const { data, error } = await supabase.rpc("renqd_soundcheck_search_users", { p_query: query } as never);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, data: data ?? [] });
+  }
+  else if (action === "invites") {
+    const { data, error } = await supabase.rpc("renqd_soundcheck_list_my_invites");
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, data: data ?? [] });
+  }
   else if (action === "artistSearch" && params.get("q")) {
     const query = params.get("q")!.trim().slice(0, 80);
     if (query.length < 2) return NextResponse.json({ ok: true, data: [] });
@@ -359,6 +371,21 @@ export async function POST(request: NextRequest) {
       const { data, error } = await serviceRole.rpc("renqd_soundcheck_create_session", {
         p_owner_id: user.id, p_mode: mode, p_game_type: gameType, p_config: config, p_questions: questions,
       } as never);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, data });
+    }
+    if (action === "invite") {
+      const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
+      const username = typeof body.username === "string" ? body.username.trim().replace(/^@/, "") : "";
+      if (!sessionId || !username) return NextResponse.json({ error: "Indica una lobby e uno username valido." }, { status: 400 });
+      const { data, error } = await supabase.rpc("renqd_soundcheck_invite_user", { p_session_id: sessionId, p_username: username } as never);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, data });
+    }
+    if (action === "respondInvite") {
+      const inviteId = typeof body.inviteId === "string" ? body.inviteId : "";
+      if (!inviteId || typeof body.accept !== "boolean") return NextResponse.json({ error: "Risposta all'invito non valida." }, { status: 400 });
+      const { data, error } = await supabase.rpc("renqd_soundcheck_respond_invite", { p_invite_id: inviteId, p_accept: body.accept } as never);
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ ok: true, data });
     }
