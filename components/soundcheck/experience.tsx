@@ -142,7 +142,7 @@ export function SoundcheckExperience({
     if (!sessionId || (view !== "LOBBY" && view !== "GAME")) return;
     const leaveOnPageHide = () => {
       const body = JSON.stringify({ action: "leave", sessionId });
-      void fetch("/api/soundcheck", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true });
+      void fetch("/api/soundcheck", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => undefined);
     };
     window.addEventListener("pagehide", leaveOnPageHide);
     return () => window.removeEventListener("pagehide", leaveOnPageHide);
