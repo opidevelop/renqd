@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft, Crown, Music2, Trophy } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+type Stats = {
+  modes?: Array<{mode:string;matchesPlayed:number;totalScore:number;bestScore:number;correct:number;wrong:number;skipped:number;bestCombo:number}>;
+  favouriteGenres?: Array<{genre:string;matchesSelected:number}>;
+  recentResults?: Array<{id:string;mode:string;gameType:string;score:number;correct:number;wrong:number;skipped:number;bestCombo:number;normalizedScore:number|null;tier:string|null;createdAt:string}>;
+};
+type Badge = {artistId:string;artistName:string;tier:string;score:number;matchesPlayed:number};
+const tierLabel=(tier:string)=>({TOP_0_01:"Top 0,01%",TOP_0_1:"Top 0,1%",TOP_1:"Top 1%",TOP_5:"Top 5%",TOP_10:"Top 10%",TOP_25:"Top 25%",TOP_50:"Top 50%",RISING:"In crescita"} as Record<string,string>)[tier]??tier;
+const number=(value:number)=>Number(value??0).toLocaleString("it-IT",{maximumFractionDigits:2});
+
+export default async function SoundcheckProfilePage(){
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)redirect("/login");
+  const [{data:statsData},{data:badgesData},{data:profile}]=await Promise.all([
+    supabase.rpc("renqd_soundcheck_get_my_stats"),
+    supabase.rpc("renqd_soundcheck_get_my_badges"),
+    supabase.from("public_profiles").select("username,display_name").eq("user_id",user.id).maybeSingle(),
+  ]);
+  const stats=(statsData??{}) as Stats;
+  const badges=(badgesData??[]) as Badge[];
+  const modes=stats.modes??[];
+  const totalMatches=modes.reduce((sum,item)=>sum+Number(item.matchesPlayed),0);
+  const totalCorrect=modes.reduce((sum,item)=>sum+Number(item.correct),0);
+  const bestCombo=Math.max(0,...modes.map(item=>Number(item.bestCombo)));
+  const username=profile?.username??"player";
+  return <main className="soundcheck-profile-page">
+    <Link href="/soundcheck" className="soundcheck-back"><ArrowLeft size={15}/> SOUNDcheck</Link>
+    <span className="soundcheck-kicker" style={{display:"flex",marginTop:30}}>LA TUA COLLEZIONE MUSICALE</span>
+    <h1>{profile?.display_name||username}</h1>
+    <div className="soundcheck-profile-grid">
+      <div className="soundcheck-profile-card"><strong>{totalMatches}</strong><small>Partite completate</small></div>
+      <div className="soundcheck-profile-card"><strong>{totalCorrect}</strong><small>Risposte corrette</small></div>
+      <div className="soundcheck-profile-card"><strong>{bestCombo}</strong><small>Miglior combo</small></div>
+    </div>
+    <div className="soundcheck-panel" style={{marginTop:18}}>
+      <div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">TOP FAN</span><h2>Badge per artista</h2></div><Crown size={18}/></div>
+      {badges.length? <div className="soundcheck-profile-badges">{badges.map(badge=><div className="soundcheck-profile-badge" key={badge.artistId}><span><Crown size={17}/></span><div><strong>{badge.artistName}</strong><small>{tierLabel(badge.tier)} · {number(badge.score)}% · {badge.matchesPlayed} partite</small></div></div>)}</div>:<p className="soundcheck-empty">Non hai ancora conquistato badge. Completa una partita Top Fan per iniziare la tua collezione.</p>}
+    </div>
+    <div className="soundcheck-lower-grid" style={{maxWidth:"none",marginTop:18}}>
+      <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">ASCOLTI E PREFERENZE</span><h2>Generi preferiti</h2></div><Music2 size={17}/></div>
+        {stats.favouriteGenres?.length?<div className="soundcheck-profile-badges">{stats.favouriteGenres.map(item=><div className="soundcheck-profile-badge" key={item.genre}><span><Music2 size={16}/></span><div><strong>{item.genre}</strong><small>{item.matchesSelected} selezioni di partita</small></div></div>)}</div>:<p className="soundcheck-empty">I generi selezionati nelle tue partite appariranno qui.</p>}
+      </div>
+      <div className="soundcheck-panel"><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">RECORD PERSONALI</span><h2>Le tue statistiche</h2></div><Trophy size={17}/></div>
+        {modes.length?modes.map(item=><div className="soundcheck-profile-result" key={item.mode}><strong>{item.mode==="TOP_FAN"?"Top Fan":"Guess the Song"}</strong><span>{number(item.bestScore)} pt record</span><small>{item.matchesPlayed} partite · {item.correct} corrette · combo ×{item.bestCombo}</small></div>):<p className="soundcheck-empty">Completa una partita per registrare i tuoi record.</p>}
+      </div>
+    </div>
+    <div className="soundcheck-panel" style={{marginTop:18}}><div className="soundcheck-panel-heading"><div><span className="soundcheck-kicker">CRONOLOGIA</span><h2>Ultime partite</h2></div></div>
+      {stats.recentResults?.length? <div className="soundcheck-profile-results">{stats.recentResults.map(result=><div className="soundcheck-profile-result" key={result.id}><strong>{result.mode==="TOP_FAN"?"Top Fan":"Guess the Song"} · {result.gameType==="SOLO"?"Solo":result.gameType==="BATTLE_ROYALE"?"Battle Royale":"Parallel Play"}</strong><span>{number(result.score)} pt</span><small>{new Date(result.createdAt).toLocaleDateString("it-IT")} · {result.correct} corrette · {result.wrong} errori · {result.skipped} skip · combo ×{result.bestCombo}{result.tier?" · "+result.tier:""}</small></div>)}</div>:<p className="soundcheck-empty">Nessuna partita completata.</p>}
+    </div>
+    <div style={{marginTop:20}}><Link href={"/u/"+username+"/soundcheck"} className="soundcheck-secondary-button">VISUALIZZA LA COLLEZIONE PUBBLICA <ArrowLeft size={14}/></Link></div>
+  </main>;
+}
