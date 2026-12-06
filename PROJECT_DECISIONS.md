@@ -1406,3 +1406,12 @@ Le fasce Top Fan Top 0,01%, 0,1%, 1%, 5%, 10%, 25% e 50% restano fasce di presta
 - La stima percentuale Top Fan durante la partita è provvisoria e considera il massimo teorico delle domande già affrontate; a fine partita usa tutte le domande. Il bonus velocità entra nel denominatore solo per domande con timer attivo.
 - I metadati di risposta conservano timer e bonus velocità per verificare gli achievement senza fidarsi del client.
 - Le anteprime sono abbinate anche all'album quando possibile; se il titolo è ambiguo tra versioni diverse e non esiste un abbinamento affidabile, non si attribuisce una preview potenzialmente errata.
+
+
+## Aggiornamento 6 dicembre 2026 — Redesign UI Soundcheck
+
+- La grafica Soundcheck precedente in tema dark è sostituita da una nuova identità visiva chiara, editoriale, moderna e mobile-first; non è sufficiente una variazione cromatica dei CSS: devono essere ripensati gerarchia, layout, componenti e schermate dell'esperienza.
+- La nuova UI usa superfici chiare, tipografia editoriale, accenti caldi e illustrazioni CSS originali. Tutte le schermate (hub, configurazione, lobby, gameplay e risultati) devono mantenere la stessa identità.
+- La home /home deve mostrare un banner dedicato a Soundcheck con collegamento diretto a /soundcheck.
+- Soundcheck resta nella navigazione desktop, ma **non deve comparire nella barra di navigazione mobile**. L'accesso da mobile avviene dal banner in home.
+- Il modello chiuso e le guardie di autenticazione restano invariati.
