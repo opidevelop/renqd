@@ -343,8 +343,10 @@ async function loadItunesAlbumTrackMetadata(albumTitle: string, artistName: stri
 }
 
 
-async function loadItunesArtistPreviewMetadata(artistName:string):Promise<Map<string,{previewUrl?:string;appleMusicUrl?:string}>>{
- const metadata=new Map<string,{previewUrl?:string;appleMusicUrl?:string}>();
+type ItunesPreviewCandidate = { albumName: string; previewUrl?: string; appleMusicUrl?: string };
+
+async function loadItunesArtistPreviewMetadata(artistName:string):Promise<Map<string,ItunesPreviewCandidate[]>>{
+ const metadata=new Map<string,ItunesPreviewCandidate[]>();
  if(!artistName)return metadata;
  try{
   const searchParams=new URLSearchParams({term:artistName,entity:"musicArtist",limit:"10",country:"IT"});
@@ -357,7 +359,13 @@ async function loadItunesArtistPreviewMetadata(artistName:string):Promise<Map<st
   for(const track of lookup.results??[]){
    if(track.wrapperType!=="track"||typeof track.trackName!=="string")continue;
    const key=normalizeMusicText(track.trackName);
-   if(!metadata.has(key))metadata.set(key,{previewUrl:typeof track.previewUrl==="string"?track.previewUrl:undefined,appleMusicUrl:typeof track.trackViewUrl==="string"?track.trackViewUrl:undefined});
+   const candidates=metadata.get(key)??[];
+   candidates.push({
+    albumName:typeof track.collectionName==="string"?track.collectionName:"",
+    previewUrl:typeof track.previewUrl==="string"?track.previewUrl:undefined,
+    appleMusicUrl:typeof track.trackViewUrl==="string"?track.trackViewUrl:undefined
+   });
+   metadata.set(key,candidates);
   }
  }catch{/* Preview metadata is optional: the discography remains usable without it. */}
  return metadata;
@@ -376,7 +384,9 @@ async function loadMusicBrainzDiscographyTracks(payload:Record<string,unknown>):
      const title=track.recording?.title??track.title;
      if(!title||!release.id)return[];
      const idPart=track.recording?.id??track.id??String(track.position??title);
-     const metadata=previewMetadata.get(normalizeMusicText(title));
+     const candidates=previewMetadata.get(normalizeMusicText(title))??[];
+     const exact=candidates.filter(candidate=>normalizeMusicText(candidate.albumName)===normalizeMusicText(release.title??""));
+     const metadata=exact.length===1?exact[0]:exact.length===0&&candidates.length===1?candidates[0]:undefined;
      return[{id:(release["release-group"]?.id??release.id)+":"+idPart,title,subtitle:release.title||artist||undefined,imageUrl:"https://coverartarchive.org/release/"+release.id+"/front-250",previewUrl:metadata?.previewUrl,appleMusicUrl:metadata?.appleMusicUrl,spotifyUrl:spotifySearchUrl(artist+" "+title)}];
     })));
     if(tracks.length)return tracks;
