@@ -297,15 +297,6 @@ async function buildQuestions(request: NextRequest, mode: string, config: Record
   return questions;
 }
 
-function createServiceRoleClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Configurazione server del catalogo non disponibile.");
-  return createSupabaseClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-}
-
 async function getAccess() {
   const supabase = await createClient();
   const { user, status } = await getAccountAccess(supabase);
