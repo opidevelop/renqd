@@ -7,7 +7,7 @@
 > **Aggiornato:** 6 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main`
-> **Ultimo commit applicativo analizzato su main:** `a172e2534d315ddf2439001802141d0d4a25e290`
+> **Ultimo commit applicativo analizzato su main:** `d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7`
 
 ## 1. Sintesi esecutiva
 
@@ -3991,3 +3991,11 @@ Le migrazioni Soundcheck sono state applicate al progetto Supabase Renqd il 6 di
 - Vercel Production: deployment `dpl_6aXCbHvFVRJHUfPorz86Kdacsciv`, stato **READY**, commit `a172e25`; alias `https://renqd.app`, `https://www.renqd.app`, `https://renqd.vercel.app`.
 - Runtime log scan error/fatal per il deployment: nessun log di errore trovato.
 - Il collaudo end-to-end con account Renqd autenticato non è stato eseguibile da questo ambiente. Prima di considerare convalidati tutti i flussi reali occorre provare con un account approvato: creazione partita, preview audio, risposta/skip, completamento, lobby multiplayer e collezione badge. La build e il deploy sono riusciti, ma non sostituiscono questo test operativo.
+
+
+### Chiusura verifica redesign — 6 dicembre 2026
+- GitHub Actions Code quality run 47693279010 sul commit d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7: **success**. TypeScript, ESLint e Production build superati.
+- Deployment Vercel Production dpl_FBSC6Wk6NmvihFARd4esx15mzY99: **READY**, commit d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7.
+- Alias di produzione assegnati: renqd.app, www.renqd.app, renqd.vercel.app, renqd-opiteam.vercel.app, renqd-git-main-opiteam.vercel.app.
+- Scansione runtime error/fatal sulla finestra di 15 minuti dopo il rilascio: nessun log trovato.
+- La build conferma la presenza della route /soundcheck. Il test visivo manuale autenticato su dispositivi fisici non è stato eseguito da questo ambiente e resta il collaudo finale consigliato.
