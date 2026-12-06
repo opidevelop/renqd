@@ -1365,3 +1365,24 @@ Le seguenti regole traducono in configurazione di gioco le scelte approvate per 
 - La durata massima riprodotta dal player è 30 secondi; la durata effettiva resta limitata al file di anteprima restituito dal catalogo. Il seek casuale è utilizzato esclusivamente se il player espone una posizione seekable.
 
 - Interruzione di una partita: l'uscita esplicita e il `pagehide` inviano l'azione di uscita; inoltre il backend aggiorna `last_seen_at` e ripulisce le sessioni inattive dopo 90 secondi. Se l'organizzatore è inattivo, la sfida viene annullata; i partecipanti non organizzatori inattivi vengono rimossi senza interrompere gli altri.
+
+
+## Aggiornamento 6 dicembre 2026 — Soundcheck: featuring, progressione e achievement
+
+- Top Fan: il filtro per featuring/collaborazioni è selezionabile. Per impostazione iniziale i featuring sono inclusi; l'utente può escluderli prima di creare la sfida.
+- La percentuale Top Fan è visibile già durante la partita come stima provvisoria, calcolata sui punti ottenuti rispetto al massimo teorico delle domande raggiunte. A fine partita la percentuale viene consolidata sul set completo.
+- Il player interrompe ogni riproduzione dopo massimo 30 secondi, senza superare la durata effettiva del file. Il punto di partenza casuale è usato solo se il player espone una posizione seekable; in caso contrario si parte dall'inizio.
+- La creazione delle sessioni e la generazione delle domande sono operazioni server-only. Il client non può invocare direttamente la RPC di creazione; il server usa la service-role key solo dopo aver verificato sessione e approvazione dell'account.
+
+### Achievement permanenti Soundcheck
+Gli achievement sono salvati una sola volta per utente, mostrati nella collezione personale e nella collezione pubblica quando il profilo è pubblico:
+- **First Challenge:** prima partita completata.
+- **Perfect Score:** tutte le domande corrette, nessun errore e nessuno skip.
+- **No Mistakes:** almeno una risposta corretta e zero risposte errate (gli skip non sono errori).
+- **Speed Demon:** almeno cinque risposte corrette a tempo e almeno l'80% con bonus velocità pari o superiore a 0,40.
+- **Streak Master:** combo di almeno 10 risposte corrette.
+- **Discography Master:** Top Fan con almeno 20 domande, almeno il 90% corretto e nessun errore o skip.
+- **Ultimate Fan:** Top Fan con almeno 20 domande, tutte corrette e combo di almeno 10.
+- **Artist Collector:** badge conquistati per almeno 10 artisti distinti.
+
+Le fasce Top Fan Top 0,01%, 0,1%, 1%, 5%, 10%, 25% e 50% restano fasce di prestazione calcolate sul punteggio personale della partita, non percentili statistici della popolazione Renqd.
