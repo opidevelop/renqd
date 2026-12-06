@@ -4,7 +4,7 @@
 >
 > Questo file raccoglie le decisioni esplicite dell'utente emerse nelle conversazioni di progetto. Non è una lista di suggerimenti: le regole qui riportate sono vincoli per analisi, codice, database, interfaccia e deployment.
 >
-> **Ultimo aggiornamento:** 24 novembre 2026
+> **Ultimo aggiornamento:** 6 dicembre 2026
 > **Repository:** https://github.com/opidevelop/renqd
 > **Branch operativo:** `main` esclusivamente
 
@@ -1350,3 +1350,16 @@ Questa decisione sostituisce le precedenti regole che escludevano Fandom dalle i
 - Le anteprime iTunes possono mancare o avere durata variabile; il gioco non deve inventare o garantire un'anteprima quando il provider non la fornisce.
 
 - La normalizzazione percentuale Top Fan usa il massimo teorico effettivo di ciascuna domanda: il bonus velocità entra nel denominatore soltanto per le anteprime con timer attivo. Questo evita di penalizzare una partita Easy senza timer.
+
+
+## Aggiornamento 6 dicembre 2026 — Soundcheck: regole di punteggio definitive
+
+Le seguenti regole traducono in configurazione di gioco le scelte approvate per Soundcheck:
+
+- Ogni risposta corretta assegna 1 punto base.
+- Bonus velocità: massimo +0,50, proporzionale al tempo residuo della domanda. Non si applica alle domande senza timer.
+- Moltiplicatori combo progressivi: 1–2 risposte corrette consecutive ×1; 3–4 ×1,25; 5–6 ×1,50; 7–9 ×1,75; da 10 ×2.
+- Risposta errata: −0,25 punti; brano saltato: −0,50 punti. Entrambe le penalità azzerano la combo.
+- Bonus velocità, moltiplicatori, penalità errore e penalità skip sono quattro opzioni indipendenti nella configurazione della partita. Il punto base non è disattivabile.
+- La fascia Top Fan è calcolata sul punteggio normalizzato della singola partita, con soglie 99 / 97 / 93 / 85 / 75 / 60 / 45 per le etichette Top 0,01% / 0,1% / 1% / 5% / 10% / 25% / 50%. Le etichette sono fasce di prestazione e non percentili statistici della popolazione Renqd.
+- La durata massima riprodotta dal player è 30 secondi; la durata effettiva resta limitata al file di anteprima restituito dal catalogo. Il seek casuale è utilizzato esclusivamente se il player espone una posizione seekable.
