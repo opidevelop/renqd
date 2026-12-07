@@ -45,7 +45,7 @@ export function createRumixR2PresignedUrl(
   const dateStamp = amzDate.slice(0, 8);
   const scope = dateStamp + "/auto/s3/aws4_request";
   const credential = storage.accessKeyId + "/" + scope;
-  const canonicalUri = "/" + encodeRfc3986(storage.bucket) + "/" + objectKey.split("/").map(encodeRfc3986).join("/");
+  const canonicalUri = "/" + encodeRfc3986(storage.bucket) + (objectKey ? "/" + objectKey.split("/").map(encodeRfc3986).join("/") : "");
   const signedHeaders = contentType ? "content-type;host" : "host";
   const canonicalHeaders = contentType
     ? "content-type:" + contentType.trim().toLowerCase() + "\nhost:" + host + "\n"
@@ -59,7 +59,7 @@ export function createRumixR2PresignedUrl(
     ["X-Amz-SignedHeaders", signedHeaders],
   ];
   const canonicalQuery = query
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => encodeRfc3986(key) + "=" + encodeRfc3986(value))
     .join("&");
   const canonicalRequest = [method, canonicalUri, canonicalQuery, canonicalHeaders, signedHeaders, "UNSIGNED-PAYLOAD"].join("\n");
