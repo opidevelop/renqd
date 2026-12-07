@@ -37,6 +37,7 @@ export function createRumixR2PresignedUrl(
   expiresInSeconds: number,
   contentType?: string,
   now = new Date(),
+  extraQuery: Array<[string, string]> = [],
 ) {
   const host = storage.accountId + ".r2.cloudflarestorage.com";
   const endpoint = "https://" + host;
@@ -50,6 +51,7 @@ export function createRumixR2PresignedUrl(
     ? "content-type:" + contentType.trim().toLowerCase() + "\nhost:" + host + "\n"
     : "host:" + host + "\n";
   const query: Array<[string, string]> = [
+    ...extraQuery,
     ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
     ["X-Amz-Credential", credential],
     ["X-Amz-Date", amzDate],
@@ -92,4 +94,31 @@ export async function deleteRumixObject(storage: RumixR2Storage, objectKey: stri
   const url = createRumixR2PresignedUrl(storage, "DELETE", objectKey, 60);
   const response = await fetch(url, { method: "DELETE", cache: "no-store" });
   if (!response.ok) throw new Error("Non è stato possibile eliminare il vecchio file audio da R2.");
+}
+
+
+export type RumixR2Object = { key: string; size: number; lastModified?: string };
+
+export async function listRumixObjects(storage: RumixR2Storage): Promise<RumixR2Object[]> {
+  const objects: RumixR2Object[] = [];
+  let continuationToken = "";
+  for (let page = 0; page < 20; page++) {
+    const query: Array<[string, string]> = [["list-type", "2"], ["max-keys", "1000"]];
+    if (continuationToken) query.push(["continuation-token", continuationToken]);
+    const url = createRumixR2PresignedUrl(storage, "GET", "", 60, undefined, new Date(), query);
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error("Impossibile leggere l'elenco degli oggetti Cloudflare R2.");
+    const xml = await response.text();
+    const entries = Array.from(xml.matchAll(/<Contents>([\\s\\S]*?)<\\/Contents>/g));
+    for (const entry of entries) {
+      const key = entry[1].match(/<Key>([\\s\\S]*?)<\\/Key>/)?.[1];
+      const size = Number(entry[1].match(/<Size>(\\d+)<\\/Size>/)?.[1] ?? 0);
+      const modified = entry[1].match(/<LastModified>([\\s\\S]*?)<\\/LastModified>/)?.[1];
+      if (key) objects.push({ key: key.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"), size, lastModified: modified });
+    }
+    const truncated = xml.match(/<IsTruncated>(true|false)<\\/IsTruncated>/)?.[1] === "true";
+    continuationToken = xml.match(/<NextContinuationToken>([\\s\\S]*?)<\\/NextContinuationToken>/)?.[1] ?? "";
+    if (!truncated || !continuationToken) break;
+  }
+  return objects;
 }
