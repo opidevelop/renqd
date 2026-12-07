@@ -237,6 +237,23 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
     finally { setBusy(false); }
   }
 
+  async function reconcileR2Audio() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/drag-race/rumix/audio/reconcile", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(errorMessage(result, "Riconciliazione R2 non riuscita."));
+      setMessage("R2: " + result.linked + " MP3 associati, " + result.alreadyLinked + " già collegati. File non trovati: " + result.missing.length + "; corrispondenze ambigue: " + result.ambiguous.length + "; file non validi: " + result.invalid.length + ".");
+      const details = [
+        ...(result.ambiguous ?? []).map((item: {songCode:string;files:string[]}) => item.songCode + ": più file (" + item.files.join(", ") + ")"),
+        ...(result.invalid ?? []).map((item: {songCode:string;reason:string}) => item.songCode + ": " + item.reason),
+      ];
+      if (details.length) setError(details.slice(0, 8).join(" · "));
+      await loadCatalog();
+    } catch (e) { setError(e instanceof Error ? e.message : "Errore durante l'associazione degli MP3 R2."); }
+    finally { setBusy(false); }
+  }
+
   async function importWorkbook(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
@@ -424,7 +441,10 @@ export function RumixHub({ isOwner, isStaff }: { isOwner: boolean; isStaff: bool
                 <label className="rumix-full-field rumix-consent"><input type="checkbox" checked={audioAuthorized} onChange={(e)=>setAudioAuthorized(e.target.checked)}/> Confermo di possedere i diritti o l&apos;autorizzazione necessaria per archiviare e riprodurre questo file audio.</label>
                 <button type="submit" className="rumix-admin-submit" disabled={busy||!audioFile||!uploadSongId||!audioAuthorized}>Carica e associa audio <UploadCloud size={16}/></button>
               </form>
-              <p className="rumix-admin-note">Nome file obbligatorio: IDCANZONE_Nomecanzone.mp3. Massimo 50 MB. Il bucket R2 deve essere privato e configurato con CORS per renqd.app.</p>
+              <p className="rumix-admin-note">Nome file: CODICE-Nomecanzone.mp3. Massimo 50 MB. I file già presenti su R2 possono essere associati automaticamente tramite il codice iniziale.</p>
+              <button type="button" className="rumix-admin-submit" onClick={()=>void reconcileR2Audio()} disabled={busy}>
+                <Headphones size={16}/> Associa MP3 già presenti su R2
+              </button>
             </div>
 
             <div className="rumix-admin-section">
