@@ -109,15 +109,15 @@ export async function listRumixObjects(storage: RumixR2Storage): Promise<RumixR2
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) throw new Error("Impossibile leggere l'elenco degli oggetti Cloudflare R2.");
     const xml = await response.text();
-    const entries = Array.from(xml.matchAll(/<Contents>([\\s\\S]*?)<\\/Contents>/g));
+    const entries = Array.from(xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g));
     for (const entry of entries) {
-      const key = entry[1].match(/<Key>([\\s\\S]*?)<\\/Key>/)?.[1];
-      const size = Number(entry[1].match(/<Size>(\\d+)<\\/Size>/)?.[1] ?? 0);
-      const modified = entry[1].match(/<LastModified>([\\s\\S]*?)<\\/LastModified>/)?.[1];
+      const key = entry[1].match(/<Key>([\s\S]*?)<\/Key>/)?.[1];
+      const size = Number(entry[1].match(/<Size>(\d+)<\/Size>/)?.[1] ?? 0);
+      const modified = entry[1].match(/<LastModified>([\s\S]*?)<\/LastModified>/)?.[1];
       if (key) objects.push({ key: key.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"), size, lastModified: modified });
     }
-    const truncated = xml.match(/<IsTruncated>(true|false)<\\/IsTruncated>/)?.[1] === "true";
-    continuationToken = xml.match(/<NextContinuationToken>([\\s\\S]*?)<\\/NextContinuationToken>/)?.[1] ?? "";
+    const truncated = xml.match(/<IsTruncated>(true|false)<\/IsTruncated>/)?.[1] === "true";
+    continuationToken = xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)?.[1] ?? "";
     if (!truncated || !continuationToken) break;
   }
   return objects;
