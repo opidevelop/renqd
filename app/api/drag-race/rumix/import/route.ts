@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   };
   const indexFor = (key: string) => aliases[key].map((alias) => headers.get(alias)).find((index) => index !== undefined);
   const indexes = Object.fromEntries(Object.keys(aliases).map((key) => [key, indexFor(key)])) as Record<string, number | undefined>;
-  const required = ["songCode", "queen", "song", "year", "franchise", "season", "start", "end"];
+  const required = ["songCode", "queen", "song", "year", "franchise", "season"];
   const missing = required.filter((key) => indexes[key] === undefined);
   if (missing.length) return NextResponse.json({ error: "Colonne mancanti: " + missing.join(", ") }, { status: 400 });
 
@@ -79,6 +79,7 @@ export async function POST(request: Request) {
   const songRows = new Map<string, { song_code: string; title: string; version_label: string; franchise_id: string; season_id: string; year: number }>();
   const verseRows: Array<{ song_code: string; queen_id: string; start_seconds: number; end_seconds: number; lyrics: string; verse_id: string | null }> = [];
   const seenVerseKeys = new Set<string>();
+  let skippedRows = 0;
 
   for (let rowIndex = 1; rowIndex < sheetRows.length; rowIndex++) {
     const row = sheetRows[rowIndex] ?? [];
@@ -86,14 +87,22 @@ export async function POST(request: Request) {
     const rowNumber = rowIndex + 1;
     const value = (key: string) => indexes[key] === undefined ? "" : clean(row[indexes[key]!]);
     try {
+      const startValue = value("start");
+      const endValue = value("end");
+      // A row without either timestamp is intentionally excluded from the import.
+      if (!startValue || !endValue) {
+        skippedRows++;
+        continue;
+      }
+
       const songCode = value("songCode").toUpperCase();
       const queenName = value("queen");
       const songTitle = value("song");
       const year = asNumber(row[indexes.year!]);
       const franchiseName = value("franchise");
       const seasonName = value("season");
-      const startSeconds = asNumber(row[indexes.start!]);
-      const endSeconds = asNumber(row[indexes.end!]);
+      const startSeconds = asNumber(startValue);
+      const endSeconds = asNumber(endValue);
       const lyrics = value("lyrics");
       const verseId = value("verseId");
 
@@ -139,7 +148,7 @@ export async function POST(request: Request) {
   }
 
   if (errors.length) {
-    return NextResponse.json({ ok: false, createdSongs: 0, updatedSongs: 0, createdVerses: 0, updatedVerses: 0, errorCount: errors.length, errors: errors.slice(0, 100), message: "Import non applicato: correggi le righe indicate e riprova." });
+    return NextResponse.json({ ok: false, createdSongs: 0, updatedSongs: 0, createdVerses: 0, updatedVerses: 0, skippedRows, errorCount: errors.length, errors: errors.slice(0, 100), message: "Import non applicato: correggi le righe indicate e riprova." });
   }
   try {
     const { data, error } = await supabase.rpc("drag_race_rumix_apply_import", {
@@ -148,7 +157,7 @@ export async function POST(request: Request) {
     });
     if (error) throw new Error(error.message);
     const counts = (data ?? {}) as Record<string, number>;
-    return NextResponse.json({ ok: true, createdSongs: counts.createdSongs ?? 0, updatedSongs: counts.updatedSongs ?? 0, createdVerses: counts.createdVerses ?? 0, updatedVerses: counts.updatedVerses ?? 0, errorCount: 0, errors: [] });
+    return NextResponse.json({ ok: true, createdSongs: counts.createdSongs ?? 0, updatedSongs: counts.updatedSongs ?? 0, createdVerses: counts.createdVerses ?? 0, updatedVerses: counts.updatedVerses ?? 0, skippedRows, errorCount: 0, errors: [] });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Import transazionale non riuscito." }, { status: 500 });
   }
