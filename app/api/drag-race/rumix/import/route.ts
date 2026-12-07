@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   };
   const indexFor = (key: string) => aliases[key].map((alias) => headers.get(alias)).find((index) => index !== undefined);
   const indexes = Object.fromEntries(Object.keys(aliases).map((key) => [key, indexFor(key)])) as Record<string, number | undefined>;
-  const required = ["songCode", "queen", "song", "year", "franchise", "season", "start", "end", "lyrics"];
+  const required = ["songCode", "queen", "song", "year", "franchise", "season", "start", "end"];
   const missing = required.filter((key) => indexes[key] === undefined);
   if (missing.length) return NextResponse.json({ error: "Colonne mancanti: " + missing.join(", ") }, { status: 400 });
 
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       const verseId = value("verseId");
 
       if (!/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(songCode)) throw new Error("ID CANZONE non valido.");
-      if (!songTitle || !queenName || !lyrics) throw new Error("Queen, Canzone e Lyrics verso sono obbligatori.");
+      if (!songTitle || !queenName) throw new Error("Queen e Canzone sono obbligatori.");
       if (!Number.isInteger(year) || year < 1900 || year > 2100) throw new Error("Anno non valido.");
       if (!Number.isFinite(startSeconds) || !Number.isFinite(endSeconds) || startSeconds < 0 || endSeconds <= startSeconds) throw new Error("Intervallo iniziale/finale non valido.");
       if (lyrics.length > 5000) throw new Error("Lyrics verso supera 5.000 caratteri.");
