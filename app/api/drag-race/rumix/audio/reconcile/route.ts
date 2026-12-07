@@ -24,12 +24,17 @@ export async function POST() {
     ]);
     if (songsError) throw new Error(songsError.message);
 
+    const normalizeSongCode = (value: string) => {
+      const trimmed = value.trim().toUpperCase();
+      return /^\d+$/.test(trimmed) ? String(Number(trimmed)) : trimmed;
+    };
     const filesByCode = new Map<string, typeof objects>();
     for (const object of objects) {
       const filename = object.key.split("/").pop() ?? "";
-      const match = filename.match(/^([A-Z0-9][A-Z0-9_-]{0,39})-(.+)\.mp3$/i);
+      // Accept both 3-Title.mp3 and zero-padded forms such as 003 - Title.mp3.
+      const match = filename.match(/^([A-Z0-9][A-Z0-9_-]{0,39})\s*-\s*(.+)\.mp3$/i);
       if (!match || object.size <= 0) continue;
-      const code = match[1].toUpperCase();
+      const code = normalizeSongCode(match[1]);
       filesByCode.set(code, [...(filesByCode.get(code) ?? []), object]);
     }
 
@@ -40,7 +45,7 @@ export async function POST() {
     const invalid: Array<{ songCode: string; filename: string; reason: string }> = [];
 
     for (const song of songs ?? []) {
-      const matches = filesByCode.get(song.song_code.toUpperCase()) ?? [];
+      const matches = filesByCode.get(normalizeSongCode(song.song_code)) ?? [];
       if (matches.length === 0) { missing.push(song.song_code); continue; }
       if (matches.length > 1) {
         ambiguous.push({ songCode: song.song_code, files: matches.map((item) => item.key) });
