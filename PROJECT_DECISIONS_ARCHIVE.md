@@ -1,27 +1,30 @@
-# Renqd — Archivio delle decisioni storiche
+# Renqd — Archivio delle decisioni
 
-Questo documento conserva le decisioni non più attive, duplicate o rimosse dal registro vincolante. Ogni voce indica lo stato, la motivazione e la decisione sostitutiva, quando presente.
+> Archivio delle decisioni formalmente superate o ritirate.
+> Aggiornato: 7 dicembre 2026.
 
-## Decisione superata — animazione della stellina di caricamento (24 novembre 2026)
+## Regole di archiviazione
 
-**Stato:** SUPERATA E SOSTITUITA.
+Una decisione viene inserita qui soltanto quando:
+1. è stata esplicitamente sostituita, ritirata o dichiarata non più valida;
+2. è possibile identificarne la formulazione precedente;
+3. viene indicata la data dell'archiviazione e la decisione sostitutiva, se esiste.
 
-**Decisione storica originale:**
-- Mostrare soltanto la stellina, senza wordmark, logo R, serpentina, didascalie o altri elementi decorativi.
-- Usare la combinazione «Breathing Star + Morphing Star»: respirazione lenta con lieve variazione di scala e rotazione, alone morbido e trasformazione fluida della sagoma tra una stella appuntita e una più morbida.
-- Conservare il fondo chiaro/avorio e rispettare `prefers-reduced-motion`.
+Non archiviare proposte mai approvate, note operative, bug, commit o semplici modifiche di implementazione.
 
-**Motivo dell'archiviazione:** il 24 novembre 2026 l'utente ha approvato una revisione esplicita che ha sostituito il morphing e gli effetti con l'uso esclusivo dell'asset SVG originale.
+## Registro
 
-**Decisione sostitutiva attiva:**
-- usare esclusivamente `/brand/stellina.svg`, senza ridisegni, morphing, filtri, ombre o sfocature;
-- dimensione fissa di circa 32 px, centrata su fondo avorio;
-- breve respirazione seguita da una rotazione fluida e contenuta, con pausa tra i cicli;
-- nessun rimbalzo, traslazione o deformazione;
-- rispettare `prefers-reduced-motion`.
+Nessuna decisione storica è stata migrata in questo archivio durante il reset documentale del 7 dicembre 2026.
 
-La decisione sostitutiva resta nel documento attivo `PROJECT_DECISIONS.md`.
+Le voci presenti nel precedente archivio sono state rimosse insieme al contenuto precedente, come richiesto. Le decisioni future superate dovranno essere registrate usando il modello seguente.
 
-## Criterio di archiviazione
+### Modello per una nuova voce
 
-Le decisioni storiche non vengono rimosse solo perché datate. Sono trasferite qui esclusivamente quando risultano esplicitamente superate, duplicate/accorpate o rimosse. Le regole ancora valide restano nel registro attivo anche se approvate in una data precedente.
+#### [Titolo della decisione] — [data]
+
+- **Stato:** SUPERATA / RITIRATA.
+- **Ambito:** [area o funzionalità].
+- **Decisione precedente:** [formulazione sintetica e fedele].
+- **Motivo della modifica:** [motivazione approvata].
+- **Decisione sostitutiva:** [riferimento a PROJECT_DECISIONS.md o specifica].
+- **Data di archiviazione:** [AAAA-MM-GG].
