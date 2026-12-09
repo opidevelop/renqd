@@ -110,7 +110,7 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
 type BattlePokemonView={name:string;id:number;hp:number;maxHp:number;status:string;fainted:boolean;active:boolean};
 type BattleView={
   trainer:{name:string;difficulty:string};turn:number;ended:boolean;winner:string|null;requestState:string;
-  moves:Array<{index:number;id:string;name:string;type:string;category:string;power:number;pp:number;disabled:boolean}>;
+  moves:Array<{index:number;id:string;name:string;type:string;category:string;power:number;pp:number;disabled:boolean}>;canTerastallize:boolean;
   playerTeam:BattlePokemonView[];opponentTeam:BattlePokemonView[];log:string[];survivors:number;opponentSurvivors:number;
 };
 function formatBattleLine(line:string){
@@ -136,6 +136,7 @@ function DailyRed({date}:{date:string}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [result,setResult]=useState<Record<string,unknown>|null>(null);
+  const [tera,setTera]=useState(false);
   useEffect(()=>{
     let alive=true;
     startDailyRedBattleAction(date,false).then(response=>{
@@ -146,11 +147,11 @@ function DailyRed({date}:{date:string}) {
     }).catch(()=>{if(alive){setError("Impossibile caricare la battaglia.");setLoading(false);}});
     return()=>{alive=false;};
   },[date]);
-  async function choose(choice:{type:"move"|"switch";index:number}){
+  async function choose(choice:{type:"move"|"switch";index:number;terastallize?:boolean}){
     if(!token||busy||!view||view.ended)return;
     setBusy(true);setError("");
     const response=await playDailyRedTurnAction(token,choice);
-    if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
+    if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);setTera(false);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
     else setError(response.error??"Mossa non completata.");
     setBusy(false);
   }
@@ -179,7 +180,8 @@ function DailyRed({date}:{date:string}) {
       <div className="native-battle-team"><div><span>LA TUA SQUADRA</span>{view.playerTeam.map(p=><div key={p.id} className={"native-battle-team-member"+(p.active?" is-active":"")+(p.fainted?" is-fainted":"")}><img src={"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+p.id+".png"} alt=""/><span>{p.name}</span><small>{p.fainted?"KO":p.hp+"/"+p.maxHp}</small></div>)}</div><div><span>SQUADRA AVVERSARIA</span>{view.opponentTeam.map((p,i)=><div key={p.id+"-"+i} className={"native-battle-team-member"+(p.active?" is-active":"")+(p.fainted?" is-fainted":"")}><img src={"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+p.id+".png"} alt=""/><span>{p.name}</span><small>{p.fainted?"KO":p.hp+"/"+p.maxHp}</small></div>)}</div></div>
     </section>
     {!view.ended&&<section className="native-game-panel"><strong>{view.requestState==="switch"?"Scegli il Pokémon da mandare in campo":"Scegli la tua mossa"}</strong>
-      {view.requestState==="move"&&<div className="native-battle-moves">{view.moves.map(move=><button className="pokemon-favourite-secondary" key={move.index} disabled={busy||move.disabled||move.pp<=0} onClick={()=>choose({type:"move",index:move.index})}><span>{move.name}</span><small>{move.type} · {move.category} · Potenza {move.power||"—"} · PP {move.pp}</small></button>)}</div>}
+      {view.requestState==="move"&&view.canTerastallize&&<button className={"native-tera-toggle"+(tera?" is-active":"")} onClick={()=>setTera(v=>!v)} disabled={busy}>{tera?"Teracristallizzazione attiva":"Attiva Teracristallizzazione"}</button>}
+      {view.requestState==="move"&&<div className="native-battle-moves">{view.moves.map(move=><button className="pokemon-favourite-secondary" key={move.index} disabled={busy||move.disabled||move.pp<=0} onClick={()=>choose({type:"move",index:move.index,terastallize:tera})}><span>{move.name}</span><small>{move.type} · {move.category} · Potenza {move.power||"—"} · PP {move.pp}</small></button>)}</div>}
       {(view.requestState==="switch"||view.requestState==="move")&&<div className="native-battle-moves">{view.playerTeam.map((pokemon,index)=>!pokemon.fainted&&!pokemon.active?<button className="pokemon-favourite-secondary" key={pokemon.id} disabled={busy} onClick={()=>choose({type:"switch",index})}><span>{view.requestState==="move"?"Cambia con ":""}{pokemon.name}</span><small>{pokemon.hp}/{pokemon.maxHp} PS</small></button>:null)}</div>}
       {busy&&<p>La battaglia continua…</p>}
     </section>}
