@@ -27,6 +27,9 @@ function Doku({ catalog, date }: { catalog: PokemonCatalog; date: string }) {
   const [query, setQuery] = useState("");
   const [form, setForm] = useState("");
   const [notice, setNotice] = useState("");
+  const [popularity,setPopularity]=useState<Record<number,number>>({});
+  const [popularitySnapshotSize,setPopularitySnapshotSize]=useState(0);
+  const [popularityLoaded,setPopularityLoaded]=useState(false);
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   useEffect(()=>{let alive=true;getPokemonDailyProgressAction("DOKU",date).then(r=>{if(!alive)return;if(r.ok&&r.state&&typeof r.state==="object"&&"answers" in r.state)setState(r.state as DokuState);setHydrated(true);});return()=>{alive=false;};},[date]);
