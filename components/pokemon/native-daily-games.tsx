@@ -67,6 +67,8 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const [startedAt,setStartedAt]=useState(()=>Date.now());
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
+  // Reset the local round whenever the selected daily/archive/training puzzle changes.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{
     let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setHintedSpeciesId(null);setNotice("");setStartedAt(Date.now());setState(createConnectionsState());
     if(playMode==="TRAINING"){setHydrated(true);return()=>{alive=false;};}
