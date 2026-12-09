@@ -2136,3 +2136,17 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .native-battle-log{max-height:160px;overflow:auto;padding:10px 12px;border-radius:10px;background:#f7f2ec}
 .native-battle-log p{margin:4px 0;color:#76685b;font-size:9px}
 @media(max-width:620px){.native-doku-board{gap:3px;padding:5px}.native-doku-corner,.native-doku-heading{min-height:54px;padding:5px;font-size:8px}.native-doku-cell{min-height:92px;padding:4px}.native-doku-cell img{width:43px;height:43px}.native-doku-cell strong{font-size:8px}.native-connections-grid{gap:6px}.native-connection-tile{min-height:100px;padding:5px}.native-connection-tile img{width:48px;height:48px}.native-connection-tile strong{font-size:8px}.native-battle-fighters{gap:7px}.native-battle-fighter img{width:78px;height:78px}.native-game-toolbar{align-items:stretch}.native-game-toolbar button{flex:1}}
+
+.pokemon-progress-summary{display:grid;gap:12px;padding:17px 19px;border:1px solid #ead8c5;border-radius:16px;background:linear-gradient(110deg,#fff9f1,#f8ecdf);color:#30251d}
+.pokemon-progress-top,.pokemon-progress-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pokemon-progress-top>div:first-child{display:grid;gap:4px}
+.pokemon-progress-top strong{font-size:23px;letter-spacing:-.8px}
+.pokemon-progress-xp{display:grid;justify-items:end;gap:2px}
+.pokemon-progress-xp b{font-size:17px}
+.pokemon-progress-xp small,.pokemon-progress-bottom{color:#8a7765;font-size:9px}
+.pokemon-progress-track{height:8px;overflow:hidden;border-radius:99px;background:#eadbc9}
+.pokemon-progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#bd7439,#e2a76e);transition:width .25s ease}
+.pokemon-progress-bottom>div{display:flex;gap:12px}
+.pokemon-progress-summary.is-compact{padding:12px 14px;gap:8px}
+.pokemon-progress-summary.is-compact .pokemon-progress-top strong{font-size:18px}
+@media(max-width:560px){.pokemon-progress-bottom{align-items:flex-start;flex-direction:column}.pokemon-progress-bottom>div{width:100%;justify-content:space-between}}
