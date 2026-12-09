@@ -106,6 +106,10 @@ export async function playDailyRedTurnAction(token: string, date: string, choice
   try {
     const {supabase,user}=await context();
     if(date!==romeDate())throw new Error("La sessione di battaglia è scaduta.");
+    const {data:currentState,error:stateError}=await supabase.rpc("renqd_pokemon_get_daily_progress",{p_game_mode:"DAILY_RED",p_challenge_date:date});
+    if(stateError)throw new Error(stateError.message);
+    const currentToken=currentState&&typeof currentState==="object"?(currentState as Record<string,unknown>).battleToken:null;
+    if(currentToken!==token)throw new Error("La battaglia è già stata aggiornata. Ricarica lo stato corrente.");
     const payload=verify(token,user.id,date);
     const {battle,trainer}=restoreBattle(payload);
     if(battle.ended) return {ok:true,token,view:getDailyRedBattleView(battle,trainer),result:null};
