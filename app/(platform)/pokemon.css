@@ -2150,3 +2150,9 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-progress-summary.is-compact{padding:12px 14px;gap:8px}
 .pokemon-progress-summary.is-compact .pokemon-progress-top strong{font-size:18px}
 @media(max-width:560px){.pokemon-progress-bottom{align-items:flex-start;flex-direction:column}.pokemon-progress-bottom>div{width:100%;justify-content:space-between}}
+
+.native-game-mode-switch,.native-connections-archive{display:flex;gap:6px;flex-wrap:wrap}
+.native-game-mode-switch button,.native-connections-archive button{min-height:34px;padding:0 12px;border:1px solid #e8dbce;border-radius:999px;background:#fffdfa;color:#806c59;font-size:9px;font-weight:800;cursor:pointer}
+.native-game-mode-switch button.is-active,.native-connections-archive button.is-active{border-color:#b86b31;background:#f7e8d8;color:#8f4c20}
+.native-connections-archive{padding:9px;border:1px solid #eadfd3;border-radius:13px;background:#fffdfa}
+.native-connections-archive button{min-height:30px;font-size:8px}
