@@ -96,8 +96,8 @@ export function matchesDokuCategory(
   if (categoryId.startsWith("region:")) {
     return REGION_BY_GENERATION[species.generation] === categoryId.slice(7);
   }
-  if (categoryId === "form:alternate") return species.forms.length > 0 || species.megaForms.length > 0;
-  if (categoryId === "form:mega") return Boolean(form?.isMega) || species.megaForms.length > 0 && form?.isDefault === false;
+  if (categoryId === "form:alternate") return Boolean(form && !form.isDefault);
+  if (categoryId === "form:mega") return Boolean(form?.isMega);
   if (categoryId === "special:legendary") return species.isLegendary;
   if (categoryId === "special:mythical") return species.isMythical;
   return false;
