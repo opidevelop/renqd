@@ -12,11 +12,11 @@ const modes = [
   { href: "/pokemon/daily-red", title: "Daily Red", subtitle: "Una battaglia quotidiana contro un Allenatore", icon: Swords, status: "SFIDA GIORNALIERA", accent: "daily" },
 ];
 
-export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted, totalXp, currentStreak, longestStreak, leaderboards }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean; totalXp: number; currentStreak: number; longestStreak: number; leaderboards: PokemonDailyLeaderboardsProps["boards"] }) {
+export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted, totalXp, currentStreak, longestStreak, leaderboards, rewards }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean; totalXp: number; currentStreak: number; longestStreak: number; leaderboards: PokemonDailyLeaderboardsProps["boards"]; rewards: Array<{reward_key:string;reward_kind:string}> }) {
   return (
     <main className="pokemon-hub">
       <FranchiseBanner bannerId="pokemon-hub" theme="pokemon" background="/images/banners/pokemon/pokemon_2.webp" title={<>Pokémon, <em>il tuo universo.</em></>} description="Colleziona preferenze, mettiti alla prova e affronta le sfide quotidiane." characters={[{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"}]} />
-      <PokemonProgressSummary totalXp={totalXp} currentStreak={currentStreak} longestStreak={longestStreak} compact />
+      <PokemonProgressSummary totalXp={totalXp} currentStreak={currentStreak} longestStreak={longestStreak} rewards={rewards} compact />
       <section className="pokemon-hub-modes">
         <div className="pokemon-section-heading"><div><span className="pokemon-page-eyebrow">SCEGLI LA TUA ESPERIENZA</span><h2>Le modalità.</h2></div></div>
         <div className="pokemon-mode-grid">
