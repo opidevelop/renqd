@@ -1,8 +1,11 @@
-import { Battle, Teams } from "@pkmn/sim";
+import { Battle, Teams, Dex } from "@pkmn/sim";
 
-type TeamSet = { species: string; moves: string[]; level: number; nature?: string };
+type TeamSet = { species: string; moves: string[]; level: number; nature?: string; ability?: string; item?: string; teraType?: string };
 type Trainer = { id: string; name: string; difficulty: "Facile"|"Media"|"Alta"|"Altissima"; ai: "easy"|"medium"|"hard"|"expert"; team: TeamSet[] };
-const set = (species: string, moves: string[]): TeamSet => ({ species, moves, level: 50 });
+const set = (species: string, moves: string[]): TeamSet => {
+  const data=Dex.species.get(species);
+  return { species, moves, level:50, ability:data.abilities["0"], item:"Sitrus Berry", teraType:data.types[0] };
+};
 
 export const DAILY_RED_TRAINERS: Trainer[] = [
   { id:"red",name:"Rosso",difficulty:"Media",ai:"medium",team:[
@@ -102,7 +105,8 @@ export function chooseDailyRedAiMove(battle: Battle, ai: Trainer) {
     return {...entry,score:difficultyBonus};
   }).sort((a,b)=>b.score-a.score);
   void target;
-  return "move "+(ranked[0].index+1);
+  const tera = ai.ai==="expert" && Boolean((request?.active?.[0] as unknown as {canTerastallize?:string})?.canTerastallize);
+  return "move "+(ranked[0].index+1)+(tera?" terastallize":"");
 }
 
 export function getDailyRedBattleView(battle: Battle, trainer: Trainer) {
@@ -114,6 +118,7 @@ export function getDailyRedBattleView(battle: Battle, trainer: Trainer) {
     ended: battle.ended,
     winner: battle.winner,
     requestState: battle.p1.requestState,
+    canTerastallize:Boolean((request?.active?.[0] as unknown as {canTerastallize?:string})?.canTerastallize),
     moves: moves.map((move,index)=>{
       const data=battle.dex.moves.get(move.id);
       return { index, id:move.id, name:data.name, type:data.type, category:data.category, power:data.basePower, pp:move.pp??0, disabled:Boolean(move.disabled) };
