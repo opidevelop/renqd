@@ -79,7 +79,12 @@ export async function startDailyRedBattleAction(date: string, forceNew = false) 
       const payload=verify(existingToken,user.id,date);
       const restored=restoreBattle(payload);
       if(!forceNew||!restored.battle.ended){
-        return {ok:true,token:existingToken,view:getDailyRedBattleView(restored.battle,restored.trainer),attemptCount:attempts,attemptRecorded:payload.attemptRecorded};
+        let result:Record<string,unknown>|null=null;
+        if(payload.attemptRecorded&&restored.battle.ended){
+          const {data:resultRow}=await supabase.from("pokemon_daily_game_results").select("awarded_xp,details").eq("user_id",user.id).eq("game_mode","DAILY_RED").eq("challenge_date",date).maybeSingle();
+          if(resultRow)result={is_official:true,awarded_xp:resultRow.awarded_xp,details:resultRow.details};
+        }
+        return {ok:true,token:existingToken,view:getDailyRedBattleView(restored.battle,restored.trainer),attemptCount:attempts,attemptRecorded:payload.attemptRecorded,result};
       }
     }
     const {battle,trainer}=createDailyRedBattle(date);
