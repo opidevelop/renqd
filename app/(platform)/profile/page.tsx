@@ -32,7 +32,7 @@ export default async function ProfilePage() {
     supabase.rpc("renqd_soundcheck_get_my_badges"),
     supabase.rpc("renqd_soundcheck_get_profile_achievements",{p_username:account.username}),
   ]);
-  const soundcheckSection = <SoundcheckProfileSection badges={(soundcheckBadges??[]) as Parameters<typeof SoundcheckProfileSection>[0]["badges"]} unlockedAchievements={(soundcheckAchievements??[]) as Array<{code:string;unlockedAt:string}>} stats={(soundcheckStats??{}) as NonNullable<Parameters<typeof SoundcheckProfileSection>[0]["stats"]}/>;
+  const soundcheckSection = <SoundcheckProfileSection badges={(soundcheckBadges??[]) as Parameters<typeof SoundcheckProfileSection>[0]["badges"]} unlockedAchievements={(soundcheckAchievements??[]) as Array<{code:string;unlockedAt:string}>} stats={(soundcheckStats??{}) as NonNullable<Parameters<typeof SoundcheckProfileSection>[0]["stats"]>}/>;
   const [{data:dragRaceStats},{data:dragRaceSessions},{data:dragRaceResults},{data:dragRaceSavedSeasons},{data:rateAQueenRows}] = await Promise.all([
     supabase.from("drag_race_user_stats").select("*").eq("user_id",user.id).order("last_played_at",{ascending:false}),
     supabase.from("drag_race_sessions").select("id,mode,status,config,state,summary,created_at,completed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100),
