@@ -515,7 +515,25 @@ function createTrackRecord(){
   }
   async function retryFinaleSong(){
    setBusy(true);setNotice("");
-   try{const seasonIds=seasons.filter(season=>selectedFranchises.includes(season.franchise_code)).map(season=>season.id);const result=await fetchDynamicLipsyncs(db,{franchiseCodes:selectedFranchises,seasonIds,count:1,excludeSongIds:usedSongIds});const song=result.songs[0]??null;if(!song)throw new Error("Nessun brano verificato disponibile.");setFinaleSong(song);setUsedSongIds(old=>[...old,song.id]);if(sessionId)void persistActive(episodes,activeIds,eliminatedIds,relationships,{stage:"FINALE",finaleSong:song,usedSongIds:[...usedSongIds,song.id]});}catch(error){setNotice(error instanceof Error?error.message:"Recupero del brano finale non riuscito.");}finally{setBusy(false);}
+   const reusableSong=finaleSong?.preview_url?finaleSong:[...episodes].reverse().find(episode=>episode.song?.preview_url)?.song??null;
+   try{
+    const seasonIds=seasons.filter(season=>selectedFranchises.includes(season.franchise_code)).map(season=>season.id);
+    let result=await fetchDynamicLipsyncs(db,{franchiseCodes:selectedFranchises,seasonIds,count:1,excludeSongIds:usedSongIds});
+    let song=result.songs[0]??null;
+    if(!song){
+     result=await fetchDynamicLipsyncs(db,{franchiseCodes:selectedFranchises,seasonIds,count:1});
+     song=result.songs[0]??null;
+    }
+    if(!song&&reusableSong){
+     song=reusableSong;
+     setNotice("Non ho trovato un nuovo brano: riutilizzo una preview già verificata per non interrompere la finale.");
+    }
+    if(!song)throw new Error("Non è disponibile una preview verificata per i franchise selezionati. Puoi comunque proseguire senza anteprima.");
+    setFinaleSong(song);
+    setUsedSongIds(old=>old.includes(song.id)?old:[...old,song.id]);
+    if(sessionId)void persistActive(episodes,activeIds,eliminatedIds,relationships,{stage:"FINALE",finaleSong:song,usedSongIds:usedSongIds.includes(song.id)?usedSongIds:[...usedSongIds,song.id]});
+   }catch(error){setNotice(error instanceof Error?error.message:"Recupero del brano finale non riuscito.");}
+   finally{setBusy(false);}
   }
   function startFinale(skipPreview=false){
    const finaleFormat=resolvedFinaleFormat??(config.finaleFormat==="RANDOM"?"TOP3":config.finaleFormat);

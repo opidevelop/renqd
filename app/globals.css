@@ -409,3 +409,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .music-preview-fallback-link{min-width:32px;min-height:32px;padding:8px;border:0;border-radius:999px;background:var(--accent,#6c55c8);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .music-preview-fallback-link:hover{filter:brightness(1.06);color:#fff}
+
+
+/* Suppress the mouse/touch focus halo on form controls; keep keyboard focus discoverable. */
+.platform-frame :is(input,select,textarea,button,[role="combobox"]):focus:not(:focus-visible){outline:none!important;box-shadow:none!important}

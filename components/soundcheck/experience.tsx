@@ -398,15 +398,15 @@ export function SoundcheckExperience({
         <section className="sc-home">
           <div className="sc-home-heading"><div><span className="sc-kicker">RENQD MUSIC</span><h1>Soundcheck<span>.</span></h1><p>La musica la conosci. Adesso dimostralo.</p></div><Link href="/profile/soundcheck" className="sc-library-link"><Medal size={16}/> La tua collezione <ArrowUpRight size={14}/></Link></div>
           <div className="sc-feature"><div className="sc-feature-copy"><span className="sc-feature-tag"><AudioLines size={14}/> ASCOLTA · INDOVINA · VINCI</span><h2>Un brano.<br/><span>Quattro possibilità.</span></h2><p>Riconosci le canzoni dalle anteprime e sfida la tua memoria musicale.</p></div><div className="sc-feature-art" aria-hidden="true"><div className="sc-art-cover"><div/><AudioLines size={52}/><span>SC<br/>01</span></div><div className="sc-equalizer">{[18,34,25,48,30,56,22,42,16,36,52,24,44,18,32,50,27,40,17,34,48,22,38,16].map((h,i)=><i key={i} style={{height:h}}/>)}</div><span className="sc-art-caption">YOUR MUSIC<br/>YOUR MOMENT</span></div></div>
-          <div className="sc-section-head"><div><span className="sc-kicker">SCEGLI LA MODALITÀ</span><h2>Come vuoi giocare?</h2></div><span className="sc-section-note">01 — 02</span></div>
+          <div className="sc-section-head"><div><span className="sc-kicker">SCEGLI LA MODALITÀ</span><h2>Come vuoi giocare?</h2></div></div>
           <div className="sc-mode-grid">
             <button type="button" className="sc-mode-card sc-mode-card-guess" onClick={() => openSetup("GUESS_THE_SONG")}>
-              <span className="sc-mode-card-top"><span className="sc-mode-icon"><AudioLines size={22}/></span><span className="sc-mode-number">01 / 02</span></span>
+              <span className="sc-mode-card-top"><span className="sc-mode-icon"><AudioLines size={22}/></span></span>
               <span className="sc-mode-card-art sc-mode-card-art-guess" aria-hidden="true"><span className="sc-mode-orbit sc-mode-orbit-one"/><span className="sc-mode-orbit sc-mode-orbit-two"/><span className="sc-mode-vinyl"><i/><b/></span><span className="sc-mode-card-wave">{[15,28,19,38,24,46,18,33,42,21,35,16,29,44,22,34,17].map((height,index)=><i key={index} style={{height:height+"px"}}/>)}</span></span>
               <span className="sc-mode-card-copy"><strong>Guess the Song</strong><small>Riconosci il brano da pochi secondi di musica. Ogni ascolto è un indizio.</small><span className="sc-mode-card-link">Scopri la modalità <ArrowUpRight size={16}/></span></span>
             </button>
             <button type="button" className="sc-mode-card sc-mode-card-fan" onClick={() => openSetup("TOP_FAN")}>
-              <span className="sc-mode-card-top"><span className="sc-mode-icon sc-mode-icon-green"><Crown size={22}/></span><span className="sc-mode-number">02 / 02</span></span>
+              <span className="sc-mode-card-top"><span className="sc-mode-icon sc-mode-icon-green"><Crown size={22}/></span></span>
               <span className="sc-mode-card-art sc-mode-card-art-fan" aria-hidden="true"><span className="sc-fan-glow"/><span className="sc-fan-disc"><Crown size={42}/></span><span className="sc-fan-star sc-fan-star-one">✦</span><span className="sc-fan-star sc-fan-star-two">✧</span></span>
               <span className="sc-mode-card-copy"><strong>Top Fan</strong><small>Entra nella discografia dei tuoi artisti e dimostra quanto li conosci davvero.</small><span className="sc-mode-card-link">Scopri la modalità <ArrowUpRight size={16}/></span></span>
             </button>

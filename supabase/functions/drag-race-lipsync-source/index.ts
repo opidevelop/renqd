@@ -148,12 +148,15 @@ async function findPreview(song: string, artist: string) {
   const payload = await response.json() as {
     results?: Array<{ trackName?: string; artistName?: string; previewUrl?: string; trackViewUrl?: string; artworkUrl100?: string }>;
   };
-  const exact = (payload.results ?? []).filter((item) =>
-    item.trackName && item.artistName && item.previewUrl &&
-    normalize(item.trackName) === normalize(song) &&
-    normalize(item.artistName) === normalize(artist)
-  );
-  const preview = exact.find((item) => Boolean(item.previewUrl));
+  const targetTitle=normalize(song),targetArtist=normalize(artist);
+  const candidates=(payload.results??[]).filter((item)=>item.trackName&&item.artistName&&item.previewUrl)
+    .map(item=>{
+      const title=normalize(item.trackName??""),artistName=normalize(item.artistName??"");
+      const titleScore=title===targetTitle?100:title.startsWith(targetTitle)?80:title.includes(targetTitle)?65:0;
+      const artistScore=artistName===targetArtist?50:artistName.includes(targetArtist)||targetArtist.includes(artistName)?30:0;
+      return{item,score:titleScore+artistScore};
+    }).filter(candidate=>candidate.score>=130).sort((a,b)=>b.score-a.score);
+  const preview=candidates[0]?.item;
   return preview?.previewUrl
     ? { previewUrl: preview.previewUrl, appleMusicUrl: preview.trackViewUrl ?? null, artworkUrl: preview.artworkUrl100 ?? null }
     : null;
@@ -277,9 +280,9 @@ Deno.serve(async (request: Request) => {
   const songs: Candidate[] = [];
   const shuffledGroups = shuffle([...groups.values()])
     .filter((group) => !excluded.has(normalize(group.title + "|" + group.artist)))
-    .slice(0, Math.max(count * 4, 20));
-  for (let offset = 0; offset < shuffledGroups.length && songs.length < count; offset += 8) {
-    const batch = await Promise.all(shuffledGroups.slice(offset, offset + 8).map(async (group) => ({
+    .slice(0, Math.max(count * 12, 60));
+  for (let offset = 0; offset < shuffledGroups.length && songs.length < count; offset += 12) {
+    const batch = await Promise.all(shuffledGroups.slice(offset, offset + 12).map(async (group) => ({
       group,
       preview: await findPreview(group.title, group.artist).catch(() => null),
     })));
