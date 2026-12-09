@@ -68,7 +68,7 @@ function packedTeam(team: TeamSet[]) {
 
 export function createDailyRedBattle(date: string) {
   const trainer = getDailyRedTrainer(date);
-  const battle = new Battle({ formatid:"gen9customgame" });
+  const battle = new Battle({ formatid:"gen9customgame" as never });
   battle.setPlayer("p1",{name:"Renqd",team:packedTeam(DAILY_RED_PLAYER_TEAM)});
   battle.setPlayer("p2",{name:trainer.name,team:packedTeam(trainer.team)});
   if (battle.p1.requestState==="teampreview") battle.choose("p1","team 123456");
