@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProfileDashboard } from "@/components/profile-dashboard";
 import { getProfileMediaUrl } from "@/lib/supabase/profile-media";
 import { PokemonProfileArchive } from "@/components/pokemon/profile-archive";
+import { PokemonProgressSummary } from "@/components/pokemon/progress-summary";
 import { PokemonNameEmAllPreferences } from "@/components/pokemon/preferences";
 import { DragRaceProfileArchive } from "@/components/drag-race/profile-archive";
 import { SoundcheckProfileSection } from "@/components/soundcheck/profile-section";
@@ -54,7 +55,12 @@ export default async function ProfilePage() {
     userId:row.user_id,username:row.username,displayName:row.display_name||row.username,
     avatarUrl:await getProfileMediaUrl(supabase,row.avatar_url),
   })));
+  const [{ data: pokemonExperience }, { data: pokemonStreak }] = await Promise.all([
+    supabase.from("pokemon_experience").select("total_xp").eq("user_id", user.id).maybeSingle(),
+    supabase.from("pokemon_player_streaks").select("current_streak,longest_streak").eq("user_id", user.id).maybeSingle(),
+  ]);
   const pokemonSection = <>
+    <PokemonProgressSummary totalXp={Number(pokemonExperience?.total_xp ?? 0)} currentStreak={pokemonStreak?.current_streak ?? 0} longestStreak={pokemonStreak?.longest_streak ?? 0} />
     <PokemonProfileArchive items={(pokemonRankings??[]) as Array<{id:string;title:string;public_slug:string|null;mode:string;status:string;updated_at:string;settings:Record<string,unknown>|null}>}
       referenceNow={0} persistentHighestLevel={pokemonPreferences?.highest_level??null} maestroAchievedAt={pokemonPreferences?.maestro_achieved_at??null}/>
     <PokemonNameEmAllPreferences defaultVisibility={(pokemonPreferences?.default_visibility??"PUBLIC") as "PUBLIC"|"PRIVATE"}
