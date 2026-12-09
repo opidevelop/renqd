@@ -1,4 +1,3 @@
-import "server-only";
 import { Battle, Teams } from "@pkmn/sim";
 
 type TeamSet = { species: string; moves: string[]; level: number; nature?: string };
