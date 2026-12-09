@@ -6,7 +6,7 @@ import {
   getConnectionsArchiveDates,
   scoreConnectionsCompletion,
   submitConnectionsGuess,
-  useConnectionsHint,
+  getConnectionsHint,
 } from "../lib/pokemon/native-connections.ts";
 
 const catalog = JSON.parse(readFileSync(new URL("../public/data/pokemon/catalog.json", import.meta.url), "utf8"));
@@ -19,7 +19,7 @@ assert.ok(puzzle.groups.every((group) => group.speciesIds.length === 4));
 assert.equal(puzzle.groups.flatMap((group) => group.speciesIds).sort((a,b)=>a-b).join(","), [...puzzle.tiles].sort((a,b)=>a-b).join(","));
 
 let state = createConnectionsState();
-const hint = useConnectionsHint(puzzle, state, "test");
+const hint = getConnectionsHint(puzzle, state, "test");
 assert.ok(hint.speciesId && puzzle.tiles.includes(hint.speciesId));
 assert.equal(hint.state.hintsUsed, 1);
 state = hint.state;
