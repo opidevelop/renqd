@@ -56,13 +56,13 @@ export function BannerArtProvider({children,isOwner,initialSettings}:{children:R
 export function useBannerArtEditor(){return useContext(C);}
 export function BannerArtImage({bannerId,slot,src,alt="",className}:{bannerId:string;slot:number;src:string;alt?:string;className:string}){
  const ctx=useContext(C),saved=ctx?.settings[bannerId]?.[String(slot)],preview=ctx?.previews[bannerId]?.[String(slot)],current=preview??saved,home=bannerId.startsWith("home-"),base=home?1:1.08,zoom=current?.zoom??base;
- const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07)),"--rq-art-order":String(current?.order??slot)} as CSSProperties;
+ const legacySoundcheckArt=bannerId==="home-soundcheck"&&current?.src==="/images/banners/soundcheck/soundcheck-art.svg";const imageSrc=legacySoundcheckArt?src:(current?.src||src);const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07)),"--rq-art-order":String(current?.order??slot)} as CSSProperties;
  const edit=ctx?.owner?<button type="button" className="rq-banner-art-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot,src,kind:"art"});}} data-art-slot={slot} aria-label="Modifica artwork"><Pencil size={13}/></button>:null;
- return <>{<img className={className+" rq-banner-art-image"} src={current?.src||src} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{edit}</>;
+ return <>{<img className={className+" rq-banner-art-image"} src={imageSrc} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{edit}</>;
 }
 export function BannerHomeLink({bannerId,href,className,defaultBackground,defaultText,children}:{bannerId:string;href:string;className:string;defaultBackground:string;defaultText:string;children:ReactNode}){
  const ctx=useContext(C),meta=(ctx?.previews[bannerId]?.[metaKey]??ctx?.settings[bannerId]?.[metaKey]??{}) as BannerMeta;
- const style={"--rq-home-bg-color":meta.backgroundColor||"transparent","--rq-home-bg-image":meta.backgroundImage?'url("'+meta.backgroundImage+'")':'url("'+defaultBackground+'")',"--rq-home-text-x":(meta.textX??0)+"%","--rq-home-text-y":(meta.textY??0)+"%"} as CSSProperties;
+ const legacySoundcheckBackground=bannerId==="home-soundcheck"&&meta.backgroundImage==="/images/banners/soundcheck/soundcheck-art.svg";const backgroundImage=legacySoundcheckBackground?undefined:meta.backgroundImage;const style={"--rq-home-bg-color":meta.backgroundColor||"transparent","--rq-home-bg-image":backgroundImage?'url("'+backgroundImage+'")':'url("'+defaultBackground+'")',"--rq-home-text-x":(meta.textX??0)+"%","--rq-home-text-y":(meta.textY??0)+"%"} as CSSProperties;
  return <Link href={href} className={className} style={style}>{children}{ctx?.owner&&<button type="button" className="rq-home-banner-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot:0,src:"",kind:"banner",background:defaultBackground,defaultText});}} aria-label="Modifica sfondo e testo banner"><Pencil size={14}/><span>Modifica banner</span></button>}</Link>;
 }
 export function BannerHomeTitle({bannerId,defaultText,className}:{bannerId:string;defaultText:string;className:string}){
