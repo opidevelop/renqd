@@ -150,7 +150,7 @@ function DailyRed({date}:{date:string}) {
   async function choose(choice:{type:"move"|"switch";index:number;terastallize?:boolean}){
     if(!token||busy||!view||view.ended)return;
     setBusy(true);setError("");
-    const response=await playDailyRedTurnAction(token,choice);
+    const response=await playDailyRedTurnAction(token,date,choice);
     if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);setTera(false);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
     else setError(response.error??"Mossa non completata.");
     setBusy(false);
