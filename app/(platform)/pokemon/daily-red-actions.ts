@@ -12,7 +12,7 @@ type BattleTokenPayload = {
   battle: unknown;
   attemptRecorded: boolean;
 };
-type PlayerChoice = { type: "move" | "switch"; index: number };
+type PlayerChoice = { type: "move" | "switch"; index: number; terastallize?: boolean };
 
 function secret() {
   const value = process.env.POKEMON_BATTLE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -109,11 +109,13 @@ export async function playDailyRedTurnAction(token: string, choice: PlayerChoice
     const requestState=battle.p1.requestState;
     if(choice.type==="move"){
       if(requestState!=="move"||!Number.isInteger(choice.index)||choice.index<0) throw new Error("Mossa non disponibile.");
-      const request=battle.p1.activeRequest as unknown as {active?:Array<{moves?:Array<{disabled?:boolean;pp?:number}>}>}|null;
+      const request=battle.p1.activeRequest as unknown as {active?:Array<{moves?:Array<{disabled?:boolean;pp?:number}>;canTerastallize?:string}>}|null;
       const moves=request?.active?.[0]?.moves??[];
       const selected=moves[choice.index];
       if(!selected||selected.disabled||selected.pp===0) throw new Error("Mossa non utilizzabile.");
-      battle.choose("p1","move "+(choice.index+1));
+      const canTera=Boolean(request?.active?.[0]?.canTerastallize);
+      if(choice.terastallize&&!canTera)throw new Error("Teracristallizzazione non disponibile.");
+      battle.choose("p1","move "+(choice.index+1)+(choice.terastallize?" terastallize":""));
     } else {
       if((requestState!=="switch"&&requestState!=="move")||!Number.isInteger(choice.index)||choice.index<0) throw new Error("Cambio Pokémon non disponibile.");
       const selected=battle.p1.pokemon[choice.index];
