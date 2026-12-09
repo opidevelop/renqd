@@ -95,3 +95,9 @@ Non inserire qui cronologie di commit, risultati di build, elenchi di bug aperti
 - Regole temporali: Buio e Acciaio dalla Gen II; Folletto e Mega dalla Gen VI.
 - Substitute è un indicatore grafico derivato, non un Pokémon e non una selezione persistita nella matrice; non influisce sul conteggio né sulle scelte dei Preferiti Gen. e Assoluti.
 - Le categorie non disponibili restano invece selezionabili nelle righe di riepilogo dei Preferiti Assoluti quando esistono Pokémon candidati nelle generazioni successive.
+
+
+## Mobile dock alignment and surface — 2026-12-09
+- The mobile dock must be centered against the viewport, not a padded or offset application content container.
+- The expanded hub selector and bottom navigation must use the same solid white surface and matching border treatment so they read as one connected control.
+- The current-page indicator must use one restrained accent treatment only: remove nested/double colored backgrounds and shadows; retain the profile orange accent.
