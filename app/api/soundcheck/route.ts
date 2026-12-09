@@ -163,12 +163,12 @@ const LANGUAGE_STOPWORDS: Record<string, string[]> = {
 };
 
 function detectLyricsLanguage(lyrics: string): string | null {
+  if (/[\\u3040-\\u30ff]/.test(lyrics)) return "Giapponese";
+  if (/[\\uac00-\\ud7af]/.test(lyrics)) return "Coreano";
   const normalized = normalize(lyrics);
   const words = normalized.split(/\\s+/).filter(word => word.length > 1);
   if (words.length < 35) return null;
   const text = " " + words.join(" ") + " ";
-  if (/[\\u3040-\\u30ff]/.test(lyrics)) return "Giapponese";
-  if (/[\\uac00-\\ud7af]/.test(lyrics)) return "Coreano";
   const scores = Object.entries(LANGUAGE_STOPWORDS).map(([language, terms]) => ({
     language,
     score: terms.reduce((total, term) => total + (text.match(new RegExp(" " + term + " ", "g")) ?? []).length, 0),
