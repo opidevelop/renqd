@@ -162,3 +162,31 @@
 @media(prefers-reduced-motion:reduce){
   .profile-content-tabs button,.profile-content-tabs .profile-tab-link{transition:none}
 }
+
+
+/* Pokémon hub: cool, collectible blue within the shared profile system. */
+.profile-pokemon-integrated .pokemon-profile-stats article,
+.public-profile-page .profile-pokemon-integrated .pokemon-profile-stats article{
+  border-color:#dce8fa;background:linear-gradient(145deg,#f4f8ff,#fff)
+}
+.profile-pokemon-integrated .pokemon-profile-stats article span,
+.profile-pokemon-integrated .pokemon-profile-archive-heading .pokemon-page-eyebrow,
+.profile-pokemon-integrated .pokemon-profile-section-heading span{color:#5278b9}
+.profile-pokemon-integrated .pokemon-profile-stats article strong{color:#263f68}
+.profile-pokemon-integrated .pokemon-profile-recent-card,
+.profile-pokemon-integrated .pokemon-profile-list-item{
+  border-color:#e0e9f6;background:#fbfdff
+}
+.profile-pokemon-integrated .pokemon-profile-recent-card>b,
+.profile-pokemon-integrated .pokemon-profile-list-item>a{color:#477bd7}
+.profile-pokemon-integrated .pokemon-profile-list-art{background:#edf4ff;color:#477bd7}
+.profile-pokemon-integrated .pokemon-profile-filters select,
+.profile-pokemon-integrated .pokemon-preference-row select{
+  border-color:#dce6f4;background:#fff;color:#344968
+}
+.profile-pokemon-integrated .pokemon-profile-preferences,
+.profile-pokemon-integrated .pokemon-profile-archive{
+  border-color:#e1e9f4;background:#fff
+}
+.profile-pokemon-integrated .pokemon-profile-preferences-summary .pokemon-page-eyebrow{color:#5278b9}
+.profile-drag-race-integrated .dra-profile-archive{--dra-profile-accent:#a33e65}
