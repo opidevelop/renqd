@@ -68,7 +68,7 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   // Reset the local round whenever the selected daily/archive/training puzzle changes.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(()=>{
     let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setHintedSpeciesId(null);setNotice("");setStartedAt(Date.now());setState(createConnectionsState());
     if(playMode==="TRAINING"){setHydrated(true);return()=>{alive=false;};}
@@ -79,12 +79,13 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
     });
     return()=>{alive=false;};
   },[playMode,archiveDate,trainingSeed]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(()=>{if(hydrated&&playMode==="DAILY"&&archiveDate===date)void savePokemonDailyProgressAction("CONNECTIONS",date,{...(state as unknown as Record<string,unknown>),startedAt});},[hydrated,playMode,archiveDate,date,state,startedAt]);
   useEffect(()=>{
     if(!hydrated||playMode!=="DAILY"||archiveDate!==date||recorded.current||state.status==="IN_PROGRESS")return;
     recorded.current=true;const won=state.status==="WON";
     void recordPokemonDailyResultAction("CONNECTIONS",won?scoreConnectionsCompletion(state):0,true,{groups:state.solvedGroupIds.length,won,mistakes:state.mistakes,hintsUsed:state.hintsUsed,solvedGroupIds:state.solvedGroupIds,durationSeconds:Math.max(0,Math.floor((Date.now()-startedAt)/1000))});
-  },[hydrated,playMode,archiveDate,date,state]);
+  },[hydrated,playMode,archiveDate,date,state,startedAt]);
   const solved=new Set(state.solvedGroupIds);
   const removed=new Set(puzzle.groups.filter(g=>solved.has(g.id)).flatMap(g=>g.speciesIds));
   function submit(){const result=submitConnectionsGuess(puzzle,state,selected);setState(result.state);setSelected([]);setHintedSpeciesId(null);setNotice(result.correct?"Gruppo trovato: "+result.solvedGroup?.label:"Combinazione non corretta.");}
