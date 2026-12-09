@@ -4,6 +4,7 @@ import { getProfileMediaUrl } from "@/lib/supabase/profile-media";
 import { PokemonProfileArchive } from "@/components/pokemon/profile-archive";
 import { PokemonNameEmAllPreferences } from "@/components/pokemon/preferences";
 import { DragRaceProfileArchive } from "@/components/drag-race/profile-archive";
+import { SoundcheckProfileSection } from "@/components/soundcheck/profile-section";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,12 @@ export default async function ProfilePage() {
     supabase.from("pokemon_name_em_all_preferences").select("default_visibility,notify_likes,notify_comments,highest_level,maestro_achieved_at").eq("user_id",user.id).maybeSingle(),
     supabase.rpc("renqd_list_blocked_users"),
   ]);
+  const [{data:soundcheckStats},{data:soundcheckBadges},{data:soundcheckAchievements}] = await Promise.all([
+    supabase.rpc("renqd_soundcheck_get_my_stats"),
+    supabase.rpc("renqd_soundcheck_get_my_badges"),
+    supabase.rpc("renqd_soundcheck_get_profile_achievements",{p_username:account.username}),
+  ]);
+  const soundcheckSection = <SoundcheckProfileSection badges={(soundcheckBadges??[]) as Parameters<typeof SoundcheckProfileSection>[0]["badges"]} unlockedAchievements={(soundcheckStats as {achievements?:Array<{code:string;unlockedAt:string}>}|null)?.achievements??(soundcheckAchievements??[]) as Array<{code:string;unlockedAt:string}>} stats={(soundcheckStats??{}) as NonNullable<Parameters<typeof SoundcheckProfileSection>[0]["stats"]}/>;
   const [{data:dragRaceStats},{data:dragRaceSessions},{data:dragRaceResults},{data:dragRaceSavedSeasons},{data:rateAQueenRows}] = await Promise.all([
     supabase.from("drag_race_user_stats").select("*").eq("user_id",user.id).order("last_played_at",{ascending:false}),
     supabase.from("drag_race_sessions").select("id,mode,status,config,state,summary,created_at,completed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100),
@@ -114,6 +121,6 @@ export default async function ProfilePage() {
   const followerProfiles = mapFollowEntries((followerRelations ?? []).map(row => row.follower_id));
   const followingProfiles = mapFollowEntries((followingRelations ?? []).map(row => row.followed_id));
   return <div className="profile-page">
-    <ProfileDashboard profile={profileForUi} collections={enrichedCollections} rankings={rankings} favorites={favorites} followerCount={followerCount ?? 0} followingCount={followingCount ?? 0} followerProfiles={followerProfiles} followingProfiles={followingProfiles} likeCount={likeCount ?? 0} pokemonSection={pokemonSection} dragRaceSection={dragRaceSection}/>
+    <ProfileDashboard profile={profileForUi} collections={enrichedCollections} rankings={rankings} favorites={favorites} followerCount={followerCount ?? 0} followingCount={followingCount ?? 0} followerProfiles={followerProfiles} followingProfiles={followingProfiles} likeCount={likeCount ?? 0} pokemonSection={pokemonSection} dragRaceSection={dragRaceSection} soundcheckSection={soundcheckSection}/>
   </div>;
 }
