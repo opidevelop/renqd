@@ -28,3 +28,13 @@ Le voci presenti nel precedente archivio sono state rimosse insieme al contenuto
 - **Motivo della modifica:** [motivazione approvata].
 - **Decisione sostitutiva:** [riferimento a PROJECT_DECISIONS.md o specifica].
 - **Data di archiviazione:** [AAAA-MM-GG].
+
+
+### Navigazione mobile precedente — 9 dicembre 2026
+
+- **Stato:** SUPERATA.
+- **Ambito:** navigazione mobile della shell Platform.
+- **Decisione precedente:** barra con etichette testuali, pulsante Crea diretto e varianti di layout intervenute nel tempo tramite regole CSS sovrapposte.
+- **Motivo della modifica:** gli interventi correttivi accumulati avevano prodotto una navigazione incoerente e difficile da mantenere; si è deciso un reset completo.
+- **Decisione sostitutiva:** `PROJECT_DECISIONS.md`, sezione 8 — Navigazione mobile.
+- **Data di archiviazione:** 2026-12-09.
