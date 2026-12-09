@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getPokemonDailyProgressAction, savePokemonDailyProgressAction, recordPokemonDailyResultAction, recordPokemonDailyRedAttemptAction, getPokemonDailyRedAttemptCountAction } from "@/app/(platform)/pokemon/daily-actions";
+import { getPokemonDailyProgressAction, savePokemonDailyProgressAction, recordPokemonDailyResultAction } from "@/app/(platform)/pokemon/daily-actions";
+import { startDailyRedBattleAction, playDailyRedTurnAction } from "@/app/(platform)/pokemon/daily-red-actions";
 import { createDokuState, generateDokuPuzzle, submitDokuAnswer, scoreDokuCompletion, type DokuState } from "@/lib/pokemon/native-games";
 import { createConnectionsState, generateConnectionsPuzzle, submitConnectionsGuess, getConnectionsHint, scoreConnectionsCompletion, getConnectionsArchiveDates, type ConnectionsState } from "@/lib/pokemon/native-connections";
 import { searchPokemonSpecies, normalizePokemonName, type PokemonCatalog, type PokemonSpecies } from "@/lib/pokemon/catalog";
@@ -101,30 +102,86 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   </main>;
 }
 
-const TEAMS = [
-  {name:"Rosso",level:"Media",team:[{name:"Pikachu",hp:100,id:25},{name:"Charizard",hp:130,id:6}]},
-  {name:"Camilla",level:"Alta",team:[{name:"Spiritomb",hp:120,id:442},{name:"Garchomp",hp:150,id:445}]},
-  {name:"Rocco",level:"Alta",team:[{name:"Metagross",hp:145,id:376},{name:"Aggron",hp:140,id:306}]},
-  {name:"Ash",level:"Altissima",team:[{name:"Pikachu",hp:125,id:25},{name:"Lucario",hp:145,id:448}]},
-  {name:"Diantha",level:"Media",team:[{name:"Gardevoir",hp:125,id:282},{name:"Gourgeist",hp:120,id:711}]},
-  {name:"Lucinda",level:"Media",team:[{name:"Piplup",hp:105,id:393},{name:"Torterra",hp:145,id:389}]},
-  {name:"Camelia",level:"Facile",team:[{name:"Emolga",hp:95,id:587},{name:"Tynamo",hp:85,id:602}]},
-  {name:"Serena",level:"Facile",team:[{name:"Delphox",hp:115,id:655},{name:"Sylveon",hp:120,id:700}]}
-];
-const MOVES=[["Fulmine",24],["Lanciafiamme",25],["Terremoto",25],["Palla Ombra",22]] as const;
+type BattlePokemonView={name:string;id:number;hp:number;maxHp:number;status:string;fainted:boolean;active:boolean};
+type BattleView={
+  trainer:{name:string;difficulty:string};turn:number;ended:boolean;winner:string|null;requestState:string;
+  moves:Array<{index:number;id:string;name:string;type:string;category:string;power:number;pp:number;disabled:boolean}>;
+  playerTeam:BattlePokemonView[];opponentTeam:BattlePokemonView[];log:string[];survivors:number;opponentSurvivors:number;
+};
+function formatBattleLine(line:string){
+  const parts=line.split("|").filter(Boolean);
+  if(!parts.length)return line;
+  const [type,...args]=parts;
+  if(type==="turn")return "Turno "+args[0];
+  if(type==="move")return (args[0]??"Pokémon")+" usa "+(args[1]??"una mossa");
+  if(type==="switch"||type==="drag")return "Entra in campo "+(args[1]??args[0]??"un Pokémon");
+  if(type==="faint")return (args[0]??"Pokémon")+" è esausto";
+  if(type==="-damage")return (args[0]??"Pokémon")+" subisce danni";
+  if(type==="-heal")return (args[0]??"Pokémon")+" recupera PS";
+  if(type==="win")return (args[0]??"Vittoria");
+  if(type==="tie")return "Pareggio";
+  if(type==="cant")return (args[0]??"Pokémon")+" non può agire";
+  return args.length?args.join(" · "):line;
+}
 function DailyRed({date}:{date:string}) {
-  const trainer=TEAMS[Number(date.replaceAll("-",""))%TEAMS.length];
-  const [hp,setHp]=useState(140),[index,setIndex]=useState(0),[enemyHp,setEnemyHp]=useState(trainer.team[0].hp),[turn,setTurn]=useState(0),[log,setLog]=useState(["La battaglia ha inizio. Scegli una mossa."]),[ended,setEnded]=useState(false);
-  const [hydrated,setHydrated]=useState(false),[attemptCount,setAttemptCount]=useState(0),[savingResult,setSavingResult]=useState(false),[attemptRecorded,setAttemptRecorded]=useState(false);
-  const recorded=useRef(false);
-  useEffect(()=>{let alive=true;Promise.all([getPokemonDailyProgressAction("DAILY_RED",date),getPokemonDailyRedAttemptCountAction(date)]).then(([progress,attempts])=>{if(!alive)return;if(progress.ok&&progress.state&&typeof progress.state==="object"){const s=progress.state as Record<string,unknown>;if(typeof s.hp==="number")setHp(s.hp);if(typeof s.index==="number")setIndex(s.index);if(typeof s.enemyHp==="number")setEnemyHp(s.enemyHp);if(typeof s.turn==="number")setTurn(s.turn);if(Array.isArray(s.log))setLog(s.log.filter((v):v is string=>typeof v==="string"));if(typeof s.ended==="boolean")setEnded(s.ended);if(typeof s.attemptRecorded==="boolean")setAttemptRecorded(s.attemptRecorded);}if(attempts.ok)setAttemptCount(attempts.count);setHydrated(true);});return()=>{alive=false;};},[date]);
-  useEffect(()=>{if(hydrated)void savePokemonDailyProgressAction("DAILY_RED",date,{hp,index,enemyHp,turn,log,ended,attemptRecorded});},[hydrated,date,hp,index,enemyHp,turn,log,ended]);
-  useEffect(()=>{if(!hydrated||!ended||attemptRecorded||recorded.current)return;recorded.current=true;setSavingResult(true);void recordPokemonDailyRedAttemptAction(trainer.name,hp>0?"win":"loss",turn,hp>0?1:0,hp>0?[]:["Pikachu"],{result:hp>0?"win":"loss",turns:turn,playerHp:hp,opponent:trainer.name}).then(r=>{setSavingResult(false);if(r.ok){setAttemptRecorded(true);if(r.data&&typeof r.data.total_attempts==="number")setAttemptCount(r.data.total_attempts);}else{recorded.current=false;}});},[hydrated,ended,hp,turn,trainer.name,attemptRecorded]);
-  const enemy=trainer.team[index];
-  function attack(move:string,power:number){if(ended)return;const next=Math.max(0,enemyHp-power),lines=["Pikachu usa "+move+": "+power+" danni."];let nextIndex=index;let nextEnemyHp=next;if(next===0){lines.push(enemy.name+" è esausto.");if(index+1===trainer.team.length){lines.push("Vittoria!");setEnded(true);}else{nextIndex=index+1;nextEnemyHp=trainer.team[nextIndex].hp;lines.push("Entra "+trainer.team[nextIndex].name+".");}}else{const counter=10+((turn*7+index*3)%17);setHp(v=>Math.max(0,v-counter));lines.push(enemy.name+" contrattacca: "+counter+" danni.");if(hp-counter<=0){lines.push("La tua squadra è esausta.");setEnded(true);}}setIndex(nextIndex);setEnemyHp(nextEnemyHp);setTurn(v=>v+1);setLog(v=>[...lines,...v].slice(0,8));}
-  function reset(){if(attemptCount>=3||savingResult)return;recorded.current=false;setAttemptRecorded(false);setHp(140);setIndex(0);setEnemyHp(trainer.team[0].hp);setTurn(0);setLog(["Nuovo incontro di allenamento."]);setEnded(false);}
-  return <main className="pokemon-page native-game-page"><header className="pokemon-favourite-heading"><div><span className="pokemon-page-eyebrow">RENQD × POKÉMON · DAILY BATTLE</span><h1>Daily Red</h1><p>Affronta l'allenatore quotidiano in una battaglia Pokémon.</p></div><div className="native-game-counter"><strong>{trainer.level}</strong><span>difficoltà · {trainer.name}</span></div></header>
-    <section className="native-battle-arena"><div className="native-battle-trainer"><span>ALLENATORE</span><strong>{trainer.name}</strong><small>{trainer.team.length} Pokémon</small></div><div className="native-battle-fighters"><div className="native-battle-fighter"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" alt="Pikachu"/><strong>Pikachu</strong><div className="native-hp"><i style={{width:(hp/140*100)+"%"}}/></div><small>{hp}/140 PS</small></div><b className="native-battle-vs">VS</b><div className="native-battle-fighter"><img src={"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+enemy.id+".png"} alt={enemy.name}/><strong>{enemy.name}</strong><div className="native-hp"><i style={{width:(enemyHp/enemy.hp*100)+"%"}}/></div><small>{enemyHp}/{enemy.hp} PS</small></div></div></section>
-    <section className="native-game-panel"><strong>Scegli una mossa</strong><div className="native-battle-moves">{MOVES.map(([move,power])=><button className="pokemon-favourite-secondary" key={move} disabled={ended||hp<=0} onClick={()=>attack(move,power)}>{move}<small>Potenza {power}</small></button>)}</div><div className="native-battle-log" aria-live="polite">{log.map((line,i)=><p key={i}>{line}</p>)}</div>{ended&&<div className="native-game-status">{hp>0?"Vittoria!":"Sconfitta."} · Incontro dimostrativo locale.</div>}<button className="pokemon-favourite-secondary" onClick={reset} disabled={!ended||attemptCount>=3||savingResult}>{savingResult?"Salvataggio…":attemptCount>=3?"Tentativi esauriti":"Nuovo tentativo ("+(3-attemptCount)+" rimasti)"}</button></section><div className="native-game-meta"><span>Sessione dimostrativa</span><span>{date}</span></div>
+  const [token,setToken]=useState("");
+  const [view,setView]=useState<BattleView|null>(null);
+  const [attemptCount,setAttemptCount]=useState(0);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [result,setResult]=useState<Record<string,unknown>|null>(null);
+  useEffect(()=>{
+    let alive=true;
+    startDailyRedBattleAction(date,false).then(response=>{
+      if(!alive)return;
+      if(response.ok){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount);}
+      else setError(response.error);
+      setLoading(false);
+    }).catch(()=>{if(alive){setError("Impossibile caricare la battaglia.");setLoading(false);}});
+    return()=>{alive=false;};
+  },[date]);
+  async function choose(choice:{type:"move"|"switch";index:number}){
+    if(!token||busy||!view||view.ended)return;
+    setBusy(true);setError("");
+    const response=await playDailyRedTurnAction(token,choice);
+    if(response.ok){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
+    else setError(response.error);
+    setBusy(false);
+  }
+  async function newAttempt(){
+    if(busy||attemptCount>=3)return;
+    setBusy(true);setError("");setResult(null);
+    const response=await startDailyRedBattleAction(date,true);
+    if(response.ok){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount);}
+    else setError(response.error);
+    setBusy(false);
+  }
+  if(loading)return <main className="pokemon-page native-game-page"><p>Preparazione della battaglia Pokémon Showdown…</p></main>;
+  if(!view)return <main className="pokemon-page native-game-page"><header className="pokemon-favourite-heading"><div><span className="pokemon-page-eyebrow">RENQD × POKÉMON · DAILY BATTLE</span><h1>Daily Red</h1><p>{error||"La battaglia non è disponibile."}</p></div></header></main>;
+  const activePlayer=view.playerTeam.find(p=>p.active);
+  const activeOpponent=view.opponentTeam.find(p=>p.active);
+  const isWin=view.winner==="Renqd";
+  return <main className="pokemon-page native-game-page">
+    <header className="pokemon-favourite-heading"><div><span className="pokemon-page-eyebrow">RENQD × POKÉMON · GEN 9 BATTLE</span><h1>Daily Red</h1><p>Una battaglia completa in singolo 6 contro 6, con meccaniche moderne, mosse, cambi e PS reali.</p></div><div className="native-game-counter"><strong>{3-attemptCount}</strong><span>tentativi rimasti</span></div></header>
+    <section className="native-battle-arena">
+      <div className="native-battle-trainer"><span>ALLENATORE DEL GIORNO</span><strong>{view.trainer.name}</strong><small>Difficoltà {view.trainer.difficulty} · Gen 9 · Singolo 6v6</small></div>
+      <div className="native-battle-fighters">
+        <div className="native-battle-fighter"><img src={activePlayer?"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+activePlayer.id+".png":""} alt={activePlayer?.name??"La tua squadra"}/><strong>{activePlayer?.name??"La tua squadra"}</strong><div className="native-hp"><i style={{width:activePlayer?Math.max(0,activePlayer.hp/activePlayer.maxHp*100)+"%":"0%"}}/></div><small>{activePlayer?activePlayer.hp+"/"+activePlayer.maxHp+" PS":""}</small></div>
+        <b className="native-battle-vs">VS</b>
+        <div className="native-battle-fighter"><img src={activeOpponent?"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+activeOpponent.id+".png":""} alt={activeOpponent?.name??view.trainer.name}/><strong>{activeOpponent?.name??view.trainer.name}</strong><div className="native-hp"><i style={{width:activeOpponent?Math.max(0,activeOpponent.hp/activeOpponent.maxHp*100)+"%":"0%"}}/></div><small>{activeOpponent?activeOpponent.hp+"/"+activeOpponent.maxHp+" PS":""}</small></div>
+      </div>
+      <div className="native-battle-team"><div><span>LA TUA SQUADRA</span>{view.playerTeam.map(p=><div key={p.id} className={"native-battle-team-member"+(p.active?" is-active":"")+(p.fainted?" is-fainted":"")}><img src={"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+p.id+".png"} alt=""/><span>{p.name}</span><small>{p.fainted?"KO":p.hp+"/"+p.maxHp}</small></div>)}</div><div><span>SQUADRA AVVERSARIA</span>{view.opponentTeam.map((p,i)=><div key={p.id+"-"+i} className={"native-battle-team-member"+(p.active?" is-active":"")+(p.fainted?" is-fainted":"")}><img src={"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+p.id+".png"} alt=""/><span>{p.name}</span><small>{p.fainted?"KO":p.hp+"/"+p.maxHp}</small></div>)}</div></div>
+    </section>
+    {!view.ended&&<section className="native-game-panel"><strong>{view.requestState==="switch"?"Scegli il Pokémon da mandare in campo":"Scegli la tua mossa"}</strong>
+      {view.requestState==="move"&&<div className="native-battle-moves">{view.moves.map(move=><button className="pokemon-favourite-secondary" key={move.index} disabled={busy||move.disabled||move.pp<=0} onClick={()=>choose({type:"move",index:move.index})}><span>{move.name}</span><small>{move.type} · {move.category} · Potenza {move.power||"—"} · PP {move.pp}</small></button>)}</div>}
+      {view.requestState==="switch"&&<div className="native-battle-moves">{view.playerTeam.map((pokemon,index)=>!pokemon.fainted&&!pokemon.active?<button className="pokemon-favourite-secondary" key={pokemon.id} disabled={busy} onClick={()=>choose({type:"switch",index})}><span>{pokemon.name}</span><small>{pokemon.hp}/{pokemon.maxHp} PS</small></button>:null)}</div>}
+      {busy&&<p>La battaglia continua…</p>}
+    </section>}
+    <section className="native-game-panel"><strong>Diario della battaglia</strong><div className="native-battle-log" aria-live="polite">{view.log.slice(-18).reverse().map((line,i)=><p key={i}>{formatBattleLine(line)}</p>)}</div></section>
+    {view.ended&&<div className="native-game-status">{isWin?"Vittoria!":"Sconfitta."} {result&&result.is_official===true?"Risultato ufficiale · ":"Tentativo di allenamento · "}{result&&typeof result.awarded_xp==="number"?result.awarded_xp+" EXP assegnati":""}</div>}
+    {error&&<p className="native-game-status" role="alert">{error}</p>}
+    {view.ended&&<div className="native-game-toolbar"><span>{attemptCount}/3 tentativi conclusi</span><button className="pokemon-favourite-primary" onClick={newAttempt} disabled={busy||attemptCount>=3}>{attemptCount>=3?"Tentativi esauriti":"Nuova battaglia ("+(3-attemptCount)+" rimasti)"}</button></div>}
+    <div className="native-game-meta"><span>Turno {view.turn}</span><span>{view.survivors}/6 Pokémon rimasti</span><span>{view.opponentSurvivors}/6 avversari rimasti</span><span>{date}</span></div>
   </main>;
 }
