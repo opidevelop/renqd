@@ -2179,3 +2179,5 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-reward-list span{padding:5px 9px;border:1px solid #e8d7c3;border-radius:999px;background:#fffdfa;color:#8a5b32;font-size:8px;font-weight:800}
 .pokemon-reward-list span[data-kind="BADGE"]{border-color:#d6e1ca;background:#f4f8ef;color:#536d40}
 .pokemon-reward-list span[data-kind="COSMETIC"]{border-color:#ddd5ed;background:#f7f4fc;color:#6b5b8d}
+
+.native-connection-tile.is-hinted{border-color:#b77b35;background:#fff3dc;box-shadow:0 0 0 2px #e6b66f,0 6px 18px #9a6a2a20}
