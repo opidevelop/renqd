@@ -8,8 +8,9 @@ type Row = {
   errors: number; hints: number; average_seconds: number | null; rank_position: number;
 };
 type Boards = Record<GameMode, Record<Period, Row[]>>;
+export type PokemonDailyLeaderboardsProps = { boards: Boards };
 
-export function PokemonDailyLeaderboards({ boards }: { boards: Boards }) {
+export function PokemonDailyLeaderboards({ boards }: PokemonDailyLeaderboardsProps) {
   const [mode,setMode]=useState<GameMode>("DOKU");
   const [period,setPeriod]=useState<Period>("daily");
   const rows=boards[mode]?.[period]??[];
