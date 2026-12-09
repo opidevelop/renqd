@@ -224,3 +224,43 @@
 .sc-mode-card > .sc-mode-card-copy{
   width:100%;
 }
+
+/* Four-step Soundcheck setup wizard */
+.sc-wizard-progress{max-width:none;margin:0 0 16px;padding:17px 21px;border:1px solid #e8eee9;border-radius:16px;background:#fff}
+.sc-wizard-progress-label{display:flex;justify-content:space-between;gap:12px;color:#8b968e;font-size:8px;font-weight:850;letter-spacing:1.1px}
+.sc-wizard-progress-label strong{color:var(--sc-green-dark)}
+.sc-wizard-progress-track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.sc-wizard-progress-track i{height:4px;border-radius:99px;background:#edf1ed}
+.sc-wizard-progress-track i.is-done{background:var(--sc-green)}
+.sc-wizard-step-names{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;color:#a1aaa3;font-size:9px}
+.sc-wizard-step-names span:nth-child(2),.sc-wizard-step-names span:nth-child(3){text-align:center}
+.sc-wizard-step-names span:last-child{text-align:right}
+.sc-wizard-step-names .is-current{color:var(--sc-green-dark);font-weight:850}
+.sc-setup-layout[data-wizard-step="2"],.sc-setup-layout[data-wizard-step="3"]{grid-template-columns:minmax(0,1fr)}
+.sc-setup-layout[data-wizard-step="2"] .sc-setup-aside,.sc-setup-layout[data-wizard-step="3"] .sc-setup-aside{display:none}
+.sc-setup-layout[data-wizard-step="2"] .sc-setup-main{max-width:900px;width:100%;margin:0 auto}
+.sc-setup-layout[data-wizard-step="3"] .sc-setup-main{max-width:760px;width:100%;margin:0 auto}
+.sc-setup-layout[data-wizard-step="1"] .sc-setup-aside,.sc-setup-layout[data-wizard-step="4"] .sc-setup-aside{display:grid;align-content:start}
+.sc-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc-summary-grid>div{display:grid;gap:5px;padding:11px;border:1px solid #edf0ed;border-radius:10px;background:#fafcfa}
+.sc-summary-grid small{color:#8c978f;font-size:8px;font-weight:850;letter-spacing:.08em}
+.sc-summary-grid strong{overflow-wrap:anywhere;color:#334138;font-size:10px;line-height:1.45}
+.sc-summary-grid .sc-summary-wide{grid-column:1/-1}
+.sc-wizard-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 0}
+.sc-wizard-nav>div{display:flex;align-items:center;gap:12px}
+.sc-wizard-nav>div>small{color:#98a29a;font-size:8px;font-weight:850;letter-spacing:.08em}
+.sc-wizard-nav .sc-primary{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 17px;border:0;border-radius:12px;background:var(--sc-green);color:#fff;font-size:10px;font-weight:800}
+.sc-wizard-nav .sc-primary:disabled{opacity:.45}
+.sc-hard-answer{display:flex;gap:9px;margin-top:12px}
+.sc-hard-answer input{min-width:0;flex:1;height:48px;padding:0 14px;border:1px solid #dfe7e0;border-radius:12px;background:#fff;color:var(--sc-ink);font:inherit;font-size:13px;outline:none}
+.sc-hard-answer input:focus{border-color:#86bd96;box-shadow:0 0 0 3px #8fbd9a20}
+.sc-hard-answer .sc-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:118px;padding:0 14px;border:0;border-radius:12px;background:var(--sc-green);color:#fff;font-size:10px;font-weight:800}
+.sc-hard-answer .sc-primary:disabled{opacity:.5}
+.sc-hard-attempt-note{margin:8px 0 0;color:#a06b35;font-size:9px;line-height:1.5}
+.sc-final-fan-score>strong{font-size:clamp(25px,4vw,36px);line-height:1.1}
+@media(max-width:700px){.sc-wizard-progress{padding:14px}.sc-wizard-step-names{font-size:8px}.sc-wizard-nav{align-items:stretch}.sc-wizard-nav>div{align-items:flex-end;flex-direction:column;gap:6px}.sc-wizard-nav .sc-primary{min-height:40px}.sc-hard-answer{flex-direction:column}.sc-hard-answer .sc-primary{width:100%;min-height:44px}.sc-summary-grid{grid-template-columns:1fr 1fr}}
+.sc-setup-layout[data-wizard-step="4"]{grid-template-columns:minmax(0,1fr)}
+.sc-setup-layout[data-wizard-step="4"] .sc-setup-main{display:none}
+.sc-setup-layout[data-wizard-step="4"] .sc-setup-aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sc-setup-layout[data-wizard-step="4"] .sc-launch{grid-column:1/-1;position:static}
+@media(max-width:700px){.sc-setup-layout[data-wizard-step="4"] .sc-setup-aside{grid-template-columns:1fr}.sc-setup-layout[data-wizard-step="4"] .sc-launch{grid-column:auto}}

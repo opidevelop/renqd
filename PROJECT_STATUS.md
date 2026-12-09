@@ -1,9 +1,9 @@
 # Renqd — Stato del progetto
 
-> Snapshot documentale: 7 dicembre 2026.
+> Snapshot documentale: 9 dicembre 2026.
 > Repository: https://github.com/opidevelop/renqd
 > Branch di riferimento: `main`
-> Ultimo commit noto al momento della riscrittura: `b3296f123e61628902989825b0bd4c9901ca638d` — `Skip Rumix rows without timestamps`.
+> Ultimo commit noto prima dell'aggiornamento applicativo: `5c9da8f` — aggiornamento del flusso main-only e delle regole di rilascio.
 
 ## 1. Sintesi
 
@@ -84,7 +84,7 @@ Questi riferimenti descrivono commit presenti nella cronologia GitHub; non attes
 ### Vercel Production
 - L'ultimo rilascio Production esplicitamente documentato prima degli ultimi commit era `READY` sul commit `d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7` del 6 dicembre 2026.
 - La cronologia GitHub contiene commit applicativi successivi a quel rilascio.
-- Stato Production effettivo al 7 dicembre 2026: **non verificato in questa revisione**.
+- Stato Production: nessun deployment avviato durante questa implementazione. `vercel.json` mantiene disabilitati i deployment Git automatici da `main`; il rilascio deve essere avviato manualmente dopo l'approvazione.
 - Dominio di produzione documentato: https://renqd.app.
 
 Non considerare i commit successivi pubblicati in Production finché il deployment Vercel non è stato verificato.
@@ -100,7 +100,7 @@ La precedente documentazione segnalava inoltre una riconciliazione storica ancor
 - versioni registrate in `supabase_migrations.schema_migrations`;
 - schema, RPC, policy RLS, grants e trigger effettivamente attivi.
 
-Non applicare migrazioni o modifiche al database sulla sola base di questo snapshot.
+È stata preparata una nuova migrazione Soundcheck per Top Fan e risposta testuale Hard; non è ancora applicata al database live. Non applicare migrazioni o modifiche al database sulla sola base di questo snapshot.
 
 ## 7. Verifiche funzionali ancora da eseguire o riconfermare
 
@@ -128,3 +128,20 @@ Per ogni voce significativa indicare:
 - test residui e limiti noti.
 
 Usare gli stati **Implementato**, **Verificato**, **In produzione**, **Da verificare** e **Bloccato** con significati distinti. Evitare duplicazioni di cronologia: riportare qui lo stato corrente e mantenere i dettagli tecnici nelle cartelle o nei documenti specifici delle funzionalità.
+
+
+## 9. Interventi approvati il 9 dicembre 2026
+
+Sono stati validati cinque interventi applicativi da raggruppare in un unico rilascio:
+
+1. **Elenchi dinamici Renq:** contenitori con altezza limitata e scroll interno, mantenimento della posizione durante selezione/deselezione e lista completa nella scheda Renq.
+2. **Banner homepage:** Soundcheck usa lo stesso sistema editabile frontend di Pokémon e Drag Race su desktop; tablet e smartphone adottano banner compatti a icone, senza fotografie, con palette verde, fucsia e blu/viola.
+3. **Soundcheck Wizard:** quattro passaggi (modalità/difficoltà, contenuti, durata/domande, regole/riepilogo), barra di avanzamento e navigazione avanti/indietro. L'impostazione di inizio anteprima è stata rimossa; le anteprime partono dall'inizio.
+4. **Top Fan:** classificazione calcolata solo sulla partita corrente: fasce Top X% intere, Top 1%, Top 0,1% e Fan numero 1 per la partita perfetta.
+5. **Hard:** risposta digitata in entrambe le modalità di Soundcheck; normalizzazione di maiuscole, accenti, apostrofi, punteggiatura e spazi; tolleranza agli errori basata sulla lunghezza; tentativi correttivi registrati e penalità del 25% sui punti dopo una risposta inizialmente errata.
+
+### Stato del rilascio
+- Implementazione applicativa: in preparazione su `main`, senza branch aggiuntivi.
+- Migrazione Supabase: preparata, da applicare e verificare prima del rilascio funzionale Hard/Top Fan.
+- Build e controlli: da eseguire su una Preview del commit aggiornato.
+- Produzione: non rilasciata; richiede conferma esplicita dell'utente dopo la verifica.

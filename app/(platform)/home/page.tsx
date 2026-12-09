@@ -2,7 +2,7 @@ import {BannerArtImage,BannerHomeLink,BannerHomeTitle} from "@/components/banner
 import Link from "next/link";
 import {HomeResumeActions} from "@/components/home-resume-actions";
 import {createClient} from "@/lib/supabase/server";
-import {Music2,Gamepad2,Clapperboard,BookOpen,Trophy,Sparkles,Plus,ArrowUpRight,Clock3,Users,AudioLines,Play} from "lucide-react";
+import {Music2,Gamepad2,Clapperboard,BookOpen,Trophy,Sparkles,Plus,ArrowUpRight,Clock3,Users,AudioLines} from "lucide-react";
 const cats=[{title:"Musica",id:"music",detail:"Album, artisti e canzoni",tone:"music",icon:Music2},{title:"Videogiochi",id:"games",detail:"Giochi, saghe e personaggi",tone:"games",icon:Gamepad2},{title:"Film e serie",id:"film",detail:"Film, serie e franchise",tone:"film",icon:Clapperboard},{title:"Libri",id:"books",detail:"Autori, romanzi e saghe",tone:"books",icon:BookOpen},{title:"Sport",id:"sport",detail:"Atleti, squadre e competizioni",tone:"sport",icon:Trophy},{title:"Lista personalizzata",id:"custom",detail:"Crea una lista senza limiti",tone:"custom",icon:Sparkles}];
 type ResumeEntry={id:string;title:string|null;mode:string;kind:"draft"|"session";status:string;settings:Record<string,unknown>};
 export default async function PlatformHomePage(){
@@ -38,30 +38,23 @@ export default async function PlatformHomePage(){
   {resumableWithCovers.length>0&&<section className="home-resume-section"><div className="section-heading-row"><div><span className="home-create-eyebrow">IL TUO LAVORO IN SOSPESO</span><h2>Riprendi <em>Renq.</em></h2><p>Bozze e sessioni multiplayer a cui puoi tornare.</p></div><HomeResumeActions/></div><div className="home-resume-grid">{resumableWithCovers.map(row=><Link href={row.kind==="session"?"/multiplayer/"+row.id:"/renq/"+row.id} key={row.id} className="home-resume-card">{row.coverImageUrl?<img className="home-resume-art" src={row.coverImageUrl} alt="" loading="lazy" style={{objectPosition:row.coverPosition.x+"% "+row.coverPosition.y+"%"}}/>:<span className="home-resume-icon">{row.kind==="session"?<Users size={19}/>:<Clock3 size={19}/>}</span>}<span className="home-resume-copy"><strong>{row.title||"Renq senza titolo"}</strong><small>{row.kind==="session"?"Sessione multiplayer":row.mode==="SPEED_RENQ"?"Speed Renq":row.mode==="BATTLE_RENQ"?"Battle Renq":row.mode==="GRADE"?"Grade":"Renq"} · {row.kind==="session"?"In corso":"Da completare"}</small></span><ArrowUpRight size={18}/></Link>)}</div></section>}
   <section className="home-feature-hubs" aria-label="Esplora i mondi Renqd">
    <BannerHomeLink href="/pokemon" bannerId="home-pokemon" className="home-feature-card home-feature-pokemon home-feature-rebuild" defaultBackground="/images/banners/pokemon/pokemon_1.webp" defaultText={"Il tuo mondo.\nLe tue scelte."}>
-    <span className="home-feature-copy"><BannerHomeTitle bannerId="home-pokemon" defaultText={"Il tuo mondo.\nLe tue scelte."} className="home-feature-title"/><b>Esplora Pokémon <ArrowUpRight size={16}/></b></span>
+    <span className="home-feature-mobile-icon"><Gamepad2 size={22}/></span><span className="home-feature-copy"><BannerHomeTitle bannerId="home-pokemon" defaultText={"Il tuo mondo.\nLe tue scelte."} className="home-feature-title"/><b>Esplora Pokémon <ArrowUpRight size={16}/></b></span>
     <span className="home-feature-art home-feature-pokemon-art"><BannerArtImage bannerId="home-pokemon" slot={1} className="home-feature-mon home-feature-mon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png" alt=""/><BannerArtImage bannerId="home-pokemon" slot={2} className="home-feature-mon home-feature-mon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
    </BannerHomeLink>
    <BannerHomeLink href="/drag-race" bannerId="home-drag-race" className="home-feature-card home-feature-drag home-feature-rebuild" defaultBackground="/images/banners/drag-race/dragrace_1.webp" defaultText={"Own your\nspotlight."}>
-    <span className="home-feature-copy"><BannerHomeTitle bannerId="home-drag-race" defaultText={"Own your\nspotlight."} className="home-feature-title"/><b>Entra nel Werk Room <ArrowUpRight size={16}/></b></span>
+    <span className="home-feature-mobile-icon"><Sparkles size={22}/></span><span className="home-feature-copy"><BannerHomeTitle bannerId="home-drag-race" defaultText={"Own your\nspotlight."} className="home-feature-title"/><b>Entra nel Werk Room <ArrowUpRight size={16}/></b></span>
     <span className="home-feature-art home-feature-drag-art"><BannerArtImage bannerId="home-drag-race" slot={1} className="home-feature-queen home-feature-queen-one" src="/images/banners/drag-race/queens/5608fc10b66cc4232aaf66b305138f75c2-chat-room-monet-x-change-silo.webp" alt=""/><BannerArtImage bannerId="home-drag-race" slot={2} className="home-feature-queen home-feature-queen-two" src="/images/banners/drag-race/queens/joeyjay.webp" alt=""/></span>
     <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
    </BannerHomeLink>
+  <BannerHomeLink href="/soundcheck" bannerId="home-soundcheck" className="home-feature-card home-feature-soundcheck home-feature-rebuild" defaultBackground="/images/banners/soundcheck/soundcheck-art.svg" defaultText={"La musica.\nLa riconosci?"}>
+    <span className="home-feature-mobile-icon"><AudioLines size={22}/></span>
+    <span className="home-feature-copy"><BannerHomeTitle bannerId="home-soundcheck" defaultText={"La musica.\nLa riconosci?"} className="home-feature-title"/><small>Ascolta le anteprime. Indovina il brano.</small><b>Entra in Soundcheck <ArrowUpRight size={16}/></b></span>
+    <span className="home-feature-art home-feature-soundcheck-art"><BannerArtImage bannerId="home-soundcheck" slot={1} className="home-feature-soundcheck-artwork" src="/images/banners/soundcheck/soundcheck-art.svg" alt=""/></span>
+    <span className="home-feature-arrow"><ArrowUpRight size={19}/></span>
+   </BannerHomeLink>
   </section>
-  <Link href="/soundcheck" className="home-soundcheck-banner" aria-label="Apri Soundcheck: il gioco della musica">
-   <span className="home-soundcheck-copy">
-    <span className="home-soundcheck-eyebrow"><i/> RENQD MUSIC</span>
-    <strong>La musica.<br/><em>La riconosci?</em></strong>
-    <small>Ascolta le anteprime. Indovina il brano. Sfida i tuoi amici.</small>
-    <span className="home-soundcheck-cta"><span><Play size={15} fill="currentColor"/></span> Entra in Soundcheck <ArrowUpRight size={17}/></span>
-   </span>
-   <span className="home-soundcheck-art" aria-hidden="true">
-    <span className="home-soundcheck-disc"><AudioLines size={35}/></span>
-    <span className="home-soundcheck-wave">{[18,30,13,42,24,52,16,34,48,20,39,14,30,45,19,34,12,26,40].map((height,index)=><i key={index} style={{height:height+"px"}}/>)}</span>
-    <span className="home-soundcheck-art-label">PLAY YOUR<br/>SOUND</span>
-   </span>
-   <span className="home-soundcheck-corner"><ArrowUpRight size={19}/></span>
-  </Link>
+  
   <section className="home-category-section"><div className="section-heading-row"><div><span className="home-create-eyebrow">PARTI DA UNA CATEGORIA</span><h2>Esplora le tue <em>passioni.</em></h2></div></div><div className="home-category-grid">{cats.map(({title,id,detail,tone,icon:Icon})=><Link href={"/create?category="+id} key={id} className={"home-category-card tone-"+tone}><span className="home-category-icon"><Icon size={22}/></span><strong>{title}</strong><small>{detail}</small><span className="category-arrow">↗</span></Link>)}</div></section>
   <footer className="home-attribution-footer"><span>renqd.</span><Link href="/attributions" aria-label="Informazioni sulle attribuzioni" title="Attribuzioni"><span aria-hidden="true">i</span></Link></footer>
  </div>;
