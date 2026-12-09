@@ -2187,3 +2187,13 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 
 .native-tera-toggle{justify-self:start;min-height:34px;padding:0 12px;border:1px solid #b5a3d8;border-radius:999px;background:#f7f3ff;color:#65508e;font-size:9px;font-weight:850;cursor:pointer}
 .native-tera-toggle.is-active{background:#e8ddff;border-color:#8064bb;box-shadow:0 0 0 2px #c5b5e9}
+
+.native-battle-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:12px;border-top:1px solid #e8d9c8}
+.native-battle-team>div{display:grid;gap:5px;align-content:start}
+.native-battle-team>div>span{margin-bottom:3px;color:#987b5e;font-size:8px;font-weight:900;letter-spacing:1px}
+.native-battle-team-member{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:32px;padding:3px 6px;border:1px solid #e8ded3;border-radius:8px;background:#fffdfa;color:#544638;font-size:8px}
+.native-battle-team-member img{width:26px;height:26px;object-fit:contain}
+.native-battle-team-member small{color:#8f7e6c;font-size:7px}
+.native-battle-team-member.is-active{border-color:#b77943;background:#fff4e8}
+.native-battle-team-member.is-fainted{opacity:.42;filter:grayscale(1)}
+@media(max-width:560px){.native-battle-team{gap:7px}.native-battle-team-member{grid-template-columns:24px minmax(0,1fr);font-size:7px}.native-battle-team-member small{grid-column:2}}
