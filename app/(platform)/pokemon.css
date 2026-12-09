@@ -2174,3 +2174,8 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .pokemon-leaderboard-footnote{margin:0;color:#958473;font-size:8px}
 .pokemon-leaderboard-row:has(span:nth-child(5)){grid-template-columns:28px minmax(0,1fr) 48px 48px 48px 58px}
 @media(max-width:560px){.pokemon-daily-leaderboard-heading{flex-direction:column}.pokemon-leaderboard-row{grid-template-columns:24px minmax(0,1fr) 42px 45px;padding:6px 7px;font-size:9px}.pokemon-leaderboard-row:has(span:nth-child(5)){grid-template-columns:20px minmax(0,1fr) 35px 35px 35px 45px}.pokemon-leaderboard-row.is-head{font-size:7px}}
+
+.pokemon-reward-list{display:flex;gap:6px;flex-wrap:wrap}
+.pokemon-reward-list span{padding:5px 9px;border:1px solid #e8d7c3;border-radius:999px;background:#fffdfa;color:#8a5b32;font-size:8px;font-weight:800}
+.pokemon-reward-list span[data-kind="BADGE"]{border-color:#d6e1ca;background:#f4f8ef;color:#536d40}
+.pokemon-reward-list span[data-kind="COSMETIC"]{border-color:#ddd5ed;background:#f7f4fc;color:#6b5b8d}
