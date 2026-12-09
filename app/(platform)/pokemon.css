@@ -2156,3 +2156,21 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 .native-game-mode-switch button.is-active,.native-connections-archive button.is-active{border-color:#b86b31;background:#f7e8d8;color:#8f4c20}
 .native-connections-archive{padding:9px;border:1px solid #eadfd3;border-radius:13px;background:#fffdfa}
 .native-connections-archive button{min-height:30px;font-size:8px}
+
+.pokemon-daily-leaderboard{display:grid;gap:14px;padding:18px;border:1px solid #eadfd3;border-radius:18px;background:#fffdfa}
+.pokemon-daily-leaderboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.pokemon-daily-leaderboard-heading h2{margin:4px 0;font-size:20px;letter-spacing:-.6px}
+.pokemon-daily-leaderboard-heading p{margin:0;color:#8b7967;font-size:9px}
+.pokemon-leaderboard-period,.pokemon-leaderboard-modes{display:flex;gap:5px;flex-wrap:wrap}
+.pokemon-leaderboard-period button,.pokemon-leaderboard-modes button{min-height:32px;padding:0 10px;border:1px solid #e8dbce;border-radius:999px;background:#fff;color:#806c59;font-size:9px;font-weight:800;cursor:pointer}
+.pokemon-leaderboard-period button.is-active,.pokemon-leaderboard-modes button.is-active{border-color:#b86b31;background:#f7e8d8;color:#8f4c20}
+.pokemon-leaderboard-table{display:grid;gap:0;overflow:hidden;border:1px solid #eee4da;border-radius:12px}
+.pokemon-leaderboard-row{display:grid;grid-template-columns:34px minmax(0,1fr) 60px 60px;align-items:center;gap:8px;min-height:42px;padding:6px 11px;border-bottom:1px solid #f0e8df;color:#544638;font-size:10px}
+.pokemon-leaderboard-row:last-child{border-bottom:0}
+.pokemon-leaderboard-row.is-head{min-height:32px;background:#faf4ed;color:#9a8876;font-size:8px;font-weight:850}
+.pokemon-leaderboard-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#322920}
+.pokemon-leaderboard-row b{color:#b16b35}
+.pokemon-leaderboard-empty{padding:18px;text-align:center;color:#998876;font-size:10px}
+.pokemon-leaderboard-footnote{margin:0;color:#958473;font-size:8px}
+.pokemon-leaderboard-row:has(span:nth-child(5)){grid-template-columns:28px minmax(0,1fr) 48px 48px 48px 58px}
+@media(max-width:560px){.pokemon-daily-leaderboard-heading{flex-direction:column}.pokemon-leaderboard-row{grid-template-columns:24px minmax(0,1fr) 42px 45px;padding:6px 7px;font-size:9px}.pokemon-leaderboard-row:has(span:nth-child(5)){grid-template-columns:20px minmax(0,1fr) 35px 35px 35px 45px}.pokemon-leaderboard-row.is-head{font-size:7px}}
