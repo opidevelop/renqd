@@ -531,6 +531,7 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
             candidates.set(title, Math.max(candidates.get(title) ?? 0, season === null ? 10 : 100 + season));
           }
         } catch {
+          console.warn("[reality-catalog] Wikipedia show search failed", {showTitle,query});
           // Continue with the next query/provider.
         }
       }
