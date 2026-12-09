@@ -85,7 +85,7 @@ export function PokemonProfileArchive({items,referenceNow,persistentHighestLevel
     finally{setBusy(false);}
   }
 
-  const recent=filtered.slice(0,5);
+  const recent=filtered.slice(0,6);
   return <>
     <section className="pokemon-profile-stats">
       <article><span>ATTIVITÀ SALVATE</span><strong>{items.length}</strong><small>Nel tuo profilo Renqd</small></article>
