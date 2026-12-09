@@ -135,8 +135,8 @@ function DailyRed({date}:{date:string}) {
     let alive=true;
     startDailyRedBattleAction(date,false).then(response=>{
       if(!alive)return;
-      if(response.ok){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount);}
-      else setError(response.error);
+      if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount??0);}
+      else setError(response.error??"Impossibile avviare la battaglia.");
       setLoading(false);
     }).catch(()=>{if(alive){setError("Impossibile caricare la battaglia.");setLoading(false);}});
     return()=>{alive=false;};
@@ -145,16 +145,16 @@ function DailyRed({date}:{date:string}) {
     if(!token||busy||!view||view.ended)return;
     setBusy(true);setError("");
     const response=await playDailyRedTurnAction(token,choice);
-    if(response.ok){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
-    else setError(response.error);
+    if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setResult(response.result as Record<string,unknown>|null);if(typeof response.attemptCount==="number")setAttemptCount(response.attemptCount);}
+    else setError(response.error??"Mossa non completata.");
     setBusy(false);
   }
   async function newAttempt(){
     if(busy||attemptCount>=3)return;
     setBusy(true);setError("");setResult(null);
     const response=await startDailyRedBattleAction(date,true);
-    if(response.ok){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount);}
-    else setError(response.error);
+    if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount??0);}
+    else setError(response.error??"Impossibile avviare un nuovo tentativo.");
     setBusy(false);
   }
   if(loading)return <main className="pokemon-page native-game-page"><p>Preparazione della battaglia Pokémon Showdown…</p></main>;
