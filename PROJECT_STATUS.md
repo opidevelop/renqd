@@ -177,3 +177,14 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - Buio/Acciaio disabilitati in Gen I; Folletto e Mega disabilitati nelle Gen I–V.
 - Le celle non applicabili mostrano l'icona Substitute e non entrano nella matrice persistita né nel conteggio delle selezioni.
 - Modifiche sul branch `fix/pokemon-ultimate-favourite-unavailable-categories`; build e verifica visuale da completare tramite preview.
+
+
+## Pokémon — ricostruzione nativa dei tre giochi (WIP, 9 dicembre 2026)
+
+- Branch: `feat/pokemon-native-daily-games`.
+- Pull request draft: #21. Non unire e non distribuire in produzione finché tutte e tre le modalità non sono complete.
+- Specifica consolidata: `docs/POKEMON_NATIVE_GAMES_SPEC.md`.
+- Aggiunta migrazione di fondazione per puzzle giornalieri, sessioni, risultati ufficiali, progressione condivisa, protezione streak e ricompense. Le scritture sono chiuse al client e richiedono RPC trusted ancora da implementare.
+- Aggiunti motori puri e test preliminari per Pokedoku e PokeConnections.
+- Daily Red, interfacce native, RPC server-side, fonte di rarità esterna, integrazione profilo/hub, test end-to-end e rilascio simultaneo restano da implementare.
+- Nessuna modifica alle tre route live e nessuna migrazione applicata al database live in questa fase.
