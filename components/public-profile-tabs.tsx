@@ -14,6 +14,6 @@ export function PublicProfileTabs({collections,renqs,pokemon,dragRace,soundcheck
       <button type="button" className={active==="DRAG_RACE"?"is-active":""} aria-pressed={active==="DRAG_RACE"} onClick={()=>setActive("DRAG_RACE")}>Drag Race</button>
       <button type="button" className={active==="SOUNDCHECK"?"is-active":""} aria-pressed={active==="SOUNDCHECK"} onClick={()=>setActive("SOUNDCHECK")}>Soundcheck</button>
     </nav>
-    {active==="COLLECTIONS"?<>{collections}</>:active==="RENQ"?<>{renqs}</>:active==="POKEMON"?<section className="profile-pokemon-integrated"><div className="profile-section-heading"><div><span>IL SUO SPAZIO POKÉMON</span><h2>Pokémon</h2></div></div>{pokemon}</section> :active==="DRAG_RACE"?<section className="profile-drag-race-integrated" data-hub="drag-race">{dragRace}</section>:<section className="profile-soundcheck-integrated" data-hub="soundcheck">{soundcheck}</section>}
+    {active==="COLLECTIONS"?<>{collections}</>:active==="RENQ"?<>{renqs}</>:active==="POKEMON"?<section className="profile-pokemon-integrated" data-hub="pokemon"><div className="profile-section-heading"><div><span>IL SUO SPAZIO POKÉMON</span><h2>Pokémon</h2></div></div>{pokemon}</section> :active==="DRAG_RACE"?<section className="profile-drag-race-integrated" data-hub="drag-race">{dragRace}</section>:<section className="profile-soundcheck-integrated" data-hub="soundcheck">{soundcheck}</section>}
   </>;
 }
