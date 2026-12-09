@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 async function getClient() {
   const supabase = await createClient();
@@ -38,8 +39,19 @@ export async function recordPokemonDailyResultAction(
 ) {
   const { supabase, user } = await getClient();
   if (!user) return { ok: false, error: "Devi accedere a Renqd." };
-  const { data, error } = await supabase.rpc("renqd_pokemon_record_daily_result", {
-    p_game_mode: gameMode, p_score: score, p_completed: completed, p_details: details,
+  if(!completed)return {ok:false,error:"Il risultato giornaliero deve essere concluso."};
+  if(!Number.isFinite(score)||score<0||score>100)return {ok:false,error:"Punteggio non valido."};
+  if(gameMode==="DOKU"&&score>0&&Number(details.correct)!==9)return {ok:false,error:"La griglia non risulta completata."};
+  if(gameMode==="CONNECTIONS"){
+    const mistakes=Math.max(0,Number(details.mistakes??0));
+    const groups=Math.max(0,Number(details.groups??0));
+    if(mistakes>8||groups>4)return {ok:false,error:"Risultato Connections non valido."};
+    if(score>0&&(groups!==4||details.won!==true))return {ok:false,error:"I quattro gruppi non risultano completati."};
+    if(score>0&&score!==Math.max(80,100-Math.max(0,mistakes-4)*5))return {ok:false,error:"Punteggio Connections non coerente."};
+  }
+  const service=createServiceRoleClient();
+  const { data, error } = await service.rpc("renqd_pokemon_record_daily_result_service", {
+    p_user_id:user.id,p_game_mode: gameMode, p_score: score, p_completed: completed, p_details: details,
   });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/pokemon");
