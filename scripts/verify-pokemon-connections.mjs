@@ -24,8 +24,9 @@ assert.ok(hint.speciesId && puzzle.tiles.includes(hint.speciesId));
 assert.equal(hint.state.hintsUsed, 1);
 state = hint.state;
 
+const wrongGuess = [...puzzle.groups[0].speciesIds.slice(0, 3), puzzle.groups[1].speciesIds[0]];
 for (let index = 0; index < 8; index++) {
-  state = submitConnectionsGuess(puzzle, state, [1, 2, 3, 4]).state;
+  state = submitConnectionsGuess(puzzle, state, wrongGuess).state;
 }
 assert.equal(state.mistakes, 8);
 assert.equal(state.status, "LOST");
