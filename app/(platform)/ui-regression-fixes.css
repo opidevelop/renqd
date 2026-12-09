@@ -84,6 +84,5 @@
 .platform-frame :focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
 .platform-frame :is(input,select,textarea,button,[role="button"],[role="combobox"]):focus,
 .platform-frame :is(input,select,textarea,button,[role="button"],[role="combobox"]):focus-visible{outline:none!important;box-shadow:none!important}
-.platform-frame :focus-within{box-shadow:none!important}
 .platform-frame .review-item-copy input:focus{border-bottom-color:transparent!important}
 .platform-frame .sc-search:focus-within,.platform-frame .admin-search:focus-within{border-color:inherit!important;box-shadow:none!important}
