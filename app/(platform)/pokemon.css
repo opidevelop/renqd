@@ -2184,3 +2184,6 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 
 .pokemon-leaderboard-name{display:grid;gap:2px;min-width:0}
 .pokemon-leaderboard-name small{color:#a18f7d;font-size:7px}
+
+.native-tera-toggle{justify-self:start;min-height:34px;padding:0 12px;border:1px solid #b5a3d8;border-radius:999px;background:#f7f3ff;color:#65508e;font-size:9px;font-weight:850;cursor:pointer}
+.native-tera-toggle.is-active{background:#e8ddff;border-color:#8064bb;box-shadow:0 0 0 2px #c5b5e9}
