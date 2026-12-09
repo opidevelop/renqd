@@ -94,8 +94,8 @@ export function SoundcheckExperience({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [hardAnswer, setHardAnswer] = useState("");
-  const [hardAttempts, setHardAttempts] = useState(0);
+  const [hardAnswerState, setHardAnswerState] = useState({ questionKey: "", value: "" });
+  const [hardAttemptsState, setHardAttemptsState] = useState({ questionKey: "", value: 0 });
   const [challengeName, setChallengeName] = useState("");
   const [artistQuery, setArtistQuery] = useState("");
   const [artistSuggestions, setArtistSuggestions] = useState<Array<{id:string;name:string;genre:string}>>([]);
@@ -105,7 +105,11 @@ export function SoundcheckExperience({
   const audioRef = useRef<HTMLAudioElement>(null);
   const playStartRef = useRef(0);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const questionKey = gameState?.question?.id ?? "";
+  const questionKey = sessionId + ":" + (gameState?.question?.id ?? "");
+  const hardAnswer = hardAnswerState.questionKey === questionKey ? hardAnswerState.value : "";
+  const setHardAnswer = (value: string) => setHardAnswerState({ questionKey, value });
+  const hardAttempts = hardAttemptsState.questionKey === questionKey ? hardAttemptsState.value : (gameState?.participant.answerAttempts ?? 0);
+  const setHardAttempts = (value: number) => setHardAttemptsState({ questionKey, value });
   const questionPreviewUrl = gameState?.question?.previewUrl;
   const questionPreviewStart = gameState?.question?.previewStart;
   const questionPreviewLimitSeconds = gameState?.question?.previewLimitSeconds ?? 30;
@@ -197,8 +201,6 @@ export function SoundcheckExperience({
     const interval = window.setInterval(() => { void poll(); }, view === "LOBBY" ? 1800 : 1100);
     return () => { active = false; window.clearInterval(interval); };
   }, [view, loadState, reveal]);
-
-  useEffect(() => { setHardAnswer(""); setHardAttempts(gameState?.participant.answerAttempts ?? 0); }, [questionKey]);
 
   useEffect(() => {
     if (!questionKey || reveal || view !== "GAME") return;
