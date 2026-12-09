@@ -31,3 +31,59 @@
   width: 100%;
   text-align: center;
 }
+
+
+/* Renq type cards: eight distinct tones instead of the previous repeating 4-color cycle. */
+.platform-content .builder-type-grid > .builder-type-option:nth-child(1){background:#fff1e5!important;color:#80502d!important;border-color:#f4dfca!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(2){background:#edf4ff!important;color:#385d85!important;border-color:#dce8f8!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(3){background:#edf6ef!important;color:#426b52!important;border-color:#dcecdf!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4){background:#f4efff!important;color:#65518c!important;border-color:#e7def8!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(5){background:#fff8e6!important;color:#806326!important;border-color:#f2e7c4!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(6){background:#fceff4!important;color:#914d6c!important;border-color:#f1dce5!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(7){background:#eaf7fa!important;color:#316c7a!important;border-color:#d7edf1!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(8){background:#f1f3f6!important;color:#525f70!important;border-color:#e1e5eb!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(1)>svg:first-child{color:#b36a35!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(2)>svg:first-child{color:#527da9!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(3)>svg:first-child{color:#5d8a69!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(4)>svg:first-child{color:#8069ad!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(5)>svg:first-child{color:#a17b27!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(6)>svg:first-child{color:#b65d83!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(7)>svg:first-child{color:#3e8595!important}
+.platform-content .builder-type-grid > .builder-type-option:nth-child(8)>svg:first-child{color:#667386!important}
+
+/* Soundcheck desktop artwork: two independent vinyl layers, each with its own editor slot. */
+.platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild .home-feature-art img.home-feature-soundcheck-disc-one{right:25%!important;top:7%!important;bottom:auto!important;width:46%!important;max-width:52%!important;height:88%!important;object-position:center!important;transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) rotate(-13deg) scale(var(--rq-art-zoom,.9))!important}
+.platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild .home-feature-art img.home-feature-soundcheck-disc-two{right:-2%!important;top:auto!important;bottom:-10%!important;width:64%!important;max-width:70%!important;height:112%!important;object-position:center!important;transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) rotate(8deg) scale(var(--rq-art-zoom,1))!important}
+.platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild:hover .home-feature-art img.home-feature-soundcheck-disc-one{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) rotate(-17deg) scale(var(--rq-art-hover-zoom,.97))!important}
+.platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild:hover .home-feature-art img.home-feature-soundcheck-disc-two{transform:translate(var(--rq-art-x,0%),var(--rq-art-y,0%)) rotate(12deg) scale(var(--rq-art-hover-zoom,1.07))!important}
+
+/* Tablet and phone get genuinely compact franchise banners, not scaled-down desktop cards. */
+@media(max-width:900px){
+ .platform-content .home-feature-card.home-feature-rebuild{display:flex!important;align-items:center!important;min-height:88px!important;height:88px!important;padding:0 12px!important;border-radius:16px!important;box-shadow:none!important}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-art{display:none!important}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-copy{display:none!important}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-copy{display:flex!important;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:10px 48px 10px 78px;text-align:left}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-copy strong{font-size:clamp(16px,3vw,20px)!important;font-weight:850;letter-spacing:-.55px;line-height:1.05}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-copy small{display:block!important;font-size:9px!important;line-height:1.35;opacity:.76}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-icon{position:absolute!important;left:15px!important;top:50%!important;z-index:5;display:grid!important;place-items:center;width:44px;height:44px;border-radius:13px;transform:translateY(-50%)!important}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-arrow{top:50%!important;right:13px!important;width:30px!important;height:30px!important;transform:translateY(-50%)!important}
+ .platform-content .home-feature-card.home-feature-pokemon.home-feature-rebuild{background:#edf7ef!important;background-image:none!important;color:#285d39!important;border-color:#d3e8d2!important}
+ .platform-content .home-feature-card.home-feature-drag.home-feature-rebuild{background:#fff0f7!important;background-image:none!important;color:#87375f!important;border-color:#f0d2e3!important}
+ .platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild{background:#eef0ff!important;background-image:none!important;color:#373a7a!important;border-color:#d8d8fa!important}
+ .platform-content .home-feature-card.home-feature-pokemon.home-feature-rebuild .home-feature-mobile-icon{background:#ffffffb8!important;color:#39804d!important}
+ .platform-content .home-feature-card.home-feature-drag.home-feature-rebuild .home-feature-mobile-icon{background:#ffffffb8!important;color:#bd4d83!important}
+ .platform-content .home-feature-card.home-feature-soundcheck.home-feature-rebuild .home-feature-mobile-icon{background:#ffffffb8!important;color:#5b60bb!important}
+}
+@media(max-width:420px){
+ .platform-content .home-feature-card.home-feature-rebuild{min-height:82px!important;height:82px!important}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-copy{padding-left:70px}
+ .platform-content .home-feature-card.home-feature-rebuild .home-feature-mobile-icon{left:12px!important;width:40px;height:40px}
+}
+
+/* Remove the persistent focus halo from inputs, selectors and controls across the platform. */
+.platform-frame :focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
+.platform-frame :is(input,select,textarea,button,[role="button"],[role="combobox"]):focus,
+.platform-frame :is(input,select,textarea,button,[role="button"],[role="combobox"]):focus-visible{outline:none!important;box-shadow:none!important}
+.platform-frame :focus-within{box-shadow:none!important}
+.platform-frame .review-item-copy input:focus{border-bottom-color:transparent!important}
+.platform-frame .sc-search:focus-within,.platform-frame .admin-search:focus-within{border-color:inherit!important;box-shadow:none!important}
