@@ -47,7 +47,7 @@ create policy pokemon_daily_game_sessions_read_own
   on public.pokemon_daily_game_sessions for select to authenticated
   using (user_id = (select auth.uid()) and private.is_approved_user());
 
-create table if not exists public.pokemon_daily_game_results (
+create table if not exists public.pokemon_native_game_results (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   game_mode text not null check (game_mode in ('DOKU','CONNECTIONS','DAILY_RED')),
@@ -59,54 +59,18 @@ create table if not exists public.pokemon_daily_game_results (
   duration_seconds integer check (duration_seconds is null or duration_seconds >= 0),
   result jsonb not null default '{}'::jsonb check (jsonb_typeof(result) = 'object'),
   created_at timestamptz not null default now(),
-  constraint pokemon_daily_game_results_one_official unique (user_id, game_mode, challenge_date)
+  constraint pokemon_native_game_results_one_official unique (user_id, game_mode, challenge_date)
 );
 
-create index if not exists pokemon_daily_game_results_leaderboard_idx
-  on public.pokemon_daily_game_results(game_mode, challenge_date desc, outcome, exp_awarded desc);
-alter table public.pokemon_daily_game_results enable row level security;
-alter table public.pokemon_daily_game_results force row level security;
-revoke all on public.pokemon_daily_game_results from anon, authenticated;
-grant select on public.pokemon_daily_game_results to authenticated;
-drop policy if exists pokemon_daily_game_results_read_own on public.pokemon_daily_game_results;
-create policy pokemon_daily_game_results_read_own
-  on public.pokemon_daily_game_results for select to authenticated
-  using (user_id = (select auth.uid()) and private.is_approved_user());
-
-create table if not exists public.pokemon_progress (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  total_exp bigint not null default 0 check (total_exp >= 0),
-  level smallint not null default 1 check (level between 1 and 100),
-  current_streak integer not null default 0 check (current_streak >= 0),
-  best_streak integer not null default 0 check (best_streak >= 0),
-  last_qualifying_date date,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.pokemon_progress enable row level security;
-alter table public.pokemon_progress force row level security;
-revoke all on public.pokemon_progress from anon, authenticated;
-grant select on public.pokemon_progress to authenticated;
-drop policy if exists pokemon_progress_read_own on public.pokemon_progress;
-create policy pokemon_progress_read_own
-  on public.pokemon_progress for select to authenticated
-  using (user_id = (select auth.uid()) and private.is_approved_user());
-
-create table if not exists public.pokemon_streak_protection (
-  user_id uuid not null references auth.users(id) on delete cascade,
-  week_start date not null,
-  consumed_at timestamptz not null default now(),
-  reason text not null check (reason in ('MISSED_DAY','LOSS')),
-  primary key (user_id, week_start)
-);
-
-alter table public.pokemon_streak_protection enable row level security;
-alter table public.pokemon_streak_protection force row level security;
-revoke all on public.pokemon_streak_protection from anon, authenticated;
-grant select on public.pokemon_streak_protection to authenticated;
-drop policy if exists pokemon_streak_protection_read_own on public.pokemon_streak_protection;
-create policy pokemon_streak_protection_read_own
-  on public.pokemon_streak_protection for select to authenticated
+create index if not exists pokemon_native_game_results_leaderboard_idx
+  on public.pokemon_native_game_results(game_mode, challenge_date desc, outcome, exp_awarded desc);
+alter table public.pokemon_native_game_results enable row level security;
+alter table public.pokemon_native_game_results force row level security;
+revoke all on public.pokemon_native_game_results from anon, authenticated;
+grant select on public.pokemon_native_game_results to authenticated;
+drop policy if exists pokemon_native_game_results_read_own on public.pokemon_native_game_results;
+create policy pokemon_native_game_results_read_own
+  on public.pokemon_native_game_results for select to authenticated
   using (user_id = (select auth.uid()) and private.is_approved_user());
 
 create table if not exists public.pokemon_user_rewards (
