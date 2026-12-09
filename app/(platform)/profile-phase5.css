@@ -49,3 +49,116 @@
 .rate-a-queen-profile-card>strong{font-size:12px}
 .rate-a-queen-profile-card>small{font-size:10px;color:var(--text-secondary,#777);line-height:1.45}
 .rate-a-queen-profile-card>i{display:flex;align-items:center;gap:5px;font-size:10px;font-style:normal;font-weight:850;color:#d96b9d}
+
+
+/* Unified profile experience — one Renqd shell, four hub identities. */
+.profile-dashboard,.public-profile-page{
+  --profile-ink:#17191d;--profile-muted:#747982;--profile-line:#e7e9ed;--profile-surface:#fff;
+  color:var(--profile-ink);
+}
+.profile-dashboard{gap:20px}
+.profile-dashboard .profile-cover,.public-profile-page .profile-cover{
+  min-height:clamp(220px,28vw,330px);border:1px solid #e8e9ec;border-radius:26px;
+  background-color:#20242b;background-position:center;background-size:cover;
+  box-shadow:0 16px 42px rgba(20,25,34,.07);
+}
+.profile-dashboard .profile-cover-copy>span,.public-profile-page .profile-cover-copy>span{
+  color:#dce7ff;font-size:9px;letter-spacing:1.8px
+}
+.profile-dashboard .profile-cover-copy h1,.public-profile-page .profile-cover-copy h1{
+  font-size:clamp(36px,5.5vw,62px);letter-spacing:-.065em;font-weight:720
+}
+.profile-overview{gap:18px;padding:0 8px}
+.profile-avatar-wrap{width:88px;height:88px;border:5px solid var(--canvas,#f7f8fa);box-shadow:0 4px 18px #1112}
+.profile-stats-badges,.profile-editor-panel,.profile-collections-section,.profile-renqs-section,
+.profile-badges-section,.profile-pokemon-integrated,.profile-drag-race-integrated,
+.profile-soundcheck-integrated,.public-profile-page .profile-collections-section{
+  min-width:0;border:1px solid var(--profile-line);border-radius:22px;background:var(--profile-surface);
+  box-shadow:0 8px 26px rgba(24,30,40,.035)
+}
+.profile-stats-badges{padding:18px 20px}
+.profile-content-tabs{
+  position:sticky;top:calc(var(--platform-header-height,64px) + 10px);z-index:25;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;max-width:100%;
+  padding:6px;border:1px solid #e5e7eb;border-radius:17px;background:rgba(255,255,255,.92);
+  box-shadow:0 8px 24px rgba(20,25,35,.07);backdrop-filter:blur(18px)
+}
+.profile-content-tabs button,.profile-content-tabs .profile-tab-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;
+  padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#777d86;
+  font-size:11px;font-weight:760;text-decoration:none;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease
+}
+.profile-content-tabs button:hover,.profile-content-tabs .profile-tab-link:hover{background:#f3f5f8;color:#242a33}
+.profile-content-tabs button.is-active{
+  background:#202631;color:#fff;box-shadow:0 3px 10px #20263122
+}
+.profile-pokemon-integrated,.profile-drag-race-integrated,.profile-soundcheck-integrated{
+  display:grid;gap:18px;min-width:0;padding:20px;border-radius:22px
+}
+.profile-pokemon-integrated{--hub-accent:#477bd7;--hub-soft:#edf4ff}
+.profile-drag-race-integrated{--hub-accent:#a33e65;--hub-soft:#fff0f4}
+.profile-soundcheck-integrated{--hub-accent:#23845b;--hub-soft:#eaf7f0}
+.profile-pokemon-integrated>.profile-section-heading,.profile-drag-race-integrated .dra-profile-heading,
+.profile-soundcheck-integrated .profile-hub-intro{padding:4px 2px 16px;border-bottom:1px solid var(--profile-line)}
+.profile-pokemon-integrated .profile-section-heading>div>span,
+.profile-pokemon-integrated .profile-section-heading>svg{color:#477bd7}
+.profile-drag-race-integrated .dra-profile-heading>div>span{color:#a33e65}
+.profile-soundcheck-integrated .profile-hub-eyebrow{color:#23845b}
+.profile-hub-section{display:grid;gap:16px;min-width:0;padding:0}
+.profile-hub-intro{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.profile-hub-intro h2{margin:5px 0 0;color:#17191d;font-size:clamp(27px,4vw,36px);letter-spacing:-.055em}
+.profile-hub-intro p{margin:7px 0 0;color:#747982;font-size:12px;line-height:1.6}
+.profile-hub-symbol{display:grid;width:54px;height:54px;flex:none;place-items:center;border-radius:17px;background:#eaf7f0;color:#23845b}
+.profile-hub-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.profile-hub-metrics article{display:grid;gap:6px;min-width:0;padding:17px;border:1px solid #dcefe4;border-radius:16px;background:linear-gradient(145deg,#f3fbf6,#fff)}
+.profile-hub-metrics strong{color:#1d6e4b;font-size:clamp(23px,3vw,31px);letter-spacing:-.05em}
+.profile-hub-metrics span{color:#6b8276;font-size:8px;font-weight:850;letter-spacing:1px}
+.profile-hub-panel{display:grid;gap:13px;padding:18px;border:1px solid var(--profile-line);border-radius:18px;background:#fff}
+.profile-hub-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--hub-accent,#23845b)}
+.profile-hub-panel-heading span{color:var(--hub-accent,#23845b);font-size:8px;font-weight:900;letter-spacing:1.4px}
+.profile-hub-panel-heading h3{margin:4px 0 0;color:#20242b;font-size:17px;letter-spacing:-.035em}
+.profile-hub-badge-grid,.profile-hub-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profile-hub-badge-grid article,.profile-hub-achievement-grid article{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #edf0f2;border-radius:13px;background:#fbfcfd}
+.profile-hub-badge-grid article>span,.profile-hub-achievement-grid article>span{display:grid;width:34px;height:34px;flex:none;place-items:center;border-radius:11px;background:#eaf7f0;color:#23845b}
+.profile-hub-badge-grid article>div,.profile-hub-achievement-grid article>div{display:grid;gap:4px;min-width:0}
+.profile-hub-badge-grid strong,.profile-hub-achievement-grid strong{overflow-wrap:anywhere;color:#252a31;font-size:11px}
+.profile-hub-badge-grid small,.profile-hub-achievement-grid small{color:#7a818a;font-size:9px;line-height:1.45}
+.profile-hub-achievement-grid article.is-locked{opacity:.55}
+.profile-hub-achievement-grid article.is-unlocked{border-color:#dcefe4;background:#f7fcf8}
+.profile-hub-achievement-grid article time{color:#23845b;font-size:9px;font-weight:700}
+.profile-hub-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+.profile-hub-chip-list>span{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #dcefe4;border-radius:999px;background:#f5fbf7;color:#286c4e;font-size:10px;font-weight:750}
+.profile-hub-chip-list small{color:#6f9a82}
+.profile-hub-results{display:grid}
+.profile-hub-results article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f2}
+.profile-hub-results article:last-child{border-bottom:0}
+.profile-hub-results article>div{display:grid;gap:5px;min-width:0}
+.profile-hub-results strong{color:#242a31;font-size:11px}
+.profile-hub-results small{color:#7a818a;font-size:9px}
+.profile-hub-results b{flex:none;color:#23845b;font-size:12px}
+.profile-hub-empty{margin:0;padding:18px;border-radius:13px;background:#f7faf8;color:#718078;font-size:11px;line-height:1.6}
+.profile-hub-open-link{display:inline-flex;align-items:center;justify-self:start;gap:7px;padding:10px 13px;border:1px solid #dcefe4;border-radius:999px;color:#23845b;font-size:10px;font-weight:800;text-decoration:none}
+.profile-social-meta{padding:12px 4px;border-top:1px solid var(--profile-line)}
+.public-profile-page .profile-content-tabs{margin-top:22px}
+.public-profile-page .profile-soundcheck-integrated{padding:20px;border:1px solid var(--profile-line);border-radius:22px;background:#fff}
+.public-profile-page .profile-pokemon-integrated,.public-profile-page .profile-drag-race-integrated{padding:20px}
+.profile-page,.public-profile-page,.profile-dashboard{min-width:0}
+@media(max-width:720px){
+  .profile-dashboard{gap:14px}
+  .profile-dashboard .profile-cover,.public-profile-page .profile-cover{min-height:190px;padding:18px;border-radius:19px}
+  .profile-overview{padding:0 2px}
+  .profile-avatar-wrap{width:68px;height:68px}
+  .profile-content-tabs{top:calc(var(--platform-header-height,54px) + 5px);grid-template-columns:repeat(5,minmax(78px,1fr));overflow-x:auto;scrollbar-width:none}
+  .profile-content-tabs::-webkit-scrollbar{display:none}
+  .profile-content-tabs button,.profile-content-tabs .profile-tab-link{min-height:40px;padding:9px 10px;font-size:10px}
+  .profile-pokemon-integrated,.profile-drag-race-integrated,.profile-soundcheck-integrated{padding:13px;border-radius:17px}
+  .profile-hub-panel{padding:13px;border-radius:15px}
+  .profile-hub-metrics{gap:7px}
+  .profile-hub-metrics article{padding:12px 9px}
+  .profile-hub-metrics span{font-size:7px;letter-spacing:.5px}
+  .profile-hub-badge-grid,.profile-hub-achievement-grid{grid-template-columns:1fr}
+  .profile-hub-symbol{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-content-tabs button,.profile-content-tabs .profile-tab-link{transition:none}
+}
