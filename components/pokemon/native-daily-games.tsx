@@ -175,7 +175,7 @@ function DailyRed({date}:{date:string}) {
     </section>
     {!view.ended&&<section className="native-game-panel"><strong>{view.requestState==="switch"?"Scegli il Pokémon da mandare in campo":"Scegli la tua mossa"}</strong>
       {view.requestState==="move"&&<div className="native-battle-moves">{view.moves.map(move=><button className="pokemon-favourite-secondary" key={move.index} disabled={busy||move.disabled||move.pp<=0} onClick={()=>choose({type:"move",index:move.index})}><span>{move.name}</span><small>{move.type} · {move.category} · Potenza {move.power||"—"} · PP {move.pp}</small></button>)}</div>}
-      {view.requestState==="switch"&&<div className="native-battle-moves">{view.playerTeam.map((pokemon,index)=>!pokemon.fainted&&!pokemon.active?<button className="pokemon-favourite-secondary" key={pokemon.id} disabled={busy} onClick={()=>choose({type:"switch",index})}><span>{pokemon.name}</span><small>{pokemon.hp}/{pokemon.maxHp} PS</small></button>:null)}</div>}
+      {(view.requestState==="switch"||view.requestState==="move")&&<div className="native-battle-moves">{view.playerTeam.map((pokemon,index)=>!pokemon.fainted&&!pokemon.active?<button className="pokemon-favourite-secondary" key={pokemon.id} disabled={busy} onClick={()=>choose({type:"switch",index})}><span>{view.requestState==="move"?"Cambia con ":""}{pokemon.name}</span><small>{pokemon.hp}/{pokemon.maxHp} PS</small></button>:null)}</div>}
       {busy&&<p>La battaglia continua…</p>}
     </section>}
     <section className="native-game-panel"><strong>Diario della battaglia</strong><div className="native-battle-log" aria-live="polite">{view.log.slice(-18).reverse().map((line,i)=><p key={i}>{formatBattleLine(line)}</p>)}</div></section>
