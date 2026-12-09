@@ -54,7 +54,7 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const recorded=useRef(false);
   useEffect(()=>{let alive=true;getPokemonDailyProgressAction("CONNECTIONS",date).then(r=>{if(!alive)return;if(r.ok&&r.state&&typeof r.state==="object"&&"solvedGroupIds" in r.state)setState(r.state as ConnectionsState);setHydrated(true);});return()=>{alive=false;};},[date]);
   useEffect(()=>{if(hydrated)void savePokemonDailyProgressAction("CONNECTIONS",date,state as unknown as Record<string,unknown>);},[hydrated,date,state]);
-  useEffect(()=>{if(!hydrated||recorded.current||state.status==="IN_PROGRESS")return;recorded.current=true;const won=state.status==="WON";void recordPokemonDailyResultAction("CONNECTIONS",won?scoreConnectionsCompletion(state):0,won,{groups:state.solvedGroupIds.length,won,mistakes:state.mistakes,hintsUsed:state.hintsUsed,solvedGroupIds:state.solvedGroupIds});},[hydrated,state]);
+  useEffect(()=>{if(!hydrated||recorded.current||state.status==="IN_PROGRESS")return;recorded.current=true;const won=state.status==="WON";void recordPokemonDailyResultAction("CONNECTIONS",won?scoreConnectionsCompletion(state):0,true,{groups:state.solvedGroupIds.length,won,mistakes:state.mistakes,hintsUsed:state.hintsUsed,solvedGroupIds:state.solvedGroupIds});},[hydrated,state]);
   const solved=new Set(state.solvedGroupIds);
   const removed=new Set(puzzle.groups.filter(g=>solved.has(g.id)).flatMap(g=>g.speciesIds));
   function submit(){const result=submitConnectionsGuess(puzzle,state,selected);setState(result.state);setSelected([]);setNotice(result.correct?"Gruppo trovato: "+result.solvedGroup?.label:"Combinazione non corretta.");}
