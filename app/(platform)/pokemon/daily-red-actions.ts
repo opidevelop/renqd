@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Battle } from "@pkmn/sim";
 import { createClient } from "@/lib/supabase/server";
@@ -136,6 +137,7 @@ export async function playDailyRedTurnAction(token: string, choice: PlayerChoice
       });
       if(error) throw new Error(error.message);
       result=data as Record<string,unknown>;
+      revalidatePath("/pokemon");revalidatePath("/profile");revalidatePath("/profile/pokemon");revalidatePath("/rankings");
       attemptRecorded=true;
     }
     const nextPayload:BattleTokenPayload={...payload,battle:battle.toJSON(),attemptRecorded};
