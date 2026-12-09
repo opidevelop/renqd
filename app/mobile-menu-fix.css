@@ -1,4 +1,5 @@
 /* One shared centered surface for the mobile dock and its expanded worlds panel. */
+/* Keep the floating dock aligned to the viewport center on narrow devices. */
 @media(max-width:680px){
   .renqd-mobile-dock{
     position:fixed!important;z-index:120!important;left:50%!important;right:auto!important;
