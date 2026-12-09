@@ -110,7 +110,7 @@ export async function playDailyRedTurnAction(token: string, choice: PlayerChoice
       if(!selected||selected.disabled||selected.pp===0) throw new Error("Mossa non utilizzabile.");
       battle.choose("p1","move "+(choice.index+1));
     } else {
-      if(requestState!=="switch"||!Number.isInteger(choice.index)||choice.index<0) throw new Error("Cambio Pokémon non disponibile.");
+      if((requestState!=="switch"&&requestState!=="move")||!Number.isInteger(choice.index)||choice.index<0) throw new Error("Cambio Pokémon non disponibile.");
       const selected=battle.p1.pokemon[choice.index];
       if(!selected||selected.hp<=0||selected.isActive) throw new Error("Pokémon non disponibile per il cambio.");
       battle.choose("p1","switch "+(choice.index+1));
