@@ -286,3 +286,20 @@
   outline-offset:3px!important;
 }
 
+
+
+/* Mobile dock fixes: evenly distribute controls and keep the world picker above the dock. */
+@media(max-width:680px){
+  .renqd-mobile-dock{z-index:500!important;width:min(92vw,420px)!important}
+  .platform-mobile-nav{position:relative!important;z-index:2!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;justify-items:stretch!important;gap:0!important;width:100%!important}
+  .mobile-nav-link{display:grid!important;place-items:center!important;justify-self:stretch!important;width:100%!important;min-width:0!important;padding:0!important}
+  .mobile-nav-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;margin:auto!important}
+  .mobile-worlds-trigger{justify-self:center!important}
+  .renqd-mobile-world-panel{z-index:3!important;bottom:calc(100% - 1px)!important}
+  .renqd-mobile-dock.is-expanded .renqd-mobile-world-panel{padding-top:12px!important;padding-bottom:13px!important}
+  .renqd-mobile-world-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  .renqd-mobile-world-item{justify-content:flex-start!important;min-height:54px!important;padding:8px 10px!important}
+  .renqd-mobile-world-item>strong{font-size:11px!important;font-weight:720!important;line-height:1.2!important}
+  .renqd-mobile-world-icon{width:34px!important;height:34px!important;border-radius:10px!important}
+}
+@media(prefers-reduced-motion:reduce){.renqd-mobile-world-panel,.mobile-worlds-trigger .mobile-nav-icon{transition:none!important}}
