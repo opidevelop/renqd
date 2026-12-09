@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Battle } from "@pkmn/sim";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { chooseDailyRedAiMove, createDailyRedBattle, getDailyRedBattleView, getDailyRedTrainer } from "@/lib/pokemon/daily-red-engine";
 
 type BattleTokenPayload = {
@@ -136,7 +137,8 @@ export async function playDailyRedTurnAction(token: string, date: string, choice
     if(battle.ended&&!attemptRecorded){
       const won=battle.winner==="Renqd";
       const fainted=battle.p1.pokemon.filter(pokemon=>pokemon.fainted).map(pokemon=>pokemon.species.name);
-      const {data,error}=await supabase.rpc("renqd_pokemon_record_daily_red_attempt",{
+      const service=createServiceRoleClient();
+      const {data,error}=await service.rpc("renqd_pokemon_record_daily_red_attempt_service",{p_user_id:user.id,
         p_opponent:trainer.name,p_result:won?"win":"loss",p_turns:battle.turn,
         p_survivors:battle.p1.pokemonLeft,p_fainted_pokemon:fainted,
         p_details:{result:won?"win":"loss",opponent:trainer.name,turns:battle.turn,survivors:battle.p1.pokemonLeft,faintedPokemon:fainted,engine:"Pokemon Showdown Gen 9"}
