@@ -1608,3 +1608,44 @@
     border-color:transparent!important;
   }
 }
+
+
+/* Final mobile dock correction: anchor to viewport center and share one surface. */
+@media(max-width:680px){
+  .platform-frame .renqd-mobile-dock{
+    position:fixed!important;
+    left:50vw!important;
+    right:auto!important;
+    width:calc(100vw - 32px)!important;
+    max-width:1180px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+  }
+  .platform-frame .renqd-mobile-world-panel{
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    background:#fff!important;
+    border-color:#e8e6ed!important;
+  }
+  .platform-frame .renqd-mobile-dock.is-expanded .renqd-mobile-world-panel{
+    transform:translateY(0) scale(1)!important;
+  }
+  .platform-frame .renqd-mobile-dock .platform-mobile-nav{
+    background:#fff!important;
+    border-color:#e8e6ed!important;
+  }
+  .platform-frame .renqd-mobile-dock .mobile-nav-link.is-active{
+    background:transparent!important;
+    box-shadow:none!important;
+    color:#c65e00!important;
+  }
+  .platform-frame .renqd-mobile-dock .mobile-nav-link.is-active .mobile-nav-icon{
+    background:#fff0e2!important;
+    border:0!important;
+    box-shadow:none!important;
+    color:#c65e00!important;
+  }
+}
