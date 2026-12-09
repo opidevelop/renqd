@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { FranchiseBanner } from "@/components/franchise-banner";
+import { PokemonProgressSummary } from "@/components/pokemon/progress-summary";
 import { ArrowUpRight, Check, Circle, Crown, Grid3X3, Puzzle, Sparkles, Swords } from "lucide-react";
 
 const modes = [
   { href: "/pokemon/ultimate-favourite", title: "Ultimate Favourite", subtitle: "La tua matrice Pokémon personale", icon: Crown, status: "CREA LA TUA MATRICE", accent: "favourite" },
   { href: "/pokemon/name-em-all", title: "Name ’Em All", subtitle: "Quanti Pokémon riesci a riconoscere?", icon: Grid3X3, status: "GIOCA IN SOLITARIA O INSIEME", accent: "name" },
-  { href: "/pokemon/doku", title: "Doku", subtitle: "La sfida quotidiana originale", icon: Puzzle, status: "SFIDA GIORNALIERA", accent: "daily" },
-  { href: "/pokemon/connections", title: "Connections", subtitle: "Trova i collegamenti tra i Pokémon", icon: Sparkles, status: "SFIDA GIORNALIERA", accent: "daily" },
-  { href: "/pokemon/daily-red", title: "Daily Red", subtitle: "Una battaglia Pokémon al giorno contro RED", icon: Swords, status: "SFIDA GIORNALIERA", accent: "daily" },
+  { href: "/pokemon/doku", title: "Pokédoku", subtitle: "Completa la griglia quotidiana 3×3", icon: Puzzle, status: "SFIDA GIORNALIERA", accent: "daily" },
+  { href: "/pokemon/connections", title: "PokéConnections", subtitle: "Raggruppa 16 Pokémon in quattro categorie", icon: Sparkles, status: "SFIDA GIORNALIERA", accent: "daily" },
+  { href: "/pokemon/daily-red", title: "Daily Red", subtitle: "Una battaglia quotidiana contro un Allenatore", icon: Swords, status: "SFIDA GIORNALIERA", accent: "daily" },
 ];
 
-export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean }) {
+export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted, totalXp, currentStreak, longestStreak }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean; totalXp: number; currentStreak: number; longestStreak: number }) {
   return (
     <main className="pokemon-hub">
       <FranchiseBanner bannerId="pokemon-hub" theme="pokemon" background="/images/banners/pokemon/pokemon_2.webp" title={<>Pokémon, <em>il tuo universo.</em></>} description="Colleziona preferenze, mettiti alla prova e affronta le sfide quotidiane." characters={[{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"}]} />
+      <PokemonProgressSummary totalXp={totalXp} currentStreak={currentStreak} longestStreak={longestStreak} compact />
       <section className="pokemon-hub-modes">
         <div className="pokemon-section-heading"><div><span className="pokemon-page-eyebrow">SCEGLI LA TUA ESPERIENZA</span><h2>Le modalità.</h2></div></div>
         <div className="pokemon-mode-grid">
