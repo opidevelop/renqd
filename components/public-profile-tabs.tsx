@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FolderPlus, Gamepad2, Music2, Sparkles, Trophy } from "lucide-react";
 
@@ -12,10 +12,8 @@ export function PublicProfileTabs({collections,renqs,pokemon,dragRace,soundcheck
   const searchParams=useSearchParams();
   const pathname=usePathname();
   const router=useRouter();
-  const [active,setActive]=useState<ProfileTab>(()=>fromQuery(searchParams.get("section")));
-  useEffect(()=>{setActive(fromQuery(searchParams.get("section")));},[searchParams]);
+  const active=fromQuery(searchParams.get("section"));
   const selectTab=(value:ProfileTab)=>{
-    setActive(value);
     router.replace(pathname+"?section="+toQuery(value),{scroll:false});
   };
   const handleTabKeyDown=(event:KeyboardEvent<HTMLButtonElement>,current:ProfileTab)=>{
