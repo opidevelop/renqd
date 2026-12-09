@@ -139,7 +139,7 @@ function DailyRed({date}:{date:string}) {
     let alive=true;
     startDailyRedBattleAction(date,false).then(response=>{
       if(!alive)return;
-      if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount??0);}
+      if(response.ok&&response.token&&response.view){setToken(response.token);setView(response.view as BattleView);setAttemptCount(response.attemptCount??0);setResult(response.result as Record<string,unknown>|null);}
       else setError(response.error??"Impossibile avviare la battaglia.");
       setLoading(false);
     }).catch(()=>{if(alive){setError("Impossibile caricare la battaglia.");setLoading(false);}});
