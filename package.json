@@ -13,7 +13,8 @@
     "drag-race:wikipedia-parser:verify": "node scripts/verify-drag-race-wikipedia-parser.mjs",
     "drag-race:season-simulator:verify": "node --experimental-strip-types scripts/verify-season-simulator-engine.mjs",
     "drag-race:season-simulator:narrative:verify": "node --experimental-strip-types scripts/verify-season-simulator-narrative.mjs",
-    "reality:catalog:verify": "node --experimental-strip-types scripts/verify-reality-catalog.mjs"
+    "reality:catalog:verify": "node --experimental-strip-types scripts/verify-reality-catalog.mjs",
+    "pokemon:native:verify": "node --experimental-strip-types scripts/verify-pokemon-native-games.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
