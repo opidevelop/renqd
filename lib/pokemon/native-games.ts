@@ -207,7 +207,7 @@ export function scoreDokuCompletion(
   if (state.status !== "WON") return 0;
   if (popularitySnapshotSize < 1) return 80;
   const ranks = Object.values(state.answers).map((choice) =>
-    popularityRankBySpeciesId[choice.speciesId] ?? popularitySnapshotSize,
+    popularityRankBySpeciesId[choice.speciesId] ?? 1,
   );
   const rarity = ranks.reduce((sum, rank) =>
     sum + Math.max(0, Math.min(1, (rank - 1) / popularitySnapshotSize)), 0,
