@@ -102,13 +102,11 @@ export async function startDailyRedBattleAction(date: string, forceNew = false) 
   }
 }
 
-export async function playDailyRedTurnAction(token: string, choice: PlayerChoice) {
+export async function playDailyRedTurnAction(token: string, date: string, choice: PlayerChoice) {
   try {
     const {supabase,user}=await context();
-    const [body]=token.split(".");
-    if(!body) throw new Error("Sessione di battaglia non valida.");
-    const decoded=JSON.parse(Buffer.from(body,"base64url").toString("utf8")) as BattleTokenPayload;
-    const payload=verify(token,user.id,decoded.date);
+    if(date!==romeDate())throw new Error("La sessione di battaglia è scaduta.");
+    const payload=verify(token,user.id,date);
     const {battle,trainer}=restoreBattle(payload);
     if(battle.ended) return {ok:true,token,view:getDailyRedBattleView(battle,trainer),result:null};
     const requestState=battle.p1.requestState;
