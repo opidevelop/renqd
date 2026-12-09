@@ -3,7 +3,7 @@
 > Snapshot documentale: 9 dicembre 2026.
 > Repository: https://github.com/opidevelop/renqd
 > Branch di riferimento: `main`
-> Ultimo commit noto prima dell'aggiornamento applicativo: `5c9da8f` — aggiornamento del flusso main-only e delle regole di rilascio.
+> Commit applicativo: `99e03cb` — implementazione degli interventi Renqd/Soundcheck; successivo aggiornamento documentale in questo snapshot.
 
 ## 1. Sintesi
 
@@ -141,7 +141,8 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 5. **Hard:** risposta digitata in entrambe le modalità di Soundcheck; normalizzazione di maiuscole, accenti, apostrofi, punteggiatura e spazi; tolleranza agli errori basata sulla lunghezza; tentativi correttivi registrati e penalità del 25% sui punti dopo una risposta inizialmente errata.
 
 ### Stato del rilascio
-- Implementazione applicativa: in preparazione su `main`, senza branch aggiuntivi.
-- Migrazione Supabase: preparata, da applicare e verificare prima del rilascio funzionale Hard/Top Fan.
-- Build e controlli: da eseguire su una Preview del commit aggiornato.
-- Produzione: non rilasciata; richiede conferma esplicita dell'utente dopo la verifica.
+- Implementazione applicativa: pushata su `main` nel commit `99e03cb`; nessun branch aggiuntivo creato.
+- Preview Vercel: `READY` — https://renqd-lsehvhky3-opiteam.vercel.app — build Next.js completata.
+- Migrazione Supabase: validata eseguendo il DDL in una transazione conclusa con `ROLLBACK`; nessuna modifica persistente al database live. Da applicare al rilascio.
+- Verifica runtime: asset SVG della homepage servito con HTTP 200. Le pagine applicative richiedono autenticazione, quindi i flussi di gioco e la UI autenticata non sono stati verificati end-to-end in questa sessione.
+- Produzione: invariata; ultimo deployment Production noto sul commit `81e640f`. Rilascio in attesa di conferma esplicita dell'utente.
