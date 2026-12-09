@@ -1,7 +1,7 @@
 # Renqd — Decisioni di progetto
 
 > Registro sintetico delle regole architetturali e operative attualmente approvate.
-> Aggiornato: 7 dicembre 2026.
+> Aggiornato: 9 dicembre 2026.
 > Repository: https://github.com/opidevelop/renqd
 
 ## 1. Scopo e autorità del documento
@@ -53,9 +53,13 @@ Questo documento contiene decisioni stabili e vincolanti a livello di progetto. 
 2. Distinguere sempre tra codice implementato, migrazione applicata, controlli automatici superati, deployment completato e test funzionale eseguito.
 3. Non dichiarare una funzionalità completata sulla sola base della compilazione.
 4. Le modifiche correlate vanno raggruppate e verificate come insieme, evitando rilasci frammentati non necessari.
-5. Prima di aggiornare `main`, controllare il diff e considerare che il push può attivare automaticamente un deployment Vercel.
-6. Non effettuare reset, clean, force-push o sovrascritture distruttive senza autorizzazione esplicita.
-7. Le informazioni non verificate devono essere indicate come tali, con la verifica necessaria per chiuderle.
+5. Tutto lo sviluppo ordinario avviene direttamente sul branch `main`. È vietato creare o utilizzare branch aggiuntivi per sviluppare, provare o preparare modifiche. Non aprire pull request come passaggio ordinario del flusso.
+6. Dopo l'implementazione e le verifiche, le modifiche approvate vanno salvate con commit e push su `main`, così da mantenere il lavoro versionato anche prima del deployment in produzione.
+7. Il push su `main` non equivale all'autorizzazione al rilascio. Il deployment in produzione deve essere avviato soltanto dopo una conferma esplicita dell'utente, anche quando il push può attivare automaticamente pipeline o deployment Vercel: in tal caso occorre verificare e rispettare le protezioni/configurazioni disponibili, senza aggirarle.
+8. Il flusso operativo vincolante è: (a) ricezione delle richieste; (b) analisi, progettazione e validazione con l'utente; (c) implementazione autonoma e raggruppata di tutte le modifiche validate, evitando interruzioni o richieste di conferma durante l'elaborazione salvo blocchi reali o decisioni mancanti; (d) controlli e verifica del diff; (e) commit e push su `main`; (f) comunicazione all'utente dell'esito e della prontezza per il deployment; (g) deployment in produzione solo dopo esplicita autorizzazione dell'utente.
+9. L'obiettivo è ridurre i deployment non necessari raggruppando le modifiche correlate, senza sacrificare verifiche, sicurezza o possibilità di rollback.
+10. Non effettuare reset, clean, force-push o sovrascritture distruttive senza autorizzazione esplicita.
+11. Le informazioni non verificate devono essere indicate come tali, con la verifica necessaria per chiuderle.
 
 ## 7. Gestione delle decisioni
 
