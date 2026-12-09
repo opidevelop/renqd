@@ -157,6 +157,6 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - **Ambito:** `components/platform-shell.tsx` e `app/(platform)/platform.css`.
 - **Modifica:** sostituita la navigazione mobile con dock icon-only a cinque posizioni e selettore integrato per Crea un Renq, Pokémon, Drag Race e Soundcheck. La navigazione desktop e i menu profilo/notifiche restano separati.
 - **Interazioni:** attivazione corrente evidenziata; pressione con feedback; pulsante + animato; pannello con apertura/chiusura; chiusura con Escape, click esterno o selezione.
-- **Stili:** aggiunta una nuova base CSS per dock, safe area, responsive e movimento ridotto; gli override storici sovrapposti che riguardano il vecchio menu restano da ripulire.
+- **Stili:** aggiunta una nuova base CSS per dock, safe area, responsive e movimento ridotto; le regole CSS precedenti della barra mobile sono state rimosse e gli stili non pertinenti sono stati mantenuti.
 - **Documentazione:** decisione approvata aggiunta a `PROJECT_DECISIONS.md`; decisione precedente registrata nell'archivio.
 - **Test:** non ancora eseguiti in questa annotazione.
