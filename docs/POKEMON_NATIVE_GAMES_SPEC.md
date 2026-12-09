@@ -90,3 +90,9 @@ Il lavoro non è concluso finché tutti e tre i giochi non sono nativi e funzion
 
 ### Note di rilascio
 Queste modifiche sono sul branch feat/pokemon-native-daily-games e nella PR draft #21. Non vanno considerate rilasciate finché la build preview, i test completi e l'intero flusso di gioco non sono stati verificati. Le soglie delle ricompense e la formula Connections sono scelte operative iniziali, documentate qui, non valori numerici forniti in precedenza.
+
+### Integrità dei risultati
+- I risultati vengono registrati attraverso RPC accessibili solo al ruolo service_role; le vecchie RPC non sono più eseguibili direttamente da anon/authenticated.
+- Le Server Actions verificano l'identità approvata, la coerenza dei punteggi e lo stato firmato di Daily Red prima di registrare EXP o tentativi.
+- I token Daily Red sono legati all'utente e alla data Europe/Rome; i token già superati vengono rifiutati.
+- Le ricompense per gli utenti che avevano già progressi Pokémon sono state inizializzate con un backfill.
