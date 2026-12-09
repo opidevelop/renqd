@@ -275,3 +275,102 @@
   .profile-social-meta{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.profile-collection-card,.profile-renq-card,.profile-content-tabs button{transition:none}}
+
+/* Hub detail surfaces: the content inside each hub follows the same premium shell. */
+.profile-stats-grid>.profile-follow-stat{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-width:0;padding:14px 16px;border:1px solid #edf0f4;border-radius:15px;background:#fafbfd;color:#7d8794;font-size:9px;font-weight:800;letter-spacing:1px}
+.profile-stats-grid>.profile-follow-stat strong{color:#202936;font-size:clamp(20px,3vw,28px);font-weight:780;letter-spacing:-.055em}
+.profile-badges-section{margin-top:16px;padding-top:14px;border-top:1px solid #edf0f4}
+.profile-badges-heading{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.profile-badges-heading span{color:#87909c;font-size:8px;font-weight:850;letter-spacing:1.4px}
+.profile-badges-heading strong{color:#303946;font-size:12px}
+.profile-badge-list{display:flex;flex-wrap:wrap;gap:8px}
+.profile-badge-list>span{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #e6ebf1;border-radius:999px;background:#fafbfd;color:#526174;font-size:10px;font-weight:700}
+
+/* Pokémon: collectible dashboard, Pokédex blue and readable activity hierarchy. */
+.profile-pokemon-integrated .pokemon-profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-pokemon-integrated .pokemon-profile-stats article{position:relative;display:grid;align-content:center;gap:7px;min-width:0;min-height:112px;padding:17px;border:1px solid #dfe9f8;border-radius:17px;background:linear-gradient(145deg,#f3f7ff,#fff)}
+.profile-pokemon-integrated .pokemon-profile-stats article>span:not(.pokemon-profile-maestro-medal){color:#6683b3;font-size:8px;font-weight:850;letter-spacing:1.1px}
+.profile-pokemon-integrated .pokemon-profile-stats article>strong{color:#263f68;font-size:clamp(20px,3vw,28px);letter-spacing:-.05em;overflow-wrap:anywhere}
+.profile-pokemon-integrated .pokemon-profile-stats article>small{color:#8794a7;font-size:9px}
+.profile-pokemon-integrated .pokemon-profile-stats .has-maestro-medal{overflow:hidden;background:linear-gradient(145deg,#f0f5ff,#fff)}
+.profile-pokemon-integrated .pokemon-profile-archive{display:grid;gap:17px;padding:20px;border:1px solid #e2eaf5;border-radius:20px;background:#fff}
+.profile-pokemon-integrated .pokemon-profile-archive-heading,.profile-pokemon-integrated .pokemon-profile-section-heading,.profile-pokemon-integrated .pokemon-profile-recent .pokemon-profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.profile-pokemon-integrated .pokemon-profile-archive-heading h2{margin:5px 0;color:#253b5d;font-size:clamp(20px,3vw,27px);letter-spacing:-.045em}
+.profile-pokemon-integrated .pokemon-profile-archive-heading p{margin:0;color:#7b8798;font-size:11px;line-height:1.6}
+.profile-pokemon-integrated .pokemon-profile-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.profile-pokemon-integrated .pokemon-profile-filters select,.profile-pokemon-integrated .pokemon-profile-date-filter input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #dfe7f2;border-radius:10px;background:#fbfdff;color:#425675;font-size:10px}
+.profile-pokemon-integrated .pokemon-profile-date-filter{display:grid;gap:4px;color:#7b8da9;font-size:9px;font-weight:700}
+.profile-pokemon-integrated .pokemon-profile-recent{display:grid;gap:10px}
+.profile-pokemon-integrated .pokemon-profile-section-heading h3{margin:0;color:#253b5d;font-size:16px;letter-spacing:-.03em}
+.profile-pokemon-integrated .pokemon-profile-section-heading>span{color:#8391a4;font-size:9px;font-weight:750}
+.profile-pokemon-integrated .pokemon-profile-recent-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.profile-pokemon-integrated .pokemon-profile-recent-card{display:grid;gap:7px;min-width:0;padding:13px;border:1px solid #e1eaf6;border-radius:15px;background:#fbfdff;text-decoration:none}
+.profile-pokemon-integrated .pokemon-profile-card-medal{display:grid;width:44px;height:44px;place-items:center;border-radius:14px;background:#edf4ff}
+.profile-pokemon-integrated .pokemon-profile-card-medal img,.profile-pokemon-integrated .pokemon-profile-list-art img{width:100%;height:100%;object-fit:contain}
+.profile-pokemon-integrated .pokemon-profile-recent-card small,.profile-pokemon-integrated .pokemon-profile-list-item small{color:#7690b7;font-size:8px;font-weight:850;letter-spacing:.8px}
+.profile-pokemon-integrated .pokemon-profile-recent-card strong{color:#2b4265;font-size:12px}
+.profile-pokemon-integrated .pokemon-profile-recent-card b{color:#477bd7;font-size:10px}
+.profile-pokemon-integrated .pokemon-profile-recent-card time{color:#8c97a6;font-size:9px}
+.profile-pokemon-integrated .pokemon-profile-list{display:grid;gap:7px}
+.profile-pokemon-integrated .pokemon-profile-list-item{display:flex;align-items:center;gap:12px;min-width:0;padding:11px;border:1px solid #e7edf5;border-radius:14px;background:#fcfdff}
+.profile-pokemon-integrated .pokemon-profile-list-art{display:grid;width:48px;height:48px;flex:none;place-items:center;overflow:hidden;border-radius:13px;background:#edf4ff;color:#477bd7}
+.profile-pokemon-integrated .pokemon-profile-list-item>div{display:grid;gap:4px;flex:1;min-width:0}
+.profile-pokemon-integrated .pokemon-profile-list-item strong{color:#263f68;font-size:11px}
+.profile-pokemon-integrated .pokemon-profile-list-item p{margin:0;color:#7b8798;font-size:9px}
+.profile-pokemon-integrated .pokemon-profile-list-item>a,.profile-pokemon-integrated .pokemon-profile-list-item>button{display:grid;width:34px;height:34px;flex:none;place-items:center;border:1px solid #e2eaf5;border-radius:10px;background:#fff;color:#477bd7}
+.profile-pokemon-integrated .pokemon-profile-empty{padding:18px;border:1px dashed #dce6f4;border-radius:14px;background:#f8fbff;color:#72829a;font-size:11px}
+
+/* Drag Race: editorial competition archive with bordeaux accents and compact scorecards. */
+.profile-drag-race-integrated .dra-profile-archive{display:grid;gap:17px;min-width:0;padding:0;background:transparent}
+.profile-drag-race-integrated .dra-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 17px;border-bottom:1px solid #f0e5e9}
+.profile-drag-race-integrated .dra-profile-heading>div>span,.profile-drag-race-integrated .dra-profile-subhead>span{color:#a33e65;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.profile-drag-race-integrated .dra-profile-heading h2{margin:5px 0;color:#3b2530;font-size:clamp(25px,4vw,34px);letter-spacing:-.055em}
+.profile-drag-race-integrated .dra-profile-heading p{margin:6px 0 0;color:#8a7a81;font-size:11px;line-height:1.6}
+.profile-drag-race-integrated .dra-profile-heading>a,.profile-drag-race-integrated .dra-profile-links>a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #f0dce4;border-radius:999px;background:#fff8fa;color:#a33e65;font-size:10px;font-weight:800;text-decoration:none}
+.profile-drag-race-integrated .dra-profile-history-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid #f0e2e8;border-radius:13px;background:#fff8fa;color:#8b7780;font-size:9px}
+.profile-drag-race-integrated .dra-profile-history-tools button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #ead3dc;border-radius:9px;background:#fff;color:#9c4265;font-size:9px;font-weight:750}
+.profile-drag-race-integrated .dra-profile-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.profile-drag-race-integrated .dra-profile-stats>div{display:grid;align-content:center;gap:6px;min-width:0;min-height:88px;padding:13px;border:1px solid #f0e1e7;border-radius:15px;background:linear-gradient(145deg,#fff7fa,#fff)}
+.profile-drag-race-integrated .dra-profile-stats strong{color:#8e3156;font-size:clamp(20px,2.7vw,27px);letter-spacing:-.05em}
+.profile-drag-race-integrated .dra-profile-stats span{color:#9a7c89;font-size:7px;font-weight:850;letter-spacing:.8px;line-height:1.4}
+.profile-drag-race-integrated .dra-profile-subsection,.profile-drag-race-integrated .dra-profile-badges{display:grid;gap:12px;padding:17px;border:1px solid #f0e6ea;border-radius:17px;background:#fff}
+.profile-drag-race-integrated .dra-profile-subhead{display:grid;gap:4px}
+.profile-drag-race-integrated .dra-profile-subhead strong{color:#3e2a33;font-size:15px;letter-spacing:-.025em}
+.profile-drag-race-integrated .dra-profile-badges>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profile-drag-race-integrated .dra-profile-badges article{display:grid;gap:6px;min-width:0;padding:12px;border:1px solid #f1e4e9;border-radius:13px;background:#fff9fb;color:#a33e65}
+.profile-drag-race-integrated .dra-profile-badges article strong{color:#4a2d39;font-size:10px}
+.profile-drag-race-integrated .dra-profile-badges article small{color:#947d86;font-size:9px;line-height:1.5}
+.profile-drag-race-integrated .dra-profile-table{width:100%;overflow-x:auto;border:1px solid #f0e6ea;border-radius:13px}
+.profile-drag-race-integrated .dra-profile-table table{width:100%;border-collapse:collapse;white-space:nowrap}
+.profile-drag-race-integrated .dra-profile-table th,.profile-drag-race-integrated .dra-profile-table td{padding:10px 12px;border-bottom:1px solid #f2e9ed;color:#75616a;font-size:9px;text-align:left}
+.profile-drag-race-integrated .dra-profile-table thead th{background:#fff7fa;color:#a33e65;font-size:8px;font-weight:900;letter-spacing:.7px}
+.profile-drag-race-integrated .dra-profile-table tbody th{color:#44313a;font-weight:750}
+.profile-drag-race-integrated .dra-profile-table tr:last-child>*{border-bottom:0}
+.profile-drag-race-integrated .dra-profile-history{display:grid;gap:9px}
+.profile-drag-race-integrated .dra-profile-history>article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px;border:1px solid #f0e6ea;border-radius:14px;background:#fff}
+.profile-drag-race-integrated .dra-profile-history-main{display:grid;gap:6px;min-width:0}
+.profile-drag-race-integrated .dra-profile-history-main>strong{color:#402c35;font-size:12px}
+.profile-drag-race-integrated .dra-profile-history-main>small{color:#927e87;font-size:9px}
+.profile-drag-race-integrated .dra-profile-history-stats{display:flex;flex-wrap:wrap;gap:6px}
+.profile-drag-race-integrated .dra-profile-history-stats span{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border-radius:999px;background:#fff5f8;color:#8f5c70;font-size:8px;font-weight:700}
+.profile-drag-race-integrated .dra-profile-history-actions{display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.profile-drag-race-integrated .dra-profile-history-actions button,.profile-drag-race-integrated .dra-profile-history-actions a{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #eee1e6;border-radius:9px;background:#fff;color:#805365;font-size:8px;font-weight:750;text-decoration:none}
+.profile-drag-race-integrated .dra-profile-links{display:flex;flex-wrap:wrap;gap:8px}
+.profile-drag-race-integrated .dra-profile-empty,.profile-drag-race-integrated .dra-profile-notice{margin:0;padding:14px;border-radius:13px;background:#fff7fa;color:#8c7180;font-size:10px;line-height:1.6}
+@media(max-width:900px){
+  .profile-pokemon-integrated .pokemon-profile-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-drag-race-integrated .dra-profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .profile-drag-race-integrated .dra-profile-badges>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .profile-pokemon-integrated .pokemon-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-pokemon-integrated .pokemon-profile-recent-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-pokemon-integrated .pokemon-profile-archive{padding:13px}
+  .profile-pokemon-integrated .pokemon-profile-archive-heading{align-items:flex-start;flex-direction:column}
+  .profile-pokemon-integrated .pokemon-profile-filters{grid-template-columns:1fr}
+  .profile-drag-race-integrated .dra-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-drag-race-integrated .dra-profile-badges>div{grid-template-columns:1fr}
+  .profile-drag-race-integrated .dra-profile-history>article{grid-template-columns:1fr}
+  .profile-drag-race-integrated .dra-profile-history-actions{justify-content:flex-start}
+  .profile-drag-race-integrated .dra-profile-history-tools{align-items:flex-start;flex-direction:column}
+}
