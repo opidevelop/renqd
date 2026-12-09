@@ -27,6 +27,12 @@ function Doku({ catalog, date }: { catalog: PokemonCatalog; date: string }) {
   const [query, setQuery] = useState("");
   const [form, setForm] = useState("");
   const [notice, setNotice] = useState("");
+  const [hydrated,setHydrated]=useState(false);
+  const recorded=useRef(false);
+  useEffect(()=>{let alive=true;getPokemonDailyProgressAction("DOKU",date).then(r=>{if(!alive)return;if(r.ok&&r.state&&typeof r.state==="object"&&"answers" in r.state)setState(r.state as DokuState);setHydrated(true);});return()=>{alive=false;};},[date]);
+  useEffect(()=>{let alive=true;fetch("/api/pokemon/popularity").then(r=>r.ok?r.json():Promise.reject(new Error("Usage snapshot unavailable"))).then((data:{ranks?:Record<string,number>;snapshotSize?:number})=>{if(!alive)return;const byId:Record<number,number>={};for(const species of catalog.species){const rank=data.ranks?.[normalizePokemonName(species.nameEn)]??data.ranks?.[normalizePokemonName(species.name)];if(typeof rank==="number")byId[species.id]=rank;}setPopularity(byId);setPopularitySnapshotSize(Number(data.snapshotSize??0));setPopularityLoaded(true);}).catch(()=>{if(alive){setPopularity({});setPopularitySnapshotSize(0);setPopularityLoaded(true);}});return()=>{alive=false;};},[catalog]);
+  useEffect(()=>{if(hydrated)void savePokemonDailyProgressAction("DOKU",date,state as unknown as Record<string,unknown>);},[hydrated,date,state]);
+  useEffect(()=>{if(!hydrated||!popularityLoaded||recorded.current||state.status==="IN_PROGRESS")return;recorded.current=true;const won=state.status==="WON";void recordPokemonDailyResultAction("DOKU",won?scoreDokuCompletion(state,popularity,popularitySnapshotSize):0,true,{correct:Object.keys(state.answers).length,mistakes:state.mistakes,won,answers:state.answers,popularitySource:"Smogon Gen 9 OU usage",popularitySnapshotSize});},[hydrated,popularityLoaded,state,popularity,popularitySnapshotSize]);
   const results = useMemo(() => searchPokemonSpecies(catalog.species, query, 8), [catalog, query]);
   const chosen = results.find(p => normalizePokemonName(p.name) === normalizePokemonName(query) || normalizePokemonName(p.nameEn) === normalizePokemonName(query));
   const score = scoreDokuCompletion(state, popularity, popularitySnapshotSize);
