@@ -2073,11 +2073,3 @@ button.pokemon-favourite-cell:hover{background:var(--pokemon-blue-pale)!importan
 @media(prefers-reduced-motion:reduce){.pokemon-nae-result-hero[data-mode] .pokemon-nae-result-characters img{animation:none}}
 
 .platform-content .pokemon-mode-card,.platform-content .pokemon-mode-card.pokemon-mode-name,.platform-content .pokemon-mode-card.pokemon-mode-daily{background:#fff!important}
-/* Ultimate Favourite: categorie non introdotte nella generazione selezionata */
-.pokemon-favourite-choice-card.is-unavailable{cursor:not-allowed;background:#f4f0eb;color:#a49a90;opacity:.82}
-.pokemon-favourite-choice-card.is-unavailable:hover{transform:none;border-color:transparent;background:#f4f0eb}
-.pokemon-favourite-card-art.is-substitute{display:grid;place-items:center;filter:saturate(.72);opacity:.88}
-.pokemon-favourite-choice-card.is-unavailable .pokemon-favourite-card-copy strong{color:#8f8276}
-.pokemon-favourite-choice-card.is-unavailable .pokemon-favourite-card-copy small{color:#b0a69c}
-.pokemon-favourite-export-substitute{display:grid;justify-items:center;align-content:center;gap:3px;min-height:42px;color:#9b8e82}
-.pokemon-favourite-export-substitute strong{font-size:7px;line-height:1.2;text-align:center}

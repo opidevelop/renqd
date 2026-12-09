@@ -96,17 +96,6 @@ export function getPokemonCellKey(row: number, column: number): string {
   return "r" + (row + 1) + "-c" + (column + 1);
 }
 
-export function isPokemonFavouriteCellAvailable(row: number, column: number): boolean {
-  if (row < 0 || row > 9 || column < 0 || column > 21) return false;
-  if (row === 9) return true;
-  const generation = row + 1;
-  const type = POKEMON_TYPES[column];
-  if (type === "dark" || type === "steel") return generation >= 2;
-  if (type === "fairy") return generation >= 6;
-  if (column === 18) return generation >= 6;
-  return true;
-}
-
 export function isPokemonCompatibleWithFavouriteCell(
   species: PokemonSpecies, row: number, column: number,
 ): boolean {
