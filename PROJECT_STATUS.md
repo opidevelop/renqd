@@ -188,3 +188,17 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - Aggiunti motori puri e test preliminari per Pokedoku e PokeConnections.
 - Daily Red, interfacce native, RPC server-side, fonte di rarità esterna, integrazione profilo/hub, test end-to-end e rilascio simultaneo restano da implementare.
 - Nessuna modifica alle tre route live e nessuna migrazione applicata al database live in questa fase.
+
+
+## Pokémon native daily games – progress update (2026-12-09)
+
+- Replaced the three external-game route pages with native React game interfaces.
+- Added deterministic daily Pokédoku and PokéConnections engines, autocomplete/form selection, global attempts, hints, seven-day archive, and unlimited training.
+- Added Smogon monthly Gen 9 OU usage ranking as the external rarity source for Pokédoku.
+- Added a Pokémon Showdown Gen 9 battle engine for Daily Red: curated 6v6 teams for all eight trainers, difficulty-weighted AI, switching, abilities, held items, and Terastallization. Battle state is signed server-side and persisted for resume.
+- Connected daily progress/results to the existing Supabase Pokémon RPCs and added a database-enforced three-attempt limit for Daily Red.
+- Added global trainer level, shared weekly streak protection, milestone titles/badges/cosmetics, and daily/weekly leaderboards. Connections tie-breaks use wins, errors, hints; time is displayed as a statistic only.
+- Added verification scripts for the two puzzle engines and the battle simulator, and wired them into build/CI.
+- Supabase migrations applied for puzzle/reward tables, result/streak logic, the Daily Red attempt limit, leaderboard v2, and reward unlocks.
+
+**Release status: NOT READY FOR PRODUCTION.** Branch feat/pokemon-native-daily-games / PR #21 remains draft. Awaiting successful CI and Vercel Preview for the latest commit, followed by browser-level end-to-end testing of login, puzzle state restoration, result/XP idempotence, all battle actions, mobile layout, and leaderboard/profile integration. Do not merge or deploy production until these checks pass.
