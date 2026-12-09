@@ -130,3 +130,7 @@ body>.platform-sidebar{position:fixed!important;inset:0 auto 0 0!important;heigh
 /* The owner-controlled layer order must win over the legacy slot-specific z-index rules. */
 .platform-content .rq-franchise-banner img.rq-banner-art-image[data-art-slot],
 .platform-content .home-feature-card.home-feature-rebuild .home-feature-art img.rq-banner-art-image[data-art-slot]{z-index:var(--rq-art-order,1)!important}
+
+
+/* The banner editor control is desktop-only; mobile keeps the banner clean. */
+@media(max-width:680px){.rq-home-banner-edit{display:none!important}}
