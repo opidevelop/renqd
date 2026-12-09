@@ -64,23 +64,24 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const [selected,setSelected]=useState<number[]>([]);
   const [hintedSpeciesId,setHintedSpeciesId]=useState<number|null>(null);
   const [notice,setNotice]=useState("");
+  const [startedAt,setStartedAt]=useState(()=>Date.now());
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   useEffect(()=>{
-    let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setHintedSpeciesId(null);setNotice("");setState(createConnectionsState());
+    let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setHintedSpeciesId(null);setNotice("");setStartedAt(Date.now());setState(createConnectionsState());
     if(playMode==="TRAINING"){setHydrated(true);return()=>{alive=false;};}
     getPokemonDailyProgressAction("CONNECTIONS",archiveDate).then(r=>{
       if(!alive)return;
-      if(r.ok&&r.state&&typeof r.state==="object"&&"solvedGroupIds" in r.state)setState(r.state as ConnectionsState);
+      if(r.ok&&r.state&&typeof r.state==="object"&&"solvedGroupIds" in r.state){setState(r.state as ConnectionsState);const savedStartedAt=(r.state as Record<string,unknown>).startedAt;if(typeof savedStartedAt==="number")setStartedAt(savedStartedAt);}
       setHydrated(true);
     });
     return()=>{alive=false;};
   },[playMode,archiveDate,trainingSeed]);
-  useEffect(()=>{if(hydrated&&playMode==="DAILY"&&archiveDate===date)void savePokemonDailyProgressAction("CONNECTIONS",date,state as unknown as Record<string,unknown>);},[hydrated,playMode,archiveDate,date,state]);
+  useEffect(()=>{if(hydrated&&playMode==="DAILY"&&archiveDate===date)void savePokemonDailyProgressAction("CONNECTIONS",date,{...(state as unknown as Record<string,unknown>),startedAt});},[hydrated,playMode,archiveDate,date,state,startedAt]);
   useEffect(()=>{
     if(!hydrated||playMode!=="DAILY"||archiveDate!==date||recorded.current||state.status==="IN_PROGRESS")return;
     recorded.current=true;const won=state.status==="WON";
-    void recordPokemonDailyResultAction("CONNECTIONS",won?scoreConnectionsCompletion(state):0,true,{groups:state.solvedGroupIds.length,won,mistakes:state.mistakes,hintsUsed:state.hintsUsed,solvedGroupIds:state.solvedGroupIds});
+    void recordPokemonDailyResultAction("CONNECTIONS",won?scoreConnectionsCompletion(state):0,true,{groups:state.solvedGroupIds.length,won,mistakes:state.mistakes,hintsUsed:state.hintsUsed,solvedGroupIds:state.solvedGroupIds,durationSeconds:Math.max(0,Math.floor((Date.now()-startedAt)/1000))});
   },[hydrated,playMode,archiveDate,date,state]);
   const solved=new Set(state.solvedGroupIds);
   const removed=new Set(puzzle.groups.filter(g=>solved.has(g.id)).flatMap(g=>g.speciesIds));
