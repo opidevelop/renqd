@@ -23,7 +23,7 @@ export const DAILY_RED_TRAINERS: Trainer[] = [
   ]},
   { id:"ash",name:"Ash",difficulty:"Altissima",ai:"expert",team:[
     set("Pikachu",["thunderbolt","voltswitch","quickattack","irontail"]),set("Charizard",["flareblitz","airslash","dragonclaw","roost"]),
-    set("Lucario",["closecombat","meteor-mash","extremespeed","swordsdance"]),set("Gengar",["shadowball","sludgebomb","focusblast","thunderbolt"]),
+    set("Lucario",["closecombat","meteormash","extremespeed","swordsdance"]),set("Gengar",["shadowball","sludgebomb","focusblast","thunderbolt"]),
     set("Dragonite",["dragonclaw","earthquake","extremespeed","roost"]),set("Sceptile",["leafblade","dragonclaw","rockslide","swordsdance"])
   ]},
   { id:"diantha",name:"Diantha",difficulty:"Media",ai:"medium",team:[
@@ -32,18 +32,18 @@ export const DAILY_RED_TRAINERS: Trainer[] = [
     set("Gourgeist",["shadowball","seedbomb","willowisp","synthesis"]),set("Goodra",["dragonpulse","flamethrower","thunderbolt","icebeam"])
   ]},
   { id:"lucinda",name:"Lucinda",difficulty:"Media",ai:"medium",team:[
-    set("Piplup",["surf","icebeam","flashcannon","grassknot"]),set("Mamoswine",["earthquake","iciclecrash","ice shard","stoneedge"]),
+    set("Piplup",["surf","icebeam","flashcannon","grassknot"]),set("Mamoswine",["earthquake","iciclecrash","iceshard","stoneedge"]),
     set("Togekiss",["airslash","dazzlinggleam","aurasphere","roost"]),set("Pachirisu",["nuzzle","superfang","voltswitch","charm"]),
     set("Quilava",["flamethrower","swift","quickattack","extrasensory"]),set("Ambipom",["doublehit","fakeout","uturn","lowkick"])
   ]},
   { id:"camelia",name:"Camelia",difficulty:"Facile",ai:"easy",team:[
     set("Emolga",["thunderbolt","acrobatics","uturn","nuzzle"]),set("Zebstrika",["wildcharge","flamecharge","quickattack","voltswitch"]),
-    set("Eelektross",["thunderbolt","flamethrower","giga-drain","crunch"]),set("Ampharos",["thunderbolt","powergem","focusblast","thunderwave"]),
+    set("Eelektross",["thunderbolt","flamethrower","gigadrain","crunch"]),set("Ampharos",["thunderbolt","powergem","focusblast","thunderwave"]),
     set("Rotom",["thunderbolt","voltswitch","shadowball","willowisp"]),set("Joltik",["bugbuzz","thunderbolt","energyball","stickyweb"])
   ]},
   { id:"serena",name:"Serena",difficulty:"Facile",ai:"easy",team:[
     set("Delphox",["flamethrower","psychic","dazzlinggleam","shadowball"]),set("Sylveon",["hypervoice","moonblast","shadowball","calmmind"]),
-    set("Pancham",["drainpunch","crunch","rocktomb","bulkup"]),set("Absol",["knockoff","night slash","playrough","swordsdance"]),
+    set("Pancham",["drainpunch","crunch","rocktomb","bulkup"]),set("Absol",["knockoff","nightslash","playrough","swordsdance"]),
     set("Meowstic",["psychic","thunderbolt","shadowball","calmmind"]),set("Goodra",["dragonpulse","flamethrower","thunderbolt","icebeam"])
   ]}
 ];
