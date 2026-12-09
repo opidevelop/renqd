@@ -202,3 +202,7 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - Supabase migrations applied for puzzle/reward tables, result/streak logic, the Daily Red attempt limit, leaderboard v2, and reward unlocks.
 
 **Release status: NOT READY FOR PRODUCTION.** Branch feat/pokemon-native-daily-games / PR #21 remains draft. Awaiting successful CI and Vercel Preview for the latest commit, followed by browser-level end-to-end testing of login, puzzle state restoration, result/XP idempotence, all battle actions, mobile layout, and leaderboard/profile integration. Do not merge or deploy production until these checks pass.
+
+- Added trusted service-role-only RPC wrappers for recording results; authenticated clients can no longer invoke the underlying result/attempt RPCs directly. Server actions validate completion and score constraints before recording.
+- Daily Red rejects stale/replayed battle tokens and binds each turn to the current Europe/Rome challenge date.
+- Backfilled milestone rewards for existing Pokémon progress.
