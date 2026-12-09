@@ -133,7 +133,7 @@ export function submitConnectionsGuess(
   };
 }
 
-export function useConnectionsHint(
+export function getConnectionsHint(
   puzzle: ConnectionsPuzzle,
   state: ConnectionsState,
   hintSeed: string,
