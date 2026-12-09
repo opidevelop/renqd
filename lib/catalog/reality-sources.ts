@@ -496,7 +496,7 @@ function formatContestantSubtitles(items: RealityContestant[], showTitle: string
 }
 
 export async function loadRealityContestants(showTitle: string, seasonNumber?: number) {
-  // Temporary diagnostic mode: Wikipedia is the only automated reality-cast source.
+  // Wikipedia is the resilient fallback when the Fandom catalog cannot provide a usable cast.
   for (const source of ["wikipedia"] as const) {
     const candidates = new Map<string, number>();
 
@@ -516,6 +516,7 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
             }
           }
         } catch {
+          console.warn("[reality-catalog] Wikipedia season search failed", {showTitle,query,seasonNumber});
           // Continue with the next query/provider.
         }
       }
@@ -530,6 +531,7 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
             candidates.set(title, Math.max(candidates.get(title) ?? 0, season === null ? 10 : 100 + season));
           }
         } catch {
+          console.warn("[reality-catalog] Wikipedia show search failed", {showTitle,query});
           // Continue with the next query/provider.
         }
       }
@@ -545,6 +547,7 @@ export async function loadRealityContestants(showTitle: string, seasonNumber?: n
         const items = await loadPageContestants(source, title, showTitle, seasonNumber);
         if (items.length > 0) collected.push(...items);
       } catch {
+        console.warn("[reality-catalog] Wikipedia cast page failed", {showTitle,seasonNumber,pageTitle:title});
         // One unavailable or malformed edition must not prevent other editions loading.
       }
     }
