@@ -67,3 +67,26 @@ Il lavoro non è concluso finché tutti e tre i giochi non sono nativi e funzion
 - Formula numerica delle penalità EXP di PokeConnections dopo il quarto errore.
 - Curve EXP per livello e catalogo/condizioni di sblocco di titoli, badge e cosmetici.
 - Dettaglio completo del sistema di battaglia (statistiche, mosse, abilità, status, AI e tie-break) e definizione precisa di come i tre tentativi ufficiali si applicano ai combattimenti.
+
+
+## Implementazione nativa – stato aggiornato
+
+### Motori e interfacce
+- Le route /pokemon/doku, /pokemon/connections e /pokemon/daily-red usano componenti React nativi; non incorporano iframe.
+- Pokédoku usa puzzle deterministici per data, griglia 3×3, autocomplete, scelta forma, divieto di duplicare specie e nove errori globali.
+- La rarità di Pokédoku usa il ranking mensile pubblico Smogon Gen 9 OU (chaos/gen9ou-0.json), memorizzato in cache. Il ranking è esterno e non usa dati o statistiche degli utenti Renqd. Se il provider non risponde, il punteggio di completamento ricade a 80 EXP.
+- PokéConnections ha archivio di sette giorni, allenamento casuale illimitato, suggerimento con evidenziazione del Pokémon e tempo registrato solo come statistica.
+- Daily Red usa @pkmn/sim (Pokémon Showdown) con regole Gen 9, lotta singola 6 contro 6, abilità, strumenti, cambi, PS, mosse e Teracristallizzazione. Le squadre sono curate per gli otto Allenatori e l'IA cambia comportamento in base alla difficoltà. Lo stato della battaglia è serializzato e firmato lato server, così può essere ripreso senza fidarsi dello stato modificabile dal browser.
+
+### Punteggi e progressione implementati
+- Pokédoku: 80–100 EXP. Il bonus rarità è calcolato dalla media dei rank delle nove specie, ponderato per l'accuratezza; formula 80 + round(20 × rarità_media × accuratezza), limitata a 80–100.
+- PokéConnections: 100 EXP meno 5 per ogni errore oltre il quarto, con minimo 80. Questa è la formula operativa scelta per tradurre la regola qualitativa "penalità progressiva dal quinto errore".
+- Daily Red: il primo incontro concluso è quello ufficiale; anche una sconfitta assegna EXP per il completamento, da 80 a 100 in base ai superstiti e alla vittoria. Gli altri due incontri sono tentativi non ufficiali. Il limite di tre è applicato anche dal database.
+- Il risultato giornaliero è idempotente per utente, modalità e data. I progressi vengono salvati sul backend.
+- Livello globale fino a 100, visibile nell'hub Pokémon e nel profilo.
+- Protezione streak condivisa: una sola protezione per settimana, consumata da una giornata saltata oppure da una sconfitta; una sconfitta dopo che la giornata è già stata qualificata da un altro gioco non azzera la serie.
+- Ricompense iniziali: titoli ai livelli 5/10/25/50/100, cosmetici ai livelli 10/25/50, badge per prima vittoria, streak 7/30 giorni e completamento dei tre giochi nella stessa giornata.
+- Classifiche giornaliere e settimanali: vittorie prima, poi EXP; per Connections gli spareggi considerano errori e suggerimenti, mentre il tempo medio è mostrato solo come statistica.
+
+### Note di rilascio
+Queste modifiche sono sul branch feat/pokemon-native-daily-games e nella PR draft #21. Non vanno considerate rilasciate finché la build preview, i test completi e l'intero flusso di gioco non sono stati verificati. Le soglie delle ricompense e la formula Connections sono scelte operative iniziali, documentate qui, non valori numerici forniti in precedenza.
