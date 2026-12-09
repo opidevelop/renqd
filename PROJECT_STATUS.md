@@ -177,3 +177,10 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - Buio/Acciaio disabilitati in Gen I; Folletto e Mega disabilitati nelle Gen I–V.
 - Le celle non applicabili mostrano l'icona Substitute e non entrano nella matrice persistita né nel conteggio delle selezioni.
 - Modifiche sul branch `fix/pokemon-ultimate-favourite-unavailable-categories`; build e verifica visuale da completare tramite preview.
+
+
+## Mobile dock follow-up — 2026-12-09
+- Applied a viewport-anchored centering override to the mobile dock.
+- Unified the expanded hub panel and bottom navigation backgrounds/borders to solid white.
+- Simplified active navigation styling to a single pale-orange icon surface, without a second colored outer container.
+- Production deployment requested; verify the result on a real mobile viewport after deployment.
