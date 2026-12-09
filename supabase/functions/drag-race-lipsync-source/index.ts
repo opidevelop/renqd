@@ -250,7 +250,7 @@ Deno.serve(async (request: Request) => {
   if (cacheReadError) return reply({ error: "Lipsync cache unavailable" }, 502);
   const cachedSeasonIds = new Set((persistedSeasons ?? []).map((item) => item.season_id));
   const cachedSeasons = seasons.filter((season) => cachedSeasonIds.has(season.id));
-  const uncachedSeasons = shuffle(seasons.filter((season) => !cachedSeasonIds.has(season.id))).slice(0, 5);
+  const uncachedSeasons = shuffle(seasons.filter((season) => !cachedSeasonIds.has(season.id))).slice(0, 12);
   const seasonsToRead = [...cachedSeasons, ...uncachedSeasons];
   for (const season of seasonsToRead) {
     const cast = (season.cast_ids ?? []).map((id) => queenById.get(id)).filter((queen): queen is QueenRow => Boolean(queen));
@@ -280,9 +280,9 @@ Deno.serve(async (request: Request) => {
   const songs: Candidate[] = [];
   const shuffledGroups = shuffle([...groups.values()])
     .filter((group) => !excluded.has(normalize(group.title + "|" + group.artist)))
-    .slice(0, Math.max(count * 12, 60));
-  for (let offset = 0; offset < shuffledGroups.length && songs.length < count; offset += 12) {
-    const batch = await Promise.all(shuffledGroups.slice(offset, offset + 12).map(async (group) => ({
+    .slice(0, Math.max(count * 12, 48));
+  for (let offset = 0; offset < shuffledGroups.length && songs.length < count; offset += 16) {
+    const batch = await Promise.all(shuffledGroups.slice(offset, offset + 16).map(async (group) => ({
       group,
       preview: await findPreview(group.title, group.artist).catch(() => null),
     })));
