@@ -35,9 +35,26 @@ const titleFromHref = (href: string) => {
 };
 const textOf = (html: string) => html.replace(/<(?:sup|style|script)\b[^>]*>[\s\S]*?<\/(?:sup|style|script)>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&#39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/\s+/g," ").trim();
 async function request<T>(url: URL): Promise<T> {
-  const response = await fetch(url,{headers:{Accept:"application/json", "User-Agent":USER_AGENT},cache:"no-store"});
-  if(!response.ok) throw new Error("Fandom returned "+response.status);
-  return response.json() as Promise<T>;
+  let lastError:unknown=null;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const response=await fetch(url,{
+        headers:{Accept:"application/json","User-Agent":USER_AGENT},
+        cache:"no-store",
+        signal:AbortSignal.timeout(12000),
+      });
+      if(!response.ok){
+        const error=new Error("Fandom returned "+response.status);
+        if(attempt===0&&(response.status===429||response.status>=500)){lastError=error;await new Promise(resolve=>setTimeout(resolve,300));continue;}
+        throw error;
+      }
+      return await response.json() as T;
+    }catch(error){
+      lastError=error;
+      if(attempt===0){await new Promise(resolve=>setTimeout(resolve,300));continue;}
+    }
+  }
+  throw lastError instanceof Error?lastError:new Error("Fandom request failed");
 }
 function validDomain(value: unknown): string | null {
   if(typeof value!=="string") return null;
@@ -55,7 +72,6 @@ async function resolveWiki(showTitle:string):Promise<FandomWiki|null>{
     }catch{/* Invalid mapping: continue with curated and community discovery. */}
   }
   const curated:Array<{pattern:RegExp;domain:string;name:string}>=[
-    {pattern:/^grande fratello(?: vip)?(?: italia)?$/,domain:"bigbrother.fandom.com",name:"Big Brother Wiki"},
     {pattern:/^(?:l )?isola(?: dei famosi)?$/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/isola dei famosi/,domain:"survivor.fandom.com",name:"Survivor Wiki"},
     {pattern:/the traitors/,domain:"thetraitors.fandom.com",name:"The Traitors Wiki"},
@@ -444,6 +460,10 @@ export async function searchFandomReality(query:string,page=1){
     hasMore:false,nextOffset:2,
   };
 }
+export function realitySeasonNumbersFromContestants(people:Array<{seasonNumbers:number[]}>){
+  return [...new Set(people.flatMap(person=>person.seasonNumbers))].filter(number=>Number.isSafeInteger(number)&&number>0).sort((a,b)=>a-b);
+}
+
 export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
   const domain=validDomain(payload.fandomDomain),showTitle=String(payload.showTitle??"").trim();
   if(!showTitle)throw new Error("Fandom reality selection is invalid");
@@ -516,7 +536,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
     console.warn("[reality-catalog] Wikipedia season fallback failed", {showTitle,error});
     return[];
   });
-  const wikipediaSeasons=[...new Set(wikipediaPeople.flatMap(person=>person.seasonNumbers))].filter(number=>Number.isSafeInteger(number)&&number>0).sort((a,b)=>a-b);
+  const wikipediaSeasons=realitySeasonNumbersFromContestants(wikipediaPeople);
   return wikipediaSeasons.map(number=>({
     id:"wikipedia:season:"+number,
     title:showTitle+" · Stagione "+number,
