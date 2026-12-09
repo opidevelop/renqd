@@ -49,28 +49,6 @@ export async function recordPokemonDailyResultAction(
   return { ok: true, data };
 }
 
-export async function recordPokemonDailyRedAttemptAction(
-  opponent: string,
-  result: "win" | "loss",
-  turns: number,
-  survivors: number,
-  faintedPokemon: string[],
-  details: Record<string, unknown>,
-) {
-  const { supabase, user } = await getClient();
-  if (!user) return { ok: false, error: "Devi accedere a Renqd." };
-  const { data, error } = await supabase.rpc("renqd_pokemon_record_daily_red_attempt", {
-    p_opponent: opponent, p_result: result, p_turns: turns, p_survivors: survivors,
-    p_fainted_pokemon: faintedPokemon, p_details: details,
-  });
-  if (error) return { ok: false, error: error.message };
-  revalidatePath("/pokemon");
-  revalidatePath("/profile");
-  revalidatePath("/profile/pokemon");
-  revalidatePath("/rankings");
-  return { ok: true, data: data as Record<string, unknown> };
-}
-
 export async function getPokemonDailyRedAttemptCountAction(challengeDate: string) {
   const { supabase, user } = await getClient();
   if (!user) return { ok: false, error: "Devi accedere a Renqd.", count: 0 };
