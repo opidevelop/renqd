@@ -41,13 +41,18 @@ export async function recordPokemonDailyResultAction(
   if (!user) return { ok: false, error: "Devi accedere a Renqd." };
   if(!completed)return {ok:false,error:"Il risultato giornaliero deve essere concluso."};
   if(!Number.isFinite(score)||score<0||score>100)return {ok:false,error:"Punteggio non valido."};
-  if(gameMode==="DOKU"&&score>0&&Number(details.correct)!==9)return {ok:false,error:"La griglia non risulta completata."};
+  if(gameMode==="DOKU"){
+    const won=Number(details.correct)===9;
+    if(won&&(score<80||score>100))return {ok:false,error:"Punteggio Pokédoku non valido."};
+    if(!won&&score!==0)return {ok:false,error:"Una griglia incompleta non assegna EXP."};
+  }
   if(gameMode==="CONNECTIONS"){
     const mistakes=Math.max(0,Number(details.mistakes??0));
     const groups=Math.max(0,Number(details.groups??0));
     if(mistakes>8||groups>4)return {ok:false,error:"Risultato Connections non valido."};
-    if(score>0&&(groups!==4||details.won!==true))return {ok:false,error:"I quattro gruppi non risultano completati."};
-    if(score>0&&score!==Math.max(80,100-Math.max(0,mistakes-4)*5))return {ok:false,error:"Punteggio Connections non coerente."};
+    const won=groups===4&&details.won===true;
+    if(won&&score!==Math.max(80,100-Math.max(0,mistakes-4)*5))return {ok:false,error:"Punteggio Connections non coerente."};
+    if(!won&&score!==0)return {ok:false,error:"Un puzzle incompleto non assegna EXP."};
   }
   const service=createServiceRoleClient();
   const { data, error } = await service.rpc("renqd_pokemon_record_daily_result_service", {
