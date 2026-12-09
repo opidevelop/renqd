@@ -217,6 +217,7 @@
 
 /* Pokémon activity stays inside its own card instead of stretching the profile. */
 .profile-pokemon-integrated .pokemon-profile-list{max-height:390px;overflow-y:auto;padding:2px 6px 2px 0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5d6ef transparent}
-.profile-pokemon-integrated .pokemon-profile-stats article.has-maestro-medal{padding-left:70px}
-.profile-pokemon-integrated .pokemon-profile-maestro-medal{left:15px;top:50%;width:40px;height:40px}
+.profile-pokemon-integrated .pokemon-profile-stats article.has-maestro-medal{padding:17px}
+.profile-pokemon-integrated .pokemon-profile-maestro-medal{left:auto;right:14px;top:14px;width:36px;height:36px;transform:none}
+.profile-pokemon-integrated .pokemon-profile-stats article.has-maestro-medal>span:not(.pokemon-profile-maestro-medal){min-height:34px;padding-right:42px;display:flex;align-items:center}
 @media(max-width:640px){.profile-pokemon-integrated .pokemon-profile-list{max-height:340px}}
