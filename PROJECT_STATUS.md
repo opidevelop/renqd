@@ -3,7 +3,8 @@
 > Snapshot documentale: 9 dicembre 2026.
 > Repository: https://github.com/opidevelop/renqd
 > Branch di riferimento: `main`
-> Commit applicativo: `99e03cb` — implementazione degli interventi Renqd/Soundcheck; successivo aggiornamento documentale in questo snapshot.
+> Commit applicativo: `99e03cb` — implementazione degli interventi Renqd/Soundcheck.
+> Commit di rilascio: `0b9a305` — regola deployment predefinito in produzione e rilascio Production.
 
 ## 1. Sintesi
 
@@ -84,7 +85,8 @@ Questi riferimenti descrivono commit presenti nella cronologia GitHub; non attes
 ### Vercel Production
 - L'ultimo rilascio Production esplicitamente documentato prima degli ultimi commit era `READY` sul commit `d09ebb60781f0f2d650aa9de1ad63ea2fea5d4d7` del 6 dicembre 2026.
 - La cronologia GitHub contiene commit applicativi successivi a quel rilascio.
-- Stato Production: nessun deployment avviato durante questa implementazione. `vercel.json` mantiene disabilitati i deployment Git automatici da `main`; il rilascio deve essere avviato manualmente dopo l'approvazione.
+- Stato Production: **In produzione** — deployment Vercel `dpl_7GUiaPiUa511EKokJJh4dPy3Esaw`, `READY`, commit `0b9a305ea41447e10b8873cec460bbd0cd00dced` (`main`).
+- Dominio `renqd.app` e alias `www.renqd.app` associati al deployment verificati; `https://renqd.app/` risponde HTTP 200.
 - Dominio di produzione documentato: https://renqd.app.
 
 Non considerare i commit successivi pubblicati in Production finché il deployment Vercel non è stato verificato.
@@ -100,7 +102,7 @@ La precedente documentazione segnalava inoltre una riconciliazione storica ancor
 - versioni registrate in `supabase_migrations.schema_migrations`;
 - schema, RPC, policy RLS, grants e trigger effettivamente attivi.
 
-È stata preparata una nuova migrazione Soundcheck per Top Fan e risposta testuale Hard; non è ancora applicata al database live. Non applicare migrazioni o modifiche al database sulla sola base di questo snapshot.
+La migrazione `20261209110000_soundcheck_topfan_hard_mode.sql` è stata applicata al progetto Supabase live il 9 dicembre 2026 e registrata come `20261209112954` (`soundcheck_topfan_hard_mode`). Verificata la presenza della colonna `private.soundcheck_participants.answer_attempts` e delle RPC `renqd_soundcheck_answer(uuid,text,text,numeric)`, `renqd_soundcheck_answer_text(uuid,text)` e `renqd_soundcheck_get_state(uuid)`, tutte `SECURITY DEFINER`.
 
 ## 7. Verifiche funzionali ancora da eseguire o riconfermare
 
@@ -142,7 +144,8 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 
 ### Stato del rilascio
 - Implementazione applicativa: pushata su `main` nel commit `99e03cb`; nessun branch aggiuntivo creato.
-- Preview Vercel: `READY` — https://renqd-lsehvhky3-opiteam.vercel.app — build Next.js completata.
-- Migrazione Supabase: validata eseguendo il DDL in una transazione conclusa con `ROLLBACK`; nessuna modifica persistente al database live. Da applicare al rilascio.
-- Verifica runtime: asset SVG della homepage servito con HTTP 200. Le pagine applicative richiedono autenticazione, quindi i flussi di gioco e la UI autenticata non sono stati verificati end-to-end in questa sessione.
-- Produzione: invariata; ultimo deployment Production noto sul commit `81e640f`. Rilascio in attesa di conferma esplicita dell'utente.
+- Regola operativa sui deployment: aggiornata in `PROJECT_DECISIONS.md` nel commit `0b9a305`. Per impostazione predefinita "deploy" significa produzione; Preview/staging solo su richiesta esplicita.
+- Migrazione Supabase: applicata al database live e verificata; versione registrata `20261209112954`.
+- Build Production Vercel: `READY`, deployment `dpl_7GUiaPiUa511EKokJJh4dPy3Esaw`, commit `0b9a305ea41447e10b8873cec460bbd0cd00dced`.
+- Verifica runtime: `https://renqd.app/` risponde HTTP 200; asset grafico Soundcheck `/images/banners/soundcheck/soundcheck-art.svg` risponde HTTP 200; `/soundcheck` risponde HTTP 200. Le interazioni autenticate e i flussi di gioco non sono stati collaudati end-to-end in questa sessione.
+- Produzione: aggiornata e associata a `renqd.app` e `www.renqd.app`.
