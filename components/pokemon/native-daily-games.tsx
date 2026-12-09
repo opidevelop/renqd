@@ -62,11 +62,12 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const puzzle = useMemo(() => generateConnectionsPuzzle(catalog,archiveDate,playMode==="TRAINING"?trainingSeed:undefined),[catalog,archiveDate,playMode,trainingSeed]);
   const [state,setState]=useState<ConnectionsState>(()=>createConnectionsState());
   const [selected,setSelected]=useState<number[]>([]);
+  const [hintedSpeciesId,setHintedSpeciesId]=useState<number|null>(null);
   const [notice,setNotice]=useState("");
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   useEffect(()=>{
-    let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setNotice("");setState(createConnectionsState());
+    let alive=true;recorded.current=false;setHydrated(false);setSelected([]);setHintedSpeciesId(null);setNotice("");setState(createConnectionsState());
     if(playMode==="TRAINING"){setHydrated(true);return()=>{alive=false;};}
     getPokemonDailyProgressAction("CONNECTIONS",archiveDate).then(r=>{
       if(!alive)return;
@@ -83,8 +84,8 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   },[hydrated,playMode,archiveDate,date,state]);
   const solved=new Set(state.solvedGroupIds);
   const removed=new Set(puzzle.groups.filter(g=>solved.has(g.id)).flatMap(g=>g.speciesIds));
-  function submit(){const result=submitConnectionsGuess(puzzle,state,selected);setState(result.state);setSelected([]);setNotice(result.correct?"Gruppo trovato: "+result.solvedGroup?.label:"Combinazione non corretta.");}
-  function hint(){const result=getConnectionsHint(puzzle,state,archiveDate+"-"+trainingSeed);setState(result.state);setNotice(result.speciesId?"Suggerimento: "+catalog.species.find(p=>p.id===result.speciesId)?.name+" appartiene a un gruppo non ancora risolto.":"Nessun suggerimento disponibile.");}
+  function submit(){const result=submitConnectionsGuess(puzzle,state,selected);setState(result.state);setSelected([]);setHintedSpeciesId(null);setNotice(result.correct?"Gruppo trovato: "+result.solvedGroup?.label:"Combinazione non corretta.");}
+  function hint(){const result=getConnectionsHint(puzzle,state,archiveDate+"-"+trainingSeed);setState(result.state);setHintedSpeciesId(result.speciesId??null);setNotice(result.speciesId?"Suggerimento: "+catalog.species.find(p=>p.id===result.speciesId)?.name+" appartiene a un gruppo non ancora risolto.":"Nessun suggerimento disponibile.");}
   const archiveDates=getConnectionsArchiveDates(date);
   const historical=playMode==="DAILY"&&archiveDate!==date;
   function startTraining(){setPlayMode("TRAINING");setTrainingSeed(Date.now().toString());}
@@ -94,7 +95,7 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
     <div className="native-game-mode-switch"><button className={playMode==="DAILY"?"is-active":""} onClick={()=>{setPlayMode("DAILY");setArchiveDate(date);}}>Sfida quotidiana</button><button className={playMode==="TRAINING"?"is-active":""} onClick={startTraining}>Allenamento</button></div>
     {playMode==="DAILY"&&<nav className="native-connections-archive" aria-label="Archivio degli ultimi sette giorni">{archiveDates.map(day=><button key={day} className={archiveDate===day?"is-active":""} onClick={()=>setArchiveDate(day)}>{day===date?"Oggi":new Date(day+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit"})}</button>)}</nav>}
     {playMode==="TRAINING"&&<div className="native-game-toolbar"><span>Puzzle casuali illimitati · nessun EXP o statistica ufficiale</span><button className="pokemon-favourite-secondary" onClick={newTraining}>Nuovo puzzle</button></div>}
-    <div className="native-connections-grid">{puzzle.tiles.filter(id=>!removed.has(id)).map(id=>{const p=catalog.species.find(x=>x.id===id);if(!p)return null;const active=selected.includes(id);return <button key={id} className={"native-connection-tile"+(active?" is-selected":"")} onClick={()=>setSelected(v=>active?v.filter(x=>x!==id):v.length<4?[...v,id]:v)} disabled={state.status!=="IN_PROGRESS"}><img src={p.spriteUrl} alt=""/><strong>{p.name}</strong></button>;})}</div>
+    <div className="native-connections-grid">{puzzle.tiles.filter(id=>!removed.has(id)).map(id=>{const p=catalog.species.find(x=>x.id===id);if(!p)return null;const active=selected.includes(id);return <button key={id} className={"native-connection-tile"+(active?" is-selected":"")+(hintedSpeciesId===id?" is-hinted":"")} onClick={()=>setSelected(v=>active?v.filter(x=>x!==id):v.length<4?[...v,id]:v)} disabled={state.status!=="IN_PROGRESS"}><img src={p.spriteUrl} alt=""/><strong>{p.name}</strong></button>;})}</div>
     <div className="native-game-toolbar"><span>{selected.length}/4 selezionati</span><button className="pokemon-favourite-primary" disabled={selected.length!==4||state.status!=="IN_PROGRESS"} onClick={submit}>Verifica</button><button className="pokemon-favourite-secondary" onClick={()=>setSelected([])}>Reset selezione</button><button className="pokemon-favourite-secondary" disabled={state.status!=="IN_PROGRESS"} onClick={hint}>Suggerimento</button></div>
     <div className="native-solved-groups">{puzzle.groups.filter(g=>solved.has(g.id)).map(g=><div key={g.id}><strong>{g.label}</strong><span>{g.speciesIds.map(id=>catalog.species.find(p=>p.id===id)?.name).join(" · ")}</span></div>)}</div>
     <div className="native-game-status" aria-live="polite">{notice||(state.status==="WON"?(playMode==="TRAINING"?"Puzzle completato! Allenamento senza EXP.":"Puzzle completato · "+scoreConnectionsCompletion(state)+" EXP"):state.status==="LOST"?"Hai raggiunto otto errori.":historical?"Archivio: le partite passate non assegnano EXP.":"I primi quattro errori non riducono l'EXP.")}</div>
