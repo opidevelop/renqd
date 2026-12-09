@@ -58,7 +58,9 @@ Questo documento contiene decisioni stabili e vincolanti a livello di progetto. 
 7. Il push su `main` non equivale all'autorizzazione al rilascio. Il deployment in produzione deve essere avviato soltanto dopo una conferma esplicita dell'utente, anche quando il push può attivare automaticamente pipeline o deployment Vercel: in tal caso occorre verificare e rispettare le protezioni/configurazioni disponibili, senza aggirarle.
 8. Il flusso operativo vincolante è: (a) ricezione delle richieste; (b) analisi, progettazione e validazione con l'utente; (c) implementazione autonoma e raggruppata di tutte le modifiche validate, evitando interruzioni o richieste di conferma durante l'elaborazione salvo blocchi reali o decisioni mancanti; (d) controlli e verifica del diff; (e) commit e push su `main`; (f) comunicazione all'utente dell'esito e della prontezza per il deployment; (g) deployment in produzione solo dopo esplicita autorizzazione dell'utente.
 9. L'obiettivo è ridurre i deployment non necessari raggruppando le modifiche correlate, senza sacrificare verifiche, sicurezza o possibilità di rollback.
-10. Non effettuare reset, clean, force-push o sovrascritture distruttive senza autorizzazione esplicita.
+10. **Ambiente di deployment predefinito:** quando l'utente chiede un "deploy" senza specificare l'ambiente, intende sempre il deployment in **produzione**. Non interpretare mai la parola "deploy" come richiesta di Preview.
+11. **Preview solo su richiesta esplicita:** è vietato avviare, creare o distribuire deployment Preview, staging o ambienti equivalenti, salvo richiesta esplicita dell'utente per quello specifico ambiente. Non usare Preview come passaggio automatico o preliminare al deploy in produzione.
+12. Non effettuare reset, clean, force-push o sovrascritture distruttive senza autorizzazione esplicita.
 11. Le informazioni non verificate devono essere indicate come tali, con la verifica necessaria per chiuderle.
 
 ## 7. Gestione delle decisioni
