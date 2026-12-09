@@ -93,10 +93,10 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
   const [collectionSelections, setCollectionSelections] = useState<Record<string,string[]>>({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK">(() => searchParams.get("section")==="pokemon"?"POKEMON":searchParams.get("section")==="drag-race"?"DRAG_RACE":searchParams.get("section")==="soundcheck"?"SOUNDCHECK":"RENQ");
+  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK">(() => searchParams.get("section")==="collections"?"COLLECTIONS":searchParams.get("section")==="pokemon"?"POKEMON":searchParams.get("section")==="drag-race"?"DRAG_RACE":searchParams.get("section")==="soundcheck"?"SOUNDCHECK":"RENQ");
   const profileTabFromQuery = (value:string|null):"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK" => value==="collections"?"COLLECTIONS":value==="pokemon"?"POKEMON":value==="drag-race"?"DRAG_RACE":value==="soundcheck"?"SOUNDCHECK":"RENQ";
   const profileTabToQuery = (value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK") => value.toLowerCase().replace("_","-");
-  useEffect(()=>{setActiveProfileTab(profileTabFromQuery(searchParams.get("section")));},[searchParams]);
+  useEffect(()=>{const section=searchParams.get("section");setActiveProfileTab(section==="collections"?"COLLECTIONS":section==="pokemon"?"POKEMON":section==="drag-race"?"DRAG_RACE":section==="soundcheck"?"SOUNDCHECK":"RENQ");},[searchParams]);
   const selectProfileTab=(value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
     setActiveProfileTab(value);
     router.replace("/profile?section="+profileTabToQuery(value),{scroll:false});

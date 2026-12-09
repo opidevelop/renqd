@@ -48,7 +48,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: soundcheckAchievementsData } = await supabase.rpc("renqd_soundcheck_get_profile_achievements", { p_username: profile.username });
   const soundcheckAchievements = (soundcheckAchievementsData ?? []) as Array<{code:string;unlockedAt:string}>;
   const { data: soundcheckStatsData } = await supabase.rpc("renqd_soundcheck_get_profile_stats", { p_username: profile.username });
-  const soundcheckStats = (soundcheckStatsData ?? {}) as NonNullable<Parameters<typeof SoundcheckProfileSection>[0]["stats"]>;
+  const soundcheckStats = soundcheckStatsData ? soundcheckStatsData as NonNullable<Parameters<typeof SoundcheckProfileSection>[0]["stats"]> : undefined;
   const { data: dragRaceStats } = await supabase.from("drag_race_user_stats").select("mode,franchise_code,games_started,games_completed,games_interrupted,queen_guessed_total,best_result,best_time_seconds,least_errors,least_hints,last_played_at").eq("user_id",profile.user_id).order("last_played_at",{ascending:false});
   const { data: collections } = await supabase.from("profile_collections").select("id,title,slug,description,banner_url,visibility,is_featured").eq("owner_id", profile.user_id).eq("visibility", "PUBLIC").order("is_featured", { ascending: false }).order("sort_order");
   const { data: rows } = await supabase.from("rankings").select("id,title,public_slug,mode,settings,completed_at,visibility,status,updated_at").eq("user_id", profile.user_id).eq("status", "COMPLETED").is("deleted_at",null).order("completed_at", { ascending: false });
