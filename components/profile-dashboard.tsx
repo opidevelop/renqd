@@ -94,11 +94,9 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const profileTabFromQuery = (value:string|null):"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK" => value==="collections"?"COLLECTIONS":value==="pokemon"?"POKEMON":value==="drag-race"?"DRAG_RACE":value==="soundcheck"?"SOUNDCHECK":"RENQ";
-  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK">(()=>profileTabFromQuery(searchParams.get("section")));
+  const activeProfileTab=profileTabFromQuery(searchParams.get("section"));
   const profileTabToQuery = (value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK") => value.toLowerCase().replace("_","-");
-  useEffect(()=>{setActiveProfileTab(profileTabFromQuery(searchParams.get("section")));},[searchParams]);
   const selectProfileTab=(value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
-    setActiveProfileTab(value);
     const nextUrl=new URL(window.location.href);
     nextUrl.searchParams.set("section",profileTabToQuery(value));
     window.history.replaceState(null,"",nextUrl);
