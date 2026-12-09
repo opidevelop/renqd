@@ -19,9 +19,10 @@ export default async function PokemonHubPage() {
   const { data } = user ? await supabase.from("pokemon_daily_completions")
     .select("game_mode").eq("user_id", user.id).eq("challenge_date", romeDate())
     .in("game_mode", ["DOKU", "CONNECTIONS", "DAILY_RED"]) : { data: [] };
-  const [{ data: experience }, { data: streak }] = await Promise.all([
+  const [{ data: experience }, { data: streak }, { data: rewards }] = await Promise.all([
     user ? supabase.from("pokemon_experience").select("total_xp").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("pokemon_player_streaks").select("current_streak,longest_streak").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("pokemon_user_rewards").select("reward_key,reward_kind").eq("user_id", user.id).order("unlocked_at", { ascending: true }) : Promise.resolve({ data: [] }),
   ]);
   const modes = ["DOKU", "CONNECTIONS", "DAILY_RED"] as const;
   const periods = ["daily", "weekly"] as const;
@@ -37,5 +38,5 @@ export default async function PokemonHubPage() {
   };
   const completed = new Set((data ?? []).map((row) => row.game_mode));
   return <PokemonHub dokuCompleted={completed.has("DOKU")} connectionsCompleted={completed.has("CONNECTIONS")} dailyRedCompleted={completed.has("DAILY_RED")}
-    totalXp={Number(experience?.total_xp ?? 0)} currentStreak={streak?.current_streak ?? 0} longestStreak={streak?.longest_streak ?? 0} leaderboards={leaderboards} />;
+    totalXp={Number(experience?.total_xp ?? 0)} currentStreak={streak?.current_streak ?? 0} longestStreak={streak?.longest_streak ?? 0} rewards={rewards??[]} leaderboards={leaderboards} />;
 }
