@@ -1575,3 +1575,36 @@
   .home-soundcheck-copy{padding-left:16px;padding-right:10px}
   .home-soundcheck-copy>strong{font-size:31px}
 }
+
+
+/* Mobile dock polish — centered hub panel, unified surface, single active state. */
+@media(max-width:680px){
+  .renqd-mobile-dock{width:min(92vw,420px)!important;margin-inline:auto!important}
+  .renqd-mobile-world-panel{
+    left:50%!important;right:auto!important;width:100%!important;
+    box-sizing:border-box!important;transform:translate(-50%,12px) scale(.97)!important;
+    background:rgba(255,255,255,.98)!important;
+    border-color:rgba(226,224,234,.95)!important;
+  }
+  .renqd-mobile-dock.is-expanded .renqd-mobile-world-panel{
+    transform:translate(-50%,0) scale(1)!important;
+  }
+  .platform-mobile-nav,.renqd-mobile-dock .platform-mobile-nav{
+    background:rgba(255,255,255,.98)!important;
+  }
+  .renqd-mobile-world-panel,.platform-mobile-nav{
+    backdrop-filter:blur(24px) saturate(180%);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+  }
+  .renqd-mobile-dock .mobile-nav-link.is-active{
+    background:transparent!important;
+    box-shadow:none!important;
+    color:#c65e00!important;
+  }
+  .renqd-mobile-dock .mobile-nav-link.is-active .mobile-nav-icon{
+    background:#fff0e2!important;
+    color:#c65e00!important;
+    box-shadow:none!important;
+    border-color:transparent!important;
+  }
+}

@@ -88,3 +88,10 @@ Ogni nuova decisione registrata deve riportare:
 - riferimento alla decisione precedente, se la sostituisce.
 
 Non inserire qui cronologie di commit, risultati di build, elenchi di bug aperti o descrizioni dettagliate delle singole feature: appartengono a `PROJECT_STATUS.md` o alla documentazione tecnica dedicata.
+
+
+## Pokémon — Ultimate Favourite: categorie non disponibili
+- Le celle relative a tipi o categorie non ancora introdotti nella generazione selezionata non sono selezionabili e mostrano il simbolo di Substitute con l'etichetta “Non disponibile”.
+- Regole temporali: Buio e Acciaio dalla Gen II; Folletto e Mega dalla Gen VI.
+- Substitute è un indicatore grafico derivato, non un Pokémon e non una selezione persistita nella matrice; non influisce sul conteggio né sulle scelte dei Preferiti Gen. e Assoluti.
+- Le categorie non disponibili restano invece selezionabili nelle righe di riepilogo dei Preferiti Assoluti quando esistono Pokémon candidati nelle generazioni successive.

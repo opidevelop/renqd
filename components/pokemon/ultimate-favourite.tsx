@@ -8,7 +8,7 @@ import { ArrowDownToLine, Check, LoaderCircle, Plus, Search, Share2, X } from "l
 import {
   FavouriteMatrix, FavouriteSelection, GENERATION_LABELS, POKEMON_TYPE_LABELS,
   POKEMON_TYPES, PokemonCatalog, PokemonForm, PokemonSpecies,
-  getPokemonCellKey, isPokemonCompatibleWithFavouriteCell, normalizePokemonName,
+  getPokemonCellKey, isPokemonCompatibleWithFavouriteCell, isPokemonFavouriteCellAvailable, normalizePokemonName,
 } from "@/lib/pokemon/catalog";
 import { saveUltimateFavouriteAction } from "@/app/(platform)/pokemon/ultimate-favourite/actions";
 import { getPokemonTypeIconUrl } from "@/lib/pokemon/type-icons";
@@ -30,6 +30,18 @@ function PokemonImage({ candidate, size = 48 }: { candidate: Candidate; size?: n
   return <img src={url} alt="" width={size} height={size} loading="lazy" onError={() => setFailed(true)} />;
 }
 
+function SubstituteIcon({ size = 38 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 64 64" fill="none">
+      <path d="M17 24c0-7 6-12 15-12s15 5 15 12v18c0 7-6 11-15 11s-15-4-15-11V24Z" fill="#D9B58D" stroke="#8C674B" strokeWidth="2.5"/>
+      <path d="M21 25c2-5 6-7 11-7s9 2 11 7" stroke="#F7E7D2" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M25 32h2m10 0h2" stroke="#5C4637" strokeWidth="3.5" strokeLinecap="round"/>
+      <path d="M27 42c3 2 7 2 10 0" stroke="#8C674B" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M13 24 8 19m43 5 5-5M13 43l-5 5m43-5 5 5" stroke="#B98D65" strokeWidth="3" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
 function Grid({
   catalog, matrix, onCell, readOnly = false,
 }: {
@@ -48,8 +60,14 @@ function Grid({
   const renderCell = (row: number, column: number, summary = false) => {
     const key = getPokemonCellKey(row, column);
     const candidate = selected(matrix[key]);
+    const unavailable = !isPokemonFavouriteCellAvailable(row, column);
     const name = candidate ? candidate.species.name + (candidate.form?.label ? " " + candidate.form.label : "") : "";
-    const body = candidate ? (
+    const body = unavailable ? (
+      <>
+        <span className="pokemon-favourite-card-art is-substitute"><SubstituteIcon size={summary ? 44 : 52} /></span>
+        <span className="pokemon-favourite-card-copy"><strong>Non disponibile</strong><small>Categoria non presente</small></span>
+      </>
+    ) : candidate ? (
       <>
         <span className="pokemon-favourite-card-art"><PokemonImage candidate={candidate} size={summary ? 58 : 76} /></span>
         <span className="pokemon-favourite-card-copy"><strong>{name}</strong><small>#{candidate.species.id.toString().padStart(4, "0")}</small></span>
@@ -60,12 +78,12 @@ function Grid({
         <span className="pokemon-favourite-card-copy"><strong>{summary ? "Da scegliere" : "Scegli Pokémon"}</strong><small>Seleziona un Pokémon</small></span>
       </>
     );
-    const className = "pokemon-favourite-choice-card" + (candidate ? " is-filled" : "") + (summary ? " is-summary" : "") + (row === 9 && column === 21 ? " is-ultimate" : "");
+    const className = "pokemon-favourite-choice-card" + (candidate ? " is-filled" : "") + (unavailable ? " is-unavailable" : "") + (summary ? " is-summary" : "") + (row === 9 && column === 21 ? " is-ultimate" : "");
     return readOnly ? (
       <div className={className} key={key} aria-label={labelForCell(row, column)}>{body}</div>
     ) : (
-      <button type="button" className={className} key={key} onClick={() => onCell?.(row, column)}
-        aria-label={labelForCell(row, column) + (candidate ? ": " + name : ", seleziona un Pokémon")}>
+      <button type="button" className={className} key={key} disabled={unavailable} onClick={() => onCell?.(row, column)}
+        aria-label={labelForCell(row, column) + (unavailable ? ": categoria non disponibile in questa generazione" : candidate ? ": " + name : ", seleziona un Pokémon")}>
         {body}
       </button>
     );
@@ -281,8 +299,10 @@ export function UltimateFavouriteEditor({
                   const image = form?.artworkUrl ?? species?.artworkUrl;
                   return <article className={"pokemon-favourite-export-cell" + (species ? " is-filled" : "")} key={category + "-" + column}>
                     <small>{row === 9 && column === 21 ? "Preferito assoluto" : row === 9 ? "Preferito · " + category : category}</small>
-                    {image ? <img src={image} alt="" crossOrigin="anonymous" loading="eager"/> : <span className="pokemon-favourite-export-empty">—</span>}
-                    <strong>{name}</strong>
+                    {!isPokemonFavouriteCellAvailable(row, column)
+                      ? <span className="pokemon-favourite-export-substitute"><SubstituteIcon size={30}/><strong>Non disponibile</strong></span>
+                      : image ? <img src={image} alt="" crossOrigin="anonymous" loading="eager"/> : <span className="pokemon-favourite-export-empty">—</span>}
+                    {isPokemonFavouriteCellAvailable(row, column) && <strong>{name}</strong>}
                     {species && <em>#{String(species.id).padStart(4, "0")}</em>}
                   </article>;
                 })}
