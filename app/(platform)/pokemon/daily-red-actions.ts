@@ -57,6 +57,9 @@ async function saveToken(supabase: Awaited<ReturnType<typeof createClient>>, dat
   });
   if(error) throw new Error(error.message);
 }
+function trimBattleLog(battle: Battle) {
+  if(battle.log.length>80)battle.log.splice(0,battle.log.length-80);
+}
 function restoreBattle(payload: BattleTokenPayload) {
   const battle=Battle.fromJSON(payload.battle as never);
   const trainer=getDailyRedTrainer(payload.date);
@@ -89,6 +92,7 @@ export async function startDailyRedBattleAction(date: string, forceNew = false) 
       }
     }
     const {battle,trainer}=createDailyRedBattle(date);
+    trimBattleLog(battle);
     const payload:BattleTokenPayload={userId:user.id,date,trainerId:trainer.id,battle:battle.toJSON(),attemptRecorded:false};
     const token=sign(payload);
     await saveToken(supabase,date,token,false);
@@ -140,6 +144,7 @@ export async function playDailyRedTurnAction(token: string, choice: PlayerChoice
       revalidatePath("/pokemon");revalidatePath("/profile");revalidatePath("/profile/pokemon");revalidatePath("/rankings");
       attemptRecorded=true;
     }
+    trimBattleLog(battle);
     const nextPayload:BattleTokenPayload={...payload,battle:battle.toJSON(),attemptRecorded};
     const nextToken=sign(nextPayload);
     await saveToken(supabase,payload.date,nextToken,attemptRecorded);
