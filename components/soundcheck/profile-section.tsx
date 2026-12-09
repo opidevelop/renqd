@@ -1,5 +1,3 @@
-"use client";
-
 import { Award, Crown, Music2, Trophy } from "lucide-react";
 
 type BadgeItem = { artistId: string; artistName: string; tier: string; score: number; matchesPlayed: number };
