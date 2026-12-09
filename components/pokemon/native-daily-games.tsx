@@ -29,7 +29,7 @@ function Doku({ catalog, date }: { catalog: PokemonCatalog; date: string }) {
   const [notice, setNotice] = useState("");
   const results = useMemo(() => searchPokemonSpecies(catalog.species, query, 8), [catalog, query]);
   const chosen = results.find(p => normalizePokemonName(p.name) === normalizePokemonName(query) || normalizePokemonName(p.nameEn) === normalizePokemonName(query));
-  const score = scoreDokuCompletion(state, {}, catalog.species.length);
+  const score = scoreDokuCompletion(state, popularity, popularitySnapshotSize);
   function confirm(pokemon: PokemonSpecies) {
     if (!cell) return;
     const result = submitDokuAnswer(catalog, puzzle, state, cell[0], cell[1], { speciesId: pokemon.id, formId: form ? Number(form) : null });
@@ -53,6 +53,9 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const [state,setState]=useState<ConnectionsState>(()=>createConnectionsState());
   const [selected,setSelected]=useState<number[]>([]);
   const [notice,setNotice]=useState("");
+  const [popularity,setPopularity]=useState<Record<number,number>>({});
+  const [popularitySnapshotSize,setPopularitySnapshotSize]=useState(0);
+  const [popularityLoaded,setPopularityLoaded]=useState(false);
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   useEffect(()=>{
