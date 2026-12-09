@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run pokemon:native:verify && npm run pokemon:connections:verify && next build",
     "start": "next start",
     "lint": "eslint",
     "pokemon:catalog:sync": "node scripts/sync-pokemon-catalog.mjs",
