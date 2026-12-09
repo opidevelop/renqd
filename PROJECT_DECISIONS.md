@@ -63,7 +63,22 @@ Questo documento contiene decisioni stabili e vincolanti a livello di progetto. 
 12. Non effettuare reset, clean, force-push o sovrascritture distruttive senza autorizzazione esplicita.
 11. Le informazioni non verificate devono essere indicate come tali, con la verifica necessaria per chiuderle.
 
-## 7. Gestione delle decisioni
+
+
+## 8. Navigazione mobile — 9 dicembre 2026
+
+- **Ambito:** shell globale della piattaforma, esclusivamente viewport mobile (fino a 680px).
+- **Decisione:** la navigazione mobile standard è composta da cinque controlli icon-only e in questo ordine: Home (`/home`), Scopri (`/explore`), selettore centrale dei mondi, Attività (`/inbox`), Profilo (`/profile`). Le icone non hanno etichette visibili; mantengono nomi accessibili tramite `aria-label` e titolo.
+- **Selettore mondi:** il pulsante centrale con icona `+` apre e chiude un pannello visivamente integrato nella stessa dock. Il pannello offre esclusivamente Crea un Renq (`/create`), Pokémon (`/pokemon`), Drag Race (`/drag-race`) e Soundcheck (`/soundcheck`). Il `+` ruota con feedback di apertura; selezionare una destinazione chiude il pannello.
+- **Perimetro delle rotte:** nuove pagine e nuove funzionalità non entrano automaticamente nella barra mobile. L'unica eccezione è la creazione di un nuovo mondo, che deve essere aggiunto al selettore centrale mediante aggiornamento esplicito di `worldNav`. Le pagine secondarie dei mondi non diventano voci autonome.
+- **Posizionamento:** la dock è fissa al fondo della viewport, centrata, con rispetto della safe area; il livello visivo è superiore al contenuto applicativo e ai componenti flottanti ordinari. Il contenuto della pagina mantiene spazio inferiore per non essere coperto.
+- **Feedback:** destinazione attiva evidenziata da una superficie morbida; pressione con scala breve; icone con micro-spostamento; apertura del selettore con transizione di elevazione/opacità; il pulsante centrale ruota di 45°. Le animazioni rispettano `prefers-reduced-motion`.
+- **Coerenza visiva:** forma flottante chiara, effetto vetro leggero, bordi morbidi e colori di stato presi dalla palette Renqd. Le reference fornite il 9 dicembre 2026 definiscono la composizione e il trattamento dei controlli, non la palette.
+- **Accessibilità:** ogni pulsante è raggiungibile da tastiera, ha nome accessibile, stato `aria-expanded`/`aria-current` e il selettore è chiudibile con Escape e click esterno.
+- **Regola di manutenzione:** la navigazione mobile è centralizzata in `PlatformShell`; evitare nuovi menu paralleli o selettori CSS sovrapposti. La sidebar desktop resta indipendente.
+- **Sostituzione:** questa decisione sostituisce le precedenti regole e le implementazioni del menu mobile a cinque/six voci con etichette testuali e pulsante Crea che naviga direttamente. Eventuali voci storiche non documentate non devono essere ricreate.
+
+## 9. Gestione delle decisioni
 
 Ogni nuova decisione registrata deve riportare:
 - data di approvazione;
