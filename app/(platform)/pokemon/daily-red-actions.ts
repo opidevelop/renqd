@@ -116,7 +116,7 @@ export async function playDailyRedTurnAction(token: string, choice: PlayerChoice
       battle.choose("p1","switch "+(choice.index+1));
     }
     const aiChoice=chooseDailyRedAiMove(battle,trainer);
-    if(aiChoice&&battle.p2.requestState!=="wait") battle.choose("p2",aiChoice);
+    if(aiChoice) battle.choose("p2",aiChoice);
     let result:Record<string,unknown>|null=null;
     let attemptRecorded=payload.attemptRecorded;
     if(battle.ended&&!attemptRecorded){
