@@ -1,0 +1,79 @@
+create or replace function public.renqd_soundcheck_get_profile_stats(p_username text)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_user uuid := auth.uid();
+  v_target uuid;
+  v_private boolean;
+  v_follow boolean := false;
+  v_modes jsonb;
+  v_genres jsonb;
+  v_results jsonb;
+begin
+  if v_user is null or not private.is_approved_user() then
+    raise exception 'Account non autorizzato' using errcode = '42501';
+  end if;
+
+  select pp.user_id, coalesce(pp.is_private, false)
+    into v_target, v_private
+  from public.public_profiles pp
+  join public.profiles p on p.id = pp.user_id and p.status = 'APPROVED'
+  where lower(pp.username) = lower(trim(p_username));
+
+  if v_target is null then
+    raise exception 'Profilo non disponibile' using errcode = 'P0002';
+  end if;
+
+  if v_private and v_target <> v_user then
+    select exists (
+      select 1 from public.user_follows uf
+      where uf.follower_id = v_user
+        and uf.followed_id = v_target
+        and uf.status = 'ACCEPTED'
+    ) into v_follow;
+    if not v_follow then
+      raise exception 'Profilo non accessibile' using errcode = '42501';
+    end if;
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'mode', mode, 'matchesPlayed', matches_played, 'totalScore', total_score,
+    'bestScore', best_score, 'correct', correct_count, 'wrong', wrong_count,
+    'skipped', skipped_count, 'bestCombo', best_combo
+  ) order by mode), '[]'::jsonb)
+  into v_modes
+  from private.soundcheck_user_stats where user_id = v_target;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'genre', genre, 'matchesSelected', matches_selected
+  ) order by matches_selected desc, genre), '[]'::jsonb)
+  into v_genres
+  from private.soundcheck_favourite_genres where user_id = v_target;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', id, 'mode', mode, 'gameType', game_type, 'score', score,
+    'correct', correct_count, 'wrong', wrong_count, 'skipped', skipped_count,
+    'bestCombo', best_combo, 'normalizedScore', normalized_score,
+    'tier', tier, 'createdAt', created_at
+  ) order by created_at desc), '[]'::jsonb)
+  into v_results
+  from (
+    select * from private.soundcheck_results
+    where user_id = v_target
+    order by created_at desc
+    limit 20
+  ) recent;
+
+  return jsonb_build_object(
+    'modes', v_modes,
+    'favouriteGenres', v_genres,
+    'recentResults', v_results
+  );
+end;
+$function$;
+
+revoke all on function public.renqd_soundcheck_get_profile_stats(text) from public, anon;
+grant execute on function public.renqd_soundcheck_get_profile_stats(text) to authenticated;

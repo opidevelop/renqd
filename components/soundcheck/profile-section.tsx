@@ -27,6 +27,7 @@ export function SoundcheckProfileSection({ badges, unlockedAchievements, stats, 
   const correct = modes.reduce((sum,item)=>sum+Number(item.correct),0);
   const combo = Math.max(0,...modes.map(item=>Number(item.bestCombo)));
   const unlocked = new Map(unlockedAchievements.map(item=>[item.code,item]));
+  const visibleAchievements = Object.entries(achievements).filter(([code])=>!publicView || unlocked.has(code));
   return <section className="profile-hub-section profile-hub-soundcheck" data-hub="soundcheck">
     <header className="profile-hub-intro">
       <div><span className="profile-hub-eyebrow">HUB 04 · MUSICA</span><h2>Soundcheck</h2><p>La tua collezione musicale, i tuoi artisti e i traguardi conquistati.</p></div>
@@ -41,7 +42,7 @@ export function SoundcheckProfileSection({ badges, unlockedAchievements, stats, 
     </section>
     <section className="profile-hub-panel">
       <div className="profile-hub-panel-heading"><div><span>TRAGUARDI</span><h3>Achievement</h3></div><Award size={19}/></div>
-      <div className="profile-hub-achievement-grid">{Object.entries(achievements).map(([code,item])=>{const earned=unlocked.get(code);return <article className={earned?"is-unlocked":"is-locked"} key={code}><span><Trophy size={15}/></span><div><strong>{item.name}</strong><small>{item.description}</small>{earned&&<time>{new Date(earned.unlockedAt).toLocaleDateString("it-IT")}</time>}</div></article>;})}</div>
+      <div className="profile-hub-achievement-grid">{visibleAchievements.map(([code,item])=>{const earned=unlocked.get(code);return <article className={earned?"is-unlocked":"is-locked"} key={code}><span><Trophy size={15}/></span><div><strong>{item.name}</strong><small>{item.description}</small>{earned&&<time>{new Date(earned.unlockedAt).toLocaleDateString("it-IT")}</time>}</div></article>;})}</div>
     </section>
     {stats?.favouriteGenres?.length ? <section className="profile-hub-panel"><div className="profile-hub-panel-heading"><div><span>ASCOLTI E PREFERENZE</span><h3>Generi preferiti</h3></div><Music2 size={19}/></div><div className="profile-hub-chip-list">{stats.favouriteGenres.map(item=><span key={item.genre}>{item.genre}<small>{item.matchesSelected}</small></span>)}</div></section> : null}
     {stats?.recentResults?.length ? <section className="profile-hub-panel"><div className="profile-hub-panel-heading"><div><span>ATTIVITÀ</span><h3>Ultime partite</h3></div></div><div className="profile-hub-results">{stats.recentResults.map(item=><article key={item.id}><div><strong>{item.mode==="TOP_FAN"?"Top Fan":"Guess the Song"} · {item.gameType==="SOLO"?"Solo":item.gameType==="BATTLE_ROYALE"?"Battle Royale":"Parallel Play"}</strong><small>{new Date(item.createdAt).toLocaleDateString("it-IT")} · {item.correct} corrette · {item.wrong} errori · combo ×{item.bestCombo}</small></div><b>{Number(item.score).toLocaleString("it-IT")} pt</b></article>)}</div></section> : null}
