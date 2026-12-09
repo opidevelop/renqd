@@ -149,3 +149,14 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - Build Production Vercel: `READY`, deployment `dpl_7GUiaPiUa511EKokJJh4dPy3Esaw`, commit `0b9a305ea41447e10b8873cec460bbd0cd00dced`.
 - Verifica runtime: `https://renqd.app/` risponde HTTP 200; asset grafico Soundcheck `/images/banners/soundcheck/soundcheck-art.svg` risponde HTTP 200; `/soundcheck` risponde HTTP 200. Le interazioni autenticate e i flussi di gioco non sono stati collaudati end-to-end in questa sessione.
 - Produzione: aggiornata e associata a `renqd.app` e `www.renqd.app`.
+
+
+## 10. Reset e ricostruzione navigazione mobile — 9 dicembre 2026
+
+- **Stato:** Implementato nel repository, da verificare con build e collaudo responsive.
+- **Ambito:** `components/platform-shell.tsx` e `app/(platform)/platform.css`.
+- **Modifica:** sostituita la navigazione mobile con dock icon-only a cinque posizioni e selettore integrato per Crea un Renq, Pokémon, Drag Race e Soundcheck. La navigazione desktop e i menu profilo/notifiche restano separati.
+- **Interazioni:** attivazione corrente evidenziata; pressione con feedback; pulsante + animato; pannello con apertura/chiusura; chiusura con Escape, click esterno o selezione.
+- **Stili:** aggiunta una nuova base CSS per dock, safe area, responsive e movimento ridotto; gli override storici sovrapposti che riguardano il vecchio menu restano da ripulire.
+- **Documentazione:** decisione approvata aggiunta a `PROJECT_DECISIONS.md`; decisione precedente registrata nell'archivio.
+- **Test:** non ancora eseguiti in questa annotazione.
