@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FranchiseBanner } from "@/components/franchise-banner";
 import { PokemonProgressSummary } from "@/components/pokemon/progress-summary";
+import { PokemonDailyLeaderboards, type PokemonDailyLeaderboardsProps } from "@/components/pokemon/daily-leaderboards";
 import { ArrowUpRight, Check, Circle, Crown, Grid3X3, Puzzle, Sparkles, Swords } from "lucide-react";
 
 const modes = [
@@ -11,7 +12,7 @@ const modes = [
   { href: "/pokemon/daily-red", title: "Daily Red", subtitle: "Una battaglia quotidiana contro un Allenatore", icon: Swords, status: "SFIDA GIORNALIERA", accent: "daily" },
 ];
 
-export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted, totalXp, currentStreak, longestStreak }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean; totalXp: number; currentStreak: number; longestStreak: number }) {
+export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedCompleted, totalXp, currentStreak, longestStreak, leaderboards }: { dokuCompleted: boolean; connectionsCompleted: boolean; dailyRedCompleted: boolean; totalXp: number; currentStreak: number; longestStreak: number; leaderboards: PokemonDailyLeaderboardsProps["boards"] }) {
   return (
     <main className="pokemon-hub">
       <FranchiseBanner bannerId="pokemon-hub" theme="pokemon" background="/images/banners/pokemon/pokemon_2.webp" title={<>Pokémon, <em>il tuo universo.</em></>} description="Colleziona preferenze, mettiti alla prova e affronta le sfide quotidiane." characters={[{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png"},{src:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"}]} />
@@ -37,6 +38,7 @@ export function PokemonHub({ dokuCompleted, connectionsCompleted, dailyRedComple
           })}
         </div>
       </section>
+      <PokemonDailyLeaderboards boards={leaderboards} />
     </main>
   );
 }
