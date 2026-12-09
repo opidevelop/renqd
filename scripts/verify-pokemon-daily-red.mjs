@@ -12,9 +12,16 @@ for (let day = 1; day <= 8; day += 1) {
   const playerMoves = battle.p1.activeRequest?.active?.[0]?.moves ?? [];
   assert.ok(playerMoves.length > 0, "player must receive legal moves");
   assert.ok(battle.p1.activeRequest?.active?.[0]?.canTerastallize, "player must have Terastallization available");
-  battle.choose("p1", "move 1");
-  const aiMove = chooseDailyRedAiMove(battle, trainer);
-  if (aiMove) battle.choose("p2", aiMove);
+  for (let turn = 0; turn < 5 && !battle.ended; turn += 1) {
+    if (battle.p1.requestState === "switch") {
+      const next = battle.p1.pokemon.findIndex((pokemon) => pokemon.hp > 0 && !pokemon.isActive);
+      if (next >= 0) battle.choose("p1", "switch " + (next + 1));
+    } else if (battle.p1.requestState === "move") {
+      battle.choose("p1", "move 1");
+    }
+    const aiMove = chooseDailyRedAiMove(battle, trainer);
+    if (aiMove) battle.choose("p2", aiMove);
+  }
   assert.ok(battle.turn >= 1, "battle turn must advance");
   const restored = Battle.fromJSON(battle.toJSON());
   assert.equal(restored.turn, battle.turn, "battle state must survive serialization");
