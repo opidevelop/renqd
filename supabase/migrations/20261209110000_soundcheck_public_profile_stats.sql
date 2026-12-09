@@ -27,6 +27,10 @@ begin
     raise exception 'Profilo non disponibile' using errcode = 'P0002';
   end if;
 
+  if v_target <> v_user and private.is_user_blocked_with(v_target) then
+    raise exception 'Profilo non accessibile' using errcode = '42501';
+  end if;
+
   if v_private and v_target <> v_user then
     select exists (
       select 1 from public.user_follows uf

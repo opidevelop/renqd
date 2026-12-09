@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -100,6 +100,15 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
   const selectProfileTab=(value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
     setActiveProfileTab(value);
     router.replace("/profile?section="+profileTabToQuery(value),{scroll:false});
+  };
+  const handleProfileTabKeyDown=(event:KeyboardEvent<HTMLButtonElement>,current:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
+    if(event.key!=="ArrowRight"&&event.key!=="ArrowLeft"&&event.key!=="Home"&&event.key!=="End")return;
+    event.preventDefault();
+    const tabs=["COLLECTIONS","RENQ","POKEMON","DRAG_RACE","SOUNDCHECK"] as const;
+    const index=tabs.indexOf(current);
+    const next=event.key==="Home"?tabs[0]:event.key==="End"?tabs[tabs.length-1]:tabs[(index+(event.key==="ArrowRight"?1:tabs.length-1))%tabs.length];
+    selectProfileTab(next);
+    document.getElementById("profile-tab-"+profileTabToQuery(next))?.focus();
   };
   const [renqPage,setRenqPage]=useState(1);
   const renqPageSize=6;
@@ -321,11 +330,11 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
     </section>
 
     <nav className="profile-content-tabs" aria-label="Sezioni del profilo" role="tablist">
-      <button id="profile-tab-collections" type="button" role="tab" aria-controls="profile-panel-collections" aria-selected={activeProfileTab==="COLLECTIONS"} tabIndex={activeProfileTab==="COLLECTIONS"?0:-1} className={activeProfileTab==="COLLECTIONS"?"is-active":""} onClick={()=>selectProfileTab("COLLECTIONS")}><FolderPlus size={15}/> Collezioni</button>
-      <button id="profile-tab-renq" type="button" role="tab" aria-controls="profile-panel-renq" aria-selected={activeProfileTab==="RENQ"} tabIndex={activeProfileTab==="RENQ"?0:-1} className={activeProfileTab==="RENQ"?"is-active":""} onClick={()=>selectProfileTab("RENQ")}><Trophy size={15}/> Renq</button>
-      <button id="profile-tab-pokemon" type="button" role="tab" aria-controls="profile-panel-pokemon" aria-selected={activeProfileTab==="POKEMON"} tabIndex={activeProfileTab==="POKEMON"?0:-1} className={activeProfileTab==="POKEMON"?"is-active":""} onClick={()=>selectProfileTab("POKEMON")}><Gamepad2 size={15}/> Pokémon</button>
-      <button id="profile-tab-drag-race" type="button" role="tab" aria-controls="profile-panel-drag-race" aria-selected={activeProfileTab==="DRAG_RACE"} tabIndex={activeProfileTab==="DRAG_RACE"?0:-1} className={activeProfileTab==="DRAG_RACE"?"is-active":""} onClick={()=>selectProfileTab("DRAG_RACE")}><Sparkles size={15}/> Drag Race</button>
-      <button id="profile-tab-soundcheck" type="button" role="tab" aria-controls="profile-panel-soundcheck" aria-selected={activeProfileTab==="SOUNDCHECK"} tabIndex={activeProfileTab==="SOUNDCHECK"?0:-1} className={activeProfileTab==="SOUNDCHECK"?"is-active":""} onClick={()=>selectProfileTab("SOUNDCHECK")}><Music2 size={15}/> Soundcheck</button>
+      <button id="profile-tab-collections" type="button" role="tab" aria-controls="profile-panel-collections" aria-selected={activeProfileTab==="COLLECTIONS"} tabIndex={activeProfileTab==="COLLECTIONS"?0:-1} className={activeProfileTab==="COLLECTIONS"?"is-active":""} onClick={()=>selectProfileTab("COLLECTIONS")} onKeyDown={event=>handleProfileTabKeyDown(event,"COLLECTIONS")}><FolderPlus size={15}/> Collezioni</button>
+      <button id="profile-tab-renq" type="button" role="tab" aria-controls="profile-panel-renq" aria-selected={activeProfileTab==="RENQ"} tabIndex={activeProfileTab==="RENQ"?0:-1} className={activeProfileTab==="RENQ"?"is-active":""} onClick={()=>selectProfileTab("RENQ")} onKeyDown={event=>handleProfileTabKeyDown(event,"RENQ")}><Trophy size={15}/> Renq</button>
+      <button id="profile-tab-pokemon" type="button" role="tab" aria-controls="profile-panel-pokemon" aria-selected={activeProfileTab==="POKEMON"} tabIndex={activeProfileTab==="POKEMON"?0:-1} className={activeProfileTab==="POKEMON"?"is-active":""} onClick={()=>selectProfileTab("POKEMON")} onKeyDown={event=>handleProfileTabKeyDown(event,"POKEMON")}><Gamepad2 size={15}/> Pokémon</button>
+      <button id="profile-tab-drag-race" type="button" role="tab" aria-controls="profile-panel-drag-race" aria-selected={activeProfileTab==="DRAG_RACE"} tabIndex={activeProfileTab==="DRAG_RACE"?0:-1} className={activeProfileTab==="DRAG_RACE"?"is-active":""} onClick={()=>selectProfileTab("DRAG_RACE")} onKeyDown={event=>handleProfileTabKeyDown(event,"DRAG_RACE")}><Sparkles size={15}/> Drag Race</button>
+      <button id="profile-tab-soundcheck" type="button" role="tab" aria-controls="profile-panel-soundcheck" aria-selected={activeProfileTab==="SOUNDCHECK"} tabIndex={activeProfileTab==="SOUNDCHECK"?0:-1} className={activeProfileTab==="SOUNDCHECK"?"is-active":""} onClick={()=>selectProfileTab("SOUNDCHECK")} onKeyDown={event=>handleProfileTabKeyDown(event,"SOUNDCHECK")}><Music2 size={15}/> Soundcheck</button>
     </nav>
 
     {profileEditorOpen && <section id="profile-editor-panel" className="profile-editor-panel">
