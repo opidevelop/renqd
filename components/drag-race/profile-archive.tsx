@@ -60,7 +60,14 @@ export function DragRaceProfileArchive({username,stats,sessions,results,savedSea
 
 
  return <section className="dra-profile-archive">
-  <header className="dra-profile-heading"><div><span>IL TUO PERCORSO</span><h2>Drag Race</h2><p>Statistiche personali, obiettivi e cronologia delle tue partite.</p></div><Link href="/drag-race"><ArrowUpRight size={15}/> Apri Drag Race</Link></header>
+  <header className="dra-profile-heading">
+   <div className="dra-profile-heading-main">
+    <div className="dra-profile-heading-kicker"><span>IL TUO PERCORSO</span><i>PERSONAL ARCHIVE</i></div>
+    <h2>Drag Race<span>.</span></h2>
+    <p>Il tuo percorso nella Werk Room: risultati, traguardi e ogni partita che hai giocato.</p>
+   </div>
+   <Link href="/drag-race"><span>ESPLORA L’HUB</span><ArrowUpRight size={16}/></Link>
+  </header>
   <DragRacePreferencesPanel/>
   <div className="dra-profile-history-tools"><span>La cancellazione della cronologia aggiorna anche statistiche e classifiche.</span><button type="button" disabled={deleting!==null} onClick={()=>void removeHistory()}><Trash2 size={13}/>{deleting==="ALL"?"Eliminazione…":"Elimina tutta la cronologia"}</button></div>
   <RateAQueenProfileList items={rateAQueenRankings}/>

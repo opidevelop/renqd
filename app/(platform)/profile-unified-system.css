@@ -180,3 +180,44 @@
   .profile-drag-race-integrated .dra-profile-history-actions{justify-content:flex-start}
   .profile-drag-race-integrated .dra-profile-history-tools{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Profile navigation: keep hub changes local, immediate and softly animated. */
+.profile-tab-transition{min-width:0;animation:profile-tab-arrive .24s cubic-bezier(.2,.75,.25,1) both;transform-origin:top center}
+@keyframes profile-tab-arrive{from{opacity:0;transform:translateY(9px) scale(.995);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.profile-renq-panel{display:grid;gap:22px;min-width:0}
+.profile-renq-panel>.profile-renqs-section+.profile-renqs-section{margin-top:0}
+@media(prefers-reduced-motion:reduce){.profile-tab-transition{animation:none!important}}
+
+/* Drag Race archive: a distinct editorial hero and bounded internal lists. */
+.profile-drag-race-integrated .dra-profile-heading{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:188px;overflow:hidden;padding:clamp(22px,3.5vw,36px);border:1px solid #ead3dc;border-radius:22px;background:radial-gradient(ellipse at 82% 18%,rgba(255,218,231,.95),transparent 38%),linear-gradient(125deg,#321a29 0%,#6e2949 58%,#a54d70 100%);box-shadow:0 16px 36px rgba(90,35,60,.13)}
+.profile-drag-race-integrated .dra-profile-heading:after{position:absolute;z-index:-1;right:9%;top:-82px;width:250px;height:250px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 52px #ffffff06;content:""}
+.profile-drag-race-integrated .dra-profile-heading-main{position:relative;z-index:1;max-width:620px}
+.profile-drag-race-integrated .dra-profile-heading-kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.profile-drag-race-integrated .dra-profile-heading-kicker>span{color:#ffd7e5;font-size:9px;font-weight:950;letter-spacing:1.8px}
+.profile-drag-race-integrated .dra-profile-heading-kicker>i{padding:5px 8px;border:1px solid #ffffff35;border-radius:999px;color:#ffeaf1;font-size:7px;font-style:normal;font-weight:850;letter-spacing:1.1px}
+.profile-drag-race-integrated .dra-profile-heading h2{margin:13px 0 7px;color:#fff;font-size:clamp(36px,6vw,58px);font-weight:850;letter-spacing:-.075em;line-height:.98}
+.profile-drag-race-integrated .dra-profile-heading h2 span{color:#ffb7d0}
+.profile-drag-race-integrated .dra-profile-heading p{max-width:490px;margin:0;color:#f4dce6;font-size:12px;line-height:1.7}
+.profile-drag-race-integrated .dra-profile-heading>a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:13px;flex:none;padding:12px 15px;border:1px solid #ffffff50;border-radius:999px;background:#ffffff16;color:#fff;font-size:9px;font-weight:900;letter-spacing:.7px;text-decoration:none;backdrop-filter:blur(12px);transition:background .18s ease,transform .18s ease}
+.profile-drag-race-integrated .dra-profile-heading>a:hover{transform:translateY(-2px);background:#ffffff28}
+.profile-drag-race-integrated .dra-profile-heading>a span{white-space:nowrap}
+.profile-drag-race-integrated .dra-profile-table{max-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d8b8c5 transparent}
+.profile-drag-race-integrated .dra-profile-table thead{position:sticky;top:0;z-index:2}
+.profile-drag-race-integrated .dra-profile-table thead th{background:#fff7fa}
+.profile-drag-race-integrated .dra-profile-history{max-height:430px;overflow-y:auto;padding-right:5px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d8b8c5 transparent}
+.profile-drag-race-integrated .dra-profile-history>article{margin-right:2px}
+@media(max-width:640px){
+ .profile-drag-race-integrated .dra-profile-heading{align-items:flex-start;flex-direction:column;gap:18px;min-height:0;padding:22px}
+ .profile-drag-race-integrated .dra-profile-heading:after{right:-105px;top:-105px}
+ .profile-drag-race-integrated .dra-profile-heading>a{align-self:flex-start}
+ .profile-drag-race-integrated .dra-profile-table{max-height:280px}
+ .profile-drag-race-integrated .dra-profile-history{max-height:390px}
+}
+
+/* Pokémon activity stays inside its own card instead of stretching the profile. */
+.profile-pokemon-integrated .pokemon-profile-list{max-height:390px;overflow-y:auto;padding:2px 6px 2px 0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5d6ef transparent}
+.profile-pokemon-integrated .pokemon-profile-stats article.has-maestro-medal{padding:17px}
+.profile-pokemon-integrated .pokemon-profile-maestro-medal{left:auto;right:14px;top:14px;width:36px;height:36px;transform:none}
+.profile-pokemon-integrated .pokemon-profile-stats article.has-maestro-medal>span:not(.pokemon-profile-maestro-medal){min-height:34px;padding-right:42px;display:flex;align-items:center}
+@media(max-width:640px){.profile-pokemon-integrated .pokemon-profile-list{max-height:340px}}

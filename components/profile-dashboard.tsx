@@ -94,10 +94,14 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const profileTabFromQuery = (value:string|null):"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK" => value==="collections"?"COLLECTIONS":value==="pokemon"?"POKEMON":value==="drag-race"?"DRAG_RACE":value==="soundcheck"?"SOUNDCHECK":"RENQ";
-  const activeProfileTab=profileTabFromQuery(searchParams.get("section"));
+  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK">(()=>profileTabFromQuery(searchParams.get("section")));
   const profileTabToQuery = (value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK") => value.toLowerCase().replace("_","-");
+  useEffect(()=>{setActiveProfileTab(profileTabFromQuery(searchParams.get("section")));},[searchParams]);
   const selectProfileTab=(value:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
-    router.replace("/profile?section="+profileTabToQuery(value),{scroll:false});
+    setActiveProfileTab(value);
+    const nextUrl=new URL(window.location.href);
+    nextUrl.searchParams.set("section",profileTabToQuery(value));
+    window.history.replaceState(null,"",nextUrl);
   };
   const handleProfileTabKeyDown=(event:KeyboardEvent<HTMLButtonElement>,current:"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK")=>{
     if(event.key!=="ArrowRight"&&event.key!=="ArrowLeft"&&event.key!=="Home"&&event.key!=="End")return;
@@ -368,6 +372,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
       <div className="profile-editor-actions"><button type="button" className="profile-save-button" onClick={() => void saveProfile()} disabled={savingProfile}><Save size={16}/>{savingProfile ? "Salvataggio…" : "Salva profilo"}</button><button type="button" className="profile-privacy-button" onClick={() => void togglePrivacy()}>{profile.is_private ? <Globe2 size={15}/> : <LockKeyhole size={15}/>} {profile.is_private ? "Rendi pubblico" : "Rendi privato"}</button></div>
     </section>}
 
+    <div key={activeProfileTab} className="profile-tab-transition">
     {activeProfileTab==="COLLECTIONS" ? <>
     <section id="profile-panel-collections" role="tabpanel" aria-labelledby="profile-tab-collections" className="profile-collections-section">
       <div className="profile-section-heading"><div><span>LA TUA LIBRERIA</span><h2>Le tue collezioni</h2><p>Crea cartelle con un banner personalizzato e raccogli i tuoi Renq.</p></div><button type="button" className="profile-add-collection" aria-label={collectionFormOpen ? "Chiudi creazione collezione" : "Crea una collezione"} onClick={() => { setCollectionFormOpen(value => !value); setCollectionSearchTarget(collectionFormOpen ? null : "new"); setCollectionSearchQuery(""); }}><FolderPlus size={20}/></button></div>
@@ -382,7 +387,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
         <button type="submit" className="profile-save-button" disabled={creatingCollection || !collectionTitle.trim()}><FolderPlus size={16}/>{creatingCollection ? "Creazione…" : "Crea collezione"}</button>
       </form>}
     </section>
-    </> : activeProfileTab==="RENQ" ? <div id="profile-panel-renq" role="tabpanel" aria-labelledby="profile-tab-renq">
+    </> : activeProfileTab==="RENQ" ? <div id="profile-panel-renq" role="tabpanel" aria-labelledby="profile-tab-renq" className="profile-renq-panel">
 
     {favorites.length > 0 && <section className="profile-renqs-section"><div className="profile-section-heading"><div><span>RACCOLTA PERSONALE</span><h2>I miei preferiti</h2><p>I Renq degli altri utenti che hai apprezzato.</p></div><Heart size={20}/></div><div className="profile-renq-grid">{favorites.map(ranking => { const settings = ranking.settings ?? {}; const cover = typeof settings.coverImageUrl === "string" ? settings.coverImageUrl : null; return <Link key={ranking.id} href={"/r/" + (ranking.public_slug || ranking.id)} className="profile-renq-card"><div style={cover ? { backgroundImage: "linear-gradient(0deg,rgba(15,12,10,.75),rgba(15,12,10,.05)),url(" + cover + ")" } : undefined}><span>{profileModeLabels[String(ranking.mode)]??"Renq"}</span><ArrowUpRight size={17}/></div><strong>{ranking.title}</strong></Link>; })}</div></section>}
 
@@ -395,6 +400,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
       })}</div><div className="profile-pagination"><span>{(renqPage-1)*renqPageSize+1}–{Math.min(renqPage*renqPageSize,rankings.length)} di {rankings.length}</span><div><button type="button" disabled={renqPage===1} onClick={()=>setRenqPage(value=>Math.max(1,value-1))}>Precedente</button><strong>{renqPage} / {renqPageCount}</strong><button type="button" disabled={renqPage===renqPageCount} onClick={()=>setRenqPage(value=>Math.min(renqPageCount,value+1))}>Successiva</button></div></div></> : <div className="profile-empty-state"><Trophy size={24}/><strong>Il tuo primo Renq ti aspetta</strong><p>Quando completi una classifica, la ritroverai qui.</p><Link href="/create">Crea un Renq <ArrowUpRight size={15}/></Link></div>}
     </section>
     </div> : activeProfileTab==="POKEMON" ? <section id="profile-panel-pokemon" role="tabpanel" aria-labelledby="profile-tab-pokemon" className="profile-pokemon-integrated" data-hub="pokemon"><div className="profile-section-heading"><div><span>IL TUO SPAZIO POKÉMON</span><h2>Pokémon</h2><p>Traguardi, partite e preferenze della tua esperienza Pokémon.</p></div></div>{pokemonSection}</section> : activeProfileTab==="DRAG_RACE" ? <section id="profile-panel-drag-race" role="tabpanel" aria-labelledby="profile-tab-drag-race" className="profile-drag-race-integrated" data-hub="drag-race">{dragRaceSection}</section> : <section id="profile-panel-soundcheck" role="tabpanel" aria-labelledby="profile-tab-soundcheck" className="profile-soundcheck-integrated" data-hub="soundcheck">{soundcheckSection}</section>}
+    </div>
     <div className="profile-social-meta"><ProfileFollowLists showFollowing={false} followerCount={followerCount} followingCount={followingCount} followers={followerProfiles} following={followingProfiles}/><span><Heart size={14}/> {likeCount} apprezzamenti ricevuti</span><Link href={"/u/" + profile.username}>Apri il profilo pubblico <ArrowUpRight size={14}/></Link></div>
     {(message || error) && <p className={"profile-feedback" + (error ? " is-error" : "")} role="status">{error || message}</p>}
     {dialog}
