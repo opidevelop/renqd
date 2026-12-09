@@ -418,7 +418,7 @@ export async function searchFandomReality(query:string,page=1){
     try{artwork=await getRealityShowArtwork(wiki,showTitle);}catch{/* Artwork is optional; the cast source is validated later. */}
     return{
       entities:[{
-        id:"reality-show-"+normalize(showTitle).replace(/\\s+/g,"-"),
+        id:"reality-show-"+normalize(showTitle).replace(/\s+/g,"-"),
         title:showTitle,subtitle:"Reality TV · "+wiki.title,provider:"fandom",
         imageUrl:artwork?.imageUrl,
         payload:{mediaType:"reality-show",showTitle,fandomDomain:wiki.domain,fandomApiUrl:wiki.apiUrl,sourceMode:"auto",...imagePayload(artwork)},
@@ -436,7 +436,7 @@ export async function searchFandomReality(query:string,page=1){
   if(!people.length)return{entities:[],hasMore:false,nextOffset:2};
   return{
     entities:[{
-      id:"reality-show-wikipedia-"+normalize(showTitle).replace(/\\s+/g,"-"),
+      id:"reality-show-wikipedia-"+normalize(showTitle).replace(/\s+/g,"-"),
       title:showTitle,subtitle:"Reality TV · Wikipedia",provider:"fandom",
       imageUrl:people.find(person=>person.imageUrl)?.imageUrl,
       payload:{mediaType:"reality-show",showTitle,sourceMode:"wikipedia"},
@@ -479,7 +479,7 @@ export async function loadFandomRealitySeasons(payload:Record<string,unknown>){
     try{
       const parsed=await parsePage(wiki,showTitle);
       const mainTitle=parsed.parse?.title??showTitle;
-      const anchors=parsed.parse?.text?.["*"]?.matchAll(/<a\\b[^>]*href=(?:"([^"]+)"|'([^']+)'|([^\\s>]+))[^>]*>/gi)??[];
+      const anchors=parsed.parse?.text?.["*"]?.matchAll(/<a\b[^>]*href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>/gi)??[];
       for(const link of anchors){
         const linkedTitle=titleFromHref(link[1]??link[2]??link[3]??"");
         const number=seasonNumber(linkedTitle,showTitle);
@@ -603,7 +603,7 @@ export async function loadFandomRealityCast(payload:Record<string,unknown>,seaso
       return[];
     });
     return people.map(person=>({
-      id:"wikipedia-"+normalize(person.canonicalPersonId??person.sourcePageTitle??person.id).replace(/\\s+/g,"-"),
+      id:"wikipedia-"+normalize(person.canonicalPersonId??person.sourcePageTitle??person.id).replace(/\s+/g,"-"),
       title:person.title,
       subtitle:person.subtitle,
       imageUrl:person.imageUrl,
