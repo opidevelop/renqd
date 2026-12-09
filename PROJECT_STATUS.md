@@ -160,3 +160,13 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - **Stili:** aggiunta una nuova base CSS per dock, safe area, responsive e movimento ridotto; le regole CSS precedenti della barra mobile sono state rimosse e gli stili non pertinenti sono stati mantenuti.
 - **Documentazione:** decisione approvata aggiunta a `PROJECT_DECISIONS.md`; decisione precedente registrata nell'archivio.
 - **Test:** non ancora eseguiti in questa annotazione.
+
+
+## 11. Correzioni navigazione mobile e banner — 9 dicembre 2026
+
+- **Implementato su main:** il controllo "Modifica banner" dei banner homepage è nascosto su viewport mobile.
+- **Implementato su main:** le cinque icone della dock sono distribuite in una griglia a cinque colonne e centrate nelle rispettive posizioni.
+- **Implementato su main:** il selettore aperto dal pulsante + ha un livello di sovrapposizione superiore alla dock, così tutte e quattro le destinazioni restano visibili e selezionabili.
+- **Implementato su main:** pannello del selettore ridotto a icona e nome; rimossi titoli di sezione, intestazioni e testi descrittivi.
+- **Commit:** `ae12644`, `52023f9`, `fb95aef`.
+- **Build/CI e collaudo visivo mobile:** da verificare.
