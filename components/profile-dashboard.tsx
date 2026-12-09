@@ -60,9 +60,9 @@ type Renq = { id: string; title: string; public_slug: string; mode: string; sett
 type CollectionSearchResult = { id: string; title: string; coverImage: string | null; rows: { title: string; image_url?: string | null; rank_position?: number | null }[] };
 type FollowProfile = { userId: string; username: string | null; displayName: string; avatarUrl: string | null };
 
-export function ProfileDashboard({ profile: initialProfile, collections: initialCollections, rankings, favorites, followerCount, followingCount, followerProfiles, followingProfiles, likeCount, pokemonSection, dragRaceSection }: {
+export function ProfileDashboard({ profile: initialProfile, collections: initialCollections, rankings, favorites, followerCount, followingCount, followerProfiles, followingProfiles, likeCount, pokemonSection, dragRaceSection, soundcheckSection }: {
   profile: PublicProfile; collections: Collection[]; rankings: Renq[]; favorites: Renq[];
-  followerCount: number; followingCount: number; followerProfiles: FollowProfile[]; followingProfiles: FollowProfile[]; likeCount: number; pokemonSection: ReactNode; dragRaceSection: ReactNode;
+  followerCount: number; followingCount: number; followerProfiles: FollowProfile[]; followingProfiles: FollowProfile[]; likeCount: number; pokemonSection: ReactNode; dragRaceSection: ReactNode; soundcheckSection: ReactNode;
 }) {
   const router=useRouter();
   const searchParams=useSearchParams();
@@ -93,7 +93,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
   const [collectionSelections, setCollectionSelections] = useState<Record<string,string[]>>({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE">(() => searchParams.get("section")==="pokemon"?"POKEMON":searchParams.get("section")==="drag-race"?"DRAG_RACE":"RENQ");
+  const [activeProfileTab,setActiveProfileTab]=useState<"COLLECTIONS"|"RENQ"|"POKEMON"|"DRAG_RACE"|"SOUNDCHECK">(() => searchParams.get("section")==="pokemon"?"POKEMON":searchParams.get("section")==="drag-race"?"DRAG_RACE":"RENQ");
   const [renqPage,setRenqPage]=useState(1);
   const renqPageSize=6;
   const renqPageCount=Math.max(1,Math.ceil(rankings.length/renqPageSize));
@@ -318,6 +318,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
       <button type="button" className={activeProfileTab==="RENQ"?"is-active":""} aria-pressed={activeProfileTab==="RENQ"} onClick={()=>setActiveProfileTab("RENQ")}>Renq</button>
       <button type="button" className={activeProfileTab==="POKEMON"?"is-active":""} aria-pressed={activeProfileTab==="POKEMON"} onClick={()=>setActiveProfileTab("POKEMON")}>Pokémon</button>
       <button type="button" className={activeProfileTab==="DRAG_RACE"?"is-active":""} aria-pressed={activeProfileTab==="DRAG_RACE"} onClick={()=>setActiveProfileTab("DRAG_RACE")}>Drag Race</button>
+      <button type="button" className={activeProfileTab==="SOUNDCHECK"?"is-active":""} aria-pressed={activeProfileTab==="SOUNDCHECK"} onClick={()=>setActiveProfileTab("SOUNDCHECK")}>Soundcheck</button>
       <Link href="/drag-race/track-record" className="profile-tab-link">Track Record <ArrowUpRight size={13}/></Link>
     </nav>
 
@@ -380,7 +381,7 @@ export function ProfileDashboard({ profile: initialProfile, collections: initial
         return <Link key={ranking.id} href={"/renq/" + (ranking.public_slug || ranking.id)} className="profile-renq-card"><div style={cover ? { backgroundImage: "linear-gradient(0deg,rgba(15,12,10,.75),rgba(15,12,10,.05)),url(" + cover + ")" } : undefined}><span>{profileModeLabels[String(ranking.mode)]??"Renq"}</span><ArrowUpRight size={17}/></div><strong>{ranking.title}</strong></Link>;
       })}</div><div className="profile-pagination"><span>{(renqPage-1)*renqPageSize+1}–{Math.min(renqPage*renqPageSize,rankings.length)} di {rankings.length}</span><div><button type="button" disabled={renqPage===1} onClick={()=>setRenqPage(value=>Math.max(1,value-1))}>Precedente</button><strong>{renqPage} / {renqPageCount}</strong><button type="button" disabled={renqPage===renqPageCount} onClick={()=>setRenqPage(value=>Math.min(renqPageCount,value+1))}>Successiva</button></div></div></> : <div className="profile-empty-state"><Trophy size={24}/><strong>Il tuo primo Renq ti aspetta</strong><p>Quando completi una classifica, la ritroverai qui.</p><Link href="/create">Crea un Renq <ArrowUpRight size={15}/></Link></div>}
     </section>
-    </> : activeProfileTab==="POKEMON" ? <section className="profile-pokemon-integrated"><div className="profile-section-heading"><div><span>IL TUO SPAZIO POKÉMON</span><h2>Pokémon</h2><p>Traguardi, partite e preferenze della tua esperienza Pokémon.</p></div></div>{pokemonSection}</section> : <section className="profile-drag-race-integrated">{dragRaceSection}</section>}
+    </> : activeProfileTab==="POKEMON" ? <section className="profile-pokemon-integrated"><div className="profile-section-heading"><div><span>IL TUO SPAZIO POKÉMON</span><h2>Pokémon</h2><p>Traguardi, partite e preferenze della tua esperienza Pokémon.</p></div></div>{pokemonSection}</section> : activeProfileTab==="DRAG_RACE" ? <section className="profile-drag-race-integrated" data-hub="drag-race">{dragRaceSection}</section> : <section className="profile-soundcheck-integrated" data-hub="soundcheck">{soundcheckSection}</section>}
     <div className="profile-social-meta"><ProfileFollowLists showFollowing={false} followerCount={followerCount} followingCount={followingCount} followers={followerProfiles} following={followingProfiles}/><span><Heart size={14}/> {likeCount} apprezzamenti ricevuti</span><Link href={"/u/" + profile.username}>Apri il profilo pubblico <ArrowUpRight size={14}/></Link></div>
     {(message || error) && <p className={"profile-feedback" + (error ? " is-error" : "")} role="status">{error || message}</p>}
     {dialog}
