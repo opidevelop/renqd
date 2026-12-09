@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run pokemon:native:verify && npm run pokemon:connections:verify && next build",
+    "build": "npm run pokemon:native:verify && npm run pokemon:connections:verify && npm run pokemon:daily-red:verify && next build",
     "start": "next start",
     "lint": "eslint",
     "pokemon:catalog:sync": "node scripts/sync-pokemon-catalog.mjs",
@@ -15,7 +15,8 @@
     "drag-race:season-simulator:narrative:verify": "node --experimental-strip-types scripts/verify-season-simulator-narrative.mjs",
     "reality:catalog:verify": "node --experimental-strip-types scripts/verify-reality-catalog.mjs",
     "pokemon:native:verify": "node --experimental-strip-types scripts/verify-pokemon-native-games.mjs",
-    "pokemon:connections:verify": "node --experimental-strip-types scripts/verify-pokemon-connections.mjs"
+    "pokemon:connections:verify": "node --experimental-strip-types scripts/verify-pokemon-connections.mjs",
+    "pokemon:daily-red:verify": "node --experimental-strip-types scripts/verify-pokemon-daily-red.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
