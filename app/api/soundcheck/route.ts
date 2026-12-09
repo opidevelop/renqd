@@ -336,6 +336,10 @@ async function buildQuestions(request: NextRequest, mode: string, config: Record
   const count = questionCount(config);
   if (mode === "GUESS_THE_SONG") {
     const tracks = await buildGuessTracks(request, config);
+    const selectedLanguages = Array.isArray(config.languages) ? config.languages.filter((x): x is string => typeof x === "string") : [];
+    if (selectedLanguages.length && tracks.length < count) {
+      throw new Error("Non ho trovato abbastanza brani con lingua verificata per creare questa playlist. Alcuni brani non hanno testi disponibili o la lingua non è riconoscibile: prova a ridurre le domande o ad ampliare i contenuti.");
+    }
     const difficulty = typeof config.difficulty === "string" ? config.difficulty : "Medium";
     const pool = difficultyPool(tracks, difficulty);
     return makeQuestions(pool.length >= 5 ? pool : tracks, count, mode, config);
