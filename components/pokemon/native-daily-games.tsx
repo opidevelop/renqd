@@ -62,9 +62,6 @@ function Connections({ catalog, date }: { catalog: PokemonCatalog; date: string 
   const [state,setState]=useState<ConnectionsState>(()=>createConnectionsState());
   const [selected,setSelected]=useState<number[]>([]);
   const [notice,setNotice]=useState("");
-  const [popularity,setPopularity]=useState<Record<number,number>>({});
-  const [popularitySnapshotSize,setPopularitySnapshotSize]=useState(0);
-  const [popularityLoaded,setPopularityLoaded]=useState(false);
   const [hydrated,setHydrated]=useState(false);
   const recorded=useRef(false);
   useEffect(()=>{
