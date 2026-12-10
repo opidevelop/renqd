@@ -8,6 +8,7 @@ import "./visual-refresh.css";
 import "./ultra-design.css";
 import "./complete-visual-system.css";
 import "./landing-redesign.css";
+import "./mobile-menu-fix.css";
 import PageTransition from "@/components/page-transition";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
