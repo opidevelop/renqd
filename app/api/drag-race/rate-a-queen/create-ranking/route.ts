@@ -143,8 +143,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Impostazioni multiplayer non valide." }, { status: 400 });
     }
     const accessLevel = isMultiplayer ? "private" : body.access === "private" ? "private" : "public";
-    const coverUrl = new URL("/api/drag-race/rate-a-queen/cover", request.url);
-    coverUrl.searchParams.set("seasonIds", seasonIds.join(","));
+    const firstSeasonPoster = safeImage(seasonMap.get(seasonIds[0])?.poster_url, "");
     const gradeConfig = {
       criterion: "score",
       labels: [
@@ -160,7 +159,7 @@ export async function POST(request: Request) {
       sportDiscipline: null,
       coverImageUrl: null,
       coverImagePath: null,
-      defaultCoverImageUrl: coverUrl.toString(),
+      defaultCoverImageUrl: firstSeasonPoster || null,
       coverTitle: title,
       access: accessLevel,
       collaborators: isMultiplayer ? collaborators : 1,
