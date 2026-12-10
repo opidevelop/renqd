@@ -8,7 +8,6 @@ import { PokemonFavouritePublicView } from "@/components/pokemon/ultimate-favour
 import { PokemonNameEmAllPublicResultView } from "@/components/pokemon/name-em-all";
 import { PublicRenqComments } from "@/components/public-renq-comments";
 import { FavouriteMatrix } from "@/lib/pokemon/catalog";
-import "./report-renq.css";
 
 export const dynamic = "force-dynamic";
 

@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "./renqd-identity.css";
-import "./brand-system.css";
-import "./mobile-native.css";
-import "./visual-refresh.css";
-import "./ultra-design.css";
-import "./complete-visual-system.css";
-import "./landing-redesign.css";
-import "./mobile-menu-fix.css";
+import "./ui-v4.css";
 import PageTransition from "@/components/page-transition";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const siteTitle = "Renqd — Io Amo le Liste!";
 const siteDescription =
@@ -42,10 +31,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="it"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="it" className="h-full antialiased">
       <body className="min-h-full">
         <PageTransition>{children}</PageTransition>
       </body>

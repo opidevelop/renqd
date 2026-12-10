@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { RumixHub } from "@/components/drag-race/rumix-hub";
-import "./rumix.css";
 
 export const dynamic = "force-dynamic";
 

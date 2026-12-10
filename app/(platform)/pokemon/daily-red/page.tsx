@@ -1,5 +1,4 @@
 import { NativePokemonDailyGame } from "@/components/pokemon/native-daily-games";
-import "../../pokemon.css";
 export const dynamic = "force-dynamic";
 function romeDate() {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());

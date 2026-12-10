@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfileMediaUrl } from "@/lib/supabase/profile-media";
 import { NameEmAllExperience } from "@/components/pokemon/name-em-all";
 import type { NameEmAllParticipant } from "@/components/pokemon/multiplayer-lobby";
-import "../../pokemon.css";
 
 export const dynamic = "force-dynamic";
 

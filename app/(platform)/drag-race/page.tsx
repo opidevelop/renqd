@@ -1,4 +1,3 @@
-import "../drag-race-catalog-admin.css";
 import {createClient} from "@/lib/supabase/server";
 import {DragRaceHub} from "@/components/drag-race/hub";
 export const dynamic="force-dynamic";

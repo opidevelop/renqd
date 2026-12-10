@@ -3,13 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfileMediaUrl } from "@/lib/supabase/profile-media";
 import { PlatformShell } from "@/components/platform-shell";
 import type { BannerArtSettings } from "@/components/banner-art-editor";
-import "../(platform)/platform.css";
-import "../(platform)/multiplayer.css";
-import "../(platform)/profile-phase5.css";
-import "../(platform)/inbox.css";
-import "../(platform)/social.css";
-import "../(platform)/pokemon.css";
-import "../(platform)/admin-visual.css";
 
 export const dynamic = "force-dynamic";
 

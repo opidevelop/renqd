@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signIn, signOut } from "../actions";
 import TurnstileField from "@/components/auth/TurnstileField";
 import AuthSubmitButton from "@/components/auth-submit-button";
-import "./../auth.css";
+import { AuthPageLayout } from "@/components/auth/page-layout";
 
 const messages: Record<string,string> = {
   captcha:"Completa la verifica di sicurezza e riprova.",
@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     if (accountStatus === "APPROVED") redirect("/home");
   }
 
-  return <main className="auth-page"><section className="auth-card">
+  return <AuthPageLayout><section className="auth-card">
     <Link className="auth-brand" href="/" aria-label="Renqd"><img src="/brand/renqd-logo.svg" alt="Renqd" /></Link>
     <div className="auth-eyebrow">{accountStatus ? "STATO DEL TUO ACCOUNT" : "BENTORNATO"}</div>
     <h1>{accountStatus === "PENDING" ? "Il tuo account è in verifica." : accountStatus === "REJECTED" || accountStatus === "SUSPENDED" ? "Accesso non disponibile." : "Accedi a Renqd."}</h1>
@@ -57,5 +57,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="auth-links"><Link href="/forgot-password">Password dimenticata?</Link><Link href="/register">Crea un account</Link></div>
     </>}
     <Link className="auth-back" href="/">← Torna al sito</Link>
-  </section></main>;
+  </section></AuthPageLayout>;
 }

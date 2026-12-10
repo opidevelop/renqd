@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { PokemonHub } from "@/components/pokemon/hub";
 import type { PokemonDailyLeaderboardsProps } from "@/components/pokemon/daily-leaderboards";
-import "../pokemon.css";
 
 export const dynamic = "force-dynamic";
 
