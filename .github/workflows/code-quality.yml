@@ -32,6 +32,8 @@ jobs:
         run: npm run drag-race:season-simulator:verify
       - name: Season Simulator narrative engine
         run: npm run drag-race:season-simulator:narrative:verify
+      - name: Pokémon Daily Red battle simulator
+        run: npm run pokemon:daily-red:verify
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: ESLint
