@@ -171,15 +171,20 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - **Commit:** `ae12644`, `52023f9`, `fb95aef`.
 - **Build/CI e collaudo visivo mobile:** da verificare.
 
+## 12. Allineamento dock mobile e superficie unificata — 10 dicembre 2026
 
-## Pokémon native daily games — stato consolidato (10 dicembre 2026)
+- **Branch:** `fix/mobile-dock-centering-mainline`.
+- **Modifica:** centratura della dock ancorata alla viewport con larghezza mobile calcolata rispetto alla viewport, senza dipendere dai margini del contenitore applicativo.
+- **Pannello hub:** allineato ai bordi della dock; pannello e barra usano bianco pieno e bordo coerente.
+- **Stato attivo:** eliminati contenitore colorato e ombre duplicati; resta un solo fondo arancione tenue sull'icona attiva.
+- **Verifiche:** in attesa di CI e controllo visivo su viewport mobile. Nessun merge o deploy eseguito.
 
-- Branch aggiornata direttamente da `main`: `feat/pokemon-native-daily-games-mainline`.
-- Pull request draft: #26. La vecchia PR #21 resta da chiudere dopo la conferma della nuova branch.
-- Implementate le tre modalità native: Pokédoku 3×3, PokéConnections e Daily Red con simulazione Pokémon Showdown Gen 9.
-- Integrate progressione condivisa, EXP, livello, streak con protezione settimanale, titoli, badge, cosmetici e classifiche giornaliere/settimanali.
-- Aggiunti test automatici per i motori di gioco, TypeScript, ESLint e build nella CI.
-- Conservate le modifiche già presenti in `main` alla matrice Pokémon e al relativo CSS.
-- Le otto migration sono state riallineate ai version number già presenti nella cronologia del database collegato; durante questa attività non è stata applicata alcuna nuova migration al database.
-- **Rilascio non autorizzato:** prima del merge servono CI verde, Preview aggiornata e test end-to-end autenticati su desktop e mobile per tutte e tre le modalità, inclusi salvataggio/ripresa, mosse e cambi, Tera, risultati, XP, streak, ricompense e classifiche.
-- Non distribuire in produzione finché l'E2E non è completato e le formule di EXP/ricompense non sono state confermate.
+## Pokémon native daily games — consolidato in main (10 dicembre 2026)
+
+- **Integrazione:** PR #26, giochi Pokémon nativi integrati nel ramo principale.
+- **Modalità:** Pokédoku 3×3, PokéConnections e Daily Red con simulazione Pokémon Showdown Gen 9.
+- **Progressione:** EXP, livelli, streak, titoli, badge, cosmetici, ricompense e classifiche giornaliere/settimanali.
+- **Persistenza e sicurezza:** salvataggio/ripresa autenticati e risultati verificati lato server tramite RPC e token firmati per Daily Red.
+- **Verifiche automatiche:** motori dei giochi, TypeScript, ESLint e build superati nella CI della PR.
+- **Database:** le otto migration sono state riallineate ai version number già presenti nella cronologia del progetto collegato; durante il consolidamento non è stata applicata alcuna nuova migration.
+- **Verifiche finali:** test E2E autenticati e controllo visivo desktop/mobile da eseguire dall'utente su `main` dopo il deploy su `renqd.app`.
