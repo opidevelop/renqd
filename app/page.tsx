@@ -63,7 +63,7 @@ export default async function HomePage() {
       </section>
 
       <section className="lr-pillars">
-        <article><span className="lr-pillar-icon"><Plus size={21} /></span><small>01 / CREA</small><h3>Parti da un'idea.</h3><p>Scegli una categoria, aggiungi i tuoi elementi e costruisci una classifica che rispecchia davvero i tuoi gusti.</p></article>
+        <article><span className="lr-pillar-icon"><Plus size={21} /></span><small>01 / CREA</small><h3>Parti da un&apos;idea.</h3><p>Scegli una categoria, aggiungi i tuoi elementi e costruisci una classifica che rispecchia davvero i tuoi gusti.</p></article>
         <article><span className="lr-pillar-icon"><Users size={21} /></span><small>02 / CONFRONTA</small><h3>Scopri altri punti di vista.</h3><p>Invita gli amici, mettete a confronto le vostre scelte e trovate nuove passioni da condividere.</p></article>
         <article><span className="lr-pillar-icon"><Heart size={21} /></span><small>03 / CONDIVIDI</small><h3>Le liste sono più belle insieme.</h3><p>Conserva le tue classifiche e porta le conversazioni fuori da Renqd, con chi vuoi.</p></article>
       </section>
