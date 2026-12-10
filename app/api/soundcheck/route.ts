@@ -151,6 +151,69 @@ async function searchTracks(request: NextRequest, query: string) {
   return entities.map((entity, index) => entityToTrack(entity, index + 1)).filter((item): item is Track => item !== null);
 }
 
+type LyricsResponse = { plainLyrics?: string | null; syncedLyrics?: string | null };
+
+const LANGUAGE_STOPWORDS: Record<string, string[]> = {
+  Italiano: ["che","non","sono","per","con","una","della","del","il","lo","gli","come","ma","anche","questo","questa","mio","mia","tu","io","noi","sei","nel","alla","piu"],
+  Inglese: ["the","you","and","that","with","for","are","your","this","was","but","not","all","when","what","from","have","love","know","baby","never","there","they","will","she","his","her"],
+  Spagnolo: ["que","los","las","del","por","para","con","una","pero","como","estoy","eres","tengo","quiero","cuando","donde","todo","nunca","esta","este","sus","sin","muy","porque"],
+  Francese: ["que","les","des","une","est","pas","dans","pour","avec","vous","nous","sur","mais","mon","ma","mes","elle","je","tu","suis","tout","comme","plus","quand"],
+  Tedesco: ["und","der","die","das","nicht","ich","du","ist","mit","ein","eine","den","dem","mein","meine","wir","sie","auf","für","dass","wenn","wie","aber","doch"],
+  Portoghese: ["que","não","uma","com","para","por","dos","das","você","voce","estou","meu","minha","mais","como","essa","esse","seu","sua","quando","onde","também","todo","tudo"],
+};
+
+function detectLyricsLanguage(lyrics: string): string | null {
+  if (/[\\u3040-\\u30ff]/.test(lyrics)) return "Giapponese";
+  if (/[\\uac00-\\ud7af]/.test(lyrics)) return "Coreano";
+  const normalized = normalize(lyrics);
+  const words = normalized.split(/\\s+/).filter(word => word.length > 1);
+  if (words.length < 35) return null;
+  const text = " " + words.join(" ") + " ";
+  const scores = Object.entries(LANGUAGE_STOPWORDS).map(([language, terms]) => ({
+    language,
+    score: terms.reduce((total, term) => total + (text.match(new RegExp(" " + term + " ", "g")) ?? []).length, 0),
+  })).sort((a, b) => b.score - a.score);
+  const first = scores[0];
+  const second = scores[1];
+  if (!first || first.score < 4 || first.score - (second?.score ?? 0) < 2) return null;
+  return first.language;
+}
+
+async function detectTrackLanguage(track: Track): Promise<string | null> {
+  const params = new URLSearchParams({ track_name: track.title, artist_name: track.artistName });
+  try {
+    const response = await fetch("https://lrclib.net/api/get?" + params, {
+      headers: { Accept: "application/json", "User-Agent": "Renqd/1.0 (https://renqd.app)" },
+      next: { revalidate: 604800 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const lyrics = await response.json() as LyricsResponse;
+    const source = lyrics.plainLyrics || lyrics.syncedLyrics?.replace(/\\[[0-9:.]+\\]/g, " ") || "";
+    return source ? detectLyricsLanguage(source) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function filterTracksByLanguage(tracks: Track[], selectedLanguages: string[]): Promise<Track[]> {
+  if (!selectedLanguages.length) return tracks;
+  const candidates = [...tracks].sort((a, b) => a.popularityRank - b.popularityRank).slice(0, 120);
+  const accepted = new Set(selectedLanguages);
+  const results: Track[] = [];
+  let cursor = 0;
+  const workers = Array.from({ length: 5 }, async () => {
+    while (cursor < candidates.length) {
+      const index = cursor++;
+      const track = candidates[index];
+      const language = await detectTrackLanguage(track);
+      if (language && accepted.has(language)) results.push(track);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 async function buildGuessTracks(request: NextRequest, config: Record<string, unknown>) {
   const categories = Array.isArray(config.categories) ? config.categories.filter((x): x is string => typeof x === "string") : [];
   const genres = Array.isArray(config.genres) ? config.genres.filter((x): x is string => typeof x === "string") : [];
@@ -188,7 +251,10 @@ async function buildGuessTracks(request: NextRequest, config: Record<string, unk
       if (!unique.has(key)) unique.set(key, track);
     }
   }
-  return [...unique.values()];
+  const collected = [...unique.values()];
+  // iTunes search terms are only hints. Enforce the selected language against
+  // the actual lyrics before any track can become a question or a distractor.
+  return filterTracksByLanguage(collected, languages);
 }
 
 async function buildTopFanTracks(request: NextRequest, artistNames: string[], includeFeaturing: boolean) {
@@ -270,6 +336,10 @@ async function buildQuestions(request: NextRequest, mode: string, config: Record
   const count = questionCount(config);
   if (mode === "GUESS_THE_SONG") {
     const tracks = await buildGuessTracks(request, config);
+    const selectedLanguages = Array.isArray(config.languages) ? config.languages.filter((x): x is string => typeof x === "string") : [];
+    if (selectedLanguages.length && tracks.length < count) {
+      throw new Error("Non ho trovato abbastanza brani con lingua verificata per creare questa playlist. Alcuni brani non hanno testi disponibili o la lingua non è riconoscibile: prova a ridurre le domande o ad ampliare i contenuti.");
+    }
     const difficulty = typeof config.difficulty === "string" ? config.difficulty : "Medium";
     const pool = difficultyPool(tracks, difficulty);
     return makeQuestions(pool.length >= 5 ? pool : tracks, count, mode, config);
