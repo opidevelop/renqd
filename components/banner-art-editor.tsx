@@ -6,10 +6,10 @@ import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 import {Pencil,ImagePlus,RotateCcw,Check,X,LoaderCircle,Type,Palette} from "lucide-react";
 type Override={src?:string;x?:number;y?:number;zoom?:number;order?:number};type Segment={text:string;color?:string};type BannerMeta={backgroundColor?:string;backgroundImage?:string;segments?:Segment[];subtitle?:string;textX?:number;textY?:number};type BannerDraft=Override&BannerMeta;export type BannerArtSettings=Record<string,Record<string,BannerDraft>>;type Settings=BannerArtSettings;type Target={id:string;slot:number;src:string;kind:"art"|"banner";background?:string;defaultText?:string};
-type Ctx={owner:boolean;settings:Settings;previews:Settings;meta:(id:string)=>BannerMeta;setPreview:(id:string,slot:string|number,value:BannerDraft|null)=>void;save:(id:string,slot:string|number,value:BannerDraft|null)=>Promise<void>;open:(target:Target)=>void};
+type Ctx={canEdit:boolean;settings:Settings;previews:Settings;meta:(id:string)=>BannerMeta;setPreview:(id:string,slot:string|number,value:BannerDraft|null)=>void;save:(id:string,slot:string|number,value:BannerDraft|null)=>Promise<void>;open:(target:Target)=>void};
 const C=createContext<Ctx|null>(null),metaKey="$banner";
 const targetKey=(value:Target)=>value.kind==="banner"?metaKey:String(value.slot);
-export function BannerArtProvider({children,isOwner,initialSettings}:{children:ReactNode;isOwner:boolean;initialSettings:BannerArtSettings}){
+export function BannerArtProvider({children,canEdit,initialSettings}:{children:ReactNode;canEdit:boolean;initialSettings:BannerArtSettings}){
  const [settings,setSettings]=useState<Settings>(initialSettings),[previews,setPreviews]=useState<Settings>({}),[target,setTarget]=useState<Target|null>(null),[draft,setDraft]=useState<BannerDraft>({}),[busy,setBusy]=useState(false),[error,setError]=useState(""),[url,setUrl]=useState("");
  const file=useRef<HTMLInputElement>(null),textArea=useRef<HTMLTextAreaElement>(null),panelRef=useRef<HTMLElement|null>(null),dragRef=useRef<{offsetX:number;offsetY:number}|null>(null);
  const [panelPosition,setPanelPosition]=useState<{x:number;y:number}|null>(null);
@@ -51,19 +51,19 @@ export function BannerArtProvider({children,isOwner,initialSettings}:{children:R
  {error&&<p className="rq-editor-error" role="alert">{error}</p>}
  <footer><button type="button" onClick={()=>void persist(null)} disabled={busy}><RotateCcw size={14}/> Ripristina predefinito</button><button type="button" className="rq-editor-save" onClick={()=>void persist(target.kind==="banner"?{...draft,backgroundImage:draft.backgroundImage||undefined}:draft)} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Salva modifiche</button></footer>
  </aside>,document.body):null;
- return <C.Provider value={{owner:isOwner,settings,previews,meta,setPreview,save,open}}>{children}{panel}</C.Provider>;
+ return <C.Provider value={{canEdit,settings,previews,meta,setPreview,save,open}}>{children}{panel}</C.Provider>;
 }
 export function useBannerArtEditor(){return useContext(C);}
 export function BannerArtImage({bannerId,slot,src,alt="",className}:{bannerId:string;slot:number;src:string;alt?:string;className:string}){
  const ctx=useContext(C),saved=ctx?.settings[bannerId]?.[String(slot)],preview=ctx?.previews[bannerId]?.[String(slot)],current=preview??saved,home=bannerId.startsWith("home-"),base=home?1:1.08,zoom=current?.zoom??base;
  const legacySoundcheckArt=bannerId==="home-soundcheck"&&current?.src==="/images/banners/soundcheck/soundcheck-art.svg";const imageSrc=legacySoundcheckArt?src:(current?.src||src);const style={"--rq-art-x":(current?.x??0)+"%","--rq-art-y":(current?.y??0)+"%","--rq-art-zoom":String(zoom),"--rq-art-hover-zoom":String(Math.min(3,zoom*1.07)),"--rq-art-order":String(current?.order??slot)} as CSSProperties;
- const edit=ctx?.owner?<button type="button" className="rq-banner-art-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot,src,kind:"art"});}} data-art-slot={slot} aria-label="Modifica artwork"><Pencil size={13}/></button>:null;
+ const edit=ctx?.canEdit?<button type="button" className="rq-banner-art-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot,src,kind:"art"});}} data-art-slot={slot} aria-label="Modifica artwork"><Pencil size={13}/></button>:null;
  return <>{<img className={className+" rq-banner-art-image"} src={imageSrc} alt={alt} data-banner-id={bannerId} data-art-slot={slot} style={style} decoding="async"/>}{edit}</>;
 }
 export function BannerHomeLink({bannerId,href,className,defaultBackground,defaultText,children}:{bannerId:string;href:string;className:string;defaultBackground:string;defaultText:string;children:ReactNode}){
  const ctx=useContext(C),meta=(ctx?.previews[bannerId]?.[metaKey]??ctx?.settings[bannerId]?.[metaKey]??{}) as BannerMeta;
  const legacySoundcheckBackground=bannerId==="home-soundcheck"&&meta.backgroundImage==="/images/banners/soundcheck/soundcheck-art.svg";const backgroundImage=legacySoundcheckBackground?undefined:meta.backgroundImage;const style={"--rq-home-bg-color":meta.backgroundColor||"transparent","--rq-home-bg-image":backgroundImage?'url("'+backgroundImage+'")':'url("'+defaultBackground+'")',"--rq-home-text-x":(meta.textX??0)+"%","--rq-home-text-y":(meta.textY??0)+"%"} as CSSProperties;
- return <Link href={href} className={className} style={style}>{children}{ctx?.owner&&<button type="button" className="rq-home-banner-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot:0,src:"",kind:"banner",background:defaultBackground,defaultText});}} aria-label="Modifica sfondo e testo banner"><Pencil size={14}/><span>Modifica banner</span></button>}</Link>;
+ return <Link href={href} className={className} style={style}>{children}{ctx?.canEdit&&<button type="button" className="rq-home-banner-edit" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({id:bannerId,slot:0,src:"",kind:"banner",background:defaultBackground,defaultText});}} aria-label="Modifica sfondo e testo banner"><Pencil size={14}/><span>Modifica banner</span></button>}</Link>;
 }
 export function BannerHomeTitle({bannerId,defaultText,className}:{bannerId:string;defaultText:string;className:string}){
  const ctx=useContext(C),meta=(ctx?.previews[bannerId]?.[metaKey]??ctx?.settings[bannerId]?.[metaKey]??{}) as BannerMeta,segments=meta.segments?.length?meta.segments:[{text:defaultText}];
