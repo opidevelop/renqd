@@ -1,0 +1,25 @@
+name: Restore Renqd snapshot v3
+on:
+  push:
+    branches:
+      - renqd-restore-transfer-v3
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Restore complete source snapshot
+        run: |
+          cat .renqd-transfer-v2/part-* | base64 --decode | xz --decompress | tar -xf -
+          rm -rf .renqd-transfer .renqd-transfer-v2
+          rm -f .github/workflows/renqd-restore.yml .github/workflows/renqd-restore-v2.yml .github/workflows/renqd-restore-v3.yml
+          rm -f components/pokemon/daily-frames.tsx
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+opidevelop@users.noreply.github.com"
+          git add -A
+          git commit -m "Restore complete Renqd implementation"
+          git push origin HEAD:renqd-restore-transfer-v3
