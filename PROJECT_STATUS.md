@@ -178,3 +178,13 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - **Pannello hub:** allineato ai bordi della dock; pannello e barra usano bianco pieno e bordo coerente.
 - **Stato attivo:** eliminati contenitore colorato e ombre duplicati; resta un solo fondo arancione tenue sull'icona attiva.
 - **Verifiche:** in attesa di CI e controllo visivo su viewport mobile. Nessun merge o deploy eseguito.
+
+## Pokémon native daily games — consolidato in main (10 dicembre 2026)
+
+- **Integrazione:** PR #26, giochi Pokémon nativi integrati nel ramo principale.
+- **Modalità:** Pokédoku 3×3, PokéConnections e Daily Red con simulazione Pokémon Showdown Gen 9.
+- **Progressione:** EXP, livelli, streak, titoli, badge, cosmetici, ricompense e classifiche giornaliere/settimanali.
+- **Persistenza e sicurezza:** salvataggio/ripresa autenticati e risultati verificati lato server tramite RPC e token firmati per Daily Red.
+- **Verifiche automatiche:** motori dei giochi, TypeScript, ESLint e build superati nella CI della PR.
+- **Database:** le otto migration sono state riallineate ai version number già presenti nella cronologia del progetto collegato; durante il consolidamento non è stata applicata alcuna nuova migration.
+- **Verifiche finali:** test E2E autenticati e controllo visivo desktop/mobile da eseguire dall'utente su `main` dopo il deploy su `renqd.app`.
