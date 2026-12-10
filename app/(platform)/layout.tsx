@@ -32,6 +32,7 @@ import "./franchise-banner.css";
 import "./ranking-card-fixes.css";
 import "./ui-regression-fixes.css";
 import "./profile-unified-system.css";
+import "./mobile-dock-final.css";
 export const dynamic = "force-dynamic";
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

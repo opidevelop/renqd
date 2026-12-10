@@ -85,10 +85,21 @@ export function createDailyRedBattle(date: string, trainerId?: string) {
   const trainer = trainerId ? getDailyRedTrainerById(trainerId) : getDailyRedTrainer(date);
   if (!trainer) throw new Error("Allenatore Daily Red non disponibile.");
   const battle = new Battle({ formatid:"gen9customgame" as never });
+  // Register both players before resolving team preview. The simulator does not
+  // expose both sides' requests until the second player has joined; resolving
+  // either side earlier can leave the opposing active slot uninitialized.
   battle.setPlayer("p1",{name:"Renqd",team:packedTeam(DAILY_RED_PLAYER_TEAM)});
   battle.setPlayer("p2",{name:trainer.name,team:packedTeam(trainer.team)});
   if (battle.p1.requestState==="teampreview") battle.choose("p1","team 123456");
   if (battle.p2.requestState==="teampreview") battle.choose("p2","team 123456");
+  if (battle.p1.requestState!=="move" || battle.p2.requestState!=="move") {
+    throw new Error("Daily Red: anteprima squadre non completata correttamente.");
+  }
+  for (const side of [battle.p1,battle.p2]) {
+    if (!side.active[0] || typeof side.active[0].getMoveRequestData!=="function") {
+      throw new Error("Daily Red: Pokémon attivo non inizializzato dal simulatore.");
+    }
+  }
   return { battle, trainer };
 }
 
