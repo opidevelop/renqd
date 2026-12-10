@@ -52,4 +52,14 @@ with check (
     parent_comment_id is null
     or exists (
       select 1
-      from public.ranking_comments parent...[truncated]
+      from public.ranking_comments parent
+      where parent.id = ranking_comments.parent_comment_id
+        and parent.ranking_id = ranking_comments.ranking_id
+        and parent.parent_comment_id is null
+        and parent.deleted_at is null
+        and not private.is_user_blocked_with(parent.author_id)
+    )
+  )
+);
+
+commit;

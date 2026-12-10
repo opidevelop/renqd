@@ -19,4 +19,21 @@ export default async function InboxPage(){
  const conversationsForUi=await Promise.all(rows.map(async row=>{
   const otherId=row.participant_one_id===user.id?row.participant_two_id:row.participant_one_id;
   const profile=(profiles??[]).find(item=>item.user_id===otherId);
-  const avatarUrl=profile?.avatar_url?awai...[truncated]
+  const avatarUrl=profile?.avatar_url?await getProfileMediaUrl(supabase,profile.avatar_url):null;
+  const ownRead=(reads??[]).find(item=>item.conversation_id===row.id&&item.user_id===user.id)?.last_read_at??null;
+  const otherRead=(reads??[]).find(item=>item.conversation_id===row.id&&item.user_id===otherId)?.last_read_at??null;
+  const conversationMessages=(messages??[]).filter(item=>item.conversation_id===row.id);
+  const latest=conversationMessages[0]??null;
+  const unreadCount=typedUnreadRows.find(item=>item.conversation_id===row.id)?.unread_count??0;
+  return {id:row.id,otherUserId:otherId,username:profile?.username??null,displayName:profile?.display_name||profile?.username||"Utente Renqd",avatarUrl,isPrivate:profile?.is_private??true,lastMessage:latest?{body:latest.deleted_at?"Messaggio eliminato":latest.body,senderId:latest.sender_id,createdAt:latest.created_at}:null,unreadCount,otherReadAt:otherRead};
+ }));
+ const unreadActivityCount=(notifications??[]).filter(item=>!item.read_at).length;
+ const unreadMessageCount=conversationsForUi.reduce((total,item)=>total+Number(item.unreadCount??0),0);
+ return <main className="inbox-page">
+  <header className="inbox-heading">
+   <div><span className="inbox-overline">RENQD · CENTRO COMUNICAZIONI</span><h1>Comunicazioni</h1><p>Messaggi, richieste e aggiornamenti della community in un unico spazio.</p></div>
+   <div className="inbox-summary"><div><strong>{unreadMessageCount}</strong><span>Messaggi non letti</span></div><div><strong>{unreadActivityCount}</strong><span>Attività da leggere</span></div></div>
+  </header>
+  <InboxWorkspace notifications={(notifications??[]) as Array<{id:string;actor_id:string|null;notification_type:string;payload:Record<string,unknown>;read_at:string|null;created_at:string}>} conversations={conversationsForUi} currentUserId={user.id}/>
+ </main>;
+}

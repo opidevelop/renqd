@@ -27,4 +27,17 @@ for (let day = 1; day <= 8; day += 1) {
   assert.equal(restored.turn, battle.turn, "battle state must survive serialization");
   assert.equal(restored.p1.pokemon.length, 6, "serialized battle must retain the full team");
   const payload = { userId: "00000000-0000-0000-0000-000000000001", date, trainerId: trainer.id, battle: battle.toJSON(), attemptRecorded: false };
-  const signedBodyLength = Buffer.from(JSON.stringify(payload)).toString("base64url").length +...[truncated]
+  const signedBodyLength = Buffer.from(JSON.stringify(payload)).toString("base64url").length + 44;
+  assert.ok(signedBodyLength < 60000, "signed resumable state must fit the Supabase progress RPC limit");
+}
+assert.equal(DAILY_RED_TRAINERS.length, 8);
+assert.equal(getDailyRedTrainerOptions().length, DAILY_RED_TRAINERS.length);
+for (const trainer of DAILY_RED_TRAINERS) {
+  const selected = createDailyRedBattle("2026-12-10", trainer.id);
+  assert.equal(selected.trainer.id, trainer.id, "selected opponent must be respected");
+  assert.equal(selected.battle.p2.name, trainer.name, "opponent team must match the selected champion");
+  assert.equal(getDailyRedTrainerById(trainer.id)?.id, trainer.id);
+}
+assert.equal(getDailyRedTrainerSpriteKey("lucinda"), "dawn");
+assert.equal(getDailyRedTrainerSpriteKey("camelia"), "elesa");
+console.log("Daily Red Gen 9 simulator and opponent selection checks passed.");
