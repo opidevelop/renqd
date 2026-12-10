@@ -170,3 +170,12 @@ Sono stati validati cinque interventi applicativi da raggruppare in un unico ril
 - **Implementato su main:** pannello del selettore ridotto a icona e nome; rimossi titoli di sezione, intestazioni e testi descrittivi.
 - **Commit:** `ae12644`, `52023f9`, `fb95aef`.
 - **Build/CI e collaudo visivo mobile:** da verificare.
+
+
+## 12. Allineamento dock mobile e superficie unificata — 10 dicembre 2026
+
+- **Branch:** `fix/mobile-dock-centering-mainline`.
+- **Modifica:** centratura della dock ancorata alla viewport con larghezza mobile calcolata rispetto alla viewport, senza dipendere dai margini del contenitore applicativo.
+- **Pannello hub:** allineato ai bordi della dock; pannello e barra usano bianco pieno e bordo coerente.
+- **Stato attivo:** eliminati contenitore colorato e ombre duplicati; resta un solo fondo arancione tenue sull'icona attiva.
+- **Verifiche:** in attesa di CI e controllo visivo su viewport mobile. Nessun merge o deploy eseguito.
