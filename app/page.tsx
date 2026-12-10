@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Check, ListOrdered, Share2, Sparkles, Users } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Heart, ListChecks, Plus, Sparkles, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+
+const examples = [
+  { rank: "01", name: "Pokémon che non dimenticherò", meta: "Il mio mondo Pokémon", tone: "lavender", mark: "✳" },
+  { rank: "02", name: "Album per ogni stagione", meta: "La mia collezione musicale", tone: "peach", mark: "♫" },
+  { rank: "03", name: "Film da vedere almeno una volta", meta: "La lista infinita", tone: "mint", mark: "▣" },
+];
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -9,70 +15,69 @@ export default async function HomePage() {
   if (user) redirect("/home");
 
   return (
-    <main className="public-home public-home-v2">
-      <header className="landing-header">
-        <Link className="landing-logo" href="/" aria-label="Renqd home"><img src="/brand/renqd-logo.svg" alt="Renqd"/></Link>
-        <nav>
-          <Link href="/login" className="landing-login">Accedi</Link>
-          <Link href="/register" className="landing-signup">Crea il tuo account <ArrowUpRight size={15}/></Link>
+    <main className="landing-reimagined">
+      <header className="lr-header">
+        <Link className="lr-brand" href="/" aria-label="Renqd home">
+          <img src="/brand/renqd-logo.svg" alt="Renqd" />
+          <span>Io amo le liste</span>
+        </Link>
+        <nav aria-label="Navigazione principale">
+          <Link className="lr-login" href="/login">Accedi</Link>
+          <Link className="lr-signup" href="/register">Crea il tuo spazio <ArrowUpRight size={16} /></Link>
         </nav>
       </header>
 
-      <section className="landing-hero">
-        <div className="landing-hero-copy">
-          <span className="landing-eyebrow"><i/> RANK · COMPARE · SHARE</span>
-          <h1>Le tue passioni.<br/><em>Al tuo posto.</em></h1>
-          <p>Raccogli ciò che ami, mettilo in ordine secondo le tue regole e scopri come le tue scelte si confrontano con quelle degli altri.</p>
-          <div className="landing-actions">
-            <Link href="/register" className="landing-primary">Inizia a creare <ArrowRight size={17}/></Link>
-            <Link href="/login" className="landing-secondary">Ho già un account</Link>
+      <section className="lr-hero">
+        <div className="lr-hero-copy">
+          <span className="lr-kicker"><i /> IL POSTO GIUSTO PER OGNI TUA PASSIONE</span>
+          <h1>Le cose che ami,<br /><em>una lista alla volta.</em></h1>
+          <p>Raccogli i tuoi preferiti, crea classifiche con le tue regole e condividi il tuo modo di vedere le cose. Qui ogni lista parla di te.</p>
+          <div className="lr-actions">
+            <Link href="/register" className="lr-primary">Inizia gratis <ArrowRight size={17} /></Link>
+            <Link href="#come-funziona" className="lr-text-link">Scopri Renqd <ArrowDownRight size={16} /></Link>
           </div>
-          <div className="landing-proof">
-            <span><Check size={14}/> Le tue classifiche</span>
-            <span><Check size={14}/> Le tue regole</span>
-            <span><Check size={14}/> La tua community</span>
-          </div>
+          <div className="lr-reassurance"><span><Check size={14} /> Le tue regole</span><span><Check size={14} /> Le tue passioni</span><span><Check size={14} /> La tua community</span></div>
         </div>
 
-        <div className="landing-showcase" aria-label="Esempio di una classifica Renqd">
-          <div className="landing-showcase-orbit landing-showcase-orbit-one"/>
-          <div className="landing-showcase-orbit landing-showcase-orbit-two"/>
-          <div className="landing-showcase-card">
-            <div className="landing-showcase-top"><span>UN RENQ, MILLE IDEE</span><span className="landing-live"><i/> IL TUO SPAZIO</span></div>
-            <h2>Le cose che ami.</h2>
-            <p>Una classifica tutta tua, pronta da condividere.</p>
-            <div className="landing-ranking-row"><b>01</b><span className="landing-ranking-icon icon-orange">✳</span><div><strong>Pokémon preferiti</strong><small>Il tuo universo, le tue scelte</small></div><ArrowUpRight size={16}/></div>
-            <div className="landing-ranking-row"><b>02</b><span className="landing-ranking-icon icon-lilac">◈</span><div><strong>Album da riascoltare</strong><small>La colonna sonora dei tuoi giorni</small></div><ArrowUpRight size={16}/></div>
-            <div className="landing-ranking-row"><b>03</b><span className="landing-ranking-icon icon-green">✦</span><div><strong>Film indimenticabili</strong><small>Le storie che restano</small></div><ArrowUpRight size={16}/></div>
-            <div className="landing-showcase-foot"><span>01 — 03</span><span>RANK. COMPARE. SHARE.</span></div>
+        <div className="lr-visual" aria-label="Esempi di liste personali">
+          <div className="lr-visual-note lr-note-top"><Heart size={15} fill="currentColor" /> Tutto quello che ami</div>
+          <div className="lr-list-card">
+            <div className="lr-card-head"><span>IL MIO SPAZIO</span><span className="lr-card-dots">•••</span></div>
+            <div className="lr-card-title"><div><small>UNA LISTA PERSONALE</small><h2>Le mie ossessioni.</h2></div><span className="lr-card-spark"><Sparkles size={19} /></span></div>
+            <div className="lr-list-rows">
+              {examples.map((item) => <div className="lr-list-row" key={item.rank}>
+                <span className="lr-rank">{item.rank}</span><span className={"lr-list-mark " + item.tone}>{item.mark}</span>
+                <span className="lr-list-copy"><strong>{item.name}</strong><small>{item.meta}</small></span><ArrowUpRight size={16} />
+              </div>)}
+            </div>
+            <div className="lr-card-foot"><span>3 LISTE IN EVIDENZA</span><span>CREATE YOUR OWN</span></div>
           </div>
-          <div className="landing-floating landing-floating-top"><Sparkles size={16}/><span><strong>La tua classifica</strong><small>Costruita da te</small></span></div>
-          <div className="landing-floating landing-floating-bottom"><Users size={16}/><span><strong>Condividi le scelte</strong><small>Con chi vuoi</small></span></div>
+          <div className="lr-visual-note lr-note-bottom"><ListChecks size={16} /> Fatte a modo tuo</div>
+          <span className="lr-orbit lr-orbit-one" /><span className="lr-orbit lr-orbit-two" />
         </div>
       </section>
 
-      <section className="landing-intro" id="come-funziona">
-        <div><span className="landing-section-kicker">NON SOLO LISTE</span><h2>Dai un ordine<br/><em>alle tue passioni.</em></h2></div>
-        <p>Renqd trasforma preferenze, idee e discussioni in classifiche personali. Scegli cosa mettere, decidi come ordinarlo e invita gli altri a fare lo stesso.</p>
+      <section className="lr-manifesto" id="come-funziona">
+        <div><span className="lr-section-kicker">NON È SOLO METTERE IN ORDINE</span><h2>È dare un posto<br /><em>a ciò che ti piace.</em></h2></div>
+        <p>Una lista può raccontare una passione, accendere una discussione o farti scoprire qualcosa di nuovo. Renqd ti dà gli strumenti per creare il tuo spazio e renderlo tuo.</p>
       </section>
 
-      <section className="landing-features">
-        <article><span className="landing-feature-icon"><ListOrdered size={21}/></span><small>01 · CREA</small><h3>Il tuo punto di vista.</h3><p>Parti da una categoria o costruisci una lista personalizzata. Ogni classifica racconta qualcosa di te.</p></article>
-        <article><span className="landing-feature-icon"><Users size={21}/></span><small>02 · CONFRONTA</small><h3>Le idee si incontrano.</h3><p>Coinvolgi amici e community, mettete a confronto gusti diversi e scoprite dove siete d&apos;accordo.</p></article>
-        <article><span className="landing-feature-icon"><Share2 size={21}/></span><small>03 · CONDIVIDI</small><h3>Fai spazio alle scoperte.</h3><p>Conserva i tuoi Renq e condividi le classifiche che meritano una conversazione.</p></article>
+      <section className="lr-pillars">
+        <article><span className="lr-pillar-icon"><Plus size={21} /></span><small>01 / CREA</small><h3>Parti da un&apos;idea.</h3><p>Scegli una categoria, aggiungi i tuoi elementi e costruisci una classifica che rispecchia davvero i tuoi gusti.</p></article>
+        <article><span className="lr-pillar-icon"><Users size={21} /></span><small>02 / CONFRONTA</small><h3>Scopri altri punti di vista.</h3><p>Invita gli amici, mettete a confronto le vostre scelte e trovate nuove passioni da condividere.</p></article>
+        <article><span className="lr-pillar-icon"><Heart size={21} /></span><small>03 / CONDIVIDI</small><h3>Le liste sono più belle insieme.</h3><p>Conserva le tue classifiche e porta le conversazioni fuori da Renqd, con chi vuoi.</p></article>
       </section>
 
-
-      <section className="landing-final-cta">
-        <img src="/brand/stellina.svg" alt="" aria-hidden="true"/>
-        <span className="landing-section-kicker">IL PROSSIMO RENQ PARTE DA TE</span>
-        <h2>Qual è la tua<br/><em>prima classifica?</em></h2>
-        <Link href="/register" className="landing-primary">Crea un account gratuito <ArrowRight size={17}/></Link>
+      <section className="lr-bottom-cta">
+        <span className="lr-section-kicker">IL TUO SPAZIO TI ASPETTA</span>
+        <h2>Hai già in mente<br /><em>la prima lista?</em></h2>
+        <p>Comincia da quello che ami. Al resto pensiamo insieme.</p>
+        <Link href="/register" className="lr-primary">Crea il tuo account <ArrowRight size={17} /></Link>
       </section>
 
-      <footer className="landing-footer">
-        <Link className="landing-logo" href="/" aria-label="Renqd home"><img src="/brand/renqd-logo.svg" alt="Renqd"/></Link>
-        <span>Le tue passioni. Al tuo posto.</span>
+      <footer className="lr-footer">
+        <Link className="lr-footer-brand" href="/">renqd<span>.</span></Link>
+        <span>Io amo le liste.</span>
         <div><Link href="/login">Accedi</Link><Link href="/register">Registrati</Link></div>
       </footer>
     </main>
