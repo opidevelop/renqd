@@ -1577,24 +1577,37 @@
 }
 
 
-/* Mobile dock polish — centered hub panel, unified surface, single active state. */
+/* Mobile dock alignment and unified white surface — 2026-12-10. */
 @media(max-width:680px){
-  .renqd-mobile-dock{width:min(92vw,420px)!important;margin-inline:auto!important}
+  .renqd-mobile-dock{
+    position:fixed!important;
+    left:50vw!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    width:min(calc(100vw - 32px),420px)!important;
+    max-width:420px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+  }
   .renqd-mobile-world-panel{
-    left:50%!important;right:auto!important;width:100%!important;
-    box-sizing:border-box!important;transform:translate(-50%,12px) scale(.97)!important;
-    background:rgba(255,255,255,.98)!important;
-    border-color:rgba(226,224,234,.95)!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    background:#fff!important;
+    border-color:#e8e6ed!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    transform:translateY(12px) scale(.97)!important;
   }
   .renqd-mobile-dock.is-expanded .renqd-mobile-world-panel{
-    transform:translate(-50%,0) scale(1)!important;
+    transform:translateY(0) scale(1)!important;
   }
-  .platform-mobile-nav,.renqd-mobile-dock .platform-mobile-nav{
-    background:rgba(255,255,255,.98)!important;
-  }
-  .renqd-mobile-world-panel,.platform-mobile-nav{
-    backdrop-filter:blur(24px) saturate(180%);
-    -webkit-backdrop-filter:blur(24px) saturate(180%);
+  .renqd-mobile-dock .platform-mobile-nav{
+    background:#fff!important;
+    border-color:#e8e6ed!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
   }
   .renqd-mobile-dock .mobile-nav-link.is-active{
     background:transparent!important;
@@ -1603,8 +1616,8 @@
   }
   .renqd-mobile-dock .mobile-nav-link.is-active .mobile-nav-icon{
     background:#fff0e2!important;
-    color:#c65e00!important;
+    border:0!important;
     box-shadow:none!important;
-    border-color:transparent!important;
+    color:#c65e00!important;
   }
 }
