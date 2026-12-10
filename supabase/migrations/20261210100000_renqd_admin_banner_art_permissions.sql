@@ -9,7 +9,6 @@ with check (
   exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 );
@@ -20,7 +19,6 @@ using (
   exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 )
@@ -28,7 +26,6 @@ with check (
   exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 );
@@ -45,7 +42,6 @@ with check (
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 );
@@ -58,7 +54,6 @@ using (
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 )
@@ -68,7 +63,6 @@ with check (
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 );
@@ -81,7 +75,6 @@ using (
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
-      and p.status = 'APPROVED'
       and p.role in ('OWNER','ADMIN')
   )
 );
