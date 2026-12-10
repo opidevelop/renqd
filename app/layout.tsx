@@ -7,14 +7,16 @@ import "./mobile-native.css";
 import "./visual-refresh.css";
 import "./ultra-design.css";
 import "./complete-visual-system.css";
+import "./landing-redesign.css";
+import "./mobile-menu-fix.css";
 import PageTransition from "@/components/page-transition";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const siteTitle = "Renqd — Rank. Compare. Share.";
+const siteTitle = "Renqd — Io amo le liste";
 const siteDescription =
-  "Crea classifiche su tutto ciò che ti appassiona. Confronta le tue scelte e condividi il tuo punto di vista.";
+  "Crea liste e classifiche su tutto ciò che ami. Organizza le tue passioni secondo le tue regole, confronta le tue scelte e condividile con la community.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://renqd.app"),
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Renqd",
     title: siteTitle,
-    description: "Le tue idee, in ordine. Crea, confronta e condividi classifiche.",
+    description: "Io amo le liste. Crea, organizza e condividi le classifiche delle tue passioni.",
     locale: "it_IT",
   },
   twitter: {
