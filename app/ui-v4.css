@@ -106,6 +106,7 @@
 .platform-page-heading h1,.inbox-heading h1,.notes-heading h1 { margin:0; font-size:clamp(28px,3.8vw,40px); line-height:1.06; letter-spacing:-.06em; font-weight:670; }
 .platform-page-heading p,.inbox-heading p,.notes-heading p { max-width:580px; margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
 .platform-overline,.inbox-overline,.notes-workspace .platform-overline { display:none; }
+.pokemon-page-eyebrow,.drag-race-kicker,.sc-kicker,.admin-eyebrow,.moderation-eyebrow { display:none; }
 .section-heading-row { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:0 0 15px; }
 .section-heading-row h2 { margin:0; font-size:20px; letter-spacing:-.045em; font-weight:640; }
 .section-heading-row p { margin:6px 0 0; color:var(--muted); font-size:12px; }
@@ -373,6 +374,107 @@ button:disabled,[aria-disabled=true] { opacity:.56; cursor:not-allowed; }
 .explore-card,.ranking-card,.saved-renq-card,.my-renq-card,.profile-renq-card,.profile-collection-card { transition:border-color .15s,transform .15s,box-shadow .15s; }
 .platform-content :is(a,button):focus-visible { outline:2px solid rgb(99 82 199 / 48%); outline-offset:2px; }
 
+/* Pokémon play, result and catalogue states. */
+.pokemon-hub-hero,.pokemon-hub-hero-copy,.pokemon-nae-game-header,.pokemon-nae-lobby-header,.pokemon-nae-result-hero,.pokemon-favourite-heading { display:grid; gap:9px; }
+.pokemon-hub-hero { grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr); align-items:center; min-height:200px; padding:24px; border:1px solid var(--hub-line); border-radius:17px; background:linear-gradient(120deg,#f6fafc,#e9f2f7); }
+.pokemon-hub-hero h1,.pokemon-nae-game-header h1,.pokemon-nae-lobby-header h1,.pokemon-favourite-heading h1 { margin:0; font-size:clamp(26px,4vw,38px); line-height:1.08; letter-spacing:-.06em; }
+.pokemon-hub-modes,.pokemon-mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pokemon-mode-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pokemon-mode-card,.pokemon-mode-link { position:relative; min-height:120px; padding:17px; border:1px solid var(--hub-line); border-radius:13px; background:#fff; text-align:left; }
+.pokemon-mode-card strong,.pokemon-mode-link strong { font-size:14px; }
+.pokemon-mode-copy,.pokemon-mode-status { color:var(--muted); font-size:12px; line-height:1.5; }
+.pokemon-nae-mode-grid,.pokemon-nae-generation-grid,.pokemon-nae-type-grid,.pokemon-nae-duration-grid,.pokemon-nae-special-grid,.pokemon-nae-sort-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+.pokemon-nae-wizard,.pokemon-nae-lobby,.pokemon-nae-result,.pokemon-nae-multiplayer,.pokemon-nae-catalog { display:grid; gap:14px; max-width:1100px; margin-inline:auto; }
+.pokemon-nae-wizard-panel,.pokemon-nae-lobby-panel,.pokemon-nae-catalog-section,.pokemon-nae-result-overview,.pokemon-nae-result-tabs,.pokemon-nae-result-tab-content,.pokemon-nae-live-settings,.pokemon-nae-guidance { padding:clamp(14px,2.4vw,22px); border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:var(--shadow-card); }
+.pokemon-nae-wizard-panel h2,.pokemon-nae-catalog-section h2,.pokemon-nae-lobby-section-title { margin:0 0 7px; font-size:18px; letter-spacing:-.04em; }
+.pokemon-nae-game-header,.pokemon-nae-lobby-header,.pokemon-nae-catalog-header-actions { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.pokemon-nae-hud,.pokemon-nae-hud-top,.pokemon-nae-progress,.pokemon-progress-track,.pokemon-nae-result-stats,.pokemon-nae-result-tabs,.pokemon-nae-inline-actions,.pokemon-nae-discovery-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px; }
+.pokemon-nae-progress,.pokemon-progress-track,.pokemon-nae-victory-progress { height:6px; overflow:hidden; border-radius:99px; background:#e9edf0; }
+.pokemon-nae-progress>span,.pokemon-progress-track>span { display:block; height:100%; border-radius:inherit; background:#347ca5; }
+.pokemon-nae-player-score,.pokemon-nae-player-rank,.pokemon-nae-result-score,.pokemon-nae-result-medal { display:grid; place-items:center; min-width:56px; min-height:48px; padding:8px; border-radius:10px; background:#eff5f8; color:#315d73; font-weight:700; }
+.pokemon-nae-catalog,.pokemon-nae-cell-grid,.pokemon-nae-result-leaderboard,.pokemon-nae-multiplayer-scoreboard,.pokemon-nae-lobby-participants,.pokemon-nae-lobby-ready-row { display:grid; gap:8px; }
+.pokemon-nae-cell-grid { grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); }
+.pokemon-nae-cell-grid>button,.pokemon-nae-choice-row,.pokemon-nae-option-check,.pokemon-nae-player-avatar,.pokemon-nae-lobby-avatar,.pokemon-nae-leader-avatar { border:1px solid var(--line); border-radius:10px; background:#fff; }
+.pokemon-nae-choice-row,.pokemon-nae-result-leaderboard>div,.pokemon-nae-lobby-ready-row,.pokemon-nae-player-name { display:flex; align-items:center; gap:10px; padding:10px 12px; }
+.pokemon-nae-cell-art { width:100%; height:86px; object-fit:contain; }
+.pokemon-nae-result-detail-grid,.pokemon-nae-result-characters,.pokemon-nae-result-pokedex,.pokemon-nae-result-public { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+.pokemon-nae-result-characters>*,.pokemon-nae-result-pokedex>*,.pokemon-nae-result-detail-grid>* { padding:12px; border:1px solid var(--line); border-radius:10px; background:#fafafd; }
+.pokemon-nae-result-social,.pokemon-result-social { display:grid; gap:10px; margin-top:12px; padding:16px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.pokemon-result-comment-compose,.pokemon-result-comment-editor,.pokemon-result-like-actions,.pokemon-result-comment-actions { display:flex; align-items:center; gap:8px; }
+.pokemon-picker-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px; max-height:min(55vh,520px); overflow:auto; }
+.pokemon-picker-card { display:grid; justify-items:center; gap:5px; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.pokemon-picker-card img { width:72px; height:72px; object-fit:contain; }
+
+/* Drag Race, Soundcheck and long form play flows. */
+.drag-race-module-grid,.drag-race-pop-modules,.drag-race-pop-shortcuts,.drag-race-pop-staff-tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.drag-race-module-card,.drag-race-module-card-shell,.drag-race-hub-shortcuts>a,.drag-race-pop-shortcuts>a,.drag-race-staff-tools>a { display:grid; align-content:start; gap:8px; min-height:112px; padding:15px; border:1px solid var(--line); border-radius:13px; background:#fff; color:var(--ink); transition:border-color .15s,transform .15s,box-shadow .15s; }
+.drag-race-module-card:hover,.drag-race-module-card-shell:hover,.drag-race-hub-shortcuts>a:hover { border-color:#d6bdcd; transform:translateY(-2px); box-shadow:var(--shadow-card); }
+.drag-race-module-copy,.drag-race-module-status { color:var(--muted); font-size:12px; line-height:1.5; }
+.drag-game-page,.ss-page,.track-record-page { --hub-accent:#865071; --hub-soft:#f5eef3; --hub-line:#e7dce4; }
+.drag-game-page :is(.drag-start-row,.drag-start-row-centered,.drag-current-song,.drag-current-song-redesigned,.drag-answer-card,.drag-result-card,.drag-bracket-match,.drag-lala-card,.drag-slayoff-active-round,.drag-slayoff-winner-hero,.drag-season-picker,.drag-franchise-picker) { padding:clamp(14px,2.5vw,22px); border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:var(--shadow-card); }
+.drag-game-page :is(.drag-start-row,.drag-start-row-centered,.drag-game-footer,.drag-answer-card-sticky,.drag-current-song,.drag-slayoff-tools,.drag-song-actions,.drag-result-stats) { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.drag-game-page :is(.drag-guess-grid,.drag-guess-groups,.drag-lala-collectibles,.drag-slayoff-config-grid,.drag-slayoff-match-list,.drag-franchise-picker,.drag-season-picker-group,.drag-suggestions) { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+.drag-game-page :is(.drag-guess-grid button,.drag-guess-groups button,.drag-franchise-picker-item,.drag-season-picker-row,.drag-suggestions button,.drag-chip-list button) { min-height:42px; padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); }
+.drag-game-page :is(.drag-guess-found,.drag-check,.drag-notice,.drag-preferences-message) { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#f7f7fa; color:var(--muted); }
+.drag-game-page :is(.drag-queen-pair,.drag-queen-reveals,.drag-bracket-pair,.drag-slayoff-active-queens,.drag-slayoff-podium) { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; }
+.drag-game-page .drag-queen-card { display:grid; overflow:hidden; gap:8px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.drag-game-page .drag-queen-image { width:100%; height:180px; object-fit:cover; object-position:top; }
+.drag-game-page .drag-queen-copy,.drag-game-page .drag-queen-meta { display:grid; gap:4px; padding:0 12px 12px; }
+.drag-game-page .drag-slayoff-winner-screen,.drag-game-page .drag-result-card { padding:24px; border-radius:16px; background:#fff; }
+.ss-page :is(.ss-setup,.ss-cast-preview,.ss-episode-card,.ss-confirm-modal,.ss-finish-card,.ss-track-record-export) { padding:clamp(14px,2.4vw,22px); border:1px solid var(--line); border-radius:14px; background:#fff; }
+.ss-page :is(.ss-setup-grid,.ss-config-grid,.ss-cast-preview,.ss-suggestions,.ss-stats-grid,.ss-result-list) { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+.ss-page :is(.ss-queen-slot,.ss-queen-mini,.ss-queen-suggestion-image) { overflow:hidden; border:1px solid var(--line); border-radius:11px; background:#fff; }
+.ss-page .ss-queen-image { width:100%; height:175px; object-fit:cover; object-position:top; }
+.ss-page :is(.ss-episode-readonly,.ss-episode-card) { margin-top:8px; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.ss-page :is(.ss-episode-readonly summary,.ss-episode-card summary) { display:grid; gap:5px; cursor:pointer; }
+.ss-page :is(.ss-track-record-export,.ss-readonly-table) { overflow:auto; }
+.ss-page .ss-track-record-export table { min-width:720px; }
+.soundcheck-page :is(.sc-page-heading,.sc-lobby,.sc-game,.sc-result,.sc-archive,.sc-settings) { display:grid; gap:14px; }
+.soundcheck-page :is(.sc-game-main,.sc-game-aside,.sc-invite-card,.sc-room-card,.sc-result-card,.sc-archive-card) { padding:16px; border:1px solid var(--hub-line); border-radius:13px; background:#fff; }
+.soundcheck-page :is(.sc-room-list,.sc-invite-list,.sc-game-layout,.sc-result-grid,.sc-archive-grid,.sc-settings-grid) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.soundcheck-page :is(.sc-player,.sc-track-card,.sc-score-row,.sc-player-row,.sc-result-row,.sc-archive-row) { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--hub-line); }
+.soundcheck-page .sc-game-layout { grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr); align-items:start; }
+.soundcheck-page .sc-feature-copy p,.soundcheck-page .sc-panel p { color:var(--muted); line-height:1.6; }
+.soundcheck-page :is(.sc-input,.sc-search) { min-height:40px; padding:0 11px; border:1px solid var(--line-strong); border-radius:9px; }
+
+/* Ranking construction, multiplayer, social and staff operations. */
+.renq-experience,.renq-trash-page,.multiplayer-page,.multiplayer-join-page,.social-discover,.social-feed-page,.admin-page,.moderation-page { display:grid; gap:14px; }
+.renq-experience :is(.renq-panel,.renq-speed-panel,.renq-versus-card,.renq-finish,.renq-publishing,.renq-trash-list),.multiplayer-page :is(.multiplayer-session-panel,.multiplayer-proposal-card,.multiplayer-ready-panel),.social-feed-card,.social-ranking-card,.social-user-card { border:1px solid var(--line); border-radius:13px; background:#fff; box-shadow:var(--shadow-card); }
+.renq-experience :is(.renq-panel,.renq-speed-panel,.renq-versus-card,.renq-finish,.renq-publishing) { padding:clamp(14px,2.4vw,22px); }
+.renq-experience :is(.renq-speed-duration-cards,.renq-sort-list,.renq-versus-grid,.renq-meta-chips,.renq-final-actions,.renq-reveal-actions,.renq-reveal-controls) { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.renq-experience :is(.renq-speed-duration-cards button,.renq-select-item,.renq-versus-option,.renq-sort-row,.renq-item-row,.renq-list-row) { min-height:42px; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); }
+.renq-experience :is(.renq-sort-row,.renq-item-row,.renq-list-row) { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.renq-experience :is(.renq-primary-button,.renq-submit,.ranking-submit,.renq-save-button,.renq-reveal-next) { min-height:42px; padding:0 14px; border:1px solid var(--accent); border-radius:9px; background:var(--accent); color:#fff; }
+.renq-reveal { display:grid; gap:14px; max-width:1000px; margin-inline:auto; }
+.renq-reveal-cover { position:relative; min-height:280px; overflow:hidden; border-radius:16px; background:#eceafa; }
+.renq-reveal-cover img,.renq-reveal-item-art img { width:100%; height:100%; object-fit:cover; }
+.renq-reveal-header,.renq-reveal-stage,.renq-reveal-summary-content,.renq-reveal-details-content,.renq-reveal-participant-standings { display:grid; gap:12px; }
+.renq-reveal-item-content,.renq-reveal-participant-row,.renq-reveal-group-item { display:flex; align-items:center; gap:10px; padding:11px 13px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.multiplayer-page :is(.multiplayer-session-heading,.multiplayer-session-heading-copy,.multiplayer-section-title,.multiplayer-proposal-card-heading,.multiplayer-ready-heading) { display:grid; gap:7px; }
+.multiplayer-page .multiplayer-session-cover { position:relative; min-height:150px; overflow:hidden; border-radius:12px; background:#eceafa; }
+.multiplayer-page :is(.multiplayer-participants,.multiplayer-proposal-items,.multiplayer-summary-grid,.multiplayer-reveal-standings) { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; }
+.multiplayer-page :is(.multiplayer-person,.multiplayer-standing-row,.multiplayer-proposal-item,.multiplayer-ready-confirmed) { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.multiplayer-primary { min-height:40px; padding:0 14px; border:1px solid var(--accent); border-radius:9px; background:var(--accent); color:#fff; }
+.social-discover,.social-feed-page { max-width:1100px; margin-inline:auto; }
+.social-results-grid,.social-feed-list,.social-user-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+.social-feed-card,.social-ranking-card,.social-user-card { overflow:hidden; }
+.social-feed-top,.social-section-heading,.social-feed-actor,.social-feed-filters { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.social-feed-cover,.social-ranking-cover,.social-feed-drag-race-cover { width:100%; height:145px; object-fit:cover; background:#eeeef2; }
+.admin-stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; }
+.admin-stat-card { display:grid; gap:6px; padding:15px; }
+.admin-user-list,.admin-audit-list,.moderation-ranking-list,.moderation-report-list { display:grid; gap:8px; }
+.admin-user-card,.admin-management-row,.admin-audit-item,.moderation-ranking-card,.moderation-report-list>article { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:11px; background:#fff; }
+.admin-user-main,.admin-user-identity,.admin-audit-content,.moderation-ranking-copy { display:grid; min-width:0; flex:1; gap:4px; }
+.admin-user-main small,.admin-user-identity small,.admin-audit-content p,.moderation-ranking-copy p { margin:0; color:var(--muted); font-size:12px; }
+.admin-button,.admin-primary,.admin-button-approve,.admin-button-danger,.admin-button-quiet { min-height:36px; padding:0 11px; border:1px solid var(--line-strong); border-radius:8px; background:#fff; color:#555761; font-size:12px; }
+.admin-primary,.admin-button-approve { border-color:var(--accent); background:var(--accent); color:#fff; }
+.admin-button-danger { border-color:#ebd5d3; background:var(--danger-soft); color:var(--danger); }
+.admin-action-buttons,.admin-management-actions,.admin-review-actions,.moderation-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.admin-dashboard-tabs,.moderation-tabs { display:flex; flex-wrap:wrap; gap:5px; padding:4px; border:1px solid var(--line); border-radius:11px; background:#f3f3f6; }
+.admin-dashboard-tabs a,.moderation-tabs button { display:inline-flex; min-height:34px; align-items:center; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--muted); }
+.moderation-filters,.admin-users-section,.admin-detail-section,.admin-audit-section,.moderation-audit,.moderation-list-section { display:grid; gap:12px; padding:15px; }
+.notes-input-dialog,.profile-follow-modal,.multiplayer-edit-dialog { padding:20px; }
+
 /* Responsive composition */
 @media (max-width:1100px) {
   .platform-sidebar { width:220px; }
@@ -420,6 +522,12 @@ button:disabled,[aria-disabled=true] { opacity:.56; cursor:not-allowed; }
   .dm-workspace.is-chat-open .dm-conversation-list { display:none; }
   .dm-workspace.is-chat-open .dm-chat-panel { display:grid; }
   .dm-mobile-back { display:grid; }
+  .pokemon-hub-hero { grid-template-columns:minmax(0,1fr); }
+  .pokemon-mode-grid,.pokemon-nae-result-detail-grid,.pokemon-nae-result-characters,.pokemon-nae-result-pokedex,.pokemon-nae-result-public { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .drag-race-module-grid,.drag-race-pop-modules,.drag-race-pop-shortcuts,.drag-race-pop-staff-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .soundcheck-page .sc-game-layout { grid-template-columns:minmax(0,1fr); }
+  .soundcheck-page :is(.sc-room-list,.sc-invite-list,.sc-result-grid,.sc-archive-grid,.sc-settings-grid) { grid-template-columns:minmax(0,1fr); }
+  .social-results-grid,.social-feed-list,.social-user-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:480px) {
   .landing-v4 { padding:19px 16px 28px; }
@@ -454,4 +562,15 @@ button:disabled,[aria-disabled=true] { opacity:.56; cursor:not-allowed; }
   .explore-grid { grid-template-columns:minmax(0,1fr); }
   .notes-main { padding:14px; }
   .notes-list-heading { align-items:flex-start; flex-direction:column; }
+  .pokemon-mode-grid,.pokemon-nae-result-detail-grid,.pokemon-nae-result-characters,.pokemon-nae-result-pokedex,.pokemon-nae-result-public { grid-template-columns:minmax(0,1fr); }
+  .pokemon-nae-cell-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .pokemon-nae-game-header,.pokemon-nae-lobby-header,.drag-game-page .drag-start-row,.drag-game-page .drag-start-row-centered { align-items:flex-start; flex-direction:column; }
+  .drag-race-module-grid,.drag-race-pop-modules,.drag-race-pop-shortcuts,.drag-race-pop-staff-tools { grid-template-columns:minmax(0,1fr); }
+  .drag-game-page :is(.drag-queen-pair,.drag-queen-reveals,.drag-bracket-pair,.drag-slayoff-active-queens,.drag-slayoff-podium) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ss-page .ss-podium { gap:5px; }
+  .ss-page .ss-podium>div { padding:8px 4px; font-size:11px; }
+  .ss-page .ss-podium img { height:90px; }
+  .social-results-grid,.social-feed-list,.social-user-list { grid-template-columns:minmax(0,1fr); }
+  .admin-user-card,.admin-management-row,.admin-audit-item,.moderation-ranking-card,.moderation-report-list>article { align-items:flex-start; flex-wrap:wrap; }
+  .admin-action-buttons,.admin-management-actions,.admin-review-actions,.moderation-card-actions { width:100%; }
 }
