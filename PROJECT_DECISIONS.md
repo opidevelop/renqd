@@ -98,3 +98,6 @@ Non inserire qui cronologie di commit, risultati di build, elenchi di bug aperti
 - Le sessioni multiplayer sono sempre private e con presentazione `REVEAL`, indipendentemente dai valori richiesti dal client.
 - **Eccezione:** Pokémon Name 'Em All conserva il proprio contratto `LIVE`/`REVEAL`; `REVEAL` resta privato e non viene incluso nella pubblicazione sociale pubblica.
 - Le API, le policy RLS e le funzioni SQL di discovery, feed e registrazione attività devono applicare la stessa distinzione. Le nuove scritture devono rifiutare valori non ammessi invece di interpretarli implicitamente come pubblici.
+
+## 11. Se c'è un errore durante il push su GitHub:
+La soluzione da riutilizzare per i prossimi lavori è questa: quando il push Git tradizionale si blocca, userò direttamente le API Git di GitHub già collegate a ChatGPT (create_blob → create_tree → create_commit → update_ref). Non serve autenticare nuovamente la CLI.
