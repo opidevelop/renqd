@@ -14,7 +14,7 @@ import PageTransition from "@/components/page-transition";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const siteTitle = "Renqd — Io amo le liste";
+const siteTitle = "Renqd — Io Amo le Liste!";
 const siteDescription =
   "Crea liste e classifiche su tutto ciò che ami. Organizza le tue passioni secondo le tue regole, confronta le tue scelte e condividile con la community.";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Renqd",
     title: siteTitle,
-    description: "Io amo le liste. Crea, organizza e condividi le classifiche delle tue passioni.",
+    description: "Io Amo le Liste! Crea, organizza e condividi le classifiche delle tue passioni.",
     locale: "it_IT",
   },
   twitter: {

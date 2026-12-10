@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run pokemon:native:verify && npm run pokemon:connections:verify && npm run pokemon:daily-red:verify && next build",
+    "build": "npm run pokemon:native:verify && npm run pokemon:connections:verify && npm run pokemon:daily-red:verify && npm run renq:publication:verify && next build",
     "start": "next start",
     "lint": "eslint",
     "pokemon:catalog:sync": "node scripts/sync-pokemon-catalog.mjs",
@@ -16,7 +16,8 @@
     "reality:catalog:verify": "node --experimental-strip-types scripts/verify-reality-catalog.mjs",
     "pokemon:native:verify": "node --experimental-strip-types scripts/verify-pokemon-native-games.mjs",
     "pokemon:connections:verify": "node --experimental-strip-types scripts/verify-pokemon-connections.mjs",
-    "pokemon:daily-red:verify": "node --experimental-strip-types scripts/verify-pokemon-daily-red.mjs"
+    "pokemon:daily-red:verify": "node --experimental-strip-types scripts/verify-pokemon-daily-red.mjs",
+    "renq:publication:verify": "node --experimental-strip-types scripts/verify-renq-publication.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -38,19 +39,4 @@
     "@pkmn/sim": "0.11.2"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "shadcn": "4.23.0",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  },
-  "overrides": {
-    "minimatch@3.1.5": {
-      "brace-expansion": "^1.1.21"
-    }
-  }
-}
+    "@tailwindcss/postcs...[truncated]

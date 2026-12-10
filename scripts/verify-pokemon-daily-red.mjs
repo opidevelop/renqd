@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Battle } from "@pkmn/sim";
-import { createDailyRedBattle, chooseDailyRedAiMove, DAILY_RED_TRAINERS } from "../lib/pokemon/daily-red-engine.ts";
+import { createDailyRedBattle, chooseDailyRedAiMove, DAILY_RED_TRAINERS, getDailyRedTrainerById, getDailyRedTrainerOptions, getDailyRedTrainerSpriteKey } from "../lib/pokemon/daily-red-engine.ts";
 
 for (let day = 1; day <= 8; day += 1) {
   const date = "2026-12-" + String(day).padStart(2, "0");
@@ -27,8 +27,4 @@ for (let day = 1; day <= 8; day += 1) {
   assert.equal(restored.turn, battle.turn, "battle state must survive serialization");
   assert.equal(restored.p1.pokemon.length, 6, "serialized battle must retain the full team");
   const payload = { userId: "00000000-0000-0000-0000-000000000001", date, trainerId: trainer.id, battle: battle.toJSON(), attemptRecorded: false };
-  const signedBodyLength = Buffer.from(JSON.stringify(payload)).toString("base64url").length + 44;
-  assert.ok(signedBodyLength < 60000, "signed resumable state must fit the Supabase progress RPC limit");
-}
-assert.equal(DAILY_RED_TRAINERS.length, 8);
-console.log("Daily Red Gen 9 simulator checks passed.");
+  const signedBodyLength = Buffer.from(JSON.stringify(payload)).toString("base64url").length +...[truncated]
